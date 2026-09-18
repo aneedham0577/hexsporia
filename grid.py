@@ -232,74 +232,124 @@ class PathDAGGenerator:
         new_spawner_colors = {}
         newly_revealed = set()
 
-        # Record choices to make sure build tiles never pave adjacent to new spawner frontiers
+        # Limit spawners to sqrt(step) (never fewer than initial spawners)
+        max_allowed_spawners = max(self.num_spawners, int(math.isqrt(self.step_count)))
+        
+        # Bounding radius envelope for exit-to-infinity check
+        all_revealed_coords = self.revealed_tiles | self.path_tiles | set(self.spawners)
+        max_r = (max(hex_distance(p, self.core) for p in all_revealed_coords) if all_revealed_coords else 1) + 2
+
+        # Candidate scoring:
+        # - Inward (r < cur_r): 10.0 (strongly pulls spawners close to Core to fill inner space)
+        # - Contour (r == cur_r): 3.0 (sweeps along circular perimeter)
+        # - Outward (r > cur_r): 1.0 (pushes frontier out when needed)
+        # - Adjacent path penalty: heavily prefer candidates that aren't adjacent to other paths
+        def score_candidate(c, old_sp, cur_r):
+            r = hex_distance(c, self.core)
+            if r < cur_r:
+                base = 10.0
+            elif r == cur_r:
+                base = 3.0
+            else:
+                base = 1.0
+
+            # Count adjacent path tiles other than old_sp (the tile we are stepping from)
+            adjacent_paths = sum(1 for n in get_neighbors(c) if n in self.path_tiles and n != old_sp)
+            if adjacent_paths > 0:
+                # Heavy penalty per adjacent other path tile (0.05 multiplier per adjacent path)
+                base *= (0.05 ** adjacent_paths)
+
+            return base
+
+        # Strict check: Does candidate 'c' have an open escape corridor through unrevealed grey tiles to the open world?
+        def has_exit_to_infinity(start_tile, blocked_set):
+            q = [start_tile]
+            vis = {start_tile} | blocked_set
+            head = 0
+            while head < len(q):
+                curr = q[head]
+                head += 1
+                if hex_distance(curr, self.core) >= max_r:
+                    return True
+                for n in get_neighbors(curr):
+                    if n not in self.revealed_tiles and n not in vis:
+                        vis.add(n)
+                        q.append(n)
+            return False
+
+        # Sequential move selection with immediate tile reservation
+        reserved_tiles = set(self.revealed_tiles)
         chosen_spawners_this_step = set()
 
         for old_sp in self.spawners:
             sp_color = self.spawner_colors.get(old_sp, 0)
+            old_dist = self.dist_to_core.get(old_sp, 1)
+            cur_r = hex_distance(old_sp, self.core)
+
+            # Available unrevealed, non-reserved neighbors
             grey_candidates = [
                 n for n in get_neighbors(old_sp)
-                if n not in self.revealed_tiles
+                if n not in reserved_tiles and n not in self.revealed_tiles
             ]
 
-            # If boxed in, retire spawner here (retains its color)
-            if not grey_candidates:
+            # Zero-Tolerance Exit Check:
+            # Candidate MUST have an open path to the outside world even when accounting for old_sp turning into path!
+            safe_candidates = [
+                c for c in grey_candidates
+                if has_exit_to_infinity(c, {old_sp})
+            ]
+
+            # Invariant: If a spawner has no safe exit moves, it CANNOT advance safely right now.
+            # It STAYS as an active spawner right at the end of this path (never disappears or turns into dead path).
+            if not safe_candidates:
                 new_spawners.append(old_sp)
                 new_spawner_colors[old_sp] = sp_color
+                reserved_tiles.add(old_sp)
+                chosen_spawners_this_step.add(old_sp)
                 continue
 
+            # Pick primary next spawner move
+            weights = [score_candidate(c, old_sp, cur_r) for c in safe_candidates]
+            next_sp = random.choices(safe_candidates, weights=weights, k=1)[0]
+
+            # Old spawner moves forward: old_sp becomes path, next_sp becomes active spawner
             self.path_tiles.add(old_sp)
-            old_dist = self.dist_to_core.get(old_sp, 1)
 
-            # Never self-trap: filter candidates that have at least 1 open grey tile ahead of them
-            open_candidates = [
-                c for c in grey_candidates
-                if any(n not in self.revealed_tiles and n != old_sp for n in get_neighbors(c))
-            ]
-            valid_candidates = open_candidates if open_candidates else grey_candidates
-
-            # Radial weighting heuristic:
-            # We want overall expansion to grow radially in a circular wave.
-            # Weight candidate tiles so tiles maintaining/increasing radial distance from core are favored,
-            # but allow organic sideways spread so it expands around the perimeter as a circle.
-            cur_r = hex_distance(old_sp, self.core)
-            def radial_weight(c):
-                r = hex_distance(c, self.core)
-                # Favor expanding outward or along the circle perimeter (r >= cur_r)
-                # while heavily discouraging curling back inward towards the core (r < cur_r)
-                if r > cur_r:
-                    return 3.0
-                elif r == cur_r:
-                    return 1.5
-                else:
-                    return 0.2
-
-            weights = [radial_weight(c) for c in valid_candidates]
-            next_sp = random.choices(valid_candidates, weights=weights, k=1)[0]
-
+            # Register new spawner
             new_spawners.append(next_sp)
             newly_revealed.add(next_sp)
+            reserved_tiles.add(next_sp)
             chosen_spawners_this_step.add(next_sp)
-            new_spawner_colors[next_sp] = sp_color  # Inherit parent's color!
+            new_spawner_colors[next_sp] = sp_color
 
-            # O(1) incremental distance calculation
+            # DAG connection & distance
             self.dist_to_core[next_sp] = min(
                 self.dist_to_core.get(next_sp, old_dist + 1),
                 old_dist + 1
             )
-
             self.dag.setdefault(next_sp, [])
             if old_sp not in self.dag[next_sp]:
                 self.dag[next_sp].append(old_sp)
 
-            # Split chance: configurable attribute (self.split_chance)
-            if self.allow_splits and len(valid_candidates) > 1 and random.random() < self.split_chance:
-                alt_candidates = [c for c in valid_candidates if c != next_sp]
+            # Split chance: only allowed if total spawners does NOT exceed sqrt(step_count)
+            estimated_spawners = len(new_spawners) + len(self.spawners) - (self.spawners.index(old_sp) + 1)
+            can_split = (
+                self.allow_splits and
+                estimated_spawners < max_allowed_spawners and
+                len(safe_candidates) > 1 and
+                random.random() < self.split_chance
+            )
+            if can_split:
+                alt_candidates = [
+                    c for c in safe_candidates 
+                    if c != next_sp and has_exit_to_infinity(c, {old_sp, next_sp})
+                ]
                 if alt_candidates:
-                    alt_weights = [radial_weight(c) for c in alt_candidates]
+                    alt_weights = [score_candidate(c, old_sp, cur_r) for c in alt_candidates]
                     alt_sp = random.choices(alt_candidates, weights=alt_weights, k=1)[0]
                     new_spawners.append(alt_sp)
                     newly_revealed.add(alt_sp)
+                    reserved_tiles.add(alt_sp)
                     chosen_spawners_this_step.add(alt_sp)
                     new_spawner_colors[alt_sp] = (sp_color + 1) % len(LANE_COLORS)
                     self.dist_to_core[alt_sp] = min(
@@ -310,22 +360,29 @@ class PathDAGGenerator:
                     if old_sp not in self.dag[alt_sp]:
                         self.dag[alt_sp].append(old_sp)
 
-            # Reveal green build tiles BEHIND the spawner around paved road (old_sp)
-            # CRITICAL INVARIANT: NEVER place a build tile on any tile that touches the NEW spawners!
+            # Reveal green build tiles BEHIND the spawner around old_sp
+            # Strict spatial guarantees for build tiles:
+            # 1. Never place build tile on or adjacent to ANY active spawner's forward frontier.
+            # 2. Never place build tile if placing it traps any neighboring grey tile into a dead end!
             protected_frontier = set(chosen_spawners_this_step)
             for cs in chosen_spawners_this_step:
                 protected_frontier.update(get_neighbors(cs))
 
             for n in get_neighbors(old_sp):
-                if n not in protected_frontier and n not in self.path_tiles and n not in self.spawners:
-                    self.build_tiles.add(n)
-                    newly_revealed.add(n)
+                if (n not in protected_frontier and 
+                    n not in self.path_tiles and 
+                    n not in self.spawners and 
+                    n not in reserved_tiles and
+                    n not in self.revealed_tiles):
+                    # Check that placing build tile at 'n' does not choke off adjacent grey tiles
+                    grey_touching = [gn for gn in get_neighbors(n) if gn not in self.revealed_tiles and gn != n]
+                    all_safe = all(has_exit_to_infinity(gn, {n}) for gn in grey_touching)
+                    if all_safe:
+                        self.build_tiles.add(n)
+                        newly_revealed.add(n)
+                        reserved_tiles.add(n)
 
-        # Ensure active spawners are NEVER marked as build tiles
-        for s in new_spawners:
-            self.build_tiles.discard(s)
-
-        # Deduplicate
+        # Deduplicate spawners
         seen = set()
         deduped = []
         for s in new_spawners:
@@ -333,23 +390,43 @@ class PathDAGGenerator:
                 seen.add(s)
                 deduped.append(s)
 
-        # Consolidate adjacent spawners: configurable attribute (self.merge_chance)
+        # Consolidate adjacent active spawners (merge):
+        # If live spawner A and live spawner B are neighbors and merge:
+        # B's spot becomes a path tile leading into A, while A remains the active spawner at the end of the combined lane.
         consolidated = []
         for s in deduped:
             adjacent_existing = [c for c in consolidated if c in get_neighbors(s)]
             if adjacent_existing and random.random() < self.merge_chance:
                 target = adjacent_existing[0]
-                for prev in self.dag.get(s, []):
-                    if prev not in self.dag.setdefault(target, []):
-                        self.dag[target].append(prev)
-                self.dag.pop(s, None)
-                self.build_tiles.add(s)
+                # Pave s as path tile connecting into target spawner
+                self.path_tiles.add(s)
                 newly_revealed.add(s)
+                self.dag.setdefault(target, [])
+                if s not in self.dag[target]:
+                    self.dag[target].append(s)
             else:
                 consolidated.append(s)
 
-        self.spawners = consolidated
-        self.spawner_colors = {s: new_spawner_colors.get(s, 0) for s in self.spawners}
+        # STRICT INVARIANT: The end of EVERY path must be an active spawner!
+        # Find all leaf nodes in the DAG (nodes that nothing leads into, i.e., in-degree in reversed DAG = 0)
+        # Any path tile that has NO incoming path tiles must be an active spawner portal.
+        nodes_with_parents = set()
+        for u, targets in self.dag.items():
+            for v in targets:
+                nodes_with_parents.add(v)
+
+        spawners_set = set(consolidated)
+        # Check every path tile: if no other node leads into p, p is an end of the path and MUST be a spawner!
+        for p in list(self.path_tiles):
+            if p not in nodes_with_parents and p != self.core:
+                # p is a dead-end path with no child! Restore it as a spawner.
+                spawners_set.add(p)
+                self.path_tiles.discard(p)
+                if p not in new_spawner_colors:
+                    new_spawner_colors[p] = random.randint(0, len(LANE_COLORS) - 1)
+
+        self.spawners = list(spawners_set)
+        self.spawner_colors = {s: new_spawner_colors.get(s, self.spawner_colors.get(s, 0)) for s in self.spawners}
 
         # Update revealed tiles directly
         self.revealed_tiles.update(newly_revealed)
@@ -369,7 +446,6 @@ class PathDAGGenerator:
                     if ny < self.cached_camera[2]: self.cached_camera[2] = ny
                     if ny > self.cached_camera[3]: self.cached_camera[3] = ny
 
-        return True
         return True
 
     def get_path_stats(self):
