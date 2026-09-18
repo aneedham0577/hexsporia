@@ -200,96 +200,172 @@ class PathDAGGenerator:
                     grey.add(n)
         return grey
 
+    def fill_enclosed_pockets(self):
+        """
+        Scans for holes/pockets in the terrain.
+        Any unrevealed tile that is completely or mostly surrounded (>= 4 neighbors are revealed)
+        is filled in as a green build tile so the terrain feels solid with nice buffers.
+        Never fills tiles adjacent to active spawners to keep spawners free.
+        """
+        spawner_neighbors = set()
+        for s in self.spawners:
+            spawner_neighbors.update(get_neighbors(s))
+
+        unrevealed_grey = self.get_unrevealed_boundary()
+        filled_any = False
+        for g in list(unrevealed_grey):
+            if g in spawner_neighbors:
+                continue
+            # Count how many neighbors of g are already revealed (green or path)
+            revealed_count = sum(1 for n in get_neighbors(g) if n in self.build_tiles or n in self.path_tiles or n == self.core)
+            if revealed_count >= 4:
+                self.build_tiles.add(g)
+                filled_any = True
+        return filled_any
+
     def step(self):
         """
         Advances the wave:
         1. Spawners turn into permanent path tiles.
         2. Spawners can ONLY step into grey (unrevealed) tiles (NEVER green build tiles).
         3. Adjacent unrevealed tiles around the new road become revealed green build tiles.
+        4. Fills enclosed holes/pockets to give a buffer of build tiles.
         """
         self.step_count += 1
         new_spawners = []
         claimed_this_step = set()
-
         revealed_before_step = self.get_revealed_board()
 
-        for old_sp in self.spawners:
-            # 1. Turn current spawner position into a permanent path tile
-            self.path_tiles.add(old_sp)
+        # Precompute current shortest path distance to core for all path tiles
+        dist_to_core = {self.core: 0}
+        q = deque([self.core])
+        # Inverted dag: who points to node
+        incoming = {}
+        for u, targets in self.dag.items():
+            for v in targets:
+                incoming.setdefault(v, []).append(u)
+        while q:
+            curr = q.popleft()
+            for prev in incoming.get(curr, []):
+                if prev not in dist_to_core:
+                    dist_to_core[prev] = dist_to_core[curr] + 1
+                    q.append(prev)
 
-            # 2. Candidate tiles: MUST BE UNREVEALED (GREY) TILES ONLY!
-            # They cannot be green build tiles, core, or existing path tiles.
+        for old_sp in self.spawners:
+            # 1. Candidate tiles: MUST BE DIRECTLY ADJACENT UNREVEALED (GREY) TILES ONLY!
+            # Allow choosing grey tiles even if another spawner chose it this step (to enable MERGING!)
             grey_candidates = [
                 n for n in get_neighbors(old_sp)
-                if n not in revealed_before_step and n not in claimed_this_step
+                if n not in revealed_before_step
             ]
 
-            if not grey_candidates:
-                # If completely boxed in (rare), search 1 step further into grey tiles
-                all_grey = self.get_unrevealed_boundary() - claimed_this_step
-                if all_grey:
-                    # Pick nearest grey tile
-                    grey_candidates = [min(all_grey, key=lambda g: hex_distance(g, old_sp))]
-
+            # If there are no adjacent grey tiles, this spawner is done!
+            # It has reached its natural end and stays right here forever (no teleporting).
             if not grey_candidates:
                 new_spawners.append(old_sp)
                 continue
 
-            # Pick primary outward step into a grey tile
+            # 3. Spawner has open grey tiles, so it advances!
+            # Pave its previous position as a permanent path tile
+            self.path_tiles.add(old_sp)
+
+            # Pick outward step into an adjacent grey tile.
+            # If two spawners pick the same tile, they MERGE together into one spawner!
             next_sp = random.choice(grey_candidates)
-            claimed_this_step.add(next_sp)
             new_spawners.append(next_sp)
 
             # Connect enemy directed route: next_sp -> old_sp
+            # If next_sp already exists from another merging spawner, enemies can flow through both paths!
             self.dag.setdefault(next_sp, [])
             if old_sp not in self.dag[next_sp]:
                 self.dag[next_sp].append(old_sp)
 
-            # 3. Only reveal green build tiles BEHIND the spawner around the paved road (old_sp)!
-            # Never reveal tiles around next_sp, so next_sp is always at the edge facing grey tiles.
+            # 3. Reveal green build tiles BEHIND the spawner around the paved road (old_sp)
             for n in get_neighbors(old_sp):
                 if n != next_sp and n != old_sp and n not in self.path_tiles and n not in self.spawners:
                     self.build_tiles.add(n)
 
-            # Optional split: chance to branch an extra route into another adjacent grey tile
-            if self.allow_splits and len(new_spawners) < 6 and random.random() < 0.25:
-                alt_candidates = [c for c in grey_candidates if c != next_sp and c not in claimed_this_step]
+            # Optional split: when an advancing spawner has multiple open grey tiles,
+            # it can branch into a second adjacent grey tile (provided it's not already crowded)
+            if self.allow_splits and len(grey_candidates) > 1 and random.random() < 0.20:
+                alt_candidates = [c for c in grey_candidates if c != next_sp]
                 if alt_candidates:
                     alt_sp = random.choice(alt_candidates)
-                    claimed_this_step.add(alt_sp)
                     new_spawners.append(alt_sp)
                     self.dag.setdefault(alt_sp, [])
-                    self.dag[alt_sp].append(old_sp)
+                    if old_sp not in self.dag[alt_sp]:
+                        self.dag[alt_sp].append(old_sp)
 
         # Ensure spawners are never marked as build tiles
         for s in new_spawners:
             self.build_tiles.discard(s)
 
-        # Deduplicate spawners
+        # Deduplicate: merging spawners that moved to the exact same tile consolidate into one
         seen = set()
         deduped = []
         for s in new_spawners:
             if s not in seen:
                 seen.add(s)
                 deduped.append(s)
-        self.spawners = deduped
+
+        # Also consolidate spawners that are directly adjacent neighbors on the frontier:
+        # If spawner A and spawner B are neighbors and both active, merge B into A!
+        consolidated = []
+        for s in deduped:
+            # Check if an already consolidated spawner is immediately adjacent
+            adjacent_existing = [c for c in consolidated if c in get_neighbors(s)]
+            if adjacent_existing and random.random() < 0.40:
+                # Merge s into adjacent spawner: transfer connections so no path is disconnected
+                target = adjacent_existing[0]
+                for prev in self.dag.get(s, []):
+                    if prev not in self.dag.setdefault(target, []):
+                        self.dag[target].append(prev)
+                # Remove s from DAG leaf
+                self.dag.pop(s, None)
+                self.build_tiles.add(s)  # The absorbed spot becomes build space
+            else:
+                consolidated.append(s)
+
+        self.spawners = consolidated
+
+        # 4. Fill in enclosed pockets / holes to create smooth green buffers
+        self.fill_enclosed_pockets()
         return True
 
-    def get_paths(self):
-        """Returns all distinct paths from each active spawner inward to the core."""
-        paths = []
-        def dfs(node, curr_path):
-            if node == self.core:
-                paths.append(list(curr_path))
-                return
-            for nxt in self.dag.get(node, []):
-                curr_path.append(nxt)
-                dfs(nxt, curr_path)
-                curr_path.pop()
+    def get_path_stats(self):
+        """
+        Fast DAG analysis without exponential DFS recursion (avoids frame lag).
+        Returns for each spawner: (distance_to_core, number_of_distinct_routes).
+        """
+        # Dynamic programming count of routes to core
+        # In this DAG, all paths flow node -> ... -> core
+        num_routes = {self.core: 1}
+        dist_to_core = {self.core: 0}
 
+        # Topological traversal
+        queue = deque([self.core])
+        # Build inverted dag: who steps INTO node
+        incoming = {}
+        for u, targets in self.dag.items():
+            for v in targets:
+                incoming.setdefault(v, []).append(u)
+
+        visited = {self.core}
+        while queue:
+            curr = queue.popleft()
+            for prev in incoming.get(curr, []):
+                num_routes[prev] = num_routes.get(prev, 0) + num_routes[curr]
+                dist_to_core[prev] = dist_to_core.get(curr, 0) + 1
+                if prev not in visited:
+                    visited.add(prev)
+                    queue.append(prev)
+
+        stats = []
         for sp in self.spawners:
-            dfs(sp, [sp])
-        return paths
+            d = dist_to_core.get(sp, hex_distance(sp, self.core))
+            routes = num_routes.get(sp, 1)
+            stats.append((sp, d, routes))
+        return stats
 
 # --- MAIN PYGAME LOOP ---
 def main():
@@ -436,19 +512,17 @@ def main():
         screen.blit(mode_txt, (25, 42))
         screen.blit(help_txt, (25, 66))
 
-        # Lane / Paths stats legend
-        paths = generator.get_paths()
+        # Lane / Paths stats legend (instant DP lookup, 0 lag!)
+        path_stats = generator.get_path_stats()
         y_offset = 92
-        for i, sp in enumerate(generator.spawners[:6]):
+        for i, (sp, dist_c, routes) in enumerate(path_stats[:6]):
             c_info = LANE_COLORS[i % len(LANE_COLORS)]
-            lane_paths = [p for p in paths if p[0] == sp]
-            dist_c = hex_distance(sp, generator.core)
-            lane_str = f"Spawner {i+1} at {sp} (Dist {dist_c}): {len(lane_paths)} path(s) to core"
+            lane_str = f"Spawner {i+1} at {sp} (Dist {dist_c}): {routes} route(s) to core"
             lane_surf = font.render(lane_str, True, c_info["portal"])
             screen.blit(lane_surf, (25, y_offset))
             y_offset += 20
-        if len(generator.spawners) > 6:
-            extra_surf = font.render(f"...and {len(generator.spawners) - 6} more spawners", True, (148, 163, 184))
+        if len(path_stats) > 6:
+            extra_surf = font.render(f"...and {len(path_stats) - 6} more spawners", True, (148, 163, 184))
             screen.blit(extra_surf, (25, y_offset))
 
         pygame.display.flip()
