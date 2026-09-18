@@ -146,10 +146,12 @@ class PathDAGGenerator:
          around the new path/spawner are discovered as permanent GREEN build_tiles!
        - The outer perimeter of those new tiles becomes the next ring of grey unrevealed tiles.
     """
-    def __init__(self, num_spawners=1, allow_splits=True):
+    def __init__(self, num_spawners=1, allow_splits=True, split_chance=0.25, merge_chance=0.25):
         self.core = (0, 0)
         self.num_spawners = num_spawners
         self.allow_splits = allow_splits
+        self.split_chance = split_chance          # Probability a spawner branches each step
+        self.merge_chance = merge_chance          # Probability adjacent spawners consolidate
         self.reset(self.num_spawners)
 
     def reset(self, num_spawners=None):
@@ -230,6 +232,9 @@ class PathDAGGenerator:
         new_spawner_colors = {}
         newly_revealed = set()
 
+        # Record choices to make sure build tiles never pave adjacent to new spawner frontiers
+        chosen_spawners_this_step = set()
+
         for old_sp in self.spawners:
             sp_color = self.spawner_colors.get(old_sp, 0)
             grey_candidates = [
@@ -246,9 +251,35 @@ class PathDAGGenerator:
             self.path_tiles.add(old_sp)
             old_dist = self.dist_to_core.get(old_sp, 1)
 
-            next_sp = random.choice(grey_candidates)
+            # Never self-trap: filter candidates that have at least 1 open grey tile ahead of them
+            open_candidates = [
+                c for c in grey_candidates
+                if any(n not in self.revealed_tiles and n != old_sp for n in get_neighbors(c))
+            ]
+            valid_candidates = open_candidates if open_candidates else grey_candidates
+
+            # Radial weighting heuristic:
+            # We want overall expansion to grow radially in a circular wave.
+            # Weight candidate tiles so tiles maintaining/increasing radial distance from core are favored,
+            # but allow organic sideways spread so it expands around the perimeter as a circle.
+            cur_r = hex_distance(old_sp, self.core)
+            def radial_weight(c):
+                r = hex_distance(c, self.core)
+                # Favor expanding outward or along the circle perimeter (r >= cur_r)
+                # while heavily discouraging curling back inward towards the core (r < cur_r)
+                if r > cur_r:
+                    return 3.0
+                elif r == cur_r:
+                    return 1.5
+                else:
+                    return 0.2
+
+            weights = [radial_weight(c) for c in valid_candidates]
+            next_sp = random.choices(valid_candidates, weights=weights, k=1)[0]
+
             new_spawners.append(next_sp)
             newly_revealed.add(next_sp)
+            chosen_spawners_this_step.add(next_sp)
             new_spawner_colors[next_sp] = sp_color  # Inherit parent's color!
 
             # O(1) incremental distance calculation
@@ -261,19 +292,15 @@ class PathDAGGenerator:
             if old_sp not in self.dag[next_sp]:
                 self.dag[next_sp].append(old_sp)
 
-            # Reveal green build tiles BEHIND the spawner around paved road
-            for n in get_neighbors(old_sp):
-                if n != next_sp and n != old_sp and n not in self.path_tiles and n not in self.spawners:
-                    self.build_tiles.add(n)
-                    newly_revealed.add(n)
-
-            # Optional split: secondary branch gets an offset color palette
-            if self.allow_splits and len(grey_candidates) > 1 and random.random() < 0.20:
-                alt_candidates = [c for c in grey_candidates if c != next_sp]
+            # Split chance: configurable attribute (self.split_chance)
+            if self.allow_splits and len(valid_candidates) > 1 and random.random() < self.split_chance:
+                alt_candidates = [c for c in valid_candidates if c != next_sp]
                 if alt_candidates:
-                    alt_sp = random.choice(alt_candidates)
+                    alt_weights = [radial_weight(c) for c in alt_candidates]
+                    alt_sp = random.choices(alt_candidates, weights=alt_weights, k=1)[0]
                     new_spawners.append(alt_sp)
                     newly_revealed.add(alt_sp)
+                    chosen_spawners_this_step.add(alt_sp)
                     new_spawner_colors[alt_sp] = (sp_color + 1) % len(LANE_COLORS)
                     self.dist_to_core[alt_sp] = min(
                         self.dist_to_core.get(alt_sp, old_dist + 1),
@@ -282,6 +309,17 @@ class PathDAGGenerator:
                     self.dag.setdefault(alt_sp, [])
                     if old_sp not in self.dag[alt_sp]:
                         self.dag[alt_sp].append(old_sp)
+
+            # Reveal green build tiles BEHIND the spawner around paved road (old_sp)
+            # CRITICAL INVARIANT: NEVER place a build tile on any tile that touches the NEW spawners!
+            protected_frontier = set(chosen_spawners_this_step)
+            for cs in chosen_spawners_this_step:
+                protected_frontier.update(get_neighbors(cs))
+
+            for n in get_neighbors(old_sp):
+                if n not in protected_frontier and n not in self.path_tiles and n not in self.spawners:
+                    self.build_tiles.add(n)
+                    newly_revealed.add(n)
 
         # Ensure active spawners are NEVER marked as build tiles
         for s in new_spawners:
@@ -295,11 +333,11 @@ class PathDAGGenerator:
                 seen.add(s)
                 deduped.append(s)
 
-        # Consolidate adjacent spawners
+        # Consolidate adjacent spawners: configurable attribute (self.merge_chance)
         consolidated = []
         for s in deduped:
             adjacent_existing = [c for c in consolidated if c in get_neighbors(s)]
-            if adjacent_existing and random.random() < 0.40:
+            if adjacent_existing and random.random() < self.merge_chance:
                 target = adjacent_existing[0]
                 for prev in self.dag.get(s, []):
                     if prev not in self.dag.setdefault(target, []):
@@ -307,7 +345,6 @@ class PathDAGGenerator:
                 self.dag.pop(s, None)
                 self.build_tiles.add(s)
                 newly_revealed.add(s)
-                # Keep target's color (already in new_spawner_colors)
             else:
                 consolidated.append(s)
 
