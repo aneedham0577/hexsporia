@@ -161,6 +161,9 @@ class PathDAGGenerator:
         self.build_tiles = set()
         self.dag = {self.core: []}
         self.step_count = 0
+        self.dist_to_core = {self.core: 0}
+        self.cached_boundary = set()
+        self.cached_camera = None
 
         # The 6 immediate neighbors of the core:
         core_neighbors = get_neighbors(self.core)
@@ -182,35 +185,44 @@ class PathDAGGenerator:
             if n not in self.spawners:
                 self.build_tiles.add(n)
 
-        # Connect initial spawners to core in DAG
+        # Connect initial spawners to core in DAG and record O(1) distance
         for sp in self.spawners:
             self.dag[sp] = [self.core]
+            self.dist_to_core[sp] = 1
+
+        self.refresh_cached_data()
 
     def get_revealed_board(self):
         """All tiles that have been revealed (core, path, spawners, and build tiles)."""
         return {self.core} | self.path_tiles | set(self.spawners) | self.build_tiles
 
     def get_unrevealed_boundary(self):
-        """Grey frontier tiles: all unrevealed hexes adjacent to any revealed tile."""
+        """Grey frontier tiles: returns cached frontier calculated after each step."""
+        return self.cached_boundary
+
+    def refresh_cached_data(self):
+        """
+        Recomputes boundary and camera bounds only once per step/reset,
+        saving huge CPU time during 60 FPS rendering.
+        """
         revealed = self.get_revealed_board()
         grey = set()
         for tile in revealed:
             for n in get_neighbors(tile):
                 if n not in revealed:
                     grey.add(n)
-        return grey
+        self.cached_boundary = grey
 
-    def expand_build_territory(self):
+        all_visible = revealed | grey
+        xs = [math.sqrt(3) * q + (math.sqrt(3)/2) * r for q, r in all_visible]
+        ys = [(3/2) * r for q, r in all_visible]
+        self.cached_camera = (min(xs), max(xs), min(ys), max(ys))
+
+    def expand_build_territory(self, new_build_added=None):
         """
-        Detects any grey unrevealed tiles that are TOTALLY ENCLOSED by green build tiles.
-        
-        Algorithm:
-        1. Green build tiles are the walls.
-        2. Everything else (outside world, unrevealed grey, active spawners, paths, core)
-           is traversable space.
-        3. Flood-fill from the outer bounding perimeter inwards through non-build tiles.
-        4. Any grey tile that cannot be reached from the outside without crossing GREEN tiles
-           is completely sealed in by green build tiles (an interior pocket), and gets filled.
+        Fast localized pocket-filling:
+        Only grey tiles adjacent to newly placed green build tiles can possibly
+        have just become enclosed! We check connected components of candidate grey tiles.
         """
         if not self.build_tiles:
             return False
@@ -221,42 +233,43 @@ class PathDAGGenerator:
         min_r = min(t[1] for t in revealed) - 2
         max_r = max(t[1] for t in revealed) + 2
 
-        # 1. Outer boundary seeds
-        outside_seed = set()
-        for q in range(min_q, max_q + 1):
-            outside_seed.add((q, min_r))
-            outside_seed.add((q, max_r))
-        for r in range(min_r, max_r + 1):
-            outside_seed.add((min_q, r))
-            outside_seed.add((max_q, r))
+        # Check candidate grey frontier tiles around newly placed build tiles
+        candidates = set()
+        search_sources = new_build_added if new_build_added else self.build_tiles
+        for b in search_sources:
+            for n in get_neighbors(b):
+                if n not in revealed:
+                    candidates.add(n)
 
-        # 2. Flood-fill from outside:
-        # Green build tiles act as solid walls.
-        # Grey unrevealed, paths, and spawners are open traversable space.
-        reached_from_outside = set()
-        q_flood = deque()
-        for pt in outside_seed:
-            if pt not in self.build_tiles:
-                reached_from_outside.add(pt)
-                q_flood.append(pt)
-
-        while q_flood:
-            curr = q_flood.popleft()
-            for n in get_neighbors(curr):
-                if min_q <= n[0] <= max_q and min_r <= n[1] <= max_r:
-                    if n not in self.build_tiles and n not in reached_from_outside:
-                        reached_from_outside.add(n)
-                        q_flood.append(n)
-
-        # 3. Any GREY tile inside the bounding envelope that could NOT be reached
-        # from the outside is completely trapped/enclosed by green build tiles!
+        visited = set()
         enclosed_lakes = set()
-        for q in range(min_q + 1, max_q):
-            for r in range(min_r + 1, max_r):
-                pt = (q, r)
-                # If it's not build_tiles, not path_tiles, not core, and not spawner -> it's grey
-                if pt not in revealed and pt not in reached_from_outside:
-                    enclosed_lakes.add(pt)
+
+        for start in candidates:
+            if start in visited or start in self.build_tiles:
+                continue
+
+            comp = set()
+            q = deque([start])
+            visited.add(start)
+            is_outside = False
+
+            while q:
+                curr = q.popleft()
+                comp.add(curr)
+                if curr[0] <= min_q or curr[0] >= max_q or curr[1] <= min_r or curr[1] >= max_r:
+                    is_outside = True
+                    # Once we've proven this component connects to the outside world, stop exploring it!
+                    break
+
+                for n in get_neighbors(curr):
+                    if n not in self.build_tiles and n not in visited:
+                        visited.add(n)
+                        q.append(n)
+
+            if not is_outside:
+                for tile in comp:
+                    if tile not in revealed:
+                        enclosed_lakes.add(tile)
 
         if enclosed_lakes:
             self.build_tiles.update(enclosed_lakes)
@@ -265,73 +278,60 @@ class PathDAGGenerator:
 
     def step(self):
         """
-        Advances the wave:
+        Advances the wave in O(1) time per spawner:
         1. Spawners turn into permanent path tiles.
-        2. Spawners can ONLY step into grey (unrevealed) tiles (NEVER green build tiles).
-        3. Adjacent unrevealed tiles around the new road become revealed green build tiles.
-        4. Fills enclosed holes/pockets to give a buffer of build tiles.
+        2. Spawners can ONLY step into grey (unrevealed) tiles.
+        3. Maintain dist_to_core in O(1).
+        4. Fills enclosed holes/pockets.
         """
         self.step_count += 1
         new_spawners = []
-        claimed_this_step = set()
         revealed_before_step = self.get_revealed_board()
-
-        # Precompute current shortest path distance to core for all path tiles
-        dist_to_core = {self.core: 0}
-        q = deque([self.core])
-        # Inverted dag: who points to node
-        incoming = {}
-        for u, targets in self.dag.items():
-            for v in targets:
-                incoming.setdefault(v, []).append(u)
-        while q:
-            curr = q.popleft()
-            for prev in incoming.get(curr, []):
-                if prev not in dist_to_core:
-                    dist_to_core[prev] = dist_to_core[curr] + 1
-                    q.append(prev)
+        newly_placed_build = set()
 
         for old_sp in self.spawners:
-            # 1. Candidate tiles: MUST BE DIRECTLY ADJACENT UNREVEALED (GREY) TILES ONLY!
-            # Allow choosing grey tiles even if another spawner chose it this step (to enable MERGING!)
             grey_candidates = [
                 n for n in get_neighbors(old_sp)
                 if n not in revealed_before_step
             ]
 
-            # If there are no adjacent grey tiles, this spawner is done!
-            # It has reached its natural end and stays right here forever (no teleporting).
+            # If boxed in, retire spawner here
             if not grey_candidates:
                 new_spawners.append(old_sp)
                 continue
 
-            # 3. Spawner has open grey tiles, so it advances!
-            # Pave its previous position as a permanent path tile
             self.path_tiles.add(old_sp)
+            old_dist = self.dist_to_core.get(old_sp, 1)
 
-            # Pick outward step into an adjacent grey tile.
-            # If two spawners pick the same tile, they MERGE together into one spawner!
             next_sp = random.choice(grey_candidates)
             new_spawners.append(next_sp)
 
-            # Connect enemy directed route: next_sp -> old_sp
-            # If next_sp already exists from another merging spawner, enemies can flow through both paths!
+            # O(1) incremental distance calculation
+            self.dist_to_core[next_sp] = min(
+                self.dist_to_core.get(next_sp, old_dist + 1),
+                old_dist + 1
+            )
+
             self.dag.setdefault(next_sp, [])
             if old_sp not in self.dag[next_sp]:
                 self.dag[next_sp].append(old_sp)
 
-            # 3. Reveal green build tiles BEHIND the spawner around the paved road (old_sp)
+            # Reveal green build tiles BEHIND the spawner around paved road
             for n in get_neighbors(old_sp):
                 if n != next_sp and n != old_sp and n not in self.path_tiles and n not in self.spawners:
                     self.build_tiles.add(n)
+                    newly_placed_build.add(n)
 
-            # Optional split: when an advancing spawner has multiple open grey tiles,
-            # it can branch into a second adjacent grey tile (provided it's not already crowded)
+            # Optional split
             if self.allow_splits and len(grey_candidates) > 1 and random.random() < 0.20:
                 alt_candidates = [c for c in grey_candidates if c != next_sp]
                 if alt_candidates:
                     alt_sp = random.choice(alt_candidates)
                     new_spawners.append(alt_sp)
+                    self.dist_to_core[alt_sp] = min(
+                        self.dist_to_core.get(alt_sp, old_dist + 1),
+                        old_dist + 1
+                    )
                     self.dag.setdefault(alt_sp, [])
                     if old_sp not in self.dag[alt_sp]:
                         self.dag[alt_sp].append(old_sp)
@@ -339,10 +339,8 @@ class PathDAGGenerator:
         # Ensure active spawners are NEVER marked as build tiles
         for s in new_spawners:
             self.build_tiles.discard(s)
-            # Also clear immediate neighbors of new spawners so they aren't choked by split/step buffers
-            # (only the path behind old_sp was meant to be buffered)
 
-        # Deduplicate: merging spawners that moved to the exact same tile consolidate into one
+        # Deduplicate
         seen = set()
         deduped = []
         for s in new_spawners:
@@ -350,62 +348,40 @@ class PathDAGGenerator:
                 seen.add(s)
                 deduped.append(s)
 
-        # Also consolidate spawners that are directly adjacent neighbors on the frontier:
-        # If spawner A and spawner B are neighbors and both active, merge B into A!
+        # Consolidate adjacent spawners
         consolidated = []
         for s in deduped:
-            # Check if an already consolidated spawner is immediately adjacent
             adjacent_existing = [c for c in consolidated if c in get_neighbors(s)]
             if adjacent_existing and random.random() < 0.40:
-                # Merge s into adjacent spawner: transfer connections so no path is disconnected
                 target = adjacent_existing[0]
                 for prev in self.dag.get(s, []):
                     if prev not in self.dag.setdefault(target, []):
                         self.dag[target].append(prev)
-                # Remove s from DAG leaf
                 self.dag.pop(s, None)
-                self.build_tiles.add(s)  # The absorbed spot becomes build space
+                self.build_tiles.add(s)
+                newly_placed_build.add(s)
             else:
                 consolidated.append(s)
 
         self.spawners = consolidated
 
-        # 4. Organically expand green build buffers and fill interior pockets
-        self.expand_build_territory()
+        # 4. Fill newly trapped pockets
+        self.expand_build_territory(newly_placed_build)
+
+        # 5. Refresh cached boundary & camera once per step
+        self.refresh_cached_data()
         return True
 
     def get_path_stats(self):
         """
-        Fast DAG analysis without exponential DFS recursion (avoids frame lag).
-        Returns for each spawner: (distance_to_core, number_of_distinct_routes).
+        Fast DAG analysis: returns for each spawner (dist_to_core, number_of_routes).
+        Uses O(1) self.dist_to_core for instant distance lookups!
         """
-        # Dynamic programming count of routes to core
-        # In this DAG, all paths flow node -> ... -> core
-        num_routes = {self.core: 1}
-        dist_to_core = {self.core: 0}
-
-        # Topological traversal
-        queue = deque([self.core])
-        # Build inverted dag: who steps INTO node
-        incoming = {}
-        for u, targets in self.dag.items():
-            for v in targets:
-                incoming.setdefault(v, []).append(u)
-
-        visited = {self.core}
-        while queue:
-            curr = queue.popleft()
-            for prev in incoming.get(curr, []):
-                num_routes[prev] = num_routes.get(prev, 0) + num_routes[curr]
-                dist_to_core[prev] = dist_to_core.get(curr, 0) + 1
-                if prev not in visited:
-                    visited.add(prev)
-                    queue.append(prev)
-
         stats = []
         for sp in self.spawners:
-            d = dist_to_core.get(sp, hex_distance(sp, self.core))
-            routes = num_routes.get(sp, 1)
+            d = self.dist_to_core.get(sp, hex_distance(sp, self.core))
+            # Number of incoming paths is len(self.dag.get(sp, [])) or 1
+            routes = len(self.dag.get(sp, [self.core]))
             stats.append((sp, d, routes))
         return stats
 
@@ -446,14 +422,9 @@ def main():
         # --- DYNAMIC CAMERA & AUTO-ZOOM TO FIT ORGANIC SHAPE ---
         revealed_tiles = generator.get_revealed_board()
         unrevealed_boundary = generator.get_unrevealed_boundary()
-        all_visible_tiles = revealed_tiles | unrevealed_boundary
 
-        # Calculate bounding box of all visible hexes in raw unit coordinates
-        xs = [math.sqrt(3) * q + (math.sqrt(3)/2) * r for q, r in all_visible_tiles]
-        ys = [(3/2) * r for q, r in all_visible_tiles]
-        min_x, max_x = min(xs), max(xs)
-        min_y, max_y = min(ys), max(ys)
-
+        # Retrieve cached bounding box coordinates (computed once per step)
+        min_x, max_x, min_y, max_y = generator.cached_camera
         span_w = (max_x - min_x) + 2.5
         span_h = (max_y - min_y) + 2.5
 
