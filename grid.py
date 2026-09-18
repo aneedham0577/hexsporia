@@ -9,12 +9,16 @@ HEX_RADIUS = 55.0  # Outer radius (center to vertex)
 GRID_RADIUS = 3
 
 COLOR_BG = (15, 17, 26)
-COLOR_BUILD_TILE = (34, 84, 52)         # Rich buildable green
-COLOR_BUILD_BORDER = (52, 128, 80)      # Lighter green border
-COLOR_UNREVEALED = (42, 46, 56)         # Subtle dark grey
+COLOR_UNREVEALED = (42, 46, 56)         # Fog of war dark grey
 COLOR_UNREVEALED_BORDER = (64, 70, 84)  # Medium grey border
 COLOR_CORE = (56, 189, 248)             # Sky blue
 COLOR_CORE_BORDER = (186, 230, 253)
+
+COLOR_GROUND = (26, 30, 42)              # Revealed neutral open land
+COLOR_GROUND_BORDER = (38, 44, 60)       # Neutral border
+COLOR_BUILD_PAD = (217, 119, 6)          # Golden/Amber tactical build pad (where defenses can go!)
+COLOR_BUILD_PAD_BORDER = (251, 191, 36)  # Bright amber/gold pad border
+COLOR_BUILD_PAD_GLOW = (180, 83, 9)
 
 COLOR_DEFENSE = (59, 130, 246)          # Bright defense blue
 COLOR_DEFENSE_BORDER = (147, 197, 253)   # Lighter blue border
@@ -160,19 +164,22 @@ def validate_dag(dag, spawners, core):
 
 class PathDAGGenerator:
     """
-    Manages organic procedural grid & path expansion with strict tile permanence:
+    Manages organic procedural grid & path expansion with radius-bounded defenses:
     1. Tile states:
        - Core at (0, 0)
-       - path_tiles: permanent road tiles (enemies walk on these)
-       - build_tiles: permanent green tiles for tower building (NEVER overwritten by path or spawner)
-       - spawners: active frontier portals that march OUTWARD into unrevealed (grey) tiles
+       - path_tiles: permanent road tiles (enemies walk on these toward Core)
+       - ground_tiles: revealed neutral open ground (slate)
+       - defense_tiles: blue defense structures placed by player
+       - spawners: active frontier portals marching outward / contouring
        - unrevealed (grey) tiles: fog-of-war tiles surrounding the active board
-    2. Each step:
-       - Every active spawner turns into a permanent path_tile.
-       - Each spawner chooses an adjacent UNREVEALED (grey) tile (strictly NOT a build tile or path tile).
-       - When a spawner moves to a grey tile, the immediate adjacent unrevealed neighbors
-         around the new path/spawner are discovered as permanent GREEN build_tiles!
-       - The outer perimeter of those new tiles becomes the next ring of grey unrevealed tiles.
+    2. Strict Non-Decreasing Path Radius:
+       - Paths are strictly forbidden from moving back towards the center (r >= cur_r always).
+       - Spawners only move outward (r + 1) or sweep along contour (r == cur_r).
+    3. Radius-Bounded Defenses & Neutral Ground Expansion:
+       - Defenses can be placed anywhere with radius <= min_spawner_radius (excluding path/spawner/core).
+       - Placing a defense expands neutral ground to its surrounding unrevealed neighbors.
+       - Because spawners only move at r >= cur_r and defenses are capped at <= min_spawner_radius,
+         defenses can never trap, choke, or enclose spawners.
     """
     def __init__(self, num_spawners=1, allow_splits=True, split_chance=0.25, merge_chance=0.25):
         self.core = (0, 0)
@@ -188,8 +195,8 @@ class PathDAGGenerator:
 
         self.core = (0, 0)
         self.path_tiles = {self.core}
-        self.build_tiles = set()
-        self.defense_tiles = set()
+        self.ground_tiles = set()       # Revealed neutral open terrain (where defenses can expand)
+        self.defense_tiles = set()      # Placed blue defenses
         self.dag = {self.core: []}
         self.step_count = 0
         self.dist_to_core = {self.core: 0}
@@ -197,41 +204,47 @@ class PathDAGGenerator:
         self.cached_boundary = set()
         self.cached_camera = None
 
-        # The 6 immediate neighbors of the core:
-        core_neighbors = get_neighbors(self.core)
+        # INITIAL BOARD SETUP:
+        # Initial path segments going outward from core through ring 1 to ring 2
         if self.num_spawners == 1:
-            self.spawners = [random.choice(core_neighbors)]
+            start_dirs = [random.choice(HEX_DIRECTIONS)]
         elif self.num_spawners == 2:
             idx = random.randint(0, 5)
-            self.spawners = [core_neighbors[idx], core_neighbors[(idx + 3) % 6]]
+            start_dirs = [HEX_DIRECTIONS[idx], HEX_DIRECTIONS[(idx + 3) % 6]]
         else:
             idx = random.randint(0, 1)
-            self.spawners = [
-                core_neighbors[idx],
-                core_neighbors[(idx + 2) % 6],
-                core_neighbors[(idx + 4) % 6]
+            start_dirs = [
+                HEX_DIRECTIONS[idx],
+                HEX_DIRECTIONS[(idx + 2) % 6],
+                HEX_DIRECTIONS[(idx + 4) % 6]
             ]
 
-        # Initial Ring of Green: The non-spawner neighbors of core become initial green build_tiles
-        for n in core_neighbors:
-            if n not in self.spawners:
-                self.build_tiles.add(n)
+        initial_spawners = []
+        for idx, (dq, dr) in enumerate(start_dirs):
+            p1 = (dq, dr)              # Ring 1 path tile
+            p2 = (dq * 2, dr * 2)      # Ring 2 spawner tile
+            self.path_tiles.add(p1)
+            initial_spawners.append(p2)
+            self.dag[p1] = [self.core]
+            self.dag[p2] = [p1]
+            self.dist_to_core[p1] = 1
+            self.dist_to_core[p2] = 2
+            self.spawner_colors[p2] = idx % len(LANE_COLORS)
 
-        # Connect initial spawners to core in DAG, record O(1) distance and assign persistent color
-        for idx, sp in enumerate(self.spawners):
-            self.dag[sp] = [self.core]
-            self.dist_to_core[sp] = 1
-            self.spawner_colors[sp] = idx % len(LANE_COLORS)
+        self.spawners = initial_spawners
+
+        # Initial neutral ground: rings 1 & 2 around Core (excluding paths and spawners)
+        for q in range(-2, 3):
+            for r in range(max(-2, -q - 2), min(2, -q + 2) + 1):
+                c = (q, r)
+                if c != self.core and c not in self.path_tiles and c not in self.spawners:
+                    self.ground_tiles.add(c)
 
         # Direct tile sets
-        self.revealed_tiles = {self.core} | set(self.spawners) | self.build_tiles
+        self.revealed_tiles = {self.core} | set(self.spawners) | self.path_tiles | self.ground_tiles
         self.cached_boundary = set()
-        for s in self.spawners:
-            for n in get_neighbors(s):
-                if n not in self.revealed_tiles:
-                    self.cached_boundary.add(n)
-        for b in self.build_tiles:
-            for n in get_neighbors(b):
+        for t in self.revealed_tiles:
+            for n in get_neighbors(t):
                 if n not in self.revealed_tiles:
                     self.cached_boundary.add(n)
 
@@ -242,119 +255,151 @@ class PathDAGGenerator:
         self.cached_camera = [min(xs), max(xs), min(ys), max(ys)]
 
     def get_revealed_board(self):
-        """All tiles that have been revealed (core, path, spawners, build tiles, defenses)."""
+        """All tiles that have been revealed (core, path, spawners, ground, defenses)."""
         return self.revealed_tiles
 
     def get_unrevealed_boundary(self):
         """Grey frontier tiles: maintained incrementally in O(1)."""
         return self.cached_boundary
 
-    def place_defense(self, coord, min_distance=2):
+    def get_min_spawner_radius(self):
+        """Returns the hex distance from Core to the closest active spawner."""
+        if not self.spawners:
+            return 0
+        return min(hex_distance(sp, self.core) for sp in self.spawners)
+
+    def _update_boundary(self, new_hexes):
+        """Incrementally updates boundary and camera bounding box in O(|new_hexes|)."""
+        for t in new_hexes:
+            self.cached_boundary.discard(t)
+            for n in get_neighbors(t):
+                if n not in self.revealed_tiles:
+                    self.cached_boundary.add(n)
+                    nx = math.sqrt(3) * n[0] + (math.sqrt(3)/2) * n[1]
+                    ny = (3/2) * n[1]
+                    if nx < self.cached_camera[0]: self.cached_camera[0] = nx
+                    if nx > self.cached_camera[1]: self.cached_camera[1] = nx
+                    if ny < self.cached_camera[2]: self.cached_camera[2] = ny
+                    if ny > self.cached_camera[3]: self.cached_camera[3] = ny
+
+    def place_defense(self, coord):
         """
-        Places a blue defense on a green build_tile.
-        Enforces a minimum distance (default: >= 2, non-adjacent) between defenses
-        to prevent clustered deathzones and encourage balanced tactical coverage.
+        Places or removes a blue defense:
+        - Defenses can ONLY be placed up to the radius of the closest spawner!
+        - Cannot be placed on Core, path tiles, or active spawners.
+        - Clicking an occupied defense toggles/removes it.
+        - Placing a defense expands neutral ground to surrounding unrevealed neighbors.
         """
-        if coord not in self.build_tiles or coord in self.defense_tiles:
+        if coord == self.core or coord in self.path_tiles or coord in self.spawners:
             return False
 
-        # Minimum distance check: cannot place directly adjacent to existing defense
-        if any(hex_distance(coord, d) < min_distance for d in self.defense_tiles):
+        min_r = self.get_min_spawner_radius()
+        if hex_distance(coord, self.core) > min_r:
             return False
+
+        if coord in self.defense_tiles:
+            self.defense_tiles.remove(coord)
+            return True
 
         self.defense_tiles.add(coord)
+        self.ground_tiles.add(coord)
+
+        newly_revealed = set()
+        if coord not in self.revealed_tiles:
+            self.revealed_tiles.add(coord)
+            newly_revealed.add(coord)
+
+        # Expand neutral ground to all unrevealed neighbors around this defense
+        for n in get_neighbors(coord):
+            if n not in self.revealed_tiles:
+                self.ground_tiles.add(n)
+                self.revealed_tiles.add(n)
+                newly_revealed.add(n)
+
+        if newly_revealed:
+            self._update_boundary(newly_revealed)
+
         return True
 
     def step(self):
         """
-        Advances the wave:
-        - Tiles remain grey unless converted by defenses or Core ring.
-        - Spawners advance along paths organically without getting trapped.
+        ORGANIC TREE-NETWORK EXPANSION:
+        1. Forward march: Each spawner advances into open grey space.
+        2. Interior Branching: If active spawners < sqrt(step_count), new branches sprout
+           directly off existing path tiles (prioritizing tiles close to Core with open space).
+        3. Clean Grey Field: Paths carve through open grey space without generating walls.
+        4. Merging: If spawners or branches meet, they cleanly merge into unified lanes.
+        5. Invariant: The leaf tips of every branch are active spawners.
         """
         self.step_count += 1
         new_spawners = []
         new_spawner_colors = {}
         newly_revealed = set()
 
-        # Limit spawners to sqrt(step) (never fewer than initial spawners)
         max_allowed_spawners = max(self.num_spawners, int(math.isqrt(self.step_count)))
 
         # Candidate scoring:
-        # - Inward (r < cur_r): 10.0 (strongly pulls spawners close to Core to fill inner space)
-        # - Contour (r == cur_r): 3.0 (sweeps along circular perimeter)
-        # - Outward (r > cur_r): 1.0 (pushes frontier out when needed)
-        # - Mild path repulsion: avoids hugging lanes, leaves room for buildable towers
-        def score_candidate(c, old_sp, cur_r):
+        # Strictly forbids moving inward (r < cur_r is impossible).
+        # Weights contour (r == cur_r) and outward expansion (r > cur_r) cleanly,
+        # with soft path spacing so branches fill open space rather than overlapping.
+        def score_candidate(c, source_p, cur_r):
             r = hex_distance(c, self.core)
             if r < cur_r:
-                base = 10.0
+                return 0.0  # STRICTLY FORBIDDEN: NEVER MOVE INWARD!
             elif r == cur_r:
-                base = 3.0
+                base = 4.0  # Contour move (perimeter sweep)
             else:
-                base = 1.0
+                base = 3.0  # Outward expansion (r == cur_r + 1)
 
-            # Mild path spacing penalty (0.5 multiplier per adjacent path)
-            adjacent_paths = sum(1 for n in get_neighbors(c) if n in self.path_tiles and n != old_sp)
+            if c not in self.revealed_tiles:
+                base *= 1.5  # Slight preference for exploring fresh fog
+
+            adjacent_paths = sum(1 for n in get_neighbors(c) if n in self.path_tiles and n != source_p)
             if adjacent_paths > 0:
-                base *= (0.5 ** adjacent_paths)
+                base *= (0.35 ** adjacent_paths)
 
             return base
 
-        # Sequential move selection with immediate tile reservation
         reserved_tiles = set(self.revealed_tiles)
-        chosen_spawners_this_step = set()
+        chosen_this_step = set()
 
+        # 1. ADVANCE EXISTING SPAWNERS
         for old_sp in self.spawners:
             sp_color = self.spawner_colors.get(old_sp, 0)
             old_dist = self.dist_to_core.get(old_sp, 1)
             cur_r = hex_distance(old_sp, self.core)
 
-            # Available unrevealed, non-reserved neighbors
-            grey_candidates = [
+            # Available candidate neighbors:
+            # - Not in reserved_tiles (no collision this step)
+            # - Not Core, not existing path tile, not placed defense
+            # - STRICT: hex_distance(c, self.core) >= cur_r (never back toward center!)
+            valid_candidates = [
                 n for n in get_neighbors(old_sp)
-                if n not in reserved_tiles and n not in self.revealed_tiles
+                if n not in reserved_tiles
+                and n not in self.path_tiles
+                and n not in self.defense_tiles
+                and n != self.core
+                and hex_distance(n, self.core) >= cur_r
             ]
 
-            # OPEN-HORIZON GUARANTEE:
-            # - Outward or contour moves (r >= cur_r) always have access to the infinite frontier.
-            # - Inward moves (r < cur_r) are allowed IF they have >= 2 unrevealed neighbors
-            #   (guarantees the spawner enters an open area, never a 1-tile dead-end trap!).
-            safe_candidates = []
-            for c in grey_candidates:
-                r = hex_distance(c, self.core)
-                if r >= cur_r:
-                    safe_candidates.append(c)
-                else:
-                    # Check open forward space: candidate must have at least 2 other unrevealed neighbors
-                    open_neighbors = sum(1 for n in get_neighbors(c) if n not in self.revealed_tiles and n != old_sp)
-                    if open_neighbors >= 2:
-                        safe_candidates.append(c)
-
-            valid_candidates = safe_candidates if safe_candidates else grey_candidates
-
             if not valid_candidates:
-                # Fully surrounded by existing tiles: stays active at end of lane
+                # No valid outward/contour moves ahead: stays active at end of this path
                 new_spawners.append(old_sp)
                 new_spawner_colors[old_sp] = sp_color
                 reserved_tiles.add(old_sp)
-                chosen_spawners_this_step.add(old_sp)
+                chosen_this_step.add(old_sp)
                 continue
 
-            # Pick primary next spawner move
             weights = [score_candidate(c, old_sp, cur_r) for c in valid_candidates]
             next_sp = random.choices(valid_candidates, weights=weights, k=1)[0]
 
-            # Old spawner moves forward: old_sp becomes path, next_sp becomes active spawner
             self.path_tiles.add(old_sp)
-
-            # Register new spawner
             new_spawners.append(next_sp)
             newly_revealed.add(next_sp)
             reserved_tiles.add(next_sp)
-            chosen_spawners_this_step.add(next_sp)
+            chosen_this_step.add(next_sp)
             new_spawner_colors[next_sp] = sp_color
 
-            # DAG connection & distance
             self.dist_to_core[next_sp] = min(
                 self.dist_to_core.get(next_sp, old_dist + 1),
                 old_dist + 1
@@ -363,49 +408,44 @@ class PathDAGGenerator:
             if old_sp not in self.dag[next_sp]:
                 self.dag[next_sp].append(old_sp)
 
-            # Split chance: only allowed if total spawners does NOT exceed sqrt(step_count)
-            estimated_spawners = len(new_spawners) + len(self.spawners) - (self.spawners.index(old_sp) + 1)
-            can_split = (
-                self.allow_splits and
-                estimated_spawners < max_allowed_spawners and
-                len(valid_candidates) > 1 and
-                random.random() < self.split_chance
-            )
-            if can_split:
-                alt_candidates = [c for c in valid_candidates if c != next_sp]
-                if alt_candidates:
-                    alt_weights = [score_candidate(c, old_sp, cur_r) for c in alt_candidates]
-                    alt_sp = random.choices(alt_candidates, weights=alt_weights, k=1)[0]
-                    new_spawners.append(alt_sp)
-                    newly_revealed.add(alt_sp)
-                    reserved_tiles.add(alt_sp)
-                    chosen_spawners_this_step.add(alt_sp)
-                    new_spawner_colors[alt_sp] = (sp_color + 1) % len(LANE_COLORS)
-                    self.dist_to_core[alt_sp] = min(
-                        self.dist_to_core.get(alt_sp, old_dist + 1),
-                        old_dist + 1
-                    )
-                    self.dag.setdefault(alt_sp, [])
-                    if old_sp not in self.dag[alt_sp]:
-                        self.dag[alt_sp].append(old_sp)
+        # 2. INTERIOR SPROUTING / FORKING OFF ANY PATH TILE
+        # If we have room under the sqrt(step) cap, sprout new branches from interior path tiles!
+        # Prioritize path tiles closest to the Core that have open outward/contour space.
+        needed_spawners = max_allowed_spawners - len(new_spawners)
+        if self.allow_splits and needed_spawners > 0 and random.random() < self.split_chance:
+            sprout_candidates = []
+            for p in self.path_tiles:
+                p_r = hex_distance(p, self.core)
+                open_moves = [
+                    n for n in get_neighbors(p)
+                    if n not in reserved_tiles
+                    and n not in self.path_tiles
+                    and n not in self.defense_tiles
+                    and n != self.core
+                    and hex_distance(n, self.core) >= p_r
+                ]
+                if open_moves:
+                    sprout_candidates.append((p, open_moves))
 
-            # Reveal green build tiles BEHIND the advancing spawner around old_sp
-            # Invariant: Never place green tiles on or adjacent to any active spawner's chosen frontier!
-            protected_frontier = set(chosen_spawners_this_step)
-            for cs in chosen_spawners_this_step:
-                protected_frontier.update(get_neighbors(cs))
+            if sprout_candidates:
+                sprout_candidates.sort(key=lambda item: hex_distance(item[0], self.core))
+                pool = sprout_candidates[:5]
+                parent_p, moves = random.choice(pool)
+                p_r = hex_distance(parent_p, self.core)
+                sprout_weights = [score_candidate(c, parent_p, p_r) for c in moves]
+                new_sp = random.choices(moves, weights=sprout_weights, k=1)[0]
 
-            for n in get_neighbors(old_sp):
-                if (n not in protected_frontier and 
-                    n not in self.path_tiles and 
-                    n not in self.spawners and 
-                    n not in reserved_tiles and
-                    n not in self.revealed_tiles):
-                    self.build_tiles.add(n)
-                    newly_revealed.add(n)
-                    reserved_tiles.add(n)
+                new_spawners.append(new_sp)
+                newly_revealed.add(new_sp)
+                reserved_tiles.add(new_sp)
+                chosen_this_step.add(new_sp)
+                new_spawner_colors[new_sp] = random.randint(0, len(LANE_COLORS) - 1)
 
-        # Deduplicate spawners
+                p_dist = self.dist_to_core.get(parent_p, 1)
+                self.dist_to_core[new_sp] = p_dist + 1
+                self.dag.setdefault(new_sp, []).append(parent_p)
+
+        # 3. DEDUPLICATE & MERGE ADJACENT SPAWNERS
         seen = set()
         deduped = []
         for s in new_spawners:
@@ -413,25 +453,33 @@ class PathDAGGenerator:
                 seen.add(s)
                 deduped.append(s)
 
-        # Consolidate adjacent active spawners (merge):
-        # If live spawner A and live spawner B are neighbors and merge:
-        # B's spot becomes a path tile leading into A, while A remains the active spawner at the end of the combined lane.
         consolidated = []
         for s in deduped:
             adjacent_existing = [c for c in consolidated if c in get_neighbors(s)]
             if adjacent_existing and random.random() < self.merge_chance:
                 target = adjacent_existing[0]
-                # Pave s as path tile connecting into target spawner
-                self.path_tiles.add(s)
-                newly_revealed.add(s)
-                self.dag.setdefault(target, [])
-                if s not in self.dag[target]:
-                    self.dag[target].append(s)
+                # Keep whichever tile is further from Core as active spawner;
+                # pave the inner one as a path tile so edge r_child >= r_parent is strictly preserved.
+                r_s = hex_distance(s, self.core)
+                r_target = hex_distance(target, self.core)
+                if r_s >= r_target:
+                    consolidated.remove(target)
+                    consolidated.append(s)
+                    self.path_tiles.add(target)
+                    newly_revealed.add(target)
+                    self.dag.setdefault(s, [])
+                    if target not in self.dag[s]:
+                        self.dag[s].append(target)
+                else:
+                    self.path_tiles.add(s)
+                    newly_revealed.add(s)
+                    self.dag.setdefault(target, [])
+                    if s not in self.dag[target]:
+                        self.dag[target].append(s)
             else:
                 consolidated.append(s)
 
-        # STRICT INVARIANT: The end of EVERY path must be an active spawner!
-        # Find all leaf nodes in the DAG (nodes that nothing leads into, i.e., in-degree in reversed DAG = 0)
+        # 4. STRICT INVARIANT: The end of EVERY path must be an active spawner!
         nodes_with_parents = set()
         for u, targets in self.dag.items():
             for v in targets:
@@ -448,23 +496,11 @@ class PathDAGGenerator:
         self.spawners = list(spawners_set)
         self.spawner_colors = {s: new_spawner_colors.get(s, self.spawner_colors.get(s, 0)) for s in self.spawners}
 
-        # Update revealed tiles directly
+        # Update revealed tiles & boundary
         self.revealed_tiles.update(newly_revealed)
         self.revealed_tiles.update(self.spawners)
-
-        # Incrementally update boundary: only touch newly revealed hexes
-        for t in newly_revealed:
-            self.cached_boundary.discard(t)
-            for n in get_neighbors(t):
-                if n not in self.revealed_tiles:
-                    self.cached_boundary.add(n)
-                    # Expand camera bounds if needed
-                    nx = math.sqrt(3) * n[0] + (math.sqrt(3)/2) * n[1]
-                    ny = (3/2) * n[1]
-                    if nx < self.cached_camera[0]: self.cached_camera[0] = nx
-                    if nx > self.cached_camera[1]: self.cached_camera[1] = nx
-                    if ny < self.cached_camera[2]: self.cached_camera[2] = ny
-                    if ny > self.cached_camera[3]: self.cached_camera[3] = ny
+        if newly_revealed:
+            self._update_boundary(newly_revealed)
 
         return True
 
@@ -687,17 +723,17 @@ def main():
                     pygame.draw.polygon(screen, COLOR_DEFENSE, poly)
                     if draw_borders:
                         pygame.draw.polygon(screen, COLOR_DEFENSE_BORDER, poly, max(1, int(hex_radius * 0.08)))
-                    # Core defense structure
+                    # Glowing defense core
                     pygame.draw.circle(screen, COLOR_DEFENSE_CORE, (int(px), int(py)), max(2, int(hex_radius * 0.28)))
             else:
-                # Permanent revealed buildable terrain tile (green)
+                # Revealed neutral open terrain (slate/dark ground)
                 if is_subpixel:
-                    pygame.draw.circle(screen, COLOR_BUILD_TILE, (int(px), int(py)), max(1, int(hex_radius)))
+                    pygame.draw.circle(screen, COLOR_GROUND, (int(px), int(py)), max(1, int(hex_radius)))
                 else:
                     poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
-                    pygame.draw.polygon(screen, COLOR_BUILD_TILE, poly)
+                    pygame.draw.polygon(screen, COLOR_GROUND, poly)
                     if draw_borders:
-                        pygame.draw.polygon(screen, COLOR_BUILD_BORDER, poly, 1)
+                        pygame.draw.polygon(screen, COLOR_GROUND_BORDER, poly, 1)
 
         # 3. Draw DAG Directed Edges & Inward-Facing Arrows (culled)
         if hex_radius >= 4:
@@ -737,11 +773,32 @@ def main():
                     if view_min_x <= pt[0] <= view_max_x and view_min_y <= pt[1] <= view_max_y:
                         pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, int(hex_radius * 0.08)))
 
-        # 5. UI Overlay
+        # 5. Mouse Hover Preview
+        mx, my = pygame.mouse.get_pos()
+        hover_coord = pixel_to_hex((mx, my), center_x, center_y, hex_radius)
+        h_px, h_py = hex_to_pixel(hover_coord, center_x, center_y, hex_radius)
+        if view_min_x <= h_px <= view_max_x and view_min_y <= h_py <= view_max_y and hex_radius > 6:
+            min_r = generator.get_min_spawner_radius()
+            dist_c = hex_distance(hover_coord, generator.core)
+            h_poly = [(h_px + ox, h_py + oy) for ox, oy in hex_offsets]
+
+            if hover_coord in generator.defense_tiles:
+                # Hovering over existing defense: show orange recall outline
+                pygame.draw.polygon(screen, (245, 158, 11), h_poly, 2)
+            elif dist_c <= min_r and hover_coord != generator.core and hover_coord not in generator.path_tiles and hover_coord not in spawners_set:
+                # Valid placement spot within radius: show bright cyan/blue preview
+                pygame.draw.polygon(screen, (96, 165, 250), h_poly, 2)
+                pygame.draw.circle(screen, (147, 197, 253), (int(h_px), int(h_py)), max(2, int(hex_radius * 0.20)))
+            elif dist_c > min_r and hover_coord != generator.core and hover_coord not in generator.path_tiles:
+                # Out of allowed defense range: show faint red boundary warning
+                pygame.draw.polygon(screen, (239, 68, 68), h_poly, 1)
+
+        # 6. UI Overlay
+        min_r = generator.get_min_spawner_radius()
         mode_names = {1: "1 Spawner", 2: "2 Spawners", 3: "3 Spawners"}
         title_txt = header_font.render("PROCEDURAL HEX DEFENSE: ORGANIC EXPANSION", True, (241, 245, 249))
-        mode_txt = font.render(f"Step: {generator.step_count}  |  Green Buildable: {len(generator.build_tiles)}  |  Blue Defenses: {len(generator.defense_tiles)}  |  Spawners: {len(generator.spawners)}  |  Splits: {'ON' if generator.allow_splits else 'OFF'}", True, (148, 163, 184))
-        help_txt = font.render("[Left Click] Place Blue Defense  |  [SPACE] Step Wave  |  [Drag] Pan  |  [Scroll] Zoom  |  [R] Reset Cam", True, (100, 116, 139))
+        mode_txt = font.render(f"Step: {generator.step_count}  |  Defense Radius Limit: <= {min_r}  |  Defenses: {len(generator.defense_tiles)}  |  Spawners: {len(generator.spawners)}  |  Splits: {'ON' if generator.allow_splits else 'OFF'}", True, (148, 163, 184))
+        help_txt = font.render(f"[Left Click] Place/Remove Defense (Radius <= {min_r})  |  [SPACE] Step Wave  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
 
         screen.blit(title_txt, (25, 15))
         screen.blit(mode_txt, (25, 42))
