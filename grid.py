@@ -190,109 +190,47 @@ class PathDAGGenerator:
             self.dag[sp] = [self.core]
             self.dist_to_core[sp] = 1
 
-        self.refresh_cached_data()
+        # Direct tile sets
+        self.revealed_tiles = {self.core} | set(self.spawners) | self.build_tiles
+        self.cached_boundary = set()
+        for s in self.spawners:
+            for n in get_neighbors(s):
+                if n not in self.revealed_tiles:
+                    self.cached_boundary.add(n)
+        for b in self.build_tiles:
+            for n in get_neighbors(b):
+                if n not in self.revealed_tiles:
+                    self.cached_boundary.add(n)
+
+        # Camera bounding box maintained incrementally
+        all_vis = self.revealed_tiles | self.cached_boundary
+        xs = [math.sqrt(3) * q + (math.sqrt(3)/2) * r for q, r in all_vis]
+        ys = [(3/2) * r for q, r in all_vis]
+        self.cached_camera = [min(xs), max(xs), min(ys), max(ys)]
 
     def get_revealed_board(self):
         """All tiles that have been revealed (core, path, spawners, and build tiles)."""
-        return {self.core} | self.path_tiles | set(self.spawners) | self.build_tiles
+        return self.revealed_tiles
 
     def get_unrevealed_boundary(self):
-        """Grey frontier tiles: returns cached frontier calculated after each step."""
+        """Grey frontier tiles: maintained incrementally in O(1)."""
         return self.cached_boundary
-
-    def refresh_cached_data(self):
-        """
-        Recomputes boundary and camera bounds only once per step/reset,
-        saving huge CPU time during 60 FPS rendering.
-        """
-        revealed = self.get_revealed_board()
-        grey = set()
-        for tile in revealed:
-            for n in get_neighbors(tile):
-                if n not in revealed:
-                    grey.add(n)
-        self.cached_boundary = grey
-
-        all_visible = revealed | grey
-        xs = [math.sqrt(3) * q + (math.sqrt(3)/2) * r for q, r in all_visible]
-        ys = [(3/2) * r for q, r in all_visible]
-        self.cached_camera = (min(xs), max(xs), min(ys), max(ys))
-
-    def expand_build_territory(self, new_build_added=None):
-        """
-        Fast localized pocket-filling:
-        Only grey tiles adjacent to newly placed green build tiles can possibly
-        have just become enclosed! We check connected components of candidate grey tiles.
-        """
-        if not self.build_tiles:
-            return False
-
-        revealed = self.get_revealed_board()
-        min_q = min(t[0] for t in revealed) - 2
-        max_q = max(t[0] for t in revealed) + 2
-        min_r = min(t[1] for t in revealed) - 2
-        max_r = max(t[1] for t in revealed) + 2
-
-        # Check candidate grey frontier tiles around newly placed build tiles
-        candidates = set()
-        search_sources = new_build_added if new_build_added else self.build_tiles
-        for b in search_sources:
-            for n in get_neighbors(b):
-                if n not in revealed:
-                    candidates.add(n)
-
-        visited = set()
-        enclosed_lakes = set()
-
-        for start in candidates:
-            if start in visited or start in self.build_tiles:
-                continue
-
-            comp = set()
-            q = deque([start])
-            visited.add(start)
-            is_outside = False
-
-            while q:
-                curr = q.popleft()
-                comp.add(curr)
-                if curr[0] <= min_q or curr[0] >= max_q or curr[1] <= min_r or curr[1] >= max_r:
-                    is_outside = True
-                    # Once we've proven this component connects to the outside world, stop exploring it!
-                    break
-
-                for n in get_neighbors(curr):
-                    if n not in self.build_tiles and n not in visited:
-                        visited.add(n)
-                        q.append(n)
-
-            if not is_outside:
-                for tile in comp:
-                    if tile not in revealed:
-                        enclosed_lakes.add(tile)
-
-        if enclosed_lakes:
-            self.build_tiles.update(enclosed_lakes)
-            return True
-        return False
 
     def step(self):
         """
-        Advances the wave in O(1) time per spawner:
-        1. Spawners turn into permanent path tiles.
-        2. Spawners can ONLY step into grey (unrevealed) tiles.
-        3. Maintain dist_to_core in O(1).
-        4. Fills enclosed holes/pockets.
+        Advances the wave in strictly O(active_spawners) time:
+        - Never loops over past/frozen tiles.
+        - Incremental boundary and camera tracking.
+        - No expensive flood filling.
         """
         self.step_count += 1
         new_spawners = []
-        revealed_before_step = self.get_revealed_board()
-        newly_placed_build = set()
+        newly_revealed = set()
 
         for old_sp in self.spawners:
             grey_candidates = [
                 n for n in get_neighbors(old_sp)
-                if n not in revealed_before_step
+                if n not in self.revealed_tiles
             ]
 
             # If boxed in, retire spawner here
@@ -305,6 +243,7 @@ class PathDAGGenerator:
 
             next_sp = random.choice(grey_candidates)
             new_spawners.append(next_sp)
+            newly_revealed.add(next_sp)
 
             # O(1) incremental distance calculation
             self.dist_to_core[next_sp] = min(
@@ -320,7 +259,7 @@ class PathDAGGenerator:
             for n in get_neighbors(old_sp):
                 if n != next_sp and n != old_sp and n not in self.path_tiles and n not in self.spawners:
                     self.build_tiles.add(n)
-                    newly_placed_build.add(n)
+                    newly_revealed.add(n)
 
             # Optional split
             if self.allow_splits and len(grey_candidates) > 1 and random.random() < 0.20:
@@ -328,6 +267,7 @@ class PathDAGGenerator:
                 if alt_candidates:
                     alt_sp = random.choice(alt_candidates)
                     new_spawners.append(alt_sp)
+                    newly_revealed.add(alt_sp)
                     self.dist_to_core[alt_sp] = min(
                         self.dist_to_core.get(alt_sp, old_dist + 1),
                         old_dist + 1
@@ -359,17 +299,31 @@ class PathDAGGenerator:
                         self.dag[target].append(prev)
                 self.dag.pop(s, None)
                 self.build_tiles.add(s)
-                newly_placed_build.add(s)
+                newly_revealed.add(s)
             else:
                 consolidated.append(s)
 
         self.spawners = consolidated
 
-        # 4. Fill newly trapped pockets
-        self.expand_build_territory(newly_placed_build)
+        # Update revealed tiles directly
+        self.revealed_tiles.update(newly_revealed)
+        self.revealed_tiles.update(self.spawners)
 
-        # 5. Refresh cached boundary & camera once per step
-        self.refresh_cached_data()
+        # Incrementally update boundary: only touch newly revealed hexes
+        for t in newly_revealed:
+            self.cached_boundary.discard(t)
+            for n in get_neighbors(t):
+                if n not in self.revealed_tiles:
+                    self.cached_boundary.add(n)
+                    # Expand camera bounds if needed
+                    nx = math.sqrt(3) * n[0] + (math.sqrt(3)/2) * n[1]
+                    ny = (3/2) * n[1]
+                    if nx < self.cached_camera[0]: self.cached_camera[0] = nx
+                    if nx > self.cached_camera[1]: self.cached_camera[1] = nx
+                    if ny < self.cached_camera[2]: self.cached_camera[2] = ny
+                    if ny > self.cached_camera[3]: self.cached_camera[3] = ny
+
+        return True
         return True
 
     def get_path_stats(self):
@@ -398,6 +352,14 @@ def main():
     allow_splits = True
     generator = PathDAGGenerator(num_spawners=current_mode, allow_splits=allow_splits)
 
+    # Camera state (pan and zoom)
+    auto_fit = True
+    user_hex_radius = 35.0
+    user_pan_x = SCREEN_WIDTH // 2
+    user_pan_y = (SCREEN_HEIGHT // 2) + 30
+    is_panning = False
+    last_mouse_pos = (0, 0)
+
     running = True
     while running:
         for event in pygame.event.get():
@@ -407,36 +369,86 @@ def main():
                 if event.key in [pygame.K_1, pygame.K_KP1]:
                     current_mode = 1
                     generator.reset(num_spawners=1)
+                    auto_fit = True
                 elif event.key in [pygame.K_2, pygame.K_KP2]:
                     current_mode = 2
                     generator.reset(num_spawners=2)
+                    auto_fit = True
                 elif event.key in [pygame.K_3, pygame.K_KP3]:
                     current_mode = 3
                     generator.reset(num_spawners=3)
+                    auto_fit = True
                 elif event.key == pygame.K_s:
                     generator.allow_splits = not generator.allow_splits
+                elif event.key == pygame.K_r:
+                    # Reset camera back to auto-fit
+                    auto_fit = True
                 elif event.key == pygame.K_SPACE:
-                    # Advance step: spawners turn into path tiles and extend to brand new tiles
+                    # Advance step
                     generator.step()
 
-        # --- DYNAMIC CAMERA & AUTO-ZOOM TO FIT ORGANIC SHAPE ---
+            # Mouse wheel zoom (zooms centered on cursor position)
+            elif event.type == pygame.MOUSEWHEEL:
+                mx, my = pygame.mouse.get_pos()
+                zoom_factor = 1.15 if event.y > 0 else (1.0 / 1.15)
+
+                if auto_fit:
+                    # Break out of auto-fit to current actual screen coords
+                    auto_fit = False
+                    user_hex_radius = hex_radius
+                    user_pan_x = center_x
+                    user_pan_y = center_y
+
+                new_radius = max(2.0, min(120.0, user_hex_radius * zoom_factor))
+                ratio = new_radius / user_hex_radius
+                user_pan_x = mx - (mx - user_pan_x) * ratio
+                user_pan_y = my - (my - user_pan_y) * ratio
+                user_hex_radius = new_radius
+
+            # Mouse drag to pan
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button in (1, 2, 3):  # Left, Middle, or Right drag
+                    is_panning = True
+                    last_mouse_pos = event.pos
+                    if auto_fit:
+                        auto_fit = False
+                        user_hex_radius = hex_radius
+                        user_pan_x = center_x
+                        user_pan_y = center_y
+
+            elif event.type == pygame.MOUSEBUTTONUP:
+                if event.button in (1, 2, 3):
+                    is_panning = False
+
+            elif event.type == pygame.MOUSEMOTION:
+                if is_panning:
+                    dx = event.pos[0] - last_mouse_pos[0]
+                    dy = event.pos[1] - last_mouse_pos[1]
+                    user_pan_x += dx
+                    user_pan_y += dy
+                    last_mouse_pos = event.pos
+
+        # --- DYNAMIC CAMERA COMPUTATION ---
         revealed_tiles = generator.get_revealed_board()
         unrevealed_boundary = generator.get_unrevealed_boundary()
 
-        # Retrieve cached bounding box coordinates (computed once per step)
-        min_x, max_x, min_y, max_y = generator.cached_camera
-        span_w = (max_x - min_x) + 2.5
-        span_h = (max_y - min_y) + 2.5
+        if auto_fit:
+            min_x, max_x, min_y, max_y = generator.cached_camera
+            span_w = (max_x - min_x) + 2.5
+            span_h = (max_y - min_y) + 2.5
 
-        avail_w = SCREEN_WIDTH - 80
-        avail_h = SCREEN_HEIGHT - 130
-        hex_radius = min(55.0, min(avail_w / max(1.0, span_w), avail_h / max(1.0, span_h)))
+            avail_w = SCREEN_WIDTH - 80
+            avail_h = SCREEN_HEIGHT - 130
+            hex_radius = min(55.0, min(avail_w / max(1.0, span_w), avail_h / max(1.0, span_h)))
 
-        # Center the organic cluster in the viewport
-        mid_unit_x = (min_x + max_x) / 2.0
-        mid_unit_y = (min_y + max_y) / 2.0
-        center_x = (SCREEN_WIDTH // 2) - (mid_unit_x * hex_radius)
-        center_y = ((SCREEN_HEIGHT // 2) + 30) - (mid_unit_y * hex_radius)
+            mid_unit_x = (min_x + max_x) / 2.0
+            mid_unit_y = (min_y + max_y) / 2.0
+            center_x = (SCREEN_WIDTH // 2) - (mid_unit_x * hex_radius)
+            center_y = ((SCREEN_HEIGHT // 2) + 30) - (mid_unit_y * hex_radius)
+        else:
+            hex_radius = user_hex_radius
+            center_x = user_pan_x
+            center_y = user_pan_y
 
         # --- DRAWING ---
         screen.fill(COLOR_BG)
@@ -482,44 +494,43 @@ def main():
                 if hex_radius > 8:
                     pygame.draw.polygon(screen, COLOR_BUILD_BORDER, poly, 1)
 
-        # 3. Draw DAG Directed Edges & Inward-Facing Arrows
-        for u, v in dag_edges:
-            p1 = hex_to_pixel(u, center_x, center_y, hex_radius)
-            p2 = hex_to_pixel(v, center_x, center_y, hex_radius)
-            c_info = LANE_COLORS[0]
-
-            # Glowing wide back-line
+        # 3. Draw DAG Directed Edges & Inward-Facing Arrows (skip subpixel details when zoomed far out)
+        if hex_radius >= 4:
+            draw_arrows = hex_radius >= 12
             glow_w = max(2, int(hex_radius * 0.20))
             path_w = max(1, int(hex_radius * 0.08))
-            pygame.draw.line(screen, c_info["glow"], p1, p2, glow_w)
-            pygame.draw.line(screen, c_info["path"], p1, p2, path_w)
+            c_info = LANE_COLORS[0]
+            arrow_sz = max(5, int(hex_radius * 0.22)) if draw_arrows else 0
 
-            # Directional arrow pointing inward from u (spawner side) to v (core side)
-            if hex_radius >= 12:
-                draw_arrow(screen, (255, 255, 255), p1, p2, arrow_size=max(5, int(hex_radius * 0.22)))
+            for u, v in dag_edges:
+                p1 = hex_to_pixel(u, center_x, center_y, hex_radius)
+                p2 = hex_to_pixel(v, center_x, center_y, hex_radius)
+                pygame.draw.line(screen, c_info["glow"], p1, p2, glow_w)
+                pygame.draw.line(screen, c_info["path"], p1, p2, path_w)
+                if draw_arrows:
+                    draw_arrow(screen, (255, 255, 255), p1, p2, arrow_size=arrow_sz)
 
         # 4. Draw Waypoints & Spawner Portals
-        all_nodes = set(generator.path_tiles) | set(generator.spawners)
-        for node in all_nodes:
+        # Spawners are always drawn
+        for idx, node in enumerate(generator.spawners):
             pt = hex_to_pixel(node, center_x, center_y, hex_radius)
-            if node in generator.spawners:
-                c_info = LANE_COLORS[generator.spawners.index(node) % len(LANE_COLORS)]
-                portal_r = max(4, int(hex_radius * 0.28))
-                pygame.draw.circle(screen, c_info["portal"], (int(pt[0]), int(pt[1])), portal_r, 2)
-                pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(2, portal_r // 2))
-            elif node != generator.core:
-                # Split node indicator if path branches
-                branches = [k for k, vs in generator.dag.items() if node in vs]
-                if len(branches) > 1:
-                    pygame.draw.circle(screen, (250, 204, 21), (int(pt[0]), int(pt[1])), max(3, int(hex_radius * 0.16)), 2)
-                if hex_radius > 10:
+            c_info = LANE_COLORS[idx % len(LANE_COLORS)]
+            portal_r = max(3, int(hex_radius * 0.28))
+            pygame.draw.circle(screen, c_info["portal"], (int(pt[0]), int(pt[1])), portal_r, 2)
+            pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, portal_r // 2))
+
+        # Only draw interior path waypoint dots when zoomed in enough to see them
+        if hex_radius >= 8:
+            for node in generator.path_tiles:
+                if node != generator.core:
+                    pt = hex_to_pixel(node, center_x, center_y, hex_radius)
                     pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, int(hex_radius * 0.08)))
 
         # 5. UI Overlay
         mode_names = {1: "1 Spawner", 2: "2 Spawners", 3: "3 Spawners"}
         title_txt = header_font.render("PROCEDURAL HEX DEFENSE: ORGANIC EXPANSION", True, (241, 245, 249))
-        mode_txt = font.render(f"Step: {generator.step_count}  |  Buildable Tiles (Green): {len(generator.build_tiles)}  |  Spawners: {len(generator.spawners)}  |  Splits: {'ON' if generator.allow_splits else 'OFF'}", True, (148, 163, 184))
-        help_txt = font.render("[SPACE] Step  |  [1/2/3] Reset  |  [S] Splits  |  [Green] Build Tiles  [Grey] Unrevealed", True, (100, 116, 139))
+        mode_txt = font.render(f"Step: {generator.step_count}  |  Buildable Tiles (Green): {len(generator.build_tiles)}  |  Spawners: {len(generator.spawners)}  |  Splits: {'ON' if generator.allow_splits else 'OFF'}  |  Camera: {'Auto-Fit' if auto_fit else 'Manual'}", True, (148, 163, 184))
+        help_txt = font.render("[SPACE] Step  |  [Mouse Drag] Pan  |  [Scroll] Zoom  |  [R] Reset Cam  |  [1/2/3] Reset  |  [S] Splits", True, (100, 116, 139))
 
         screen.blit(title_txt, (25, 15))
         screen.blit(mode_txt, (25, 42))
