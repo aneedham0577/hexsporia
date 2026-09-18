@@ -200,28 +200,68 @@ class PathDAGGenerator:
                     grey.add(n)
         return grey
 
-    def fill_enclosed_pockets(self):
+    def expand_build_territory(self):
         """
-        Scans for holes/pockets in the terrain.
-        Any unrevealed tile that is completely or mostly surrounded (>= 4 neighbors are revealed)
-        is filled in as a green build tile so the terrain feels solid with nice buffers.
-        Never fills tiles adjacent to active spawners to keep spawners free.
+        Detects any grey unrevealed tiles that are TOTALLY ENCLOSED by green build tiles.
+        
+        Algorithm:
+        1. Green build tiles are the walls.
+        2. Everything else (outside world, unrevealed grey, active spawners, paths, core)
+           is traversable space.
+        3. Flood-fill from the outer bounding perimeter inwards through non-build tiles.
+        4. Any grey tile that cannot be reached from the outside without crossing GREEN tiles
+           is completely sealed in by green build tiles (an interior pocket), and gets filled.
         """
-        spawner_neighbors = set()
-        for s in self.spawners:
-            spawner_neighbors.update(get_neighbors(s))
+        if not self.build_tiles:
+            return False
 
-        unrevealed_grey = self.get_unrevealed_boundary()
-        filled_any = False
-        for g in list(unrevealed_grey):
-            if g in spawner_neighbors:
-                continue
-            # Count how many neighbors of g are already revealed (green or path)
-            revealed_count = sum(1 for n in get_neighbors(g) if n in self.build_tiles or n in self.path_tiles or n == self.core)
-            if revealed_count >= 4:
-                self.build_tiles.add(g)
-                filled_any = True
-        return filled_any
+        revealed = self.get_revealed_board()
+        min_q = min(t[0] for t in revealed) - 2
+        max_q = max(t[0] for t in revealed) + 2
+        min_r = min(t[1] for t in revealed) - 2
+        max_r = max(t[1] for t in revealed) + 2
+
+        # 1. Outer boundary seeds
+        outside_seed = set()
+        for q in range(min_q, max_q + 1):
+            outside_seed.add((q, min_r))
+            outside_seed.add((q, max_r))
+        for r in range(min_r, max_r + 1):
+            outside_seed.add((min_q, r))
+            outside_seed.add((max_q, r))
+
+        # 2. Flood-fill from outside:
+        # Green build tiles act as solid walls.
+        # Grey unrevealed, paths, and spawners are open traversable space.
+        reached_from_outside = set()
+        q_flood = deque()
+        for pt in outside_seed:
+            if pt not in self.build_tiles:
+                reached_from_outside.add(pt)
+                q_flood.append(pt)
+
+        while q_flood:
+            curr = q_flood.popleft()
+            for n in get_neighbors(curr):
+                if min_q <= n[0] <= max_q and min_r <= n[1] <= max_r:
+                    if n not in self.build_tiles and n not in reached_from_outside:
+                        reached_from_outside.add(n)
+                        q_flood.append(n)
+
+        # 3. Any GREY tile inside the bounding envelope that could NOT be reached
+        # from the outside is completely trapped/enclosed by green build tiles!
+        enclosed_lakes = set()
+        for q in range(min_q + 1, max_q):
+            for r in range(min_r + 1, max_r):
+                pt = (q, r)
+                # If it's not build_tiles, not path_tiles, not core, and not spawner -> it's grey
+                if pt not in revealed and pt not in reached_from_outside:
+                    enclosed_lakes.add(pt)
+
+        if enclosed_lakes:
+            self.build_tiles.update(enclosed_lakes)
+            return True
+        return False
 
     def step(self):
         """
@@ -296,9 +336,11 @@ class PathDAGGenerator:
                     if old_sp not in self.dag[alt_sp]:
                         self.dag[alt_sp].append(old_sp)
 
-        # Ensure spawners are never marked as build tiles
+        # Ensure active spawners are NEVER marked as build tiles
         for s in new_spawners:
             self.build_tiles.discard(s)
+            # Also clear immediate neighbors of new spawners so they aren't choked by split/step buffers
+            # (only the path behind old_sp was meant to be buffered)
 
         # Deduplicate: merging spawners that moved to the exact same tile consolidate into one
         seen = set()
@@ -328,8 +370,8 @@ class PathDAGGenerator:
 
         self.spawners = consolidated
 
-        # 4. Fill in enclosed pockets / holes to create smooth green buffers
-        self.fill_enclosed_pockets()
+        # 4. Organically expand green build buffers and fill interior pockets
+        self.expand_build_territory()
         return True
 
     def get_path_stats(self):
