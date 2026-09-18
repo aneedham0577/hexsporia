@@ -162,6 +162,7 @@ class PathDAGGenerator:
         self.dag = {self.core: []}
         self.step_count = 0
         self.dist_to_core = {self.core: 0}
+        self.spawner_colors = {}
         self.cached_boundary = set()
         self.cached_camera = None
 
@@ -185,10 +186,11 @@ class PathDAGGenerator:
             if n not in self.spawners:
                 self.build_tiles.add(n)
 
-        # Connect initial spawners to core in DAG and record O(1) distance
-        for sp in self.spawners:
+        # Connect initial spawners to core in DAG, record O(1) distance and assign persistent color
+        for idx, sp in enumerate(self.spawners):
             self.dag[sp] = [self.core]
             self.dist_to_core[sp] = 1
+            self.spawner_colors[sp] = idx % len(LANE_COLORS)
 
         # Direct tile sets
         self.revealed_tiles = {self.core} | set(self.spawners) | self.build_tiles
@@ -221,21 +223,24 @@ class PathDAGGenerator:
         Advances the wave in strictly O(active_spawners) time:
         - Never loops over past/frozen tiles.
         - Incremental boundary and camera tracking.
-        - No expensive flood filling.
+        - Preserves persistent spawner colors across steps, splits, and merges.
         """
         self.step_count += 1
         new_spawners = []
+        new_spawner_colors = {}
         newly_revealed = set()
 
         for old_sp in self.spawners:
+            sp_color = self.spawner_colors.get(old_sp, 0)
             grey_candidates = [
                 n for n in get_neighbors(old_sp)
                 if n not in self.revealed_tiles
             ]
 
-            # If boxed in, retire spawner here
+            # If boxed in, retire spawner here (retains its color)
             if not grey_candidates:
                 new_spawners.append(old_sp)
+                new_spawner_colors[old_sp] = sp_color
                 continue
 
             self.path_tiles.add(old_sp)
@@ -244,6 +249,7 @@ class PathDAGGenerator:
             next_sp = random.choice(grey_candidates)
             new_spawners.append(next_sp)
             newly_revealed.add(next_sp)
+            new_spawner_colors[next_sp] = sp_color  # Inherit parent's color!
 
             # O(1) incremental distance calculation
             self.dist_to_core[next_sp] = min(
@@ -261,13 +267,14 @@ class PathDAGGenerator:
                     self.build_tiles.add(n)
                     newly_revealed.add(n)
 
-            # Optional split
+            # Optional split: secondary branch gets an offset color palette
             if self.allow_splits and len(grey_candidates) > 1 and random.random() < 0.20:
                 alt_candidates = [c for c in grey_candidates if c != next_sp]
                 if alt_candidates:
                     alt_sp = random.choice(alt_candidates)
                     new_spawners.append(alt_sp)
                     newly_revealed.add(alt_sp)
+                    new_spawner_colors[alt_sp] = (sp_color + 1) % len(LANE_COLORS)
                     self.dist_to_core[alt_sp] = min(
                         self.dist_to_core.get(alt_sp, old_dist + 1),
                         old_dist + 1
@@ -300,10 +307,12 @@ class PathDAGGenerator:
                 self.dag.pop(s, None)
                 self.build_tiles.add(s)
                 newly_revealed.add(s)
+                # Keep target's color (already in new_spawner_colors)
             else:
                 consolidated.append(s)
 
         self.spawners = consolidated
+        self.spawner_colors = {s: new_spawner_colors.get(s, 0) for s in self.spawners}
 
         # Update revealed tiles directly
         self.revealed_tiles.update(newly_revealed)
@@ -453,48 +462,80 @@ def main():
         # --- DRAWING ---
         screen.fill(COLOR_BG)
 
-        # 1. Collect all directed edges in the DAG (u -> v where enemies walk u -> v -> core)
-        dag_edges = []
-        for u, targets in generator.dag.items():
-            for v in targets:
-                dag_edges.append((u, v))
+        # Frustum culling bounds with 2-tile margin
+        margin = hex_radius * 2.5
+        view_min_x = -margin
+        view_max_x = SCREEN_WIDTH + margin
+        view_min_y = -margin
+        view_max_y = SCREEN_HEIGHT + margin
 
-        # 2. Draw Hex Grid Tiles
-        # Draw unrevealed outer boundary tiles first (grey)
-        for coord in unrevealed_boundary:
-            px, py = hex_to_pixel(coord, center_x, center_y, hex_radius)
-            poly = get_hex_polygon((px, py), max(1, hex_radius - 1))
-            pygame.draw.polygon(screen, COLOR_UNREVEALED, poly)
-            if hex_radius > 8:
-                pygame.draw.polygon(screen, COLOR_UNREVEALED_BORDER, poly, 1)
+        # Precompute the 6 polygon vertex offsets for pointy-topped hexes (60 * i - 30 degrees)
+        draw_r = max(1.0, hex_radius - 1.0)
+        hex_offsets = [
+            (draw_r * math.cos(math.radians(60 * i - 30)), draw_r * math.sin(math.radians(60 * i - 30)))
+            for i in range(6)
+        ]
+        draw_borders = hex_radius > 8
+        is_subpixel = hex_radius <= 3.0
 
-        # Draw revealed board tiles
+        # 1. Draw unrevealed outer boundary tiles (grey) with frustum culling
+        if is_subpixel:
+            # When zoomed far out, draw fast 1-2px circles instead of 6-point polygons
+            pt_size = max(1, int(hex_radius))
+            for coord in unrevealed_boundary:
+                px, py = hex_to_pixel(coord, center_x, center_y, hex_radius)
+                if view_min_x <= px <= view_max_x and view_min_y <= py <= view_max_y:
+                    pygame.draw.circle(screen, COLOR_UNREVEALED, (int(px), int(py)), pt_size)
+        else:
+            for coord in unrevealed_boundary:
+                px, py = hex_to_pixel(coord, center_x, center_y, hex_radius)
+                if view_min_x <= px <= view_max_x and view_min_y <= py <= view_max_y:
+                    poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
+                    pygame.draw.polygon(screen, COLOR_UNREVEALED, poly)
+                    if draw_borders:
+                        pygame.draw.polygon(screen, COLOR_UNREVEALED_BORDER, poly, 1)
+
+        # 2. Draw revealed board tiles with frustum culling
+        spawners_set = set(generator.spawners)
+        spawner_idx_map = {sp: idx for idx, sp in enumerate(generator.spawners)}
+
         for coord in revealed_tiles:
             px, py = hex_to_pixel(coord, center_x, center_y, hex_radius)
-            poly = get_hex_polygon((px, py), max(1, hex_radius - 1))
+            if not (view_min_x <= px <= view_max_x and view_min_y <= py <= view_max_y):
+                continue
 
             if coord == generator.core:
+                poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
                 pygame.draw.polygon(screen, COLOR_CORE, poly)
                 if hex_radius > 10:
                     pygame.draw.polygon(screen, COLOR_CORE_BORDER, poly, max(1, int(hex_radius * 0.08)))
                     pygame.draw.circle(screen, (255, 255, 255), (int(px), int(py)), max(2, int(hex_radius * 0.2)))
-            elif coord in generator.spawners:
-                c_info = LANE_COLORS[generator.spawners.index(coord) % len(LANE_COLORS)]
+            elif coord in spawners_set:
+                poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
+                color_idx = generator.spawner_colors.get(coord, 0)
+                c_info = LANE_COLORS[color_idx % len(LANE_COLORS)]
                 pygame.draw.polygon(screen, c_info["portal"], poly)
                 if hex_radius > 10:
                     pygame.draw.polygon(screen, c_info["path"], poly, 2)
             elif coord in generator.path_tiles:
-                c_info = LANE_COLORS[0]
-                pygame.draw.polygon(screen, c_info["glow"], poly)
-                if hex_radius > 10:
-                    pygame.draw.polygon(screen, c_info["path"], poly, 1)
+                if is_subpixel:
+                    pygame.draw.circle(screen, LANE_COLORS[0]["glow"], (int(px), int(py)), max(1, int(hex_radius)))
+                else:
+                    poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
+                    pygame.draw.polygon(screen, LANE_COLORS[0]["glow"], poly)
+                    if hex_radius > 10:
+                        pygame.draw.polygon(screen, LANE_COLORS[0]["path"], poly, 1)
             else:
                 # Permanent revealed buildable terrain tile (green)
-                pygame.draw.polygon(screen, COLOR_BUILD_TILE, poly)
-                if hex_radius > 8:
-                    pygame.draw.polygon(screen, COLOR_BUILD_BORDER, poly, 1)
+                if is_subpixel:
+                    pygame.draw.circle(screen, COLOR_BUILD_TILE, (int(px), int(py)), max(1, int(hex_radius)))
+                else:
+                    poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
+                    pygame.draw.polygon(screen, COLOR_BUILD_TILE, poly)
+                    if draw_borders:
+                        pygame.draw.polygon(screen, COLOR_BUILD_BORDER, poly, 1)
 
-        # 3. Draw DAG Directed Edges & Inward-Facing Arrows (skip subpixel details when zoomed far out)
+        # 3. Draw DAG Directed Edges & Inward-Facing Arrows (culled)
         if hex_radius >= 4:
             draw_arrows = hex_radius >= 12
             glow_w = max(2, int(hex_radius * 0.20))
@@ -502,29 +543,35 @@ def main():
             c_info = LANE_COLORS[0]
             arrow_sz = max(5, int(hex_radius * 0.22)) if draw_arrows else 0
 
-            for u, v in dag_edges:
+            for u, targets in generator.dag.items():
                 p1 = hex_to_pixel(u, center_x, center_y, hex_radius)
-                p2 = hex_to_pixel(v, center_x, center_y, hex_radius)
-                pygame.draw.line(screen, c_info["glow"], p1, p2, glow_w)
-                pygame.draw.line(screen, c_info["path"], p1, p2, path_w)
-                if draw_arrows:
-                    draw_arrow(screen, (255, 255, 255), p1, p2, arrow_size=arrow_sz)
+                for v in targets:
+                    p2 = hex_to_pixel(v, center_x, center_y, hex_radius)
+                    # Cull edge if both ends are off-screen
+                    if (view_min_x <= p1[0] <= view_max_x and view_min_y <= p1[1] <= view_max_y) or \
+                       (view_min_x <= p2[0] <= view_max_x and view_min_y <= p2[1] <= view_max_y):
+                        pygame.draw.line(screen, c_info["glow"], p1, p2, glow_w)
+                        pygame.draw.line(screen, c_info["path"], p1, p2, path_w)
+                        if draw_arrows:
+                            draw_arrow(screen, (255, 255, 255), p1, p2, arrow_size=arrow_sz)
 
-        # 4. Draw Waypoints & Spawner Portals
-        # Spawners are always drawn
+        # 4. Draw Waypoints & Spawner Portals (culled)
         for idx, node in enumerate(generator.spawners):
             pt = hex_to_pixel(node, center_x, center_y, hex_radius)
-            c_info = LANE_COLORS[idx % len(LANE_COLORS)]
-            portal_r = max(3, int(hex_radius * 0.28))
-            pygame.draw.circle(screen, c_info["portal"], (int(pt[0]), int(pt[1])), portal_r, 2)
-            pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, portal_r // 2))
+            if view_min_x <= pt[0] <= view_max_x and view_min_y <= pt[1] <= view_max_y:
+                color_idx = generator.spawner_colors.get(node, 0)
+                c_info = LANE_COLORS[color_idx % len(LANE_COLORS)]
+                portal_r = max(3, int(hex_radius * 0.28))
+                pygame.draw.circle(screen, c_info["portal"], (int(pt[0]), int(pt[1])), portal_r, 2)
+                pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, portal_r // 2))
 
         # Only draw interior path waypoint dots when zoomed in enough to see them
         if hex_radius >= 8:
             for node in generator.path_tiles:
                 if node != generator.core:
                     pt = hex_to_pixel(node, center_x, center_y, hex_radius)
-                    pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, int(hex_radius * 0.08)))
+                    if view_min_x <= pt[0] <= view_max_x and view_min_y <= pt[1] <= view_max_y:
+                        pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, int(hex_radius * 0.08)))
 
         # 5. UI Overlay
         mode_names = {1: "1 Spawner", 2: "2 Spawners", 3: "3 Spawners"}
@@ -540,7 +587,8 @@ def main():
         path_stats = generator.get_path_stats()
         y_offset = 92
         for i, (sp, dist_c, routes) in enumerate(path_stats[:6]):
-            c_info = LANE_COLORS[i % len(LANE_COLORS)]
+            color_idx = generator.spawner_colors.get(sp, 0)
+            c_info = LANE_COLORS[color_idx % len(LANE_COLORS)]
             lane_str = f"Spawner {i+1} at {sp} (Dist {dist_c}): {routes} route(s) to core"
             lane_surf = font.render(lane_str, True, c_info["portal"])
             screen.blit(lane_surf, (25, y_offset))
