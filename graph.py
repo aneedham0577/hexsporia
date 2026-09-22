@@ -1,6 +1,5 @@
 import math
 import random
-from collections import deque
 from enum import Enum
 
 # Pointy-topped hex directions (dq, dr)
@@ -30,33 +29,17 @@ def pixel_to_hex(pixel_pos, center_x, center_y, size):
     q = (math.sqrt(3) / 3 * x) - (1 / 3 * y)
     r = (2 / 3) * y
     s = -q - r
-    
-    rq = round(q)
-    rr = round(r)
-    rs = round(s)
-    
-    q_diff = abs(rq - q)
-    r_diff = abs(rr - r)
-    s_diff = abs(rs - s)
-    
+
+    rq, rr, rs = round(q), round(r), round(s)
+    q_diff, r_diff, s_diff = abs(rq - q), abs(rr - r), abs(rs - s)
+
     if q_diff > r_diff and q_diff > s_diff:
         rq = -rr - rs
     elif r_diff > s_diff:
         rr = -rq - rs
     return (int(rq), int(rr))
 
-def get_hex_polygon(center, size):
-    """Calculates the 6 vertices of a pointy-topped hex."""
-    cx, cy = center
-    points = []
-    for i in range(6):
-        angle_deg = 60 * i - 30  # Pointy-topped offset
-        angle_rad = math.radians(angle_deg)
-        points.append((
-            cx + size * math.cos(angle_rad),
-            cy + size * math.sin(angle_rad)
-        ))
-    return points
+# --- NODE HIERARCHY & SUBTYPES ---
 
 class NodeType(Enum):
     CORE = "core"
@@ -65,14 +48,23 @@ class NodeType(Enum):
     GROUND = "ground"
     DEFENSE = "defense"
 
+class SpawnerType(Enum):
+    SWARM = 0     # Rose / Quick wave
+    ASSAULT = 1   # Amber / Heavy units
+    VOID = 2      # Violet / Flying or shielded units
+
+class DefenseType(Enum):
+    TURRET = "turret"       # Standard rapid-fire defense
+    ARTILLERY = "artillery" # Long-range siege defense
+    PYLON = "pylon"         # Buff / support energy conduit
+
 class Node:
-    """Represents a discrete tile/cell on the hex graph."""
-    def __init__(self, coord, node_type=NodeType.GROUND):
+    """Base class for any cell/tile on the hex grid."""
+    def __init__(self, coord, node_type=NodeType.GROUND, sub_type=None):
         self.coord = coord
         self.type = node_type
+        self.sub_type = sub_type
         self.dist_to_core = 0
-        self.color_idx = 0
-        self.is_stuck = False
 
     @property
     def q(self):
@@ -83,56 +75,102 @@ class Node:
         return self.coord[1]
 
     def __repr__(self):
-        return f"Node({self.coord}, type={self.type.value})"
+        return f"{self.__class__.__name__}({self.coord}, sub_type={self.sub_type})"
+
+class CoreNode(Node):
+    def __init__(self, coord):
+        super().__init__(coord, node_type=NodeType.CORE)
+
+class GroundNode(Node):
+    def __init__(self, coord):
+        super().__init__(coord, node_type=NodeType.GROUND)
+
+class PathNode(Node):
+    def __init__(self, coord):
+        super().__init__(coord, node_type=NodeType.PATH)
+
+class SpawnerNode(Node):
+    def __init__(self, coord, sub_type=SpawnerType.SWARM):
+        if isinstance(sub_type, int):
+            types = list(SpawnerType)
+            sub_type = types[sub_type % len(types)]
+        super().__init__(coord, node_type=NodeType.SPAWNER, sub_type=sub_type)
+        self.is_stuck = False
+
+    @property
+    def color_idx(self):
+        return self.sub_type.value if isinstance(self.sub_type, SpawnerType) else 0
+
+class DefenseNode(Node):
+    def __init__(self, coord, sub_type=DefenseType.TURRET):
+        super().__init__(coord, node_type=NodeType.DEFENSE, sub_type=sub_type)
+
+# --- GRAPH STRUCTURE ---
 
 class Graph:
     """
-    Maintains graph topology, tile sets, and DAG edges leading to the Core.
+    Maintains graph topology, typed nodes, and DAG routing edges.
     """
     def __init__(self, core_coord=(0, 0)):
         self.core = core_coord
         self.nodes = {}                 # coord -> Node
-        self.path_tiles = set()         # coords of paved paths (including core)
-        self.ground_tiles = set()       # revealed neutral open land
-        self.defense_tiles = set()      # placed blue defense towers
-        self.spawners = []              # list of spawner coords
-        self.spawner_colors = {}        # spawner_coord -> int
-        self.stuck_spawners = set()     # set of dormant/stuck spawner coords
-        self.dag = {}                   # node_coord -> list of target_coords (directed toward core)
+        self.dag = {}                   # coord -> list of target_coords (directed toward core)
         self.dist_to_core = {}          # coord -> int
-        self.revealed_tiles = set()     # all revealed tiles
-        self.cached_boundary = set()    # unrevealed frontier tiles
+        self.cached_boundary = set()    # unrevealed frontier coords
         self.cached_camera = [0, 0, 0, 0]
 
-    def add_node(self, coord, node_type=NodeType.GROUND):
-        if coord not in self.nodes:
-            self.nodes[coord] = Node(coord, node_type)
-        else:
-            self.nodes[coord].type = node_type
-        return self.nodes[coord]
+    @property
+    def revealed_tiles(self):
+        return set(self.nodes.keys())
 
-    def remove_node(self, coord):
-        if coord in self.nodes:
-            del self.nodes[coord]
-        self.path_tiles.discard(coord)
-        self.ground_tiles.discard(coord)
-        self.defense_tiles.discard(coord)
-        if coord in self.spawners:
-            self.spawners.remove(coord)
-        self.stuck_spawners.discard(coord)
-        self.dag.pop(coord, None)
-        self.dist_to_core.pop(coord, None)
-        self.revealed_tiles.discard(coord)
+    @property
+    def path_tiles(self):
+        return {c for c, n in self.nodes.items() if n.type in (NodeType.PATH, NodeType.CORE)}
+
+    @property
+    def ground_tiles(self):
+        return {c for c, n in self.nodes.items() if n.type == NodeType.GROUND}
+
+    @property
+    def defense_tiles(self):
+        return {c for c, n in self.nodes.items() if n.type == NodeType.DEFENSE}
+
+    @property
+    def spawners(self):
+        return [c for c, n in self.nodes.items() if n.type == NodeType.SPAWNER]
+
+    @property
+    def spawner_colors(self):
+        return {c: n.color_idx for c, n in self.nodes.items() if isinstance(n, SpawnerNode)}
+
+    @property
+    def stuck_spawners(self):
+        return {c for c, n in self.nodes.items() if isinstance(n, SpawnerNode) and n.is_stuck}
+
+    def set_node(self, coord, node):
+        self.nodes[coord] = node
+        return node
 
     def get_node(self, coord):
         return self.nodes.get(coord)
 
+    def add_edge(self, from_coord, to_coord):
+        """Adds a directed DAG route edge (from_coord -> to_coord)."""
+        self.dag.setdefault(from_coord, [])
+        if to_coord not in self.dag[from_coord]:
+            self.dag[from_coord].append(to_coord)
+
+    def pave_path(self, coord):
+        """Paves a path tile at coord."""
+        return self.set_node(coord, PathNode(coord))
+
     def update_boundary(self, new_hexes):
         """Incrementally updates boundary and camera bounding box in O(|new_hexes|)."""
+        revealed = self.revealed_tiles
         for t in new_hexes:
             self.cached_boundary.discard(t)
             for n in get_neighbors(t):
-                if n not in self.revealed_tiles:
+                if n not in revealed:
                     self.cached_boundary.add(n)
                     nx = math.sqrt(3) * n[0] + (math.sqrt(3)/2) * n[1]
                     ny = (3/2) * n[1]
@@ -141,20 +179,17 @@ class Graph:
                     if ny < self.cached_camera[2]: self.cached_camera[2] = ny
                     if ny > self.cached_camera[3]: self.cached_camera[3] = ny
 
-    def place_defense(self, coord):
-        """Places or recalls a blue defense tower."""
-        if coord in self.defense_tiles:
-            self.defense_tiles.remove(coord)
-            node = self.get_node(coord)
-            if node:
-                node.type = NodeType.GROUND
+    def place_defense(self, coord, sub_type=DefenseType.TURRET):
+        """Places or recalls a defense node."""
+        node = self.get_node(coord)
+        if node and node.type == NodeType.DEFENSE:
+            self.set_node(coord, GroundNode(coord))
             return True
 
-        if coord not in self.ground_tiles or coord in self.path_tiles or coord in self.spawners or coord == self.core:
+        if not node or node.type != NodeType.GROUND:
             return False
 
-        self.defense_tiles.add(coord)
-        node = self.add_node(coord, NodeType.DEFENSE)
+        self.set_node(coord, DefenseNode(coord, sub_type=sub_type))
         return True
 
     def get_path_stats(self):
@@ -165,6 +200,8 @@ class Graph:
             routes = len(self.dag.get(sp, [self.core]))
             stats.append((sp, d, routes))
         return stats
+
+# --- PROCEDURAL GENERATION ENGINE ---
 
 class GraphGenerator:
     """
@@ -189,20 +226,12 @@ class GraphGenerator:
             self.graph = Graph(core_coord=(0, 0))
         g = self.graph
 
-        # Clear existing graph data
         g.core = (0, 0)
         g.nodes.clear()
-        g.path_tiles = {g.core}
-        g.ground_tiles.clear()
-        g.defense_tiles.clear()
-        g.spawners.clear()
-        g.spawner_colors.clear()
-        g.stuck_spawners.clear()
         g.dag = {g.core: []}
         g.dist_to_core = {g.core: 0}
-        g.add_node(g.core, NodeType.CORE)
+        g.set_node(g.core, CoreNode(g.core))
 
-        # Initial spokes
         if self.num_spawners == 1:
             start_dirs = [HEX_DIRECTIONS[0]]
         elif self.num_spawners == 2:
@@ -210,306 +239,221 @@ class GraphGenerator:
         else:
             start_dirs = [HEX_DIRECTIONS[0], HEX_DIRECTIONS[2], HEX_DIRECTIONS[4]]
 
-        initial_spawners = []
+        spawner_types = list(SpawnerType)
         for idx, (dq, dr) in enumerate(start_dirs):
-            p1 = (dq, dr)
-            p2 = (dq * 2, dr * 2)
-            g.path_tiles.add(p1)
-            g.add_node(p1, NodeType.PATH)
-
-            initial_spawners.append(p2)
-            sp_node = g.add_node(p2, NodeType.SPAWNER)
-            sp_node.color_idx = idx
-
-            g.dag[p1] = [g.core]
-            g.dag[p2] = [p1]
+            p1, p2 = (dq, dr), (dq * 2, dr * 2)
+            g.pave_path(p1)
+            g.set_node(p2, SpawnerNode(p2, sub_type=spawner_types[idx % len(spawner_types)]))
+            g.add_edge(p1, g.core)
+            g.add_edge(p2, p1)
             g.dist_to_core[p1] = 1
             g.dist_to_core[p2] = 2
-            g.spawner_colors[p2] = idx
 
-        g.spawners = initial_spawners
-
-        # Initial ground adjacent to core and p1
-        initial_ground = set()
-        for t in g.path_tiles:
+        # Initial neutral ground adjacent to paved paths
+        for t in list(g.path_tiles):
             for n in get_neighbors(t):
-                if n not in g.path_tiles and n not in g.spawners and n != g.core:
-                    initial_ground.add(n)
-                    g.add_node(n, NodeType.GROUND)
+                if n not in g.nodes:
+                    g.set_node(n, GroundNode(n))
 
-        g.ground_tiles = initial_ground
-        g.revealed_tiles = {g.core} | set(g.spawners) | g.path_tiles | g.ground_tiles
-
-        g.cached_boundary = set()
-        for t in g.revealed_tiles:
-            for n in get_neighbors(t):
-                if n not in g.revealed_tiles:
-                    g.cached_boundary.add(n)
-
+        g.cached_boundary = {n for t in g.revealed_tiles for n in get_neighbors(t) if n not in g.nodes}
         all_vis = g.revealed_tiles | g.cached_boundary
         xs = [math.sqrt(3) * q + (math.sqrt(3)/2) * r for q, r in all_vis]
         ys = [(3/2) * r for q, r in all_vis]
         g.cached_camera = [min(xs), max(xs), min(ys), max(ys)]
 
+    def _get_explorer(self):
+        """Designates the spawner pioneering the frontier."""
+        stuck = self.graph.stuck_spawners
+        eligible = [s for s in self.graph.spawners if s not in stuck] or self.graph.spawners
+        return max(eligible, key=lambda s: (hex_distance(s, self.graph.core), abs(s[0]) + abs(s[1])))
+
+    def _score_candidate(self, c, cur_r, is_explorer):
+        r = hex_distance(c, self.graph.core)
+        if is_explorer:
+            if r < cur_r:
+                return 0.0
+            base = 5.0 if r == cur_r else 3.0
+        else:
+            base = 5.0 if r == cur_r else (3.0 if r > cur_r else 2.5)
+
+        if c not in self.graph.nodes:
+            base *= 1.3
+        return base
+
+    def _get_move_candidates(self, old_sp, is_explorer, chosen_this_step):
+        """Finds valid buffered candidates or a bridge-merge candidate."""
+        g = self.graph
+        cur_r = hex_distance(old_sp, g.core)
+        min_r = cur_r if is_explorer else 2
+        path_set = g.path_tiles
+        all_spawners = g.spawners
+
+        raw = [
+            n for n in get_neighbors(old_sp)
+            if n not in chosen_this_step and n not in g.nodes and n != g.core and hex_distance(n, g.core) >= min_r
+        ]
+
+        valid = [
+            c for c in raw
+            if not [nbr for nbr in get_neighbors(c) if (nbr in path_set or nbr in all_spawners or nbr in chosen_this_step) and nbr != old_sp]
+        ]
+
+        # If blocked, try to find a bridge candidate that connects to an adjacent path
+        if not valid and raw:
+            bridge = [
+                (c, [nbr for nbr in get_neighbors(c) if nbr in path_set and nbr != old_sp][0])
+                for c in raw if [nbr for nbr in get_neighbors(c) if nbr in path_set and nbr != old_sp]
+            ]
+            if bridge:
+                bridge.sort(key=lambda item: hex_distance(item[0], g.core), reverse=True)
+                return [bridge[0][0]], bridge[0][1]  # candidate, merge_target
+
+        return valid, None
+
+    def _resolve_confluence(self, new_spawners, new_paths_paved, newly_revealed):
+        """Merges adjacent spawner tips (Confluence) so overlapping lanes combine."""
+        g = self.graph
+        # Deduplicate
+        seen, deduped = set(), []
+        for s, s_type in new_spawners:
+            if s not in seen:
+                seen.add(s)
+                deduped.append((s, s_type))
+
+        consolidated = {}
+        for s, s_type in deduped:
+            adjacent = [c for c in consolidated if c in get_neighbors(s)]
+            if adjacent and random.random() < self.merge_chance:
+                target = adjacent[0]
+                if hex_distance(s, g.core) >= hex_distance(target, g.core):
+                    del consolidated[target]
+                    consolidated[s] = s_type
+                    g.pave_path(target)
+                    g.add_edge(s, target)
+                    new_paths_paved.add(target)
+                    newly_revealed.add(target)
+                else:
+                    g.pave_path(s)
+                    g.add_edge(target, s)
+                    new_paths_paved.add(s)
+                    newly_revealed.add(s)
+            else:
+                consolidated[s] = s_type
+
+        return consolidated
+
     def step(self):
         """Advances spawners one wave forward."""
         g = self.graph
-        if not g.spawners:
+        current_spawners = g.spawners
+        if not current_spawners:
             return False
 
         self.step_count += 1
-        new_spawners = []
-        new_spawner_colors = {}
-        newly_revealed = set()
         new_paths_paved = set()
+        newly_revealed = set()
         newly_stuck = set()
-
-        total_spawners_count = len(g.spawners)
-        max_allowed_total_spawners = max(self.num_spawners, int(round(self.step_count ** (2.0 / 3.0))))
-
-        path_angles = []
-        for p in g.path_tiles:
-            if p != g.core:
-                px = math.sqrt(3) * p[0] + (math.sqrt(3)/2) * p[1]
-                py = (3/2) * p[1]
-                path_angles.append(math.atan2(py, px))
-
-        def score_candidate(c, source_sp, cur_r, is_explorer):
-            r = hex_distance(c, g.core)
-            if is_explorer:
-                if r < cur_r:
-                    return 0.0
-                if r == cur_r:
-                    base = 5.0
-                else:
-                    base = 3.0
-            else:
-                if r == cur_r:
-                    base = 5.0
-                elif r > cur_r:
-                    base = 3.0
-                else:
-                    base = 2.5
-
-            cx = math.sqrt(3) * c[0] + (math.sqrt(3)/2) * c[1]
-            cy = (3/2) * c[1]
-            c_ang = math.atan2(cy, cx)
-
-            if path_angles:
-                nearby_paths = sum(1 for a in path_angles if abs((a - c_ang + math.pi) % (2 * math.pi) - math.pi) < 0.75)
-                base *= (1.0 / (1.0 + 0.15 * nearby_paths))
-
-            if c not in g.revealed_tiles:
-                base *= 1.3
-
-            return base
-
         chosen_this_step = set()
 
-        # Designate Explorer spawner
-        explorer_spawner = None
-        eligible_for_explorer = [s for s in g.spawners if s not in g.stuck_spawners]
-        if not eligible_for_explorer and g.spawners:
-            eligible_for_explorer = g.spawners
-        if eligible_for_explorer:
-            explorer_spawner = max(eligible_for_explorer, key=lambda s: (hex_distance(s, g.core), abs(s[0]) + abs(s[1])))
+        max_allowed_total = max(self.num_spawners, int(round(self.step_count ** (2.0 / 3.0))))
+        explorer_spawner = self._get_explorer()
+        stuck_set = g.stuck_spawners
+        spawner_nodes = {s: g.get_node(s) for s in current_spawners}
+        spawner_types = list(SpawnerType)
 
-        # 1. Advance existing spawners or fork at tip
-        for old_sp in g.spawners:
-            sp_color = g.spawner_colors.get(old_sp, 0)
+        path_set = g.path_tiles
+        new_spawner_candidates = []
+
+        # 1. Advance spawners, fork at tip, or bridge-merge
+        for old_sp in current_spawners:
+            sp_node = spawner_nodes.get(old_sp)
+            sp_type = sp_node.sub_type if sp_node else SpawnerType.SWARM
             old_dist = g.dist_to_core.get(old_sp, 1)
             cur_r = hex_distance(old_sp, g.core)
             is_explorer = (old_sp == explorer_spawner)
 
-            if old_sp in g.stuck_spawners:
-                new_spawners.append(old_sp)
-                new_spawner_colors[old_sp] = sp_color
+            if old_sp in stuck_set:
+                new_spawner_candidates.append((old_sp, sp_type))
                 chosen_this_step.add(old_sp)
                 continue
 
-            min_r = cur_r if is_explorer else 2
-            raw_candidates = [
-                n for n in get_neighbors(old_sp)
-                if n not in chosen_this_step
-                and n not in g.path_tiles
-                and n not in g.ground_tiles
-                and n not in g.defense_tiles
-                and n != g.core
-                and hex_distance(n, g.core) >= min_r
-            ]
+            valid_cands, merge_target = self._get_move_candidates(old_sp, is_explorer, chosen_this_step)
 
-            valid_candidates = []
-            for c in raw_candidates:
-                other_adj_paths = [
-                    nbr for nbr in get_neighbors(c)
-                    if (nbr in g.path_tiles or nbr in g.spawners or nbr in chosen_this_step) and nbr != old_sp
-                ]
-                if not other_adj_paths:
-                    valid_candidates.append(c)
-
-            is_merge_step = False
-            merge_target = None
-
-            if not valid_candidates and raw_candidates:
-                bridge_candidates = []
-                for c in raw_candidates:
-                    adj_paths = [nbr for nbr in get_neighbors(c) if nbr in g.path_tiles and nbr != old_sp]
-                    if adj_paths:
-                        bridge_candidates.append((c, adj_paths[0]))
-                if bridge_candidates:
-                    bridge_candidates.sort(key=lambda item: hex_distance(item[0], g.core), reverse=True)
-                    c_pick, target_p = bridge_candidates[0]
-                    valid_candidates = [c_pick]
-                    is_merge_step = True
-                    merge_target = target_p
-
-            if not valid_candidates:
-                adj_paths = [nbr for nbr in get_neighbors(old_sp) if nbr in g.path_tiles and nbr != old_sp and nbr not in g.dag.get(old_sp, [])]
+            if not valid_cands:
+                # Check retirement into existing adjacent path
+                adj_paths = [n for n in get_neighbors(old_sp) if n in g.path_tiles and n != old_sp and n not in g.dag.get(old_sp, [])]
                 if adj_paths:
-                    target_p = adj_paths[0]
-                    g.dag.setdefault(old_sp, [])
-                    g.dag[old_sp].append(target_p)
-                    g.path_tiles.add(old_sp)
-                    g.add_node(old_sp, NodeType.PATH)
+                    g.add_edge(old_sp, adj_paths[0])
+                    g.pave_path(old_sp)
                     new_paths_paved.add(old_sp)
                     continue
 
                 newly_stuck.add(old_sp)
-                new_spawners.append(old_sp)
-                new_spawner_colors[old_sp] = sp_color
+                new_spawner_candidates.append((old_sp, sp_type))
                 chosen_this_step.add(old_sp)
                 continue
 
+            # Fork check: explorer only
             fork_pair = None
-            if is_explorer and not is_merge_step and self.allow_splits and (total_spawners_count < max_allowed_total_spawners) and (random.random() < self.split_chance):
-                sorted_cands = sorted(valid_candidates, key=lambda c: score_candidate(c, old_sp, cur_r, is_explorer), reverse=True)
-                for i in range(len(sorted_cands)):
-                    for j in range(i + 1, len(sorted_cands)):
-                        c1, c2 = sorted_cands[i], sorted_cands[j]
-                        if c2 not in get_neighbors(c1):
-                            fork_pair = [c1, c2]
+            if is_explorer and not merge_target and self.allow_splits and (len(current_spawners) < max_allowed_total) and (random.random() < self.split_chance):
+                sorted_c = sorted(valid_cands, key=lambda c: self._score_candidate(c, cur_r, is_explorer), reverse=True)
+                for i in range(len(sorted_c)):
+                    for j in range(i + 1, len(sorted_c)):
+                        if sorted_c[j] not in get_neighbors(sorted_c[i]):
+                            fork_pair = [sorted_c[i], sorted_c[j]]
                             break
                     if fork_pair:
                         break
 
             if fork_pair:
-                g.path_tiles.add(old_sp)
-                g.add_node(old_sp, NodeType.PATH)
+                g.pave_path(old_sp)
                 new_paths_paved.add(old_sp)
-
                 for idx, next_sp in enumerate(fork_pair):
-                    new_spawners.append(next_sp)
+                    b_type = spawner_types[(sp_type.value + idx) % len(spawner_types)]
+                    new_spawner_candidates.append((next_sp, b_type))
                     newly_revealed.add(next_sp)
                     chosen_this_step.add(next_sp)
-                    branch_color = (sp_color + idx) % 3
-                    new_spawner_colors[next_sp] = branch_color
-                    sp_node = g.add_node(next_sp, NodeType.SPAWNER)
-                    sp_node.color_idx = branch_color
-
                     g.dist_to_core[next_sp] = old_dist + 1
-                    g.dag.setdefault(next_sp, [])
-                    if old_sp not in g.dag[next_sp]:
-                        g.dag[next_sp].append(old_sp)
-            elif is_merge_step:
-                next_p = valid_candidates[0]
-                g.path_tiles.add(old_sp)
-                g.add_node(old_sp, NodeType.PATH)
-                new_paths_paved.add(old_sp)
+                    g.add_edge(next_sp, old_sp)
 
-                g.path_tiles.add(next_p)
-                g.add_node(next_p, NodeType.PATH)
-                new_paths_paved.add(next_p)
+            elif merge_target:
+                next_p = valid_cands[0]
+                g.pave_path(old_sp)
+                g.pave_path(next_p)
+                new_paths_paved.update([old_sp, next_p])
                 newly_revealed.add(next_p)
                 chosen_this_step.add(next_p)
+                g.add_edge(next_p, old_sp)
+                g.add_edge(next_p, merge_target)
 
-                g.dag.setdefault(next_p, [])
-                if old_sp not in g.dag[next_p]:
-                    g.dag[next_p].append(old_sp)
-                if merge_target not in g.dag[next_p]:
-                    g.dag[next_p].append(merge_target)
             else:
-                weights = [score_candidate(c, old_sp, cur_r, is_explorer) for c in valid_candidates]
-                next_sp = random.choices(valid_candidates, weights=weights, k=1)[0]
-
-                g.path_tiles.add(old_sp)
-                g.add_node(old_sp, NodeType.PATH)
+                weights = [self._score_candidate(c, cur_r, is_explorer) for c in valid_cands]
+                next_sp = random.choices(valid_cands, weights=weights, k=1)[0]
+                g.pave_path(old_sp)
                 new_paths_paved.add(old_sp)
-
-                new_spawners.append(next_sp)
+                new_spawner_candidates.append((next_sp, sp_type))
                 newly_revealed.add(next_sp)
                 chosen_this_step.add(next_sp)
-                new_spawner_colors[next_sp] = sp_color
-                sp_node = g.add_node(next_sp, NodeType.SPAWNER)
-                sp_node.color_idx = sp_color
+                g.dist_to_core[next_sp] = min(g.dist_to_core.get(next_sp, old_dist + 1), old_dist + 1)
+                g.add_edge(next_sp, old_sp)
 
-                g.dist_to_core[next_sp] = min(
-                    g.dist_to_core.get(next_sp, old_dist + 1),
-                    old_dist + 1
-                )
-                g.dag.setdefault(next_sp, [])
-                if old_sp not in g.dag[next_sp]:
-                    g.dag[next_sp].append(old_sp)
+        # 2. Confluence resolution
+        consolidated = self._resolve_confluence(new_spawner_candidates, new_paths_paved, newly_revealed)
 
-        # 2. Deduplicate & Merge adjacent spawners
-        seen = set()
-        deduped = []
-        for s in new_spawners:
-            if s not in seen:
-                seen.add(s)
-                deduped.append(s)
+        # 3. Update SpawnerNodes
+        for s, s_type in consolidated.items():
+            node = SpawnerNode(s, sub_type=s_type)
+            node.is_stuck = (s in newly_stuck)
+            g.set_node(s, node)
 
-        consolidated = []
-        for s in deduped:
-            adjacent_existing = [c for c in consolidated if c in get_neighbors(s)]
-            if adjacent_existing and random.random() < self.merge_chance:
-                target = adjacent_existing[0]
-                r_s = hex_distance(s, g.core)
-                r_target = hex_distance(target, g.core)
-                if r_s >= r_target:
-                    consolidated.remove(target)
-                    consolidated.append(s)
-                    g.path_tiles.add(target)
-                    g.add_node(target, NodeType.PATH)
-                    new_paths_paved.add(target)
-                    newly_revealed.add(target)
-                    g.dag.setdefault(s, [])
-                    if target not in g.dag[s]:
-                        g.dag[s].append(target)
-                else:
-                    g.path_tiles.add(s)
-                    g.add_node(s, NodeType.PATH)
-                    new_paths_paved.add(s)
-                    newly_revealed.add(s)
-                    g.dag.setdefault(target, [])
-                    if s not in g.dag[target]:
-                        g.dag[target].append(s)
-            else:
-                consolidated.append(s)
-
-        # 3. Set active spawners
-        g.spawners = list(consolidated)
-        g.spawner_colors = {s: new_spawner_colors.get(s, g.spawner_colors.get(s, 0)) for s in g.spawners}
-        g.stuck_spawners.update(newly_stuck)
-        g.stuck_spawners = {s for s in g.stuck_spawners if s in consolidated}
-
-        for s in g.spawners:
-            g.path_tiles.discard(s)
-            node = g.get_node(s)
-            if node:
-                node.type = NodeType.SPAWNER
-                node.is_stuck = (s in g.stuck_spawners)
-
-        # 4. Reveal neutral ground strictly adjacent to newly paved path ends
-        spawners_current = set(g.spawners)
+        # 4. Reveal neutral ground adjacent to newly paved path ends
+        active_spawners = set(consolidated.keys())
         for p in new_paths_paved:
             for n in get_neighbors(p):
-                if n not in g.path_tiles and n not in spawners_current and n != g.core:
-                    g.ground_tiles.add(n)
-                    g.add_node(n, NodeType.GROUND)
+                if n not in g.nodes and n not in active_spawners and n != g.core:
+                    g.set_node(n, GroundNode(n))
                     newly_revealed.add(n)
 
-        g.revealed_tiles.update(newly_revealed)
-        g.revealed_tiles.update(g.spawners)
         if newly_revealed:
             g.update_boundary(newly_revealed)
 
