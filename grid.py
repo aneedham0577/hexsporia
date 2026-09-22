@@ -8,17 +8,22 @@ SCREEN_WIDTH, SCREEN_HEIGHT = 900, 750
 HEX_RADIUS = 55.0  # Outer radius (center to vertex)
 GRID_RADIUS = 3
 
-COLOR_BG = (15, 17, 26)
-COLOR_UNREVEALED = (42, 46, 56)         # Fog of war dark grey
-COLOR_UNREVEALED_BORDER = (64, 70, 84)  # Medium grey border
-COLOR_CORE = (56, 189, 248)             # Sky blue
+COLOR_BG = (10, 12, 18)                 # Deep void / dark empty space
+COLOR_UNREVEALED = (18, 22, 32)         # Deep fog of war
+COLOR_UNREVEALED_BORDER = (28, 34, 48)  # Subtle fog grid border
+COLOR_CORE = (56, 189, 248)             # Sky blue core
 COLOR_CORE_BORDER = (186, 230, 253)
 
-COLOR_GROUND = (26, 30, 42)              # Revealed neutral open land
-COLOR_GROUND_BORDER = (38, 44, 60)       # Neutral border
-COLOR_BUILD_PAD = (217, 119, 6)          # Golden/Amber tactical build pad (where defenses can go!)
-COLOR_BUILD_PAD_BORDER = (251, 191, 36)  # Bright amber/gold pad border
-COLOR_BUILD_PAD_GLOW = (180, 83, 9)
+# Neutral buildable ground (tactical slate terrain)
+COLOR_GROUND = (33, 38, 52)             # Solid neutral buildable land
+COLOR_GROUND_BORDER = (50, 58, 78)      # Crisp terrain boundary
+COLOR_GROUND_INNER = (38, 44, 60)       # Subtle inner plateau facet
+
+# Road / Path styling:
+# Shares the same terrain base as neutral ground so roads seamlessly cut through the landscape
+COLOR_PATH_BASE = (28, 33, 46)          # Integrated ground road base
+COLOR_PATH_BORDER = (44, 52, 70)        # Road curbing
+COLOR_PATH_INNER = (22, 26, 36)         # Inset recessed road bed
 
 COLOR_DEFENSE = (59, 130, 246)          # Bright defense blue
 COLOR_DEFENSE_BORDER = (147, 197, 253)   # Lighter blue border
@@ -568,8 +573,8 @@ class PathDAGGenerator:
             self.path_tiles.discard(s)
 
         # 4. REVEAL NEUTRAL GROUND:
-        # When paths expand, all tiles touching the old path ends (newly paved path tiles)
-        # turn into neutral tiles.
+        # Strictly adjacent to newly paved path ends only!
+        # This keeps the map corridor-focused and prevents land from sprawling into open sectors.
         spawners_current = set(self.spawners)
         for p in new_paths_paved:
             for n in get_neighbors(p):
@@ -748,9 +753,8 @@ def main():
         draw_borders = hex_radius > 8
         is_subpixel = hex_radius <= 3.0
 
-        # 1. Draw unrevealed outer boundary tiles (grey) with frustum culling
+        # 1. Draw unrevealed outer boundary tiles (Fog of War) with soft alpha / fade
         if is_subpixel:
-            # When zoomed far out, draw fast 1-2px circles instead of 6-point polygons
             pt_size = max(1, int(hex_radius))
             for coord in unrevealed_boundary:
                 px, py = hex_to_pixel(coord, center_x, center_y, hex_radius)
@@ -762,6 +766,7 @@ def main():
                 if view_min_x <= px <= view_max_x and view_min_y <= py <= view_max_y:
                     poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
                     pygame.draw.polygon(screen, COLOR_UNREVEALED, poly)
+                    # Soft, faded fog outline that blends toward empty void
                     if draw_borders:
                         pygame.draw.polygon(screen, COLOR_UNREVEALED_BORDER, poly, 1)
 
@@ -774,65 +779,93 @@ def main():
             if not (view_min_x <= px <= view_max_x and view_min_y <= py <= view_max_y):
                 continue
 
+            poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
+
             if coord == generator.core:
-                poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
-                pygame.draw.polygon(screen, COLOR_CORE, poly)
+                # Core hub: glowing generator reactor
+                pygame.draw.polygon(screen, (30, 58, 138), poly)
                 if hex_radius > 10:
+                    inner_poly = [(px + ox * 0.75, py + oy * 0.75) for ox, oy in hex_offsets]
+                    pygame.draw.polygon(screen, COLOR_CORE, inner_poly)
                     pygame.draw.polygon(screen, COLOR_CORE_BORDER, poly, max(1, int(hex_radius * 0.08)))
-                    pygame.draw.circle(screen, (255, 255, 255), (int(px), int(py)), max(2, int(hex_radius * 0.2)))
+                    pygame.draw.circle(screen, (255, 255, 255), (int(px), int(py)), max(3, int(hex_radius * 0.25)))
             elif coord in spawners_set:
-                poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
+                # Spawner portal: glowing rift
                 color_idx = generator.spawner_colors.get(coord, 0)
                 c_info = LANE_COLORS[color_idx % len(LANE_COLORS)]
-                pygame.draw.polygon(screen, c_info["portal"], poly)
-                if hex_radius > 10:
-                    pygame.draw.polygon(screen, c_info["path"], poly, 2)
+                pygame.draw.polygon(screen, c_info["glow"], poly)
+                if hex_radius > 8:
+                    inner_poly = [(px + ox * 0.70, py + oy * 0.70) for ox, oy in hex_offsets]
+                    pygame.draw.polygon(screen, c_info["portal"], inner_poly)
+                    pygame.draw.polygon(screen, (255, 255, 255), inner_poly, 1)
             elif coord in generator.path_tiles:
+                # Road Tile: shares the neutral ground terrain base, with an inset roadbed
                 if is_subpixel:
-                    pygame.draw.circle(screen, LANE_COLORS[0]["glow"], (int(px), int(py)), max(1, int(hex_radius)))
+                    pygame.draw.circle(screen, COLOR_GROUND, (int(px), int(py)), max(1, int(hex_radius)))
                 else:
-                    poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
-                    pygame.draw.polygon(screen, LANE_COLORS[0]["glow"], poly)
-                    if hex_radius > 10:
-                        pygame.draw.polygon(screen, LANE_COLORS[0]["path"], poly, 1)
+                    # Ground base
+                    pygame.draw.polygon(screen, COLOR_GROUND, poly)
+                    if draw_borders:
+                        pygame.draw.polygon(screen, COLOR_GROUND_BORDER, poly, 1)
+                    # Recessed inner road bed
+                    if hex_radius > 8:
+                        inner_road = [(px + ox * 0.72, py + oy * 0.72) for ox, oy in hex_offsets]
+                        pygame.draw.polygon(screen, COLOR_PATH_INNER, inner_road)
+                        pygame.draw.polygon(screen, COLOR_PATH_BORDER, inner_road, 1)
             elif coord in generator.defense_tiles:
                 # Blue defense tower placement
                 if is_subpixel:
                     pygame.draw.circle(screen, COLOR_DEFENSE, (int(px), int(py)), max(1, int(hex_radius)))
                 else:
-                    poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
                     pygame.draw.polygon(screen, COLOR_DEFENSE, poly)
                     if draw_borders:
                         pygame.draw.polygon(screen, COLOR_DEFENSE_BORDER, poly, max(1, int(hex_radius * 0.08)))
                     # Glowing defense core
                     pygame.draw.circle(screen, COLOR_DEFENSE_CORE, (int(px), int(py)), max(2, int(hex_radius * 0.28)))
             else:
-                # Revealed neutral open terrain (slate/dark ground)
+                # Revealed neutral open terrain (solid slate ground with beveled interior facet)
                 if is_subpixel:
                     pygame.draw.circle(screen, COLOR_GROUND, (int(px), int(py)), max(1, int(hex_radius)))
                 else:
-                    poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
                     pygame.draw.polygon(screen, COLOR_GROUND, poly)
                     if draw_borders:
                         pygame.draw.polygon(screen, COLOR_GROUND_BORDER, poly, 1)
+                        # Subtle beveled plateau center when zoomed in
+                        if hex_radius > 16:
+                            facet_poly = [(px + ox * 0.65, py + oy * 0.65) for ox, oy in hex_offsets]
+                            pygame.draw.polygon(screen, COLOR_GROUND_INNER, facet_poly)
 
-        # 3. Draw DAG Directed Edges & Inward-Facing Arrows (culled)
+        # 3. Draw Continuous Road Ribbons & High-Tech Path Markings
         if hex_radius >= 4:
-            draw_arrows = hex_radius >= 12
-            glow_w = max(2, int(hex_radius * 0.20))
-            path_w = max(1, int(hex_radius * 0.08))
+            draw_arrows = hex_radius >= 14
+            # Multi-layer road ribbon:
+            road_bed_w = max(4, int(hex_radius * 0.46))      # Wide paved asphalt road corridor
+            curb_w = max(2, int(hex_radius * 0.28))          # High-contrast lane bed
+            laser_w = max(1, int(hex_radius * 0.08))         # Vibrant center neon guiding track
             c_info = LANE_COLORS[0]
-            arrow_sz = max(5, int(hex_radius * 0.22)) if draw_arrows else 0
+            arrow_sz = max(5, int(hex_radius * 0.20)) if draw_arrows else 0
 
+            # Pass 1: Draw wide continuous road foundations across connected hexes
             for u, targets in generator.dag.items():
                 p1 = hex_to_pixel(u, center_x, center_y, hex_radius)
                 for v in targets:
                     p2 = hex_to_pixel(v, center_x, center_y, hex_radius)
-                    # Cull edge if both ends are off-screen
                     if (view_min_x <= p1[0] <= view_max_x and view_min_y <= p1[1] <= view_max_y) or \
                        (view_min_x <= p2[0] <= view_max_x and view_min_y <= p2[1] <= view_max_y):
-                        pygame.draw.line(screen, c_info["glow"], p1, p2, glow_w)
-                        pygame.draw.line(screen, c_info["path"], p1, p2, path_w)
+                        # Outer asphalt corridor connecting centers
+                        pygame.draw.line(screen, COLOR_PATH_BASE, p1, p2, road_bed_w)
+                        # Road shoulder curb edge
+                        pygame.draw.line(screen, c_info["glow"], p1, p2, curb_w)
+
+            # Pass 2: Draw glowing center line and navigational chevron arrows
+            for u, targets in generator.dag.items():
+                p1 = hex_to_pixel(u, center_x, center_y, hex_radius)
+                for v in targets:
+                    p2 = hex_to_pixel(v, center_x, center_y, hex_radius)
+                    if (view_min_x <= p1[0] <= view_max_x and view_min_y <= p1[1] <= view_max_y) or \
+                       (view_min_x <= p2[0] <= view_max_x and view_min_y <= p2[1] <= view_max_y):
+                        # Center illuminated neon track
+                        pygame.draw.line(screen, c_info["path"], p1, p2, laser_w)
                         if draw_arrows:
                             draw_arrow(screen, (255, 255, 255), p1, p2, arrow_size=arrow_sz)
 
@@ -842,17 +875,20 @@ def main():
             if view_min_x <= pt[0] <= view_max_x and view_min_y <= pt[1] <= view_max_y:
                 color_idx = generator.spawner_colors.get(node, 0)
                 c_info = LANE_COLORS[color_idx % len(LANE_COLORS)]
-                portal_r = max(3, int(hex_radius * 0.28))
-                pygame.draw.circle(screen, c_info["portal"], (int(pt[0]), int(pt[1])), portal_r, 2)
-                pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, portal_r // 2))
+                portal_r = max(4, int(hex_radius * 0.32))
+                # Outer pulsing portal ring
+                pygame.draw.circle(screen, c_info["portal"], (int(pt[0]), int(pt[1])), portal_r, max(2, int(hex_radius * 0.06)))
+                # Inner energy eye
+                pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(2, portal_r // 2))
 
         # Only draw interior path waypoint dots when zoomed in enough to see them
-        if hex_radius >= 8:
+        if hex_radius >= 12:
             for node in generator.path_tiles:
                 if node != generator.core:
                     pt = hex_to_pixel(node, center_x, center_y, hex_radius)
                     if view_min_x <= pt[0] <= view_max_x and view_min_y <= pt[1] <= view_max_y:
-                        pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, int(hex_radius * 0.08)))
+                        # Subtle embedded road cat's-eye / marker light
+                        pygame.draw.circle(screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, int(hex_radius * 0.06)))
 
         # 5. Mouse Hover Preview
         mx, my = pygame.mouse.get_pos()
