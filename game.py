@@ -1,6 +1,6 @@
 import pygame
 import math
-from graph import Graph, GraphGenerator, NodeType
+from graph import Graph, GraphGenerator, NodeType, DefenseType
 
 def pixel_to_hex(pixel_pos, center_x, center_y, size):
     """Pointy-topped 2D pixel space to rounded (q, r) axial hex coordinate."""
@@ -41,9 +41,34 @@ COLOR_PATH_BASE = (28, 33, 46)          # Integrated ground road base
 COLOR_PATH_BORDER = (44, 52, 70)        # Road curbing
 COLOR_PATH_INNER = (22, 26, 36)         # Inset recessed road bed
 
-COLOR_DEFENSE = (59, 130, 246)          # Bright defense blue
-COLOR_DEFENSE_BORDER = (147, 197, 253)   # Lighter blue border
-COLOR_DEFENSE_CORE = (239, 246, 255)     # Glowing white/blue center
+# Defense types styling & metadata
+DEFENSE_CONFIG = {
+    DefenseType.TURRET: {
+        "name": "Turret",
+        "key": "T",
+        "color": (59, 130, 246),       # Bright blue
+        "border": (147, 197, 253),     # Light blue
+        "core": (239, 246, 255),       # White-blue glow
+        "shape": "circle",
+    },
+    DefenseType.ARTILLERY: {
+        "name": "Artillery",
+        "key": "A",
+        "color": (234, 88, 12),        # Fiery orange
+        "border": (253, 186, 116),     # Light peach
+        "core": (255, 237, 213),       # Warm core glow
+        "shape": "triangle",
+    },
+    DefenseType.PYLON: {
+        "name": "Pylon",
+        "key": "P",
+        "color": (16, 185, 129),       # Emerald green
+        "border": (110, 231, 183),     # Mint green
+        "core": (209, 250, 229),       # Bright mint core
+        "shape": "diamond",
+    },
+}
+
 
 # Distinct lane colors
 LANE_COLORS = [
@@ -94,6 +119,10 @@ class Game:
         self.allow_splits = True
         self.generator = GraphGenerator(num_spawners=self.current_mode, allow_splits=self.allow_splits)
 
+        # Defense placement selection
+        self.defense_types = [DefenseType.TURRET, DefenseType.ARTILLERY, DefenseType.PYLON]
+        self.selected_defense_idx = 0
+
         # Camera state
         self.auto_fit = True
         self.user_hex_radius = 35.0
@@ -109,6 +138,10 @@ class Game:
             (math.cos(math.radians(60 * i - 30)), math.sin(math.radians(60 * i - 30)))
             for i in range(6)
         ]
+
+    @property
+    def selected_defense_type(self):
+        return self.defense_types[self.selected_defense_idx]
 
     @property
     def graph(self):
@@ -142,6 +175,14 @@ class Game:
                 elif event.key == pygame.K_s:
                     self.allow_splits = not self.allow_splits
                     self.generator.allow_splits = self.allow_splits
+                elif event.key == pygame.K_t:
+                    self.selected_defense_idx = 0
+                elif event.key == pygame.K_a:
+                    self.selected_defense_idx = 1
+                elif event.key == pygame.K_p:
+                    self.selected_defense_idx = 2
+                elif event.key == pygame.K_TAB:
+                    self.selected_defense_idx = (self.selected_defense_idx + 1) % len(self.defense_types)
                 elif event.key == pygame.K_r:
                     self.auto_fit = True
                 elif event.key == pygame.K_SPACE:
@@ -187,7 +228,7 @@ class Game:
                     self.is_panning = False
                     if not self.has_dragged:
                         clicked_hex = pixel_to_hex(event.pos, self.center_x, self.center_y, self.hex_radius)
-                        self.graph.place_defense(clicked_hex)
+                        self.graph.place_defense(clicked_hex, sub_type=self.selected_defense_type)
                 elif event.button in (2, 3):
                     self.is_panning = False
 
@@ -315,13 +356,42 @@ class Game:
                         pygame.draw.polygon(self.screen, COLOR_PATH_INNER, inner_road)
                         pygame.draw.polygon(self.screen, COLOR_PATH_BORDER, inner_road, 1)
             elif ntype == NodeType.DEFENSE:
+                d_cfg = DEFENSE_CONFIG.get(node.sub_type, DEFENSE_CONFIG[DefenseType.TURRET])
+                d_col = d_cfg["color"]
+                d_bdr = d_cfg["border"]
+                d_core = d_cfg["core"]
+                d_shape = d_cfg["shape"]
+
                 if is_subpixel:
-                    pygame.draw.circle(self.screen, COLOR_DEFENSE, (int(px), int(py)), pt_size)
+                    pygame.draw.circle(self.screen, d_col, (int(px), int(py)), pt_size)
                 else:
-                    pygame.draw.polygon(self.screen, COLOR_DEFENSE, poly)
+                    pygame.draw.polygon(self.screen, d_col, poly)
                     if draw_borders:
-                        pygame.draw.polygon(self.screen, COLOR_DEFENSE_BORDER, poly, max(1, int(hex_radius * 0.08)))
-                    pygame.draw.circle(self.screen, COLOR_DEFENSE_CORE, (int(px), int(py)), max(2, int(hex_radius * 0.28)))
+                        pygame.draw.polygon(self.screen, d_bdr, poly, max(1, int(hex_radius * 0.08)))
+
+                    if hex_radius > 8:
+                        c_rad = max(3, int(hex_radius * 0.28))
+                        if d_shape == "triangle":
+                            tri_pts = [
+                                (px, py - c_rad * 1.2),
+                                (px - c_rad, py + c_rad * 0.8),
+                                (px + c_rad, py + c_rad * 0.8)
+                            ]
+                            pygame.draw.polygon(self.screen, d_core, tri_pts)
+                            pygame.draw.polygon(self.screen, (255, 255, 255), tri_pts, 1)
+                        elif d_shape == "diamond":
+                            dia_pts = [
+                                (px, py - c_rad * 1.1),
+                                (px + c_rad * 1.1, py),
+                                (px, py + c_rad * 1.1),
+                                (px - c_rad * 1.1, py)
+                            ]
+                            pygame.draw.polygon(self.screen, d_core, dia_pts)
+                            pygame.draw.polygon(self.screen, (255, 255, 255), dia_pts, 1)
+                        else: # circle (turret)
+                            pygame.draw.circle(self.screen, d_core, (int(px), int(py)), c_rad)
+                            pygame.draw.circle(self.screen, (255, 255, 255), (int(px), int(py)), c_rad, 1)
+
             else:
                 if is_subpixel:
                     pygame.draw.circle(self.screen, COLOR_GROUND, (int(px), int(py)), pt_size)
@@ -389,8 +459,9 @@ class Game:
             if node and node.type == NodeType.DEFENSE:
                 pygame.draw.polygon(self.screen, (245, 158, 11), h_poly, 2)
             elif node and node.type == NodeType.GROUND:
-                pygame.draw.polygon(self.screen, (96, 165, 250), h_poly, 2)
-                pygame.draw.circle(self.screen, (147, 197, 253), (int(h_px), int(h_py)), max(2, int(hex_radius * 0.20)))
+                cur_cfg = DEFENSE_CONFIG[self.selected_defense_type]
+                pygame.draw.polygon(self.screen, cur_cfg["border"], h_poly, 2)
+                pygame.draw.circle(self.screen, cur_cfg["color"], (int(h_px), int(h_py)), max(2, int(hex_radius * 0.20)))
             elif node and node.type in (NodeType.PATH, NodeType.CORE, NodeType.SPAWNER):
                 pygame.draw.polygon(self.screen, (239, 68, 68), h_poly, 1)
 
@@ -406,27 +477,33 @@ class Game:
             f"Mode: {mode_names.get(self.current_mode, '')}  |  Step: {g.step_count}  |  Ground: {len(g.ground_tiles)}  |  Defenses: {len(g.defense_tiles)}  |  Spawners: {spawners_count}/{cap} (Active: {active_cnt})  |  Splits: {'ON' if self.allow_splits else 'OFF'}",
             True, (148, 163, 184)
         )
-        help_txt = self.font.render("[Left Click] Place/Recall Defense (Neutral Ground)  |  [SPACE] Step Wave  |  [S] Toggle Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
+        help_txt = self.font.render("[Click] Place/Recall Defense  |  [SPACE] Step  |  [S] Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
 
         self.screen.blit(title_txt, (25, 15))
         self.screen.blit(mode_txt, (25, 42))
         self.screen.blit(help_txt, (25, 66))
 
-        # Lane / Paths stats legend (Pure Graph query)
-        path_stats = g.get_path_stats()
-        y_offset = 92
-        stuck_set = g.stuck_spawners
-        for i, (sp, dist_c, routes) in enumerate(path_stats[:6]):
-            node = g.get_node(sp)
-            c_info = LANE_COLORS[node.color_idx % len(LANE_COLORS)] if node else LANE_COLORS[0]
-            stuck_tag = " [STUCK]" if sp in stuck_set else ""
-            lane_str = f"Spawner {i+1} at {sp} (Dist {dist_c}){stuck_tag}: {routes} route(s) to core"
-            lane_surf = self.font.render(lane_str, True, c_info["portal"])
-            self.screen.blit(lane_surf, (25, y_offset))
-            y_offset += 20
-        if len(path_stats) > 6:
-            extra_surf = self.font.render(f"...and {len(path_stats) - 6} more spawners", True, (148, 163, 184))
-            self.screen.blit(extra_surf, (25, y_offset))
+        # Defense Type Selection Bar: [T] Turret  [A] Artillery  [P] Pylon
+        bar_x = 25
+        bar_y = 92
+        selector_label = self.font.render("Active Defense [T/A/P or TAB]: ", True, (148, 163, 184))
+        self.screen.blit(selector_label, (bar_x, bar_y))
+        bar_x += selector_label.get_width() + 6
+
+        for dtype in self.defense_types:
+            cfg = DEFENSE_CONFIG[dtype]
+            is_active = (dtype == self.selected_defense_type)
+            badge_text = f" [{cfg['key']}] {cfg['name']} "
+            col = cfg["border"] if is_active else (80, 90, 110)
+            bg_col = (24, 30, 44) if is_active else (15, 18, 26)
+            
+            btn_surf = self.font.render(badge_text, True, col)
+            btn_rect = pygame.Rect(bar_x, bar_y - 2, btn_surf.get_width() + 4, btn_surf.get_height() + 4)
+            pygame.draw.rect(self.screen, bg_col, btn_rect, border_radius=4)
+            if is_active:
+                pygame.draw.rect(self.screen, cfg["color"], btn_rect, 1, border_radius=4)
+            self.screen.blit(btn_surf, (bar_x + 2, bar_y))
+            bar_x += btn_rect.width + 10
 
         pygame.display.flip()
 
