@@ -437,12 +437,13 @@ class Game:
         ring_w = max(2, int(hex_radius * 0.06))
         for node_coord in g.spawners:
             node = g.get_node(node_coord)
-            if not node:
+            if not node or node.type != NodeType.SPAWNER:
                 continue
             pt_x = hex_radius * (SQRT3 * node_coord[0] + (SQRT3 / 2.0) * node_coord[1]) + center_x
             pt_y = hex_radius * 1.5 * node_coord[1] + center_y
             if v_min_x <= pt_x <= v_max_x and v_min_y <= pt_y <= v_max_y:
-                c_info = LANE_COLORS[node.color_idx % len(LANE_COLORS)]
+                c_idx = getattr(node, "color_idx", 0)
+                c_info = LANE_COLORS[c_idx % len(LANE_COLORS)]
                 pos = (int(pt_x), int(pt_y))
                 pygame.draw.circle(self.screen, c_info["portal"], pos, portal_r, ring_w)
                 pygame.draw.circle(self.screen, (255, 255, 255), pos, max(2, portal_r // 2))

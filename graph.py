@@ -103,6 +103,18 @@ class Graph:
         self.spawners = []
         self.stuck_spawners = set()
 
+    def clear(self):
+        """Clears all nodes and indexed sets."""
+        self.nodes.clear()
+        self.dag.clear()
+        self.dist_to_core.clear()
+        self.path_tiles.clear()
+        self.ground_tiles.clear()
+        self.defense_tiles.clear()
+        self.spawners.clear()
+        self.stuck_spawners.clear()
+        self.cached_boundary.clear()
+
     @property
     def revealed_tiles(self):
         return self.nodes.keys()
@@ -205,7 +217,7 @@ class GraphGenerator:
         g.max_spawners_cap = self.num_spawners
 
         g.core = (0, 0)
-        g.nodes.clear()
+        g.clear()
         g.dag = {g.core: []}
         g.dist_to_core = {g.core: 0}
         g.set_node(g.core, CoreNode(g.core))
