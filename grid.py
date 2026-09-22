@@ -226,14 +226,11 @@ class PathDAGGenerator:
         self.spawners = initial_spawners
 
         # Initial neutral ground:
-        # Only reveal tiles adjacent to Core and interior path tiles (p1),
-        # strictly excluding neighbors of the active spawners (p2).
-        # This prevents surrounding/blocking spawners with defenses at start!
-        spawner_neighbors = {n for sp in self.spawners for n in get_neighbors(sp)}
+        # All neighbors of paved path tiles (core and spoke) that are not paths become neutral ground
         initial_ground = set()
         for t in self.path_tiles:
             for n in get_neighbors(t):
-                if n not in self.path_tiles and n not in self.spawners and n not in spawner_neighbors and n != self.core:
+                if n not in self.path_tiles and n not in self.spawners and n != self.core:
                     initial_ground.add(n)
 
         self.ground_tiles = initial_ground
@@ -329,15 +326,13 @@ class PathDAGGenerator:
             - Sector exploration bonus: rewards moving into angles with fewer existing paths.
             """
             r = hex_distance(c, self.core)
-            if r < 2:
-                return 0.0  # Must not collide with Core or adjacent ring 1
+            if r < cur_r:
+                return 0.0  # Strictly contour or expanding moves only!
 
             if r == cur_r:
-                base = 5.0  # Contour move (lateral wrap)
-            elif r > cur_r:
-                base = 3.0  # Outward expansion
+                base = 5.0  # Contour move (lateral wrap along same ring)
             else:
-                base = 2.0  # Interior / inward turn (meandering closer to core)
+                base = 3.0  # Outward expansion (r > cur_r)
 
             # Sector exploration bonus: reward moving into angles with fewer paths
             cx = math.sqrt(3) * c[0] + (math.sqrt(3)/2) * c[1]
@@ -364,17 +359,19 @@ class PathDAGGenerator:
 
             # Available candidate neighbors:
             # - Not in chosen_this_step (no collision with another move this step)
-            # - Not in path_tiles, defense_tiles, core
-            # - Allows interior turns: hex_distance(n, self.core) >= 2
+            # - Not in path_tiles, ground_tiles, defense_tiles, core
+            #   (A SPAWNER CAN NEVER CONVERT A NEUTRAL TILE TO A PATH!)
+            # - Strictly contour or expanding: hex_distance(n, self.core) >= cur_r
             # - STRICT DISCONNECTED PATH AVOIDANCE:
             #   No neighbor of c (except old_sp itself) can be an existing path tile or spawner!
             raw_candidates = [
                 n for n in get_neighbors(old_sp)
                 if n not in chosen_this_step
                 and n not in self.path_tiles
+                and n not in self.ground_tiles
                 and n not in self.defense_tiles
                 and n != self.core
-                and hex_distance(n, self.core) >= 2
+                and hex_distance(n, self.core) >= cur_r
             ]
 
             valid_candidates = []
@@ -388,8 +385,36 @@ class PathDAGGenerator:
                 if not other_adj_paths:
                     valid_candidates.append(c)
 
+            # If no buffered move, check if a raw candidate bridges/merges into an adjacent path
+            is_merge_step = False
+            merge_target = None
+
+            if not valid_candidates and raw_candidates:
+                bridge_candidates = []
+                for c in raw_candidates:
+                    adj_paths = [nbr for nbr in get_neighbors(c) if nbr in self.path_tiles and nbr != old_sp]
+                    if adj_paths:
+                        bridge_candidates.append((c, adj_paths[0]))
+                if bridge_candidates:
+                    bridge_candidates.sort(key=lambda item: hex_distance(item[0], self.core), reverse=True)
+                    c_pick, target_p = bridge_candidates[0]
+                    valid_candidates = [c_pick]
+                    is_merge_step = True
+                    merge_target = target_p
+
             if not valid_candidates:
-                # No valid move that respects path buffer: remains active spawner at current position
+                # If completely blocked, check if old_sp itself can merge into any adjacent path tile to retire
+                adj_paths = [nbr for nbr in get_neighbors(old_sp) if nbr in self.path_tiles and nbr != old_sp and nbr not in self.dag.get(old_sp, [])]
+                if adj_paths:
+                    # Retire into adjacent path
+                    target_p = adj_paths[0]
+                    self.dag.setdefault(old_sp, [])
+                    self.dag[old_sp].append(target_p)
+                    self.path_tiles.add(old_sp)
+                    new_paths_paved.add(old_sp)
+                    continue
+
+                # No valid move: remains active spawner at current position
                 new_spawners.append(old_sp)
                 new_spawner_colors[old_sp] = sp_color
                 chosen_this_step.add(old_sp)
@@ -398,7 +423,7 @@ class PathDAGGenerator:
             # Check if this spawner should fork into two tips!
             # Must find 2 valid candidates that are NOT adjacent to each other!
             fork_pair = None
-            if self.allow_splits and (len(new_spawners) + len(self.spawners) < max_allowed_spawners) and (random.random() < self.split_chance):
+            if not is_merge_step and self.allow_splits and (len(new_spawners) + len(self.spawners) < max_allowed_spawners) and (random.random() < self.split_chance):
                 # Search for any pair in valid_candidates that are not neighbors
                 sorted_cands = sorted(valid_candidates, key=lambda c: score_candidate(c, old_sp, cur_r), reverse=True)
                 for i in range(len(sorted_cands)):
@@ -426,6 +451,23 @@ class PathDAGGenerator:
                     self.dag.setdefault(next_sp, [])
                     if old_sp not in self.dag[next_sp]:
                         self.dag[next_sp].append(old_sp)
+            elif is_merge_step:
+                # Bridge-Merge: spawner steps to c and connects BOTH old_sp and merge_target in DAG!
+                next_p = valid_candidates[0]
+                self.path_tiles.add(old_sp)
+                new_paths_paved.add(old_sp)
+                self.path_tiles.add(next_p)
+                new_paths_paved.add(next_p)
+                newly_revealed.add(next_p)
+                chosen_this_step.add(next_p)
+
+                self.dag.setdefault(next_p, [])
+                if old_sp not in self.dag[next_p]:
+                    self.dag[next_p].append(old_sp)
+                if merge_target not in self.dag[next_p]:
+                    self.dag[next_p].append(merge_target)
+
+                # This spawner has cleanly merged into the network, retiring gracefully!
             else:
                 # Single advance
                 weights = [score_candidate(c, old_sp, cur_r) for c in valid_candidates]
@@ -480,33 +522,20 @@ class PathDAGGenerator:
             else:
                 consolidated.append(s)
 
-        # 3. STRICT INVARIANT: The end of EVERY path must be an active spawner!
-        nodes_with_parents = set()
-        for u, targets in self.dag.items():
-            for v in targets:
-                nodes_with_parents.add(v)
-
-        spawners_set = set(consolidated)
-        for p in list(self.path_tiles):
-            if p not in nodes_with_parents and p != self.core:
-                spawners_set.add(p)
-                self.path_tiles.discard(p)
-                if p not in new_spawner_colors:
-                    new_spawner_colors[p] = random.randint(0, len(LANE_COLORS) - 1)
-
-        self.spawners = list(spawners_set)
+        # 3. SET ACTIVE SPAWNERS:
+        self.spawners = list(consolidated)
         self.spawner_colors = {s: new_spawner_colors.get(s, self.spawner_colors.get(s, 0)) for s in self.spawners}
+        # Ensure spawners are not also in path_tiles
+        for s in self.spawners:
+            self.path_tiles.discard(s)
 
-        # 4. REVEAL NEUTRAL GROUND ONLY ADJACENT TO OLD END OF SPAWNER (NEWLY PAVED PATH TILES)
-        # Never reveal neutral ground directly adjacent to active spawner tips!
-        # This guarantees players cannot surround/box in active spawner tips with defenses.
+        # 4. REVEAL NEUTRAL GROUND:
+        # When paths expand, all tiles touching the old path ends (newly paved path tiles)
+        # turn into neutral tiles.
         spawners_current = set(self.spawners)
-        spawner_frontier = {n for sp in spawners_current for n in get_neighbors(sp)}
-
         for p in new_paths_paved:
             for n in get_neighbors(p):
-                # Reveal non-path neighbor as ground ONLY if it's not currently bordering an active spawner
-                if n not in self.path_tiles and n not in spawners_current and n not in spawner_frontier and n != self.core:
+                if n not in self.path_tiles and n not in spawners_current and n != self.core:
                     self.ground_tiles.add(n)
                     newly_revealed.add(n)
 
