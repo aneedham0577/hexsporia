@@ -199,6 +199,7 @@ class PathDAGGenerator:
         self.step_count = 0
         self.dist_to_core = {self.core: 0}
         self.spawner_colors = {}
+        self.stuck_spawners = set()
         self.cached_boundary = set()
         self.cached_camera = None
 
@@ -306,7 +307,13 @@ class PathDAGGenerator:
         newly_revealed = set()
         new_paths_paved = set()
 
-        max_allowed_spawners = max(self.num_spawners, int(2 + math.isqrt(self.step_count * 2)))
+        # Track newly stuck spawners this step
+        newly_stuck = set()
+
+        # Count active (non-stuck) spawners to prevent stuck spawners from capping the spawner limit
+        active_spawners_count = sum(1 for s in self.spawners if s not in self.stuck_spawners)
+        # Dynamic cap scales with steps, based on active advancing spawners
+        max_allowed_active_spawners = max(self.num_spawners, int(2 + math.isqrt(self.step_count * 2)))
 
         # Precompute angular sectors of existing paths to bias toward empty angular regions around the core
         path_angles = []
@@ -316,23 +323,28 @@ class PathDAGGenerator:
                 py = (3/2) * p[1]
                 path_angles.append(math.atan2(py, px))
 
-        def score_candidate(c, source_sp, cur_r):
+        def score_candidate(c, source_sp, cur_r, is_explorer):
             """
             Scores a candidate step:
-            - Allows interior turns (r < cur_r) as long as r >= 2 (so paths can turn inward to wrap around core).
-            - r == cur_r: highest contour weight (circumferential filling).
-            - r > cur_r: outward expansion.
-            - r < cur_r: soft inward turn penalty.
+            - Explorer: contour and outward expansion moves only (r >= cur_r).
+            - Non-explorers: allowed inward turns (r >= 2) to weave around the core.
             - Sector exploration bonus: rewards moving into angles with fewer existing paths.
             """
             r = hex_distance(c, self.core)
-            if r < cur_r:
-                return 0.0  # Strictly contour or expanding moves only!
-
-            if r == cur_r:
-                base = 5.0  # Contour move (lateral wrap along same ring)
+            if is_explorer:
+                if r < cur_r:
+                    return 0.0
+                if r == cur_r:
+                    base = 5.0  # Contour wrap along same ring
+                else:
+                    base = 3.0  # Outward expansion
             else:
-                base = 3.0  # Outward expansion (r > cur_r)
+                if r == cur_r:
+                    base = 5.0  # Contour wrap
+                elif r > cur_r:
+                    base = 3.0  # Outward move
+                else:
+                    base = 2.5  # Inward turn meandering back toward core
 
             # Sector exploration bonus: reward moving into angles with fewer paths
             cx = math.sqrt(3) * c[0] + (math.sqrt(3)/2) * c[1]
@@ -351,19 +363,39 @@ class PathDAGGenerator:
 
         chosen_this_step = set()
 
+        # DESIGNATE THE "EXPLORER" SPAWNER:
+        # Pick the active spawner with maximum distance from Core to pioneer the frontier.
+        # If all spawners are stuck (or initially), pick from any available spawner.
+        explorer_spawner = None
+        eligible_for_explorer = [s for s in self.spawners if s not in self.stuck_spawners]
+        if not eligible_for_explorer and self.spawners:
+            eligible_for_explorer = self.spawners
+        if eligible_for_explorer:
+            explorer_spawner = max(eligible_for_explorer, key=lambda s: (hex_distance(s, self.core), abs(s[0]) + abs(s[1])))
+
         # 1. ADVANCE EXISTING SPAWNERS OR FORK AT TIP
         for old_sp in self.spawners:
             sp_color = self.spawner_colors.get(old_sp, 0)
             old_dist = self.dist_to_core.get(old_sp, 1)
             cur_r = hex_distance(old_sp, self.core)
+            is_explorer = (old_sp == explorer_spawner)
+
+            # If already stuck and cannot move, keep it as a dormant spawner without spending moves
+            if old_sp in self.stuck_spawners:
+                new_spawners.append(old_sp)
+                new_spawner_colors[old_sp] = sp_color
+                chosen_this_step.add(old_sp)
+                continue
 
             # Available candidate neighbors:
             # - Not in chosen_this_step (no collision with another move this step)
             # - Not in path_tiles, ground_tiles, defense_tiles, core
             #   (A SPAWNER CAN NEVER CONVERT A NEUTRAL TILE TO A PATH!)
-            # - Strictly contour or expanding: hex_distance(n, self.core) >= cur_r
+            # - Explorer: strictly contour or expanding (r >= cur_r)
+            # - Non-explorer: allowed interior turns as long as r >= 2
             # - STRICT DISCONNECTED PATH AVOIDANCE:
             #   No neighbor of c (except old_sp itself) can be an existing path tile or spawner!
+            min_r = cur_r if is_explorer else 2
             raw_candidates = [
                 n for n in get_neighbors(old_sp)
                 if n not in chosen_this_step
@@ -371,7 +403,7 @@ class PathDAGGenerator:
                 and n not in self.ground_tiles
                 and n not in self.defense_tiles
                 and n != self.core
-                and hex_distance(n, self.core) >= cur_r
+                and hex_distance(n, self.core) >= min_r
             ]
 
             valid_candidates = []
@@ -414,18 +446,20 @@ class PathDAGGenerator:
                     new_paths_paved.add(old_sp)
                     continue
 
-                # No valid move: remains active spawner at current position
+                # No valid move: mark as stuck spawner (excluded from active spawner limit)
+                newly_stuck.add(old_sp)
                 new_spawners.append(old_sp)
                 new_spawner_colors[old_sp] = sp_color
                 chosen_this_step.add(old_sp)
                 continue
 
             # Check if this spawner should fork into two tips!
-            # Must find 2 valid candidates that are NOT adjacent to each other!
+            # ONLY the explorer is allowed to split into new pioneering branches,
+            # and only if the active spawner budget has room!
             fork_pair = None
-            if not is_merge_step and self.allow_splits and (len(new_spawners) + len(self.spawners) < max_allowed_spawners) and (random.random() < self.split_chance):
+            if is_explorer and not is_merge_step and self.allow_splits and (active_spawners_count < max_allowed_active_spawners) and (random.random() < self.split_chance):
                 # Search for any pair in valid_candidates that are not neighbors
-                sorted_cands = sorted(valid_candidates, key=lambda c: score_candidate(c, old_sp, cur_r), reverse=True)
+                sorted_cands = sorted(valid_candidates, key=lambda c: score_candidate(c, old_sp, cur_r, is_explorer), reverse=True)
                 for i in range(len(sorted_cands)):
                     for j in range(i + 1, len(sorted_cands)):
                         c1, c2 = sorted_cands[i], sorted_cands[j]
@@ -470,7 +504,7 @@ class PathDAGGenerator:
                 # This spawner has cleanly merged into the network, retiring gracefully!
             else:
                 # Single advance
-                weights = [score_candidate(c, old_sp, cur_r) for c in valid_candidates]
+                weights = [score_candidate(c, old_sp, cur_r, is_explorer) for c in valid_candidates]
                 next_sp = random.choices(valid_candidates, weights=weights, k=1)[0]
 
                 self.path_tiles.add(old_sp)
@@ -525,6 +559,10 @@ class PathDAGGenerator:
         # 3. SET ACTIVE SPAWNERS:
         self.spawners = list(consolidated)
         self.spawner_colors = {s: new_spawner_colors.get(s, self.spawner_colors.get(s, 0)) for s in self.spawners}
+        # Update stuck_spawners: keep only those still present in self.spawners
+        self.stuck_spawners.update(newly_stuck)
+        self.stuck_spawners = {s for s in self.stuck_spawners if s in consolidated}
+
         # Ensure spawners are not also in path_tiles
         for s in self.spawners:
             self.path_tiles.discard(s)
@@ -836,8 +874,9 @@ def main():
 
         # 6. UI Overlay
         mode_names = {1: "1 Spawner", 2: "2 Spawners", 3: "3 Spawners"}
+        active_cnt = len(generator.spawners) - len(generator.stuck_spawners)
         title_txt = header_font.render("PROCEDURAL HEX DEFENSE: PERIMETER FILL & TIP-ONLY FORKING", True, (241, 245, 249))
-        mode_txt = font.render(f"Mode: {mode_names.get(current_mode, '')}  |  Step: {generator.step_count}  |  Ground: {len(generator.ground_tiles)}  |  Defenses: {len(generator.defense_tiles)}  |  Spawners: {len(generator.spawners)}  |  Splits: {'ON' if generator.allow_splits else 'OFF'}", True, (148, 163, 184))
+        mode_txt = font.render(f"Mode: {mode_names.get(current_mode, '')}  |  Step: {generator.step_count}  |  Ground: {len(generator.ground_tiles)}  |  Defenses: {len(generator.defense_tiles)}  |  Active Spawners: {active_cnt} (Stuck: {len(generator.stuck_spawners)})  |  Splits: {'ON' if generator.allow_splits else 'OFF'}", True, (148, 163, 184))
         help_txt = font.render("[Left Click] Place/Recall Defense (Neutral Ground)  |  [SPACE] Step Wave  |  [S] Toggle Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
 
         screen.blit(title_txt, (25, 15))
@@ -850,7 +889,8 @@ def main():
         for i, (sp, dist_c, routes) in enumerate(path_stats[:6]):
             color_idx = generator.spawner_colors.get(sp, 0)
             c_info = LANE_COLORS[color_idx % len(LANE_COLORS)]
-            lane_str = f"Spawner {i+1} at {sp} (Dist {dist_c}): {routes} route(s) to core"
+            stuck_tag = " [STUCK]" if sp in generator.stuck_spawners else ""
+            lane_str = f"Spawner {i+1} at {sp} (Dist {dist_c}){stuck_tag}: {routes} route(s) to core"
             lane_surf = font.render(lane_str, True, c_info["portal"])
             screen.blit(lane_surf, (25, y_offset))
             y_offset += 20
