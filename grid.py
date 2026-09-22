@@ -315,10 +315,10 @@ class PathDAGGenerator:
         # Track newly stuck spawners this step
         newly_stuck = set()
 
-        # Count active (non-stuck) spawners to prevent stuck spawners from capping the spawner limit
-        active_spawners_count = sum(1 for s in self.spawners if s not in self.stuck_spawners)
-        # Dynamic cap scales with steps, based on active advancing spawners
-        max_allowed_active_spawners = max(self.num_spawners, int(2 + math.isqrt(self.step_count * 2)))
+        # Dynamic cap on TOTAL spawners (including stuck/dormant ones) scaled to step^(2/3)
+        # Guarantees a steady, balanced curve that naturally accommodates lane splits as the board expands
+        total_spawners_count = len(self.spawners)
+        max_allowed_total_spawners = max(self.num_spawners, int(round(self.step_count ** (2.0 / 3.0))))
 
         # Precompute angular sectors of existing paths to bias toward empty angular regions around the core
         path_angles = []
@@ -460,9 +460,9 @@ class PathDAGGenerator:
 
             # Check if this spawner should fork into two tips!
             # ONLY the explorer is allowed to split into new pioneering branches,
-            # and only if the active spawner budget has room!
+            # and only if total spawners < step^(2/3)!
             fork_pair = None
-            if is_explorer and not is_merge_step and self.allow_splits and (active_spawners_count < max_allowed_active_spawners) and (random.random() < self.split_chance):
+            if is_explorer and not is_merge_step and self.allow_splits and (total_spawners_count < max_allowed_total_spawners) and (random.random() < self.split_chance):
                 # Search for any pair in valid_candidates that are not neighbors
                 sorted_cands = sorted(valid_candidates, key=lambda c: score_candidate(c, old_sp, cur_r, is_explorer), reverse=True)
                 for i in range(len(sorted_cands)):
@@ -911,8 +911,9 @@ def main():
         # 6. UI Overlay
         mode_names = {1: "1 Spawner", 2: "2 Spawners", 3: "3 Spawners"}
         active_cnt = len(generator.spawners) - len(generator.stuck_spawners)
+        cap = max(generator.num_spawners, int(round(generator.step_count ** (2.0 / 3.0))))
         title_txt = header_font.render("PROCEDURAL HEX DEFENSE: PERIMETER FILL & TIP-ONLY FORKING", True, (241, 245, 249))
-        mode_txt = font.render(f"Mode: {mode_names.get(current_mode, '')}  |  Step: {generator.step_count}  |  Ground: {len(generator.ground_tiles)}  |  Defenses: {len(generator.defense_tiles)}  |  Active Spawners: {active_cnt} (Stuck: {len(generator.stuck_spawners)})  |  Splits: {'ON' if generator.allow_splits else 'OFF'}", True, (148, 163, 184))
+        mode_txt = font.render(f"Mode: {mode_names.get(current_mode, '')}  |  Step: {generator.step_count}  |  Ground: {len(generator.ground_tiles)}  |  Defenses: {len(generator.defense_tiles)}  |  Spawners: {len(generator.spawners)}/{cap} (Active: {active_cnt})  |  Splits: {'ON' if generator.allow_splits else 'OFF'}", True, (148, 163, 184))
         help_txt = font.render("[Left Click] Place/Recall Defense (Neutral Ground)  |  [SPACE] Step Wave  |  [S] Toggle Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
 
         screen.blit(title_txt, (25, 15))
