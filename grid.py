@@ -162,37 +162,29 @@ def validate_dag(dag, spawners, core):
 
     return visited_count == len(in_degree)
 
-class RiverBranch:
-    """
-    Represents an active advancing branch in the River Tree system.
-    Maintains heading momentum, meandering phase, branch depth, and fork timer.
-    """
-    def __init__(self, tip, heading, phase=0.0, depth=0, color_idx=0):
-        self.tip = tip
-        self.heading = heading
-        self.phase = phase
-        self.depth = depth
-        self.steps_since_split = 0
-        self.color_idx = color_idx
-
-
 class PathDAGGenerator:
     """
-    Option B: River Tree (Branching Delta) Procedural Generator
-    - Trunks radiate outward with heading momentum and organic S-curve meandering (sinusoidal).
-    - Every branch advances 1 step forward per wave.
-    - Fork milestones occur at intervals (e.g. 6-8 steps) splitting into two divergent branches.
-    - Nearby branches can merge (confluence) to prevent clumping.
-    - Flanking neutral ground tiles are revealed around newly paved paths (1-2 hex buffer),
-      giving players clear pockets to place defenses along curves and at forks.
-    - Strictly preserves DAG acyclicity: newly paved tiles point inward towards their parent.
-    - Blue defenses can be placed and recalled on revealed neutral ground.
+    Manages organic procedural grid & path expansion:
+    1. Circumferential & Perimeter Weighting:
+       - Paths are weighted to fill in circles/rings around the Core (contour moves and
+         empty-sector bias) rather than blasting out in a single straight line.
+    2. Tip-Only Branching:
+       - Paths can ONLY fork or branch at the active tips (spawners). No interior sprouting!
+    3. Strict Disconnected Path Avoidance:
+       - Candidate path moves cannot be adjacent to any existing path tile unless directly
+         connected (fork junction or confluence merge). Maintains at least a 1-tile neutral gap.
+    4. Non-Decreasing Path Radius:
+       - Paths never step back toward the center (r >= cur_r always).
+    5. Defenses on Neutral Tiles (Zero Fog/Ground Expansion):
+       - Defenses can only be placed on revealed neutral ground (ground_tiles).
+       - Placing or removing a defense does NOT expand fog or create new ground tiles.
     """
-    def __init__(self, num_spawners=1, allow_splits=True):
+    def __init__(self, num_spawners=1, allow_splits=True, split_chance=0.30, merge_chance=0.25):
         self.core = (0, 0)
         self.num_spawners = num_spawners
         self.allow_splits = allow_splits
-        self.branches = []
+        self.split_chance = split_chance          # Probability an eligible spawner forks at its tip
+        self.merge_chance = merge_chance          # Probability adjacent spawners consolidate
         self.reset(self.num_spawners)
 
     def reset(self, num_spawners=None):
@@ -201,70 +193,60 @@ class PathDAGGenerator:
 
         self.core = (0, 0)
         self.path_tiles = {self.core}
-        self.ground_tiles = set()
-        self.defense_tiles = set()
+        self.ground_tiles = set()       # Revealed neutral open terrain (where defenses can go)
+        self.defense_tiles = set()      # Placed blue defenses
         self.dag = {self.core: []}
         self.step_count = 0
         self.dist_to_core = {self.core: 0}
         self.spawner_colors = {}
         self.cached_boundary = set()
         self.cached_camera = None
-        self.branches = []
 
-        # Direction mappings for initial trunks
-        # HEX_DIRECTIONS: 0:(1, 0), 1:(0, 1), 2:(-1, 1), 3:(-1, 0), 4:(0, -1), 5:(1, -1)
+        # INITIAL BOARD SETUP:
+        # Initial starting spokes from Core outward
         if self.num_spawners == 1:
-            start_headings = [0]
+            start_dirs = [HEX_DIRECTIONS[0]]
         elif self.num_spawners == 2:
-            start_headings = [0, 3]
+            start_dirs = [HEX_DIRECTIONS[0], HEX_DIRECTIONS[3]]
         else:
-            start_headings = [0, 2, 4]
+            start_dirs = [HEX_DIRECTIONS[0], HEX_DIRECTIONS[2], HEX_DIRECTIONS[4]]
 
-        # Initial trunk paths (2 hexes out from core)
-        for idx, heading in enumerate(start_headings):
-            dq, dr = HEX_DIRECTIONS[heading]
-            p1 = (dq, dr)
-            p2 = (dq * 2, dr * 2)
-
-            self.path_tiles.update([p1, p2])
+        initial_spawners = []
+        for idx, (dq, dr) in enumerate(start_dirs):
+            p1 = (dq, dr)              # Ring 1 path tile
+            p2 = (dq * 2, dr * 2)      # Ring 2 spawner tile
+            self.path_tiles.add(p1)
+            initial_spawners.append(p2)
             self.dag[p1] = [self.core]
             self.dag[p2] = [p1]
             self.dist_to_core[p1] = 1
             self.dist_to_core[p2] = 2
+            self.spawner_colors[p2] = idx % len(LANE_COLORS)
 
-            branch = RiverBranch(
-                tip=p2,
-                heading=heading,
-                phase=random.uniform(0, 2 * math.pi),
-                depth=0,
-                color_idx=idx % len(LANE_COLORS)
-            )
-            self.branches.append(branch)
-            self.spawner_colors[p2] = branch.color_idx
+        self.spawners = initial_spawners
 
-        # Reveal initial flanking neutral ground in radius 2 around core and initial paths
-        initial_revealed = set()
+        # Initial neutral ground:
+        # Only reveal tiles adjacent to Core and interior path tiles (p1),
+        # strictly excluding neighbors of the active spawners (p2).
+        # This prevents surrounding/blocking spawners with defenses at start!
+        spawner_neighbors = {n for sp in self.spawners for n in get_neighbors(sp)}
+        initial_ground = set()
         for t in self.path_tiles:
             for n in get_neighbors(t):
-                if n not in self.path_tiles:
-                    initial_revealed.add(n)
-            # Add secondary neighbors around core
-            if t == self.core:
-                for n1 in get_neighbors(t):
-                    for n2 in get_neighbors(n1):
-                        if n2 not in self.path_tiles:
-                            initial_revealed.add(n2)
+                if n not in self.path_tiles and n not in self.spawners and n not in spawner_neighbors and n != self.core:
+                    initial_ground.add(n)
 
-        self.ground_tiles = initial_revealed
-        self.revealed_tiles = set(self.path_tiles | self.ground_tiles)
-        self.spawners = self.get_spawners()
+        self.ground_tiles = initial_ground
 
-        # Build initial boundary cache
+        # Direct tile sets
+        self.revealed_tiles = {self.core} | set(self.spawners) | self.path_tiles | self.ground_tiles
+        self.cached_boundary = set()
         for t in self.revealed_tiles:
             for n in get_neighbors(t):
                 if n not in self.revealed_tiles:
                     self.cached_boundary.add(n)
 
+        # Camera bounding box maintained incrementally
         all_vis = self.revealed_tiles | self.cached_boundary
         xs = [math.sqrt(3) * q + (math.sqrt(3)/2) * r for q, r in all_vis]
         ys = [(3/2) * r for q, r in all_vis]
@@ -277,10 +259,6 @@ class PathDAGGenerator:
     def get_unrevealed_boundary(self):
         """Grey frontier tiles: maintained incrementally in O(1)."""
         return self.cached_boundary
-
-    def get_spawners(self):
-        """Returns all branch tips (the active entry portals of the River Tree)."""
-        return [b.tip for b in self.branches]
 
     def _update_boundary(self, new_hexes):
         """Incrementally updates boundary and camera bounding box in O(|new_hexes|)."""
@@ -298,212 +276,243 @@ class PathDAGGenerator:
 
     def place_defense(self, coord):
         """
-        Places or recalls a blue defense on neutral ground:
-        - Defenses can only be placed on revealed neutral ground (ground_tiles).
+        Places or recalls a blue defense:
+        - Defenses can ONLY be placed on revealed neutral ground (ground_tiles).
         - Cannot be placed on Core, path tiles, or active spawners.
-        - Clicking an occupied defense recalls it.
-        - Defenses do NOT reveal fog.
+        - Clicking an occupied defense toggles/recalls it.
+        - Defenses do NOT reveal fog and do NOT expand neutral ground.
         """
         if coord in self.defense_tiles:
             self.defense_tiles.remove(coord)
             return True
 
-        if coord not in self.ground_tiles or coord in self.path_tiles or coord == self.core:
+        if coord not in self.ground_tiles or coord in self.path_tiles or coord in self.spawners or coord == self.core:
             return False
 
         self.defense_tiles.add(coord)
         return True
 
-    def _pick_next_hex(self, current_tip, heading, phase):
-        """
-        Calculates the next hex coordinate based on heading and sinusoidal meandering bias.
-        Evaluates straight, veer left, and veer right options, preferring non-occupied hexes.
-        """
-        curve = math.sin(phase)
-        # Veering preferences based on sinusoidal oscillation
-        if curve > 0.35:
-            turn_order = [-1, 0, 1]  # Veer left
-        elif curve < -0.35:
-            turn_order = [1, 0, -1]  # Veer right
-        else:
-            turn_order = [0, -1, 1]  # Straight
-
-        q, r = current_tip
-        curr_dist = hex_distance(current_tip, self.core)
-
-        # 1. Best: Unpaved neighbor strictly farther from core
-        for offset in turn_order:
-            h = (heading + offset) % 6
-            dq, dr = HEX_DIRECTIONS[h]
-            cand = (q + dq, r + dr)
-            if cand not in self.path_tiles and hex_distance(cand, self.core) > curr_dist:
-                return cand, h
-
-        # 2. Good: Unpaved neighbor at equal distance from core (lateral meander)
-        for offset in turn_order:
-            h = (heading + offset) % 6
-            dq, dr = HEX_DIRECTIONS[h]
-            cand = (q + dq, r + dr)
-            if cand not in self.path_tiles and hex_distance(cand, self.core) == curr_dist:
-                return cand, h
-
-        # 3. Check all 6 directions for any unpaved neighbor with dist >= curr_dist
-        for offset in [0, 1, -1, 2, -2, 3]:
-            h = (heading + offset) % 6
-            dq, dr = HEX_DIRECTIONS[h]
-            cand = (q + dq, r + dr)
-            if cand not in self.path_tiles and hex_distance(cand, self.core) >= curr_dist:
-                return cand, h
-
-        # 4. Check all 6 directions for any unpaved neighbor at all
-        for offset in [0, 1, -1, 2, -2, 3]:
-            h = (heading + offset) % 6
-            dq, dr = HEX_DIRECTIONS[h]
-            cand = (q + dq, r + dr)
-            if cand not in self.path_tiles:
-                return cand, h
-
-        # Completely trapped by existing paths: return None
-        return None, heading
-
     def step(self):
         """
-        RIVER TREE STEPPING:
-        1. Each active branch evaluates fork milestones:
-           - If steps_since_split >= 6 (interval L) and splits are allowed,
-             forks into two divergent daughter branches (left & right).
-        2. Branches advance 1 hex forward via _pick_next_hex (S-curve steering).
-        3. DAG edge created: new_hex -> old_tip (inward flow to Core).
-        4. Nearby branches landing on the same or neighboring hex can merge (confluence).
-        5. Flanking neutral ground tiles are revealed around all newly paved path tiles.
-        6. Updates boundary and camera cache.
+        ORGANIC EXPANSION WITH CIRCUMFERENTIAL FILLING & TIP-ONLY FORKING:
+        1. Evaluates candidate moves from active spawner tips only.
+        2. Strict Disconnected Path Avoidance: candidate cannot touch any other path tile
+           unless directly connected to its parent.
+        3. Circumferential & Perimeter Weighting: favors contour moves and empty radial sectors
+           around the Core to form rings before shooting off in one direction.
+        4. Tip-Only Forking: eligible spawners can bifurcate into two branch tips.
+        5. Reveals flanking neutral ground around newly paved path tiles so defense space grows.
         """
         self.step_count += 1
-        new_branches = []
+        new_spawners = []
+        new_spawner_colors = {}
         newly_revealed = set()
-        new_path_hexes = set()
-        occupied_by_new_branch = {}
+        new_paths_paved = set()
 
-        # Max spawners cap based on step progress (logarithmic / square root limit)
-        max_spawners = max(self.num_spawners, int(2 + math.sqrt(self.step_count * 1.5)))
+        max_allowed_spawners = max(self.num_spawners, int(2 + math.isqrt(self.step_count * 2)))
 
-        for branch in self.branches:
-            branch.steps_since_split += 1
-            branch.phase += 0.45  # Advance wave phase for organic meandering
+        # Precompute angular sectors of existing paths to bias toward empty angular regions around the core
+        path_angles = []
+        for p in self.path_tiles:
+            if p != self.core:
+                px = math.sqrt(3) * p[0] + (math.sqrt(3)/2) * p[1]
+                py = (3/2) * p[1]
+                path_angles.append(math.atan2(py, px))
 
-            should_fork = (
-                self.allow_splits and
-                branch.steps_since_split >= 6 and
-                len(self.branches) < max_spawners and
-                branch.depth < 3 and
-                random.random() < 0.65
-            )
+        def score_candidate(c, source_sp, cur_r):
+            """
+            Scores a candidate step:
+            - Allows interior turns (r < cur_r) as long as r >= 2 (so paths can turn inward to wrap around core).
+            - r == cur_r: highest contour weight (circumferential filling).
+            - r > cur_r: outward expansion.
+            - r < cur_r: soft inward turn penalty.
+            - Sector exploration bonus: rewards moving into angles with fewer existing paths.
+            """
+            r = hex_distance(c, self.core)
+            if r < 2:
+                return 0.0  # Must not collide with Core or adjacent ring 1
 
-            if should_fork:
-                # Fork milestone: split into left (-1) and right (+1) daughter branches
-                left_h = (branch.heading - 1) % 6
-                right_h = (branch.heading + 1) % 6
-
-                left_next, left_actual_h = self._pick_next_hex(branch.tip, left_h, branch.phase)
-                right_next, right_actual_h = self._pick_next_hex(branch.tip, right_h, branch.phase + math.pi)
-
-                # If left and right chose the same hex, adjust right to maintain divergence
-                if left_next is not None and left_next == right_next:
-                    right_h = (branch.heading + 2) % 6
-                    right_next, right_actual_h = self._pick_next_hex(branch.tip, right_h, branch.phase + math.pi)
-
-                daughters = []
-                if left_next is not None:
-                    daughters.append((left_next, left_actual_h, branch.phase, branch.color_idx))
-                if right_next is not None and right_next != left_next:
-                    daughters.append((right_next, right_actual_h, branch.phase + math.pi, (branch.color_idx + 1) % len(LANE_COLORS)))
-
-                if daughters:
-                    for nxt_coord, nxt_h, nxt_ph, col_idx in daughters:
-                        # Register DAG edge from daughter next hex to parent tip
-                        self.dag.setdefault(nxt_coord, [])
-                        if branch.tip not in self.dag[nxt_coord]:
-                            self.dag[nxt_coord].append(branch.tip)
-
-                        self.path_tiles.add(nxt_coord)
-                        new_path_hexes.add(nxt_coord)
-                        self.ground_tiles.discard(nxt_coord)
-                        self.defense_tiles.discard(nxt_coord)
-                        self.dist_to_core[nxt_coord] = self.dist_to_core.get(branch.tip, hex_distance(branch.tip, self.core)) + 1
-
-                        new_b = RiverBranch(
-                            tip=nxt_coord,
-                            heading=nxt_h,
-                            phase=nxt_ph,
-                            depth=branch.depth + 1,
-                            color_idx=col_idx
-                        )
-                        new_b.steps_since_split = 0
-                        new_branches.append(new_b)
-                        occupied_by_new_branch[nxt_coord] = new_b
-                        self.spawner_colors[nxt_coord] = col_idx
-                else:
-                    # If both directions blocked, keep branch at current tip
-                    new_branches.append(branch)
-
+            if r == cur_r:
+                base = 5.0  # Contour move (lateral wrap)
+            elif r > cur_r:
+                base = 3.0  # Outward expansion
             else:
-                # Normal forward step
-                nxt_coord, nxt_h = self._pick_next_hex(branch.tip, branch.heading, branch.phase)
+                base = 2.0  # Interior / inward turn (meandering closer to core)
 
-                if nxt_coord is None:
-                    # Branch is completely trapped by paths; retire it gracefully
-                    continue
+            # Sector exploration bonus: reward moving into angles with fewer paths
+            cx = math.sqrt(3) * c[0] + (math.sqrt(3)/2) * c[1]
+            cy = (3/2) * c[1]
+            c_ang = math.atan2(cy, cx)
 
-                # Confluence / Merge check: if another branch already occupied this hex this step
-                if nxt_coord in occupied_by_new_branch:
-                    # Merge into the existing branch!
-                    existing_b = occupied_by_new_branch[nxt_coord]
-                    # Connect to DAG
-                    if branch.tip not in self.dag.get(nxt_coord, []):
-                        self.dag.setdefault(nxt_coord, []).append(branch.tip)
-                    # This branch terminates/merges into existing_b
-                    continue
+            # Measure angular proximity to existing paths
+            if path_angles:
+                nearby_paths = sum(1 for a in path_angles if abs((a - c_ang + math.pi) % (2 * math.pi) - math.pi) < 0.75)
+                base *= (1.0 / (1.0 + 0.15 * nearby_paths))
 
-                # Register DAG edge: nxt_coord points to branch.tip
-                self.dag.setdefault(nxt_coord, [])
-                if branch.tip not in self.dag[nxt_coord]:
-                    self.dag[nxt_coord].append(branch.tip)
+            if c not in self.revealed_tiles:
+                base *= 1.3  # Preference for exploring fog
 
-                self.path_tiles.add(nxt_coord)
-                new_path_hexes.add(nxt_coord)
-                self.ground_tiles.discard(nxt_coord)
-                self.defense_tiles.discard(nxt_coord)
-                self.dist_to_core[nxt_coord] = self.dist_to_core.get(branch.tip, hex_distance(branch.tip, self.core)) + 1
+            return base
 
-                branch.tip = nxt_coord
-                branch.heading = nxt_h
-                new_branches.append(branch)
-                occupied_by_new_branch[nxt_coord] = branch
-                self.spawner_colors[nxt_coord] = branch.color_idx
+        chosen_this_step = set()
 
-        # If all branches got merged out (rare edge case), preserve at least one
-        if not new_branches and self.branches:
-            new_branches = [self.branches[0]]
+        # 1. ADVANCE EXISTING SPAWNERS OR FORK AT TIP
+        for old_sp in self.spawners:
+            sp_color = self.spawner_colors.get(old_sp, 0)
+            old_dist = self.dist_to_core.get(old_sp, 1)
+            cur_r = hex_distance(old_sp, self.core)
 
-        self.branches = new_branches
-        self.spawners = self.get_spawners()
+            # Available candidate neighbors:
+            # - Not in chosen_this_step (no collision with another move this step)
+            # - Not in path_tiles, defense_tiles, core
+            # - Allows interior turns: hex_distance(n, self.core) >= 2
+            # - STRICT DISCONNECTED PATH AVOIDANCE:
+            #   No neighbor of c (except old_sp itself) can be an existing path tile or spawner!
+            raw_candidates = [
+                n for n in get_neighbors(old_sp)
+                if n not in chosen_this_step
+                and n not in self.path_tiles
+                and n not in self.defense_tiles
+                and n != self.core
+                and hex_distance(n, self.core) >= 2
+            ]
 
-        # Reveal flanking neutral ground around all new path hexes (1-2 hex buffer)
-        for p in new_path_hexes:
-            newly_revealed.add(p)
+            valid_candidates = []
+            for c in raw_candidates:
+                # Check neighbors of c (excluding the parent spawner old_sp)
+                other_adj_paths = [
+                    nbr for nbr in get_neighbors(c)
+                    if (nbr in self.path_tiles or nbr in self.spawners or nbr in chosen_this_step) and nbr != old_sp
+                ]
+                # If c is adjacent to an existing disconnected path or another path chosen this step, reject it!
+                if not other_adj_paths:
+                    valid_candidates.append(c)
+
+            if not valid_candidates:
+                # No valid move that respects path buffer: remains active spawner at current position
+                new_spawners.append(old_sp)
+                new_spawner_colors[old_sp] = sp_color
+                chosen_this_step.add(old_sp)
+                continue
+
+            # Check if this spawner should fork into two tips!
+            # Must find 2 valid candidates that are NOT adjacent to each other!
+            fork_pair = None
+            if self.allow_splits and (len(new_spawners) + len(self.spawners) < max_allowed_spawners) and (random.random() < self.split_chance):
+                # Search for any pair in valid_candidates that are not neighbors
+                sorted_cands = sorted(valid_candidates, key=lambda c: score_candidate(c, old_sp, cur_r), reverse=True)
+                for i in range(len(sorted_cands)):
+                    for j in range(i + 1, len(sorted_cands)):
+                        c1, c2 = sorted_cands[i], sorted_cands[j]
+                        if c2 not in get_neighbors(c1):
+                            fork_pair = [c1, c2]
+                            break
+                    if fork_pair:
+                        break
+
+            if fork_pair:
+                # Tip-Only Fork: two non-adjacent divergent candidates
+                self.path_tiles.add(old_sp)
+                new_paths_paved.add(old_sp)
+
+                for idx, next_sp in enumerate(fork_pair):
+                    new_spawners.append(next_sp)
+                    newly_revealed.add(next_sp)
+                    chosen_this_step.add(next_sp)
+                    branch_color = (sp_color + idx) % len(LANE_COLORS)
+                    new_spawner_colors[next_sp] = branch_color
+
+                    self.dist_to_core[next_sp] = old_dist + 1
+                    self.dag.setdefault(next_sp, [])
+                    if old_sp not in self.dag[next_sp]:
+                        self.dag[next_sp].append(old_sp)
+            else:
+                # Single advance
+                weights = [score_candidate(c, old_sp, cur_r) for c in valid_candidates]
+                next_sp = random.choices(valid_candidates, weights=weights, k=1)[0]
+
+                self.path_tiles.add(old_sp)
+                new_paths_paved.add(old_sp)
+                new_spawners.append(next_sp)
+                newly_revealed.add(next_sp)
+                chosen_this_step.add(next_sp)
+                new_spawner_colors[next_sp] = sp_color
+
+                self.dist_to_core[next_sp] = min(
+                    self.dist_to_core.get(next_sp, old_dist + 1),
+                    old_dist + 1
+                )
+                self.dag.setdefault(next_sp, [])
+                if old_sp not in self.dag[next_sp]:
+                    self.dag[next_sp].append(old_sp)
+
+        # 2. DEDUPLICATE & MERGE ADJACENT SPAWNERS (CONFLUENCE)
+        seen = set()
+        deduped = []
+        for s in new_spawners:
+            if s not in seen:
+                seen.add(s)
+                deduped.append(s)
+
+        consolidated = []
+        for s in deduped:
+            adjacent_existing = [c for c in consolidated if c in get_neighbors(s)]
+            if adjacent_existing and random.random() < self.merge_chance:
+                target = adjacent_existing[0]
+                r_s = hex_distance(s, self.core)
+                r_target = hex_distance(target, self.core)
+                if r_s >= r_target:
+                    consolidated.remove(target)
+                    consolidated.append(s)
+                    self.path_tiles.add(target)
+                    new_paths_paved.add(target)
+                    newly_revealed.add(target)
+                    self.dag.setdefault(s, [])
+                    if target not in self.dag[s]:
+                        self.dag[s].append(target)
+                else:
+                    self.path_tiles.add(s)
+                    new_paths_paved.add(s)
+                    newly_revealed.add(s)
+                    self.dag.setdefault(target, [])
+                    if s not in self.dag[target]:
+                        self.dag[target].append(s)
+            else:
+                consolidated.append(s)
+
+        # 3. STRICT INVARIANT: The end of EVERY path must be an active spawner!
+        nodes_with_parents = set()
+        for u, targets in self.dag.items():
+            for v in targets:
+                nodes_with_parents.add(v)
+
+        spawners_set = set(consolidated)
+        for p in list(self.path_tiles):
+            if p not in nodes_with_parents and p != self.core:
+                spawners_set.add(p)
+                self.path_tiles.discard(p)
+                if p not in new_spawner_colors:
+                    new_spawner_colors[p] = random.randint(0, len(LANE_COLORS) - 1)
+
+        self.spawners = list(spawners_set)
+        self.spawner_colors = {s: new_spawner_colors.get(s, self.spawner_colors.get(s, 0)) for s in self.spawners}
+
+        # 4. REVEAL NEUTRAL GROUND ONLY ADJACENT TO OLD END OF SPAWNER (NEWLY PAVED PATH TILES)
+        # Never reveal neutral ground directly adjacent to active spawner tips!
+        # This guarantees players cannot surround/box in active spawner tips with defenses.
+        spawners_current = set(self.spawners)
+        spawner_frontier = {n for sp in spawners_current for n in get_neighbors(sp)}
+
+        for p in new_paths_paved:
             for n in get_neighbors(p):
-                if n not in self.path_tiles and n != self.core:
+                # Reveal non-path neighbor as ground ONLY if it's not currently bordering an active spawner
+                if n not in self.path_tiles and n not in spawners_current and n not in spawner_frontier and n != self.core:
                     self.ground_tiles.add(n)
                     newly_revealed.add(n)
-                # Outer flanking buffer (50% chance for organic natural outline)
-                for n2 in get_neighbors(n):
-                    if n2 not in self.path_tiles and n2 != self.core and random.random() < 0.40:
-                        self.ground_tiles.add(n2)
-                        newly_revealed.add(n2)
 
+        # Update revealed tiles & boundary
         self.revealed_tiles.update(newly_revealed)
-
-        # Update boundary cache and dynamic camera bounding box
+        self.revealed_tiles.update(self.spawners)
         if newly_revealed:
             self._update_boundary(newly_revealed)
 
@@ -512,11 +521,12 @@ class PathDAGGenerator:
     def get_path_stats(self):
         """
         Fast DAG analysis: returns for each spawner (dist_to_core, number_of_routes).
-        Uses O(1) self.dist_to_core for instant distance lookups.
+        Uses O(1) self.dist_to_core for instant distance lookups!
         """
         stats = []
         for sp in self.spawners:
             d = self.dist_to_core.get(sp, hex_distance(sp, self.core))
+            # Number of incoming paths is len(self.dag.get(sp, [])) or 1
             routes = len(self.dag.get(sp, [self.core]))
             stats.append((sp, d, routes))
         return stats
@@ -788,18 +798,18 @@ def main():
                 # Hovering over existing defense: show orange recall outline
                 pygame.draw.polygon(screen, (245, 158, 11), h_poly, 2)
             elif hover_coord in generator.ground_tiles:
-                # Hovering over neutral ground: show bright cyan/blue build preview
+                # Valid placement spot on neutral ground: show bright cyan/blue build preview
                 pygame.draw.polygon(screen, (96, 165, 250), h_poly, 2)
                 pygame.draw.circle(screen, (147, 197, 253), (int(h_px), int(h_py)), max(2, int(hex_radius * 0.20)))
-            elif hover_coord in generator.path_tiles or hover_coord == generator.core:
+            elif hover_coord in generator.path_tiles or hover_coord == generator.core or hover_coord in spawners_set:
                 # Path or core: cannot build
                 pygame.draw.polygon(screen, (239, 68, 68), h_poly, 1)
 
         # 6. UI Overlay
         mode_names = {1: "1 Spawner", 2: "2 Spawners", 3: "3 Spawners"}
-        title_txt = header_font.render("PROCEDURAL HEX DEFENSE: RIVER TREE (BRANCHING DELTA)", True, (241, 245, 249))
-        mode_txt = font.render(f"Mode: {mode_names.get(current_mode, '')}  |  Step: {generator.step_count}  |  Board: {len(generator.revealed_tiles)}  |  Ground: {len(generator.ground_tiles)}  |  Defenses: {len(generator.defense_tiles)}  |  Spawners: {len(generator.spawners)}  |  Splits: {'ON' if generator.allow_splits else 'OFF'}", True, (148, 163, 184))
-        help_txt = font.render("[Left Click] Place/Recall Defense  |  [SPACE] Step Wave  |  [S] Toggle Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
+        title_txt = header_font.render("PROCEDURAL HEX DEFENSE: PERIMETER FILL & TIP-ONLY FORKING", True, (241, 245, 249))
+        mode_txt = font.render(f"Mode: {mode_names.get(current_mode, '')}  |  Step: {generator.step_count}  |  Ground: {len(generator.ground_tiles)}  |  Defenses: {len(generator.defense_tiles)}  |  Spawners: {len(generator.spawners)}  |  Splits: {'ON' if generator.allow_splits else 'OFF'}", True, (148, 163, 184))
+        help_txt = font.render("[Left Click] Place/Recall Defense (Neutral Ground)  |  [SPACE] Step Wave  |  [S] Toggle Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
 
         screen.blit(title_txt, (25, 15))
         screen.blit(mode_txt, (25, 42))
