@@ -14,31 +14,6 @@ def get_neighbors(coord):
     q, r = coord
     return [(q + dq, r + dr) for dq, dr in HEX_DIRECTIONS]
 
-def hex_to_pixel(coord, center_x, center_y, size):
-    """Pointy-topped hex coordinate to 2D pixel space."""
-    q, r = coord
-    x = size * (math.sqrt(3) * q + math.sqrt(3)/2 * r) + center_x
-    y = size * (3/2 * r) + center_y
-    return (x, y)
-
-def pixel_to_hex(pixel_pos, center_x, center_y, size):
-    """Pointy-topped 2D pixel space to rounded (q, r) axial hex coordinate."""
-    px, py = pixel_pos
-    x = (px - center_x) / size
-    y = (py - center_y) / size
-    q = (math.sqrt(3) / 3 * x) - (1 / 3 * y)
-    r = (2 / 3) * y
-    s = -q - r
-
-    rq, rr, rs = round(q), round(r), round(s)
-    q_diff, r_diff, s_diff = abs(rq - q), abs(rr - r), abs(rs - s)
-
-    if q_diff > r_diff and q_diff > s_diff:
-        rq = -rr - rs
-    elif r_diff > s_diff:
-        rr = -rq - rs
-    return (int(rq), int(rr))
-
 # --- NODE HIERARCHY & SUBTYPES ---
 
 class NodeType(Enum):
@@ -118,37 +93,38 @@ class Graph:
         self.dist_to_core = {}          # coord -> int
         self.cached_boundary = set()    # unrevealed frontier coords
         self.cached_camera = [0, 0, 0, 0]
+        self.step_count = 0
+        self.max_spawners_cap = 1
+
+        # Indexed sets for fast O(1) rendering queries on huge boards
+        self.path_tiles = set()
+        self.ground_tiles = set()
+        self.defense_tiles = set()
+        self.spawners = []
+        self.stuck_spawners = set()
 
     @property
     def revealed_tiles(self):
-        return set(self.nodes.keys())
-
-    @property
-    def path_tiles(self):
-        return {c for c, n in self.nodes.items() if n.type in (NodeType.PATH, NodeType.CORE)}
-
-    @property
-    def ground_tiles(self):
-        return {c for c, n in self.nodes.items() if n.type == NodeType.GROUND}
-
-    @property
-    def defense_tiles(self):
-        return {c for c, n in self.nodes.items() if n.type == NodeType.DEFENSE}
-
-    @property
-    def spawners(self):
-        return [c for c, n in self.nodes.items() if n.type == NodeType.SPAWNER]
-
-    @property
-    def spawner_colors(self):
-        return {c: n.color_idx for c, n in self.nodes.items() if isinstance(n, SpawnerNode)}
-
-    @property
-    def stuck_spawners(self):
-        return {c for c, n in self.nodes.items() if isinstance(n, SpawnerNode) and n.is_stuck}
+        return self.nodes.keys()
 
     def set_node(self, coord, node):
+        prev = self.nodes.get(coord)
+        if prev:
+            if prev.type in (NodeType.PATH, NodeType.CORE): self.path_tiles.discard(coord)
+            elif prev.type == NodeType.GROUND: self.ground_tiles.discard(coord)
+            elif prev.type == NodeType.DEFENSE: self.defense_tiles.discard(coord)
+            elif prev.type == NodeType.SPAWNER:
+                if coord in self.spawners: self.spawners.remove(coord)
+                self.stuck_spawners.discard(coord)
+
         self.nodes[coord] = node
+        if node.type in (NodeType.PATH, NodeType.CORE): self.path_tiles.add(coord)
+        elif node.type == NodeType.GROUND: self.ground_tiles.add(coord)
+        elif node.type == NodeType.DEFENSE: self.defense_tiles.add(coord)
+        elif node.type == NodeType.SPAWNER:
+            self.spawners.append(coord)
+            if getattr(node, 'is_stuck', False):
+                self.stuck_spawners.add(coord)
         return node
 
     def get_node(self, coord):
@@ -225,6 +201,8 @@ class GraphGenerator:
         if self.graph is None:
             self.graph = Graph(core_coord=(0, 0))
         g = self.graph
+        g.step_count = 0
+        g.max_spawners_cap = self.num_spawners
 
         g.core = (0, 0)
         g.nodes.clear()
@@ -350,12 +328,15 @@ class GraphGenerator:
             return False
 
         self.step_count += 1
+        g.step_count = self.step_count
+        max_allowed_total = max(self.num_spawners, int(round(self.step_count ** (2.0 / 3.0))))
+        g.max_spawners_cap = max_allowed_total
+
         new_paths_paved = set()
         newly_revealed = set()
         newly_stuck = set()
         chosen_this_step = set()
 
-        max_allowed_total = max(self.num_spawners, int(round(self.step_count ** (2.0 / 3.0))))
         explorer_spawner = self._get_explorer()
         stuck_set = g.stuck_spawners
         spawner_nodes = {s: g.get_node(s) for s in current_spawners}

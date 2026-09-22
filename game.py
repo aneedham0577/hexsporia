@@ -1,9 +1,25 @@
 import pygame
 import math
-from graph import (
-    Graph, GraphGenerator, NodeType,
-    hex_distance, get_neighbors, hex_to_pixel, pixel_to_hex
-)
+from graph import Graph, GraphGenerator, NodeType
+
+def pixel_to_hex(pixel_pos, center_x, center_y, size):
+    """Pointy-topped 2D pixel space to rounded (q, r) axial hex coordinate."""
+    px, py = pixel_pos
+    x = (px - center_x) / size
+    y = (py - center_y) / size
+    q = (math.sqrt(3) / 3 * x) - (1 / 3 * y)
+    r = (2 / 3) * y
+    s = -q - r
+
+    rq, rr, rs = round(q), round(r), round(s)
+    q_diff, r_diff, s_diff = abs(rq - q), abs(rr - r), abs(rs - s)
+
+    if q_diff > r_diff and q_diff > s_diff:
+        rq = -rr - rs
+    elif r_diff > s_diff:
+        rr = -rq - rs
+    return (int(rq), int(rr))
+
 
 # --- CONFIG & VISUAL PALETTE ---
 SCREEN_WIDTH, SCREEN_HEIGHT = 900, 750
@@ -36,6 +52,8 @@ LANE_COLORS = [
     {"path": (168, 85, 247), "portal": (192, 132, 252), "glow": (88, 28, 135)}    # Violet
 ]
 
+SQRT3 = math.sqrt(3)
+
 def draw_arrow(screen, color, start_pos, end_pos, arrow_size=10):
     """Draws an arrowhead on a directed edge pointing from start_pos to end_pos."""
     x1, y1 = start_pos
@@ -51,8 +69,8 @@ def draw_arrow(screen, color, start_pos, end_pos, arrow_size=10):
     tip_y = y1 + dy * t
 
     angle = math.atan2(dy, dx)
-    angle1 = angle + math.pi - math.radians(28)
-    angle2 = angle + math.pi + math.radians(28)
+    angle1 = angle + math.pi - 0.48869  # ~28 degrees
+    angle2 = angle + math.pi + 0.48869
 
     p1 = (tip_x + arrow_size * math.cos(angle1), tip_y + arrow_size * math.sin(angle1))
     p2 = (tip_x + arrow_size * math.cos(angle2), tip_y + arrow_size * math.sin(angle2))
@@ -61,7 +79,8 @@ def draw_arrow(screen, color, start_pos, end_pos, arrow_size=10):
 
 class Game:
     """
-    Renders and drives the Pygame application using Graph and GraphGenerator.
+    Renders and drives the Pygame application using pure Graph data queries.
+    Optimized for high-performance rendering of large hex grids.
     """
     def __init__(self):
         pygame.init()
@@ -84,6 +103,12 @@ class Game:
         self.last_mouse_pos = (0, 0)
         self.mouse_down_pos = (0, 0)
         self.has_dragged = False
+
+        # Precalculated vertex unit offsets
+        self.unit_offsets = [
+            (math.cos(math.radians(60 * i - 30)), math.sin(math.radians(60 * i - 30)))
+            for i in range(6)
+        ]
 
     @property
     def graph(self):
@@ -115,7 +140,8 @@ class Game:
                     self.generator.reset(num_spawners=3)
                     self.auto_fit = True
                 elif event.key == pygame.K_s:
-                    self.generator.allow_splits = not self.generator.allow_splits
+                    self.allow_splits = not self.allow_splits
+                    self.generator.allow_splits = self.allow_splits
                 elif event.key == pygame.K_r:
                     self.auto_fit = True
                 elif event.key == pygame.K_SPACE:
@@ -167,6 +193,7 @@ class Game:
 
             elif event.type == pygame.MOUSEMOTION:
                 if self.is_panning:
+                    dx = event.pos[0] - last_mouse_pos[0] if (last_mouse_pos := self.last_mouse_pos) else 0
                     dx = event.pos[0] - self.last_mouse_pos[0]
                     dy = event.pos[1] - self.last_mouse_pos[1]
                     if abs(event.pos[0] - self.mouse_down_pos[0]) > 4 or abs(event.pos[1] - self.mouse_down_pos[1]) > 4:
@@ -178,7 +205,7 @@ class Game:
 
     def render(self):
         g = self.graph
-        # Camera computation
+        # Camera computation from pure Graph cached bounds
         if self.auto_fit:
             min_x, max_x, min_y, max_y = g.cached_camera
             span_w = (max_x - min_x) + 2.5
@@ -203,74 +230,93 @@ class Game:
 
         self.screen.fill(COLOR_BG)
 
-        margin = hex_radius * 2.5
-        view_min_x = -margin
-        view_max_x = SCREEN_WIDTH + margin
-        view_min_y = -margin
-        view_max_y = SCREEN_HEIGHT + margin
+        # Frustum culling box
+        margin = hex_radius * 2.0
+        v_min_x, v_max_x = -margin, SCREEN_WIDTH + margin
+        v_min_y, v_max_y = -margin, SCREEN_HEIGHT + margin
+
+        # Convert screen viewport to axial range for O(visible) bounding
+        r_min = int((v_min_y - center_y) / (1.5 * hex_radius)) - 1
+        r_max = int((v_max_y - center_y) / (1.5 * hex_radius)) + 1
 
         draw_r = max(1.0, hex_radius - 1.0)
-        hex_offsets = [
-            (draw_r * math.cos(math.radians(60 * i - 30)), draw_r * math.sin(math.radians(60 * i - 30)))
-            for i in range(6)
-        ]
+        hex_offsets = [(draw_r * ox, draw_r * oy) for ox, oy in self.unit_offsets]
         draw_borders = hex_radius > 8
         is_subpixel = hex_radius <= 3.0
 
-        # 1. Fog of War boundary
-        if is_subpixel:
-            pt_size = max(1, int(hex_radius))
-            for coord in g.cached_boundary:
-                px, py = hex_to_pixel(coord, center_x, center_y, hex_radius)
-                if view_min_x <= px <= view_max_x and view_min_y <= py <= view_max_y:
-                    pygame.draw.circle(self.screen, COLOR_UNREVEALED, (int(px), int(py)), pt_size)
-        else:
-            for coord in g.cached_boundary:
-                px, py = hex_to_pixel(coord, center_x, center_y, hex_radius)
-                if view_min_x <= px <= view_max_x and view_min_y <= py <= view_max_y:
-                    poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
-                    pygame.draw.polygon(self.screen, COLOR_UNREVEALED, poly)
-                    if draw_borders:
-                        pygame.draw.polygon(self.screen, COLOR_UNREVEALED_BORDER, poly, 1)
+        # Precompute scaled inner offsets
+        core_inner_offsets = [(ox * 0.75, oy * 0.75) for ox, oy in hex_offsets] if hex_radius > 10 else None
+        spawner_inner_offsets = [(ox * 0.70, oy * 0.70) for ox, oy in hex_offsets] if hex_radius > 8 else None
+        road_inner_offsets = [(ox * 0.72, oy * 0.72) for ox, oy in hex_offsets] if hex_radius > 8 else None
+        facet_inner_offsets = [(ox * 0.65, oy * 0.65) for ox, oy in hex_offsets] if hex_radius > 16 else None
 
-        # 2. Revealed board tiles
-        spawners_set = set(g.spawners)
-        for coord in g.revealed_tiles:
-            px, py = hex_to_pixel(coord, center_x, center_y, hex_radius)
-            if not (view_min_x <= px <= view_max_x and view_min_y <= py <= view_max_y):
+        # 1. Fog of War boundary tiles (only visible)
+        pt_size = max(1, int(hex_radius))
+        for coord in g.cached_boundary:
+            q, r = coord
+            if not (r_min <= r <= r_max):
+                continue
+            px = hex_radius * (SQRT3 * q + (SQRT3 / 2.0) * r) + center_x
+            if not (v_min_x <= px <= v_max_x):
+                continue
+            py = hex_radius * 1.5 * r + center_y
+            if not (v_min_y <= py <= v_max_y):
+                continue
+
+            if is_subpixel:
+                pygame.draw.circle(self.screen, COLOR_UNREVEALED, (int(px), int(py)), pt_size)
+            else:
+                poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
+                pygame.draw.polygon(self.screen, COLOR_UNREVEALED, poly)
+                if draw_borders:
+                    pygame.draw.polygon(self.screen, COLOR_UNREVEALED_BORDER, poly, 1)
+
+        # 2. Revealed board tiles (only visible)
+        nodes_dict = g.nodes
+        core_pos = g.core
+
+        for coord, node in nodes_dict.items():
+            q, r = coord
+            if not (r_min <= r <= r_max):
+                continue
+            px = hex_radius * (SQRT3 * q + (SQRT3 / 2.0) * r) + center_x
+            if not (v_min_x <= px <= v_max_x):
+                continue
+            py = hex_radius * 1.5 * r + center_y
+            if not (v_min_y <= py <= v_max_y):
                 continue
 
             poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
+            ntype = node.type
 
-            if coord == g.core:
+            if coord == core_pos:
                 pygame.draw.polygon(self.screen, (30, 58, 138), poly)
-                if hex_radius > 10:
-                    inner_poly = [(px + ox * 0.75, py + oy * 0.75) for ox, oy in hex_offsets]
+                if core_inner_offsets:
+                    inner_poly = [(px + ox, py + oy) for ox, oy in core_inner_offsets]
                     pygame.draw.polygon(self.screen, COLOR_CORE, inner_poly)
                     pygame.draw.polygon(self.screen, COLOR_CORE_BORDER, poly, max(1, int(hex_radius * 0.08)))
                     pygame.draw.circle(self.screen, (255, 255, 255), (int(px), int(py)), max(3, int(hex_radius * 0.25)))
-            elif coord in spawners_set:
-                color_idx = g.spawner_colors.get(coord, 0)
-                c_info = LANE_COLORS[color_idx % len(LANE_COLORS)]
+            elif ntype == NodeType.SPAWNER:
+                c_info = LANE_COLORS[node.color_idx % len(LANE_COLORS)]
                 pygame.draw.polygon(self.screen, c_info["glow"], poly)
-                if hex_radius > 8:
-                    inner_poly = [(px + ox * 0.70, py + oy * 0.70) for ox, oy in hex_offsets]
+                if spawner_inner_offsets:
+                    inner_poly = [(px + ox, py + oy) for ox, oy in spawner_inner_offsets]
                     pygame.draw.polygon(self.screen, c_info["portal"], inner_poly)
                     pygame.draw.polygon(self.screen, (255, 255, 255), inner_poly, 1)
-            elif coord in g.path_tiles:
+            elif ntype == NodeType.PATH:
                 if is_subpixel:
-                    pygame.draw.circle(self.screen, COLOR_GROUND, (int(px), int(py)), max(1, int(hex_radius)))
+                    pygame.draw.circle(self.screen, COLOR_GROUND, (int(px), int(py)), pt_size)
                 else:
                     pygame.draw.polygon(self.screen, COLOR_GROUND, poly)
                     if draw_borders:
                         pygame.draw.polygon(self.screen, COLOR_GROUND_BORDER, poly, 1)
-                    if hex_radius > 8:
-                        inner_road = [(px + ox * 0.72, py + oy * 0.72) for ox, oy in hex_offsets]
+                    if road_inner_offsets:
+                        inner_road = [(px + ox, py + oy) for ox, oy in road_inner_offsets]
                         pygame.draw.polygon(self.screen, COLOR_PATH_INNER, inner_road)
                         pygame.draw.polygon(self.screen, COLOR_PATH_BORDER, inner_road, 1)
-            elif coord in g.defense_tiles:
+            elif ntype == NodeType.DEFENSE:
                 if is_subpixel:
-                    pygame.draw.circle(self.screen, COLOR_DEFENSE, (int(px), int(py)), max(1, int(hex_radius)))
+                    pygame.draw.circle(self.screen, COLOR_DEFENSE, (int(px), int(py)), pt_size)
                 else:
                     pygame.draw.polygon(self.screen, COLOR_DEFENSE, poly)
                     if draw_borders:
@@ -278,16 +324,16 @@ class Game:
                     pygame.draw.circle(self.screen, COLOR_DEFENSE_CORE, (int(px), int(py)), max(2, int(hex_radius * 0.28)))
             else:
                 if is_subpixel:
-                    pygame.draw.circle(self.screen, COLOR_GROUND, (int(px), int(py)), max(1, int(hex_radius)))
+                    pygame.draw.circle(self.screen, COLOR_GROUND, (int(px), int(py)), pt_size)
                 else:
                     pygame.draw.polygon(self.screen, COLOR_GROUND, poly)
                     if draw_borders:
                         pygame.draw.polygon(self.screen, COLOR_GROUND_BORDER, poly, 1)
-                        if hex_radius > 16:
-                            facet_poly = [(px + ox * 0.65, py + oy * 0.65) for ox, oy in hex_offsets]
+                        if facet_inner_offsets:
+                            facet_poly = [(px + ox, py + oy) for ox, oy in facet_inner_offsets]
                             pygame.draw.polygon(self.screen, COLOR_GROUND_INNER, facet_poly)
 
-        # 3. Continuous Road Ribbons
+        # 3. Continuous Road Ribbons (culled edge-by-edge)
         if hex_radius >= 4:
             draw_arrows = hex_radius >= 14
             road_bed_w = max(4, int(hex_radius * 0.46))
@@ -296,63 +342,68 @@ class Game:
             c_info = LANE_COLORS[0]
             arrow_sz = max(5, int(hex_radius * 0.20)) if draw_arrows else 0
 
+            # Single combined pass for visible edges
             for u, targets in g.dag.items():
-                p1 = hex_to_pixel(u, center_x, center_y, hex_radius)
+                p1_x = hex_radius * (SQRT3 * u[0] + (SQRT3 / 2.0) * u[1]) + center_x
+                p1_y = hex_radius * 1.5 * u[1] + center_y
+                u_in_view = (v_min_x <= p1_x <= v_max_x and v_min_y <= p1_y <= v_max_y)
+
                 for v in targets:
-                    p2 = hex_to_pixel(v, center_x, center_y, hex_radius)
-                    if (view_min_x <= p1[0] <= view_max_x and view_min_y <= p1[1] <= view_max_y) or \
-                       (view_min_x <= p2[0] <= view_max_x and view_min_y <= p2[1] <= view_max_y):
-                        pygame.draw.line(self.screen, COLOR_PATH_BASE, p1, p2, road_bed_w)
-                        pygame.draw.line(self.screen, c_info["glow"], p1, p2, curb_w)
+                    p2_x = hex_radius * (SQRT3 * v[0] + (SQRT3 / 2.0) * v[1]) + center_x
+                    p2_y = hex_radius * 1.5 * v[1] + center_y
+                    if not (u_in_view or (v_min_x <= p2_x <= v_max_x and v_min_y <= p2_y <= v_max_y)):
+                        continue
 
-            for u, targets in g.dag.items():
-                p1 = hex_to_pixel(u, center_x, center_y, hex_radius)
-                for v in targets:
-                    p2 = hex_to_pixel(v, center_x, center_y, hex_radius)
-                    if (view_min_x <= p1[0] <= view_max_x and view_min_y <= p1[1] <= view_max_y) or \
-                       (view_min_x <= p2[0] <= view_max_x and view_min_y <= p2[1] <= view_max_y):
-                        pygame.draw.line(self.screen, c_info["path"], p1, p2, laser_w)
-                        if draw_arrows:
-                            draw_arrow(self.screen, (255, 255, 255), p1, p2, arrow_size=arrow_sz)
+                    p1 = (p1_x, p1_y)
+                    p2 = (p2_x, p2_y)
+                    pygame.draw.line(self.screen, COLOR_PATH_BASE, p1, p2, road_bed_w)
+                    pygame.draw.line(self.screen, c_info["glow"], p1, p2, curb_w)
+                    pygame.draw.line(self.screen, c_info["path"], p1, p2, laser_w)
+                    if draw_arrows:
+                        draw_arrow(self.screen, (255, 255, 255), p1, p2, arrow_size=arrow_sz)
 
-        # 4. Spawner Portals & Waypoints
-        for idx, node in enumerate(g.spawners):
-            pt = hex_to_pixel(node, center_x, center_y, hex_radius)
-            if view_min_x <= pt[0] <= view_max_x and view_min_y <= pt[1] <= view_max_y:
-                color_idx = g.spawner_colors.get(node, 0)
-                c_info = LANE_COLORS[color_idx % len(LANE_COLORS)]
-                portal_r = max(4, int(hex_radius * 0.32))
-                pygame.draw.circle(self.screen, c_info["portal"], (int(pt[0]), int(pt[1])), portal_r, max(2, int(hex_radius * 0.06)))
-                pygame.draw.circle(self.screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(2, portal_r // 2))
-
-        if hex_radius >= 12:
-            for node in g.path_tiles:
-                if node != g.core:
-                    pt = hex_to_pixel(node, center_x, center_y, hex_radius)
-                    if view_min_x <= pt[0] <= view_max_x and view_min_y <= pt[1] <= view_max_y:
-                        pygame.draw.circle(self.screen, (255, 255, 255), (int(pt[0]), int(pt[1])), max(1, int(hex_radius * 0.06)))
+        # 4. Spawner Portals & Waypoints (queried from Graph directly)
+        portal_r = max(4, int(hex_radius * 0.32))
+        ring_w = max(2, int(hex_radius * 0.06))
+        for node_coord in g.spawners:
+            node = g.get_node(node_coord)
+            if not node:
+                continue
+            pt_x = hex_radius * (SQRT3 * node_coord[0] + (SQRT3 / 2.0) * node_coord[1]) + center_x
+            pt_y = hex_radius * 1.5 * node_coord[1] + center_y
+            if v_min_x <= pt_x <= v_max_x and v_min_y <= pt_y <= v_max_y:
+                c_info = LANE_COLORS[node.color_idx % len(LANE_COLORS)]
+                pos = (int(pt_x), int(pt_y))
+                pygame.draw.circle(self.screen, c_info["portal"], pos, portal_r, ring_w)
+                pygame.draw.circle(self.screen, (255, 255, 255), pos, max(2, portal_r // 2))
 
         # 5. Mouse Hover Preview
         mx, my = pygame.mouse.get_pos()
         hover_coord = pixel_to_hex((mx, my), center_x, center_y, hex_radius)
-        h_px, h_py = hex_to_pixel(hover_coord, center_x, center_y, hex_radius)
-        if view_min_x <= h_px <= view_max_x and view_min_y <= h_py <= view_max_y and hex_radius > 6:
+        h_px = hex_radius * (SQRT3 * hover_coord[0] + (SQRT3 / 2.0) * hover_coord[1]) + center_x
+        h_py = hex_radius * 1.5 * hover_coord[1] + center_y
+
+        if v_min_x <= h_px <= v_max_x and v_min_y <= h_py <= v_max_y and hex_radius > 6:
             h_poly = [(h_px + ox, h_py + oy) for ox, oy in hex_offsets]
-            if hover_coord in g.defense_tiles:
+            node = g.get_node(hover_coord)
+            if node and node.type == NodeType.DEFENSE:
                 pygame.draw.polygon(self.screen, (245, 158, 11), h_poly, 2)
-            elif hover_coord in g.ground_tiles:
+            elif node and node.type == NodeType.GROUND:
                 pygame.draw.polygon(self.screen, (96, 165, 250), h_poly, 2)
                 pygame.draw.circle(self.screen, (147, 197, 253), (int(h_px), int(h_py)), max(2, int(hex_radius * 0.20)))
-            elif hover_coord in g.path_tiles or hover_coord == g.core or hover_coord in spawners_set:
+            elif node and node.type in (NodeType.PATH, NodeType.CORE, NodeType.SPAWNER):
                 pygame.draw.polygon(self.screen, (239, 68, 68), h_poly, 1)
 
-        # 6. UI Overlay
+        # 6. UI Overlay (Pure Graph data)
         mode_names = {1: "1 Spawner", 2: "2 Spawners", 3: "3 Spawners"}
-        active_cnt = len(g.spawners) - len(g.stuck_spawners)
-        cap = max(self.generator.num_spawners, int(round(self.generator.step_count ** (2.0 / 3.0))))
+        spawners_count = len(g.spawners)
+        stuck_count = len(g.stuck_spawners)
+        active_cnt = spawners_count - stuck_count
+        cap = g.max_spawners_cap
+
         title_txt = self.header_font.render("PROCEDURAL HEX DEFENSE: PERIMETER FILL & TIP-ONLY FORKING", True, (241, 245, 249))
         mode_txt = self.font.render(
-            f"Mode: {mode_names.get(self.current_mode, '')}  |  Step: {self.generator.step_count}  |  Ground: {len(g.ground_tiles)}  |  Defenses: {len(g.defense_tiles)}  |  Spawners: {len(g.spawners)}/{cap} (Active: {active_cnt})  |  Splits: {'ON' if self.generator.allow_splits else 'OFF'}",
+            f"Mode: {mode_names.get(self.current_mode, '')}  |  Step: {g.step_count}  |  Ground: {len(g.ground_tiles)}  |  Defenses: {len(g.defense_tiles)}  |  Spawners: {spawners_count}/{cap} (Active: {active_cnt})  |  Splits: {'ON' if self.allow_splits else 'OFF'}",
             True, (148, 163, 184)
         )
         help_txt = self.font.render("[Left Click] Place/Recall Defense (Neutral Ground)  |  [SPACE] Step Wave  |  [S] Toggle Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
@@ -361,13 +412,14 @@ class Game:
         self.screen.blit(mode_txt, (25, 42))
         self.screen.blit(help_txt, (25, 66))
 
-        # Lane / Paths stats legend
+        # Lane / Paths stats legend (Pure Graph query)
         path_stats = g.get_path_stats()
         y_offset = 92
+        stuck_set = g.stuck_spawners
         for i, (sp, dist_c, routes) in enumerate(path_stats[:6]):
-            color_idx = g.spawner_colors.get(sp, 0)
-            c_info = LANE_COLORS[color_idx % len(LANE_COLORS)]
-            stuck_tag = " [STUCK]" if sp in g.stuck_spawners else ""
+            node = g.get_node(sp)
+            c_info = LANE_COLORS[node.color_idx % len(LANE_COLORS)] if node else LANE_COLORS[0]
+            stuck_tag = " [STUCK]" if sp in stuck_set else ""
             lane_str = f"Spawner {i+1} at {sp} (Dist {dist_c}){stuck_tag}: {routes} route(s) to core"
             lane_surf = self.font.render(lane_str, True, c_info["portal"])
             self.screen.blit(lane_surf, (25, y_offset))
@@ -384,4 +436,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
