@@ -1,3 +1,5 @@
+import os
+os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame
 import math
 from graph import Graph, GraphGenerator, NodeType, DefenseType
@@ -112,8 +114,8 @@ class Game:
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         pygame.display.set_caption("Procedural Hex Defense: Organic Spawner Expansion")
         self.clock = pygame.time.Clock()
-        self.font = pygame.font.SysFont("menlo", 14, bold=True)
-        self.header_font = pygame.font.SysFont("menlo", 19, bold=True)
+        self.font = pygame.font.SysFont("consolas,menlo,monospace", 14, bold=True)
+        self.header_font = pygame.font.SysFont("consolas,menlo,monospace", 19, bold=True)
 
         self.current_mode = 1
         self.allow_splits = True
