@@ -335,7 +335,7 @@ class GraphGenerator:
     def step(self):
         """Advances spawners one wave forward."""
         g = self.graph
-        current_spawners = g.spawners
+        current_spawners = list(g.spawners)
         if not current_spawners:
             return False
 
