@@ -367,6 +367,7 @@ class GraphGenerator:
 
             if old_sp in stuck_set:
                 new_spawner_candidates.append((old_sp, sp_type))
+                newly_stuck.add(old_sp)
                 chosen_this_step.add(old_sp)
                 continue
 
