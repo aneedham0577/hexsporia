@@ -270,7 +270,21 @@ class Game:
                 elif event.key == pygame.K_r:
                     self.auto_fit = True
                 elif event.key == pygame.K_SPACE:
-                    self.generator.step()
+                    mods = getattr(event, "mod", 0) | pygame.key.get_mods()
+                    is_shift = bool(mods & pygame.KMOD_SHIFT)
+                    is_ctrl = bool(mods & pygame.KMOD_CTRL)
+
+                    if is_ctrl and is_shift:
+                        step_count = 1000
+                    elif is_ctrl:
+                        step_count = 100
+                    elif is_shift:
+                        step_count = 10
+                    else:
+                        step_count = 1
+
+                    for _ in range(step_count):
+                        self.generator.step()
 
             elif event.type == pygame.MOUSEWHEEL:
                 mx, my = pygame.mouse.get_pos()
@@ -533,7 +547,7 @@ class Game:
             f"Mode: {mode_names.get(self.current_mode, '')}  |  Step: {g.step_count}  |  Ground: {len(g.ground_tiles)}  |  Defenses: {len(g.defense_tiles)}  |  Spawners: {spawners_count}/{cap} (Active: {active_cnt})  |  Splits: {'ON' if self.allow_splits else 'OFF'}",
             True, (148, 163, 184)
         )
-        help_txt = self.font.render("[Click] Place/Recall Defense  |  [SPACE] Step  |  [S] Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
+        help_txt = self.font.render("[Click] Place/Recall Defense  |  [SPACE] Step (+Shift: 10, +Ctrl: 100, +Ctrl+Shift: 1000)  |  [S] Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
 
         self.screen.blit(title_txt, (25, 15))
         self.screen.blit(mode_txt, (25, 42))
