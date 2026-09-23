@@ -271,7 +271,7 @@ class GraphGenerator:
         return base
 
     def _get_move_candidates(self, old_sp, is_explorer, chosen_this_step):
-        """Finds valid buffered candidates or a bridge-merge candidate."""
+        """Finds valid frontier candidates in unrevealed fog."""
         g = self.graph
         cur_r = hex_distance(old_sp, g.core)
         min_r = cur_r if is_explorer else 2
@@ -280,41 +280,48 @@ class GraphGenerator:
 
         raw = [
             n for n in get_neighbors(old_sp)
-            if n not in chosen_this_step and n not in g.nodes and n != g.core and hex_distance(n, g.core) >= min_r
+            if n not in g.nodes and n != g.core and hex_distance(n, g.core) >= min_r
         ]
 
-        valid = [
+        # Prioritize candidates not adjacent to other existing paths
+        isolated = [
             c for c in raw
-            if not [nbr for nbr in get_neighbors(c) if (nbr in path_set or nbr in all_spawners or nbr in chosen_this_step) and nbr != old_sp]
+            if not [nbr for nbr in get_neighbors(c) if nbr in path_set and nbr != old_sp]
         ]
 
-        # If blocked, try to find a bridge candidate that connects to an adjacent path
-        if not valid and raw:
-            bridge = [
-                (c, [nbr for nbr in get_neighbors(c) if nbr in path_set and nbr != old_sp][0])
-                for c in raw if [nbr for nbr in get_neighbors(c) if nbr in path_set and nbr != old_sp]
-            ]
-            if bridge:
-                bridge.sort(key=lambda item: hex_distance(item[0], g.core), reverse=True)
-                return [bridge[0][0]], bridge[0][1]  # candidate, merge_target
+        valid = isolated if isolated else raw
+        return valid
 
-        return valid, None
 
     def _resolve_confluence(self, new_spawners, new_paths_paved, newly_revealed):
-        """Merges adjacent spawner tips (Confluence) so overlapping lanes combine."""
+        """
+        Merges spawners that advance to the same tile or into adjacent tips.
+        Ensures the surviving spawner at the confluence tile splits DAG edges
+        to all upstream parent paths, preventing any dead or orphaned lanes.
+        """
         g = self.graph
-        # Deduplicate
-        seen, deduped = set(), []
-        for s, s_type in new_spawners:
-            if s not in seen:
-                seen.add(s)
-                deduped.append((s, s_type))
+        # 1. Group all parents moving to the exact same tile C
+        by_coord = {}
+        for s, s_type, parents in new_spawners:
+            if s not in by_coord:
+                by_coord[s] = {"type": s_type, "parents": set(parents)}
+            else:
+                by_coord[s]["parents"].update(parents)
 
+        # Ensure DAG edges exist from candidate C to all of its parents
+        for s, data in by_coord.items():
+            for p in data["parents"]:
+                if p != s:
+                    g.add_edge(s, p)
+
+        # 2. Adjacent tip consolidation (when two separate frontier tips land next to each other)
         consolidated = {}
-        for s, s_type in deduped:
+        for s, data in by_coord.items():
+            s_type = data["type"]
             adjacent = [c for c in consolidated if c in get_neighbors(s)]
             if adjacent and random.random() < self.merge_chance:
                 target = adjacent[0]
+                # Combine both tips: survivor connects to both branches
                 if hex_distance(s, g.core) >= hex_distance(target, g.core):
                     del consolidated[target]
                     consolidated[s] = s_type
@@ -331,6 +338,7 @@ class GraphGenerator:
                 consolidated[s] = s_type
 
         return consolidated
+
 
     def step(self):
         """Advances spawners one wave forward."""
@@ -366,30 +374,22 @@ class GraphGenerator:
             is_explorer = (old_sp == explorer_spawner)
 
             if old_sp in stuck_set:
-                new_spawner_candidates.append((old_sp, sp_type))
+                new_spawner_candidates.append((old_sp, sp_type, [old_sp]))
                 newly_stuck.add(old_sp)
                 chosen_this_step.add(old_sp)
                 continue
 
-            valid_cands, merge_target = self._get_move_candidates(old_sp, is_explorer, chosen_this_step)
+            valid_cands = self._get_move_candidates(old_sp, is_explorer, chosen_this_step)
 
             if not valid_cands:
-                # Check retirement into existing adjacent path
-                adj_paths = [n for n in get_neighbors(old_sp) if n in g.path_tiles and n != old_sp and n not in g.dag.get(old_sp, [])]
-                if adj_paths:
-                    g.add_edge(old_sp, adj_paths[0])
-                    g.pave_path(old_sp)
-                    new_paths_paved.add(old_sp)
-                    continue
-
                 newly_stuck.add(old_sp)
-                new_spawner_candidates.append((old_sp, sp_type))
+                new_spawner_candidates.append((old_sp, sp_type, [old_sp]))
                 chosen_this_step.add(old_sp)
                 continue
 
             # Fork check: explorer only
             fork_pair = None
-            if is_explorer and not merge_target and self.allow_splits and (len(current_spawners) < max_allowed_total) and (random.random() < self.split_chance):
+            if is_explorer and self.allow_splits and (len(current_spawners) < max_allowed_total) and (random.random() < self.split_chance):
                 sorted_c = sorted(valid_cands, key=lambda c: self._score_candidate(c, cur_r, is_explorer), reverse=True)
                 for i in range(len(sorted_c)):
                     for j in range(i + 1, len(sorted_c)):
@@ -404,35 +404,26 @@ class GraphGenerator:
                 new_paths_paved.add(old_sp)
                 for idx, next_sp in enumerate(fork_pair):
                     b_type = spawner_types[(sp_type.value + idx) % len(spawner_types)]
-                    new_spawner_candidates.append((next_sp, b_type))
+                    new_spawner_candidates.append((next_sp, b_type, [old_sp]))
                     newly_revealed.add(next_sp)
                     chosen_this_step.add(next_sp)
                     g.dist_to_core[next_sp] = old_dist + 1
                     g.add_edge(next_sp, old_sp)
-
-            elif merge_target:
-                next_p = valid_cands[0]
-                g.pave_path(old_sp)
-                g.pave_path(next_p)
-                new_paths_paved.update([old_sp, next_p])
-                newly_revealed.add(next_p)
-                chosen_this_step.add(next_p)
-                g.add_edge(next_p, old_sp)
-                g.add_edge(next_p, merge_target)
 
             else:
                 weights = [self._score_candidate(c, cur_r, is_explorer) for c in valid_cands]
                 next_sp = random.choices(valid_cands, weights=weights, k=1)[0]
                 g.pave_path(old_sp)
                 new_paths_paved.add(old_sp)
-                new_spawner_candidates.append((next_sp, sp_type))
+                new_spawner_candidates.append((next_sp, sp_type, [old_sp]))
                 newly_revealed.add(next_sp)
                 chosen_this_step.add(next_sp)
                 g.dist_to_core[next_sp] = min(g.dist_to_core.get(next_sp, old_dist + 1), old_dist + 1)
                 g.add_edge(next_sp, old_sp)
 
-        # 2. Confluence resolution
+        # 2. Confluence resolution: consolidate multiple spawners moving to the same tile or touching tips
         consolidated = self._resolve_confluence(new_spawner_candidates, new_paths_paved, newly_revealed)
+
 
         # 3. Update SpawnerNodes
         for s, s_type in consolidated.items():
