@@ -178,7 +178,7 @@ class Game:
             "spawner_acid", "spawner_magma", "spawner_void",
             "tower_turret", "tower_artillery", "tower_pylon",
             "slime_acid", "slime_magma", "slime_void",
-            "path_seg_in", "path_seg_out", "path_seg_center",
+            "path_connector", "path_seg_center",
             "overlay_hover_valid", "overlay_hover_invalid",
             "overlay_selection", "overlay_danger_zone",
         ]
@@ -364,9 +364,64 @@ class Game:
             if fog_sprite:
                 self.screen.blit(fog_sprite, (int(px) - sprite_half_box, int(py) - sprite_half_box))
 
-        # 2. Revealed board tiles (only visible)
+        # 2. Base board tiles (Ground, Path tiles underneath paths, spawners, core, defenses)
         nodes_dict = g.nodes
         core_pos = g.core
+
+        for coord, node in nodes_dict.items():
+            q, r = coord
+            if not (r_min <= r <= r_max):
+                continue
+            px = hex_radius * (SQRT3 * q + (SQRT3 / 2.0) * r) + center_x
+            if not (v_min_x <= px <= v_max_x):
+                continue
+            py = hex_radius * 1.5 * r + center_y
+            if not (v_min_y <= py <= v_max_y):
+                continue
+
+            blit_x = int(px) - sprite_half_box
+            blit_y = int(py) - sprite_half_box
+            ntype = node.type
+
+            # Spawners and Path nodes have a path tile underneath them; Core and Defenses have a ground tile underneath
+            if ntype in (NodeType.PATH, NodeType.SPAWNER):
+                s = self._get_scaled_sprite("tile_path", sprite_box_size)
+                if s: self.screen.blit(s, (blit_x, blit_y))
+            else:
+                # Ground tile (under neutral ground, defense, or core)
+                s = self._get_scaled_sprite("tile_ground", sprite_box_size)
+                if s: self.screen.blit(s, (blit_x, blit_y))
+
+        # 3. Path Connectors (rendered on top of base path tiles, beneath spawners/core/centers)
+        active_path_nodes = set()
+
+        for u, targets in g.dag.items():
+            p1_x = hex_radius * (SQRT3 * u[0] + (SQRT3 / 2.0) * u[1]) + center_x
+            p1_y = hex_radius * 1.5 * u[1] + center_y
+            u_in_view = (v_min_x <= p1_x <= v_max_x and v_min_y <= p1_y <= v_max_y)
+
+            for v in targets:
+                p2_x = hex_radius * (SQRT3 * v[0] + (SQRT3 / 2.0) * v[1]) + center_x
+                p2_y = hex_radius * 1.5 * v[1] + center_y
+                if not (u_in_view or (v_min_x <= p2_x <= v_max_x and v_min_y <= p2_y <= v_max_y)):
+                    continue
+
+                du = (v[0] - u[0], v[1] - u[1])
+                angle = self.dir_to_angle.get(du, 0)
+
+                # Midpoint between tile u and tile v
+                mid_x = int((p1_x + p2_x) / 2.0)
+                mid_y = int((p1_y + p2_y) / 2.0)
+
+                s_conn = self._get_scaled_sprite("path_connector", sprite_box_size, angle=angle)
+                if s_conn:
+                    self.screen.blit(s_conn, s_conn.get_rect(center=(mid_x, mid_y)))
+                    active_path_nodes.add(u)
+                    active_path_nodes.add(v)
+
+        # 4. Top Feature Overlays: Spawners / Path Center Hubs / Core Nucleus / Defenses
+        # (rendered cleanly on top of path connectors)
+        center_sprite = self._get_scaled_sprite("path_seg_center", sprite_box_size)
 
         for coord, node in nodes_dict.items():
             q, r = coord
@@ -394,14 +449,10 @@ class Game:
                 }.get(getattr(node, "sub_type", 0) % 3, "spawner_acid")
                 s = self._get_scaled_sprite(spawner_sprite_name, sprite_box_size)
                 if s: self.screen.blit(s, (blit_x, blit_y))
-            elif ntype == NodeType.PATH:
-                s = self._get_scaled_sprite("tile_path", sprite_box_size)
-                if s: self.screen.blit(s, (blit_x, blit_y))
+            elif ntype == NodeType.PATH and coord in active_path_nodes:
+                if center_sprite:
+                    self.screen.blit(center_sprite, (blit_x, blit_y))
             elif ntype == NodeType.DEFENSE:
-                # Ground base tile underneath defense
-                g_s = self._get_scaled_sprite("tile_ground", sprite_box_size)
-                if g_s: self.screen.blit(g_s, (blit_x, blit_y))
-
                 defense_sprite_name = {
                     DefenseType.TURRET: "tower_turret",
                     DefenseType.ARTILLERY: "tower_artillery",
@@ -409,59 +460,6 @@ class Game:
                 }.get(node.sub_type, "tower_turret")
                 d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size)
                 if d_s: self.screen.blit(d_s, (blit_x, blit_y))
-            else: # Ground tile
-                s = self._get_scaled_sprite("tile_ground", sprite_box_size)
-                if s: self.screen.blit(s, (blit_x, blit_y))
-
-        # 3. Directional Path Segments & Central Hub
-        # In the DAG, edges direct traffic from u -> v (toward the Core).
-        # du = v - u: direction vector from u to v.
-        # Outgoing half (on tile u toward v): uses path_seg_out rotated by dir_to_angle[du] (flows center -> edge).
-        # Incoming half (on tile v from u): uses path_seg_in rotated by dir_to_angle[du] (flows edge -> center).
-        # Both point in the exact forward DAG direction u -> v.
-        active_path_nodes = set()
-
-        for u, targets in g.dag.items():
-            p1_x = hex_radius * (SQRT3 * u[0] + (SQRT3 / 2.0) * u[1]) + center_x
-            p1_y = hex_radius * 1.5 * u[1] + center_y
-            u_in_view = (v_min_x <= p1_x <= v_max_x and v_min_y <= p1_y <= v_max_y)
-
-            u_node = g.get_node(u)
-            is_u_spawner = (u_node and u_node.type == NodeType.SPAWNER)
-
-            for v in targets:
-                p2_x = hex_radius * (SQRT3 * v[0] + (SQRT3 / 2.0) * v[1]) + center_x
-                p2_y = hex_radius * 1.5 * v[1] + center_y
-                if not (u_in_view or (v_min_x <= p2_x <= v_max_x and v_min_y <= p2_y <= v_max_y)):
-                    continue
-
-                du = (v[0] - u[0], v[1] - u[1])
-                angle = self.dir_to_angle.get(du, 0)
-
-                # Segment originating at u toward v: don't draw on top of spawner
-                if not is_u_spawner:
-                    s_out = self._get_scaled_sprite("path_seg_out", sprite_box_size, angle=angle)
-                    if s_out:
-                        self.screen.blit(s_out, s_out.get_rect(center=(int(p1_x), int(p1_y))))
-                        active_path_nodes.add(u)
-
-                # Segment entering v from u: don't draw on top of core
-                if v != core_pos:
-                    s_in = self._get_scaled_sprite("path_seg_in", sprite_box_size, angle=angle)
-                    if s_in:
-                        self.screen.blit(s_in, s_in.get_rect(center=(int(p2_x), int(p2_y))))
-                        active_path_nodes.add(v)
-
-        # Draw path_seg_center on active intermediate path tiles to cleanly cover segment overlap
-        center_sprite = self._get_scaled_sprite("path_seg_center", sprite_box_size)
-        if center_sprite:
-            for coord in active_path_nodes:
-                node = g.get_node(coord)
-                if node and node.type == NodeType.PATH:
-                    cx = hex_radius * (SQRT3 * coord[0] + (SQRT3 / 2.0) * coord[1]) + center_x
-                    cy = hex_radius * 1.5 * coord[1] + center_y
-                    if v_min_x <= cx <= v_max_x and v_min_y <= cy <= v_max_y:
-                        self.screen.blit(center_sprite, (int(cx) - sprite_half_box, int(cy) - sprite_half_box))
 
         # 4. Mouse Hover Preview
         mx, my = pygame.mouse.get_pos()

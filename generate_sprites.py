@@ -94,9 +94,8 @@ ASSET_MAPPINGS = {
     Path("tiles/spawners/magma/magma.svg"): "spawner_magma.png",
     Path("tiles/spawners/void/void.svg"): "spawner_void.png",
 
-    # Directional Path Segments
-    Path("tiles/path_segments/in/in.svg"): "path_seg_in.png",
-    Path("tiles/path_segments/out/out.svg"): "path_seg_out.png",
+    # Directional Path Segments & Connectors
+    Path("tiles/path_segments/connector/connector.svg"): "path_connector.png",
     Path("tiles/path_segments/center/center.svg"): "path_seg_center.png",
 
     # Tile Overlays
