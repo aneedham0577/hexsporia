@@ -256,8 +256,10 @@ class GraphGenerator:
             start_dirs = [HEX_DIRECTIONS[0]]
         elif self.num_spawners == 2:
             start_dirs = [HEX_DIRECTIONS[0], HEX_DIRECTIONS[3]]
-        else:
+        elif self.num_spawners == 3:
             start_dirs = [HEX_DIRECTIONS[0], HEX_DIRECTIONS[2], HEX_DIRECTIONS[4]]
+        else:
+            start_dirs = list(HEX_DIRECTIONS[:min(6, self.num_spawners)])
 
         for idx, (dq, dr) in enumerate(start_dirs):
             p1, p2 = (dq, dr), (dq * 2, dr * 2)
@@ -268,10 +270,11 @@ class GraphGenerator:
             g.dist_to_core[p1] = 1
             g.dist_to_core[p2] = 2
 
-        # Initial neutral ground adjacent to paved paths
-        for t in list(g.path_tiles):
-            for n in get_neighbors(t):
-                if n not in g.nodes:
+        # Initial neutral ground adjacent to initial paved paths, leaving neighboring core sectors open
+        for idx, (dq, dr) in enumerate(start_dirs):
+            p1 = (dq, dr)
+            for n in get_neighbors(p1):
+                if n not in g.nodes and hex_distance(n, g.core) > 1:
                     g.set_node(n, GroundNode(n))
 
         g.cached_boundary = {n for t in g.revealed_tiles for n in get_neighbors(t) if n not in g.nodes}
@@ -280,44 +283,64 @@ class GraphGenerator:
         ys = [(3/2) * r for q, r in all_vis]
         g.cached_camera = [min(xs), max(xs), min(ys), max(ys)]
 
-    def _get_explorer(self):
-        """Designates the spawner pioneering the frontier."""
-        stuck = self.graph.stuck_spawners
-        eligible = [s for s in self.graph.spawners if s not in stuck] or self.graph.spawners
-        return max(eligible, key=lambda s: (hex_distance(s, self.graph.core), abs(s[0]) + abs(s[1])))
+    def _score_candidate(self, c, old_sp):
+        """
+        Scores candidates:
+        - Contour moves (r == cur_r) have high weight (e.g. 5.0) to encourage filling the area.
+        - Expanding moves (r > cur_r) have low weight (e.g. 1.0) so branches can split outward and avoid infinite spirals.
+        - Inward moves (r < cur_r) have minimal weight (0.1).
+        """
+        cur_r = hex_distance(old_sp, self.graph.core)
+        cand_r = hex_distance(c, self.graph.core)
 
-    def _score_candidate(self, c, cur_r, is_explorer):
-        r = hex_distance(c, self.graph.core)
-        if is_explorer:
-            if r < cur_r:
-                return 0.0
-            base = 5.0 if r == cur_r else 3.0
+        if cand_r == cur_r:
+            base = 5.0
+        elif cand_r > cur_r:
+            base = 1.0  # Low weight to expand outward
         else:
-            base = 5.0 if r == cur_r else (3.0 if r > cur_r else 2.5)
+            base = 0.1
 
         if c not in self.graph.nodes:
             base *= 1.3
         return base
 
-    def _get_move_candidates(self, old_sp, is_explorer):
-        """Finds valid frontier candidates in unrevealed fog."""
+    def _has_future_exit(self, cand, old_sp):
+        """
+        1-step lookahead: checks if stepping to `cand` leaves at least 1 valid unrevealed
+        fog neighbor to move to next turn (distance >= 2, not a node/core/old_sp).
+        """
         g = self.graph
-        cur_r = hex_distance(old_sp, g.core)
-        min_r = cur_r if is_explorer else 2
+        for nbr in get_neighbors(cand):
+            if nbr != old_sp and nbr != g.core and nbr not in g.nodes and hex_distance(nbr, g.core) >= 2:
+                return True
+        return False
+
+    def _get_move_candidates(self, old_sp):
+        """
+        Finds valid frontier candidates in unrevealed fog (at least distance 2 from core).
+        Avoids dead-end pockets by filtering out tiles that have no future exit.
+        """
+        g = self.graph
         path_set = g.path_tiles
 
         raw = [
             n for n in get_neighbors(old_sp)
-            if n not in g.nodes and n != g.core and hex_distance(n, g.core) >= min_r
+            if n not in g.nodes and n != g.core and hex_distance(n, g.core) >= 2
         ]
+
+        if not raw:
+            return []
+
+        # Filter out dead-ends (tiles that have zero future exits once stepped into)
+        viable = [c for c in raw if self._has_future_exit(c, old_sp)]
+        candidates_to_filter = viable if viable else raw
 
         # Prioritize candidates not adjacent to other existing paths
         isolated = [
-            c for c in raw
+            c for c in candidates_to_filter
             if not [nbr for nbr in get_neighbors(c) if nbr in path_set and nbr != old_sp]
         ]
-
-        return isolated if isolated else raw
+        return isolated if isolated else candidates_to_filter
 
     def _resolve_confluence(self, new_spawners, new_paths_paved, newly_revealed):
         """
@@ -370,17 +393,17 @@ class GraphGenerator:
 
         self.step_count += 1
         g.step_count = self.step_count
-        max_allowed_total = max(self.num_spawners, int(round(self.step_count ** (2.0 / 3.0))))
-        g.max_spawners_cap = max_allowed_total
+        
+        stuck_set = g.stuck_spawners
+        active_spawners_count = len([s for s in current_spawners if s not in stuck_set])
+        max_allowed_active = max(self.num_spawners, int(round(self.step_count ** (2.0 / 3.0))))
+        g.max_spawners_cap = max_allowed_active
 
         new_paths_paved = set()
         newly_revealed = set()
         newly_stuck = set()
 
-        explorer_spawner = self._get_explorer()
-        stuck_set = g.stuck_spawners
         spawner_nodes = {s: g.get_node(s) for s in current_spawners}
-
         path_set = g.path_tiles
         new_spawner_candidates = []
 
@@ -389,32 +412,41 @@ class GraphGenerator:
             sp_node = spawner_nodes.get(old_sp)
             sp_type = sp_node.sub_type if (sp_node and sp_node.sub_type is not None) else 0
             old_dist = g.dist_to_core.get(old_sp, 1)
-            cur_r = hex_distance(old_sp, g.core)
-            is_explorer = (old_sp == explorer_spawner)
 
             if old_sp in stuck_set:
                 new_spawner_candidates.append((old_sp, sp_type, [old_sp]))
                 newly_stuck.add(old_sp)
                 continue
 
-            valid_cands = self._get_move_candidates(old_sp, is_explorer)
+            valid_cands = self._get_move_candidates(old_sp)
 
             if not valid_cands:
                 newly_stuck.add(old_sp)
                 new_spawner_candidates.append((old_sp, sp_type, [old_sp]))
                 continue
 
-            # Fork check: explorer only
+            # Fork check: any active spawner can fork, with higher probability for spawners closer to the core
             fork_pair = None
-            if is_explorer and self.allow_splits and (len(current_spawners) < max_allowed_total) and (random.random() < self.split_chance):
-                sorted_c = sorted(valid_cands, key=lambda c: self._score_candidate(c, cur_r, is_explorer), reverse=True)
-                for i in range(len(sorted_c)):
-                    for j in range(i + 1, len(sorted_c)):
-                        if sorted_c[j] not in get_neighbors(sorted_c[i]):
-                            fork_pair = [sorted_c[i], sorted_c[j]]
+            cur_dist = hex_distance(old_sp, g.core)
+            # Distance weight: gentle falloff so outer branches can still fork frequently
+            # Near core (d <= 3): ~1.3x - 1.5x base chance. Far out (d=20): ~0.6x base chance.
+            dist_factor = 6.0 / (3.0 + cur_dist)
+            sp_split_chance = min(0.85, self.split_chance * dist_factor)
+
+            if self.allow_splits and (active_spawners_count < max_allowed_active) and (random.random() < sp_split_chance):
+                if len(valid_cands) >= 2:
+                    # Sort by score (contour moves first, expanding moves second)
+                    sorted_c = sorted(valid_cands, key=lambda c: self._score_candidate(c, old_sp), reverse=True)
+                    # Pick diverging non-adjacent candidates if available
+                    for i in range(len(sorted_c)):
+                        for j in range(i + 1, len(sorted_c)):
+                            if sorted_c[j] not in get_neighbors(sorted_c[i]):
+                                fork_pair = [sorted_c[i], sorted_c[j]]
+                                break
+                        if fork_pair:
                             break
-                    if fork_pair:
-                        break
+                    if not fork_pair:
+                        fork_pair = [sorted_c[0], sorted_c[1]]
 
             # Pave current spawner and determine targets (fork or single move)
             g.pave_path(old_sp)
@@ -422,9 +454,11 @@ class GraphGenerator:
 
             if fork_pair:
                 targets = [(next_sp, (sp_type + idx) % 3) for idx, next_sp in enumerate(fork_pair)]
+                active_spawners_count += 1
             else:
-                weights = [self._score_candidate(c, cur_r, is_explorer) for c in valid_cands]
-                targets = [(random.choices(valid_cands, weights=weights, k=1)[0], sp_type)]
+                weights = [self._score_candidate(c, old_sp) for c in valid_cands]
+                next_sp = random.choices(valid_cands, weights=weights, k=1)[0]
+                targets = [(next_sp, sp_type)]
 
             for next_sp, b_type in targets:
                 new_spawner_candidates.append((next_sp, b_type, [old_sp]))
