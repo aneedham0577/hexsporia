@@ -152,14 +152,19 @@ class Game:
             for i in range(6)
         ]
 
-        # Sprite cache and directional mapping
-        self.dir_to_seg_name = {
-            (1, 0): "path_seg_e",
-            (0, 1): "path_seg_se",
-            (-1, 1): "path_seg_sw",
-            (-1, 0): "path_seg_w",
-            (0, -1): "path_seg_nw",
-            (1, -1): "path_seg_ne",
+        # Directional angle mapping in screen space:
+        # dx = SQRT3 * dq + (SQRT3 / 2.0) * dr
+        # dy = 1.5 * dr
+        # In Pygame, rotate angle is counter-clockwise degrees.
+        # Screen angle of (dx, dy) is math.atan2(dy, dx) clockwise from +X.
+        # Counter-clockwise degrees from +X is -math.degrees(atan2(dy, dx)).
+        self.dir_to_angle = {
+            (1, 0): 0,          # East (screen 0°)
+            (0, 1): -60,        # South-East (screen +60° -> Pygame -60°)
+            (-1, 1): -120,      # South-West (screen +120° -> Pygame -120°)
+            (-1, 0): 180,       # West (screen 180° -> Pygame 180°)
+            (0, -1): 120,       # North-West (screen -120° -> Pygame +120°)
+            (1, -1): 60,        # North-East (screen -60° -> Pygame +60°)
         }
         self.raw_sprites = {}
         self.scaled_sprite_cache = {}
@@ -173,9 +178,7 @@ class Game:
             "spawner_acid", "spawner_magma", "spawner_void",
             "tower_turret", "tower_artillery", "tower_pylon",
             "slime_acid", "slime_magma", "slime_void",
-            "path_seg_e", "path_seg_se", "path_seg_sw",
-            "path_seg_w", "path_seg_nw", "path_seg_ne",
-            "path_seg_center",
+            "path_seg_in", "path_seg_out", "path_seg_center",
             "overlay_hover_valid", "overlay_hover_invalid",
             "overlay_selection", "overlay_danger_zone",
         ]
@@ -412,10 +415,10 @@ class Game:
 
         # 3. Directional Path Segments & Central Hub
         # In the DAG, edges direct traffic from u -> v (toward the Core).
-        # du = v - u: outgoing direction from u to v.
-        # dv = u - v: incoming direction at v from u.
-        # Outgoing half (on tile u toward v): uses base sprite seg_u (pointing from center outward toward v).
-        # Incoming half (on tile v from u): uses opposite direction sprite seg_u rotated 180 degrees so its chevrons point from the edge inward toward v's center along the DAG flow.
+        # du = v - u: direction vector from u to v.
+        # Outgoing half (on tile u toward v): uses path_seg_out rotated by dir_to_angle[du] (flows center -> edge).
+        # Incoming half (on tile v from u): uses path_seg_in rotated by dir_to_angle[du] (flows edge -> center).
+        # Both point in the exact forward DAG direction u -> v.
         active_path_nodes = set()
 
         for u, targets in g.dag.items():
@@ -433,21 +436,20 @@ class Game:
                     continue
 
                 du = (v[0] - u[0], v[1] - u[1])
-                seg_name = self.dir_to_seg_name.get(du)
+                angle = self.dir_to_angle.get(du, 0)
 
                 # Segment originating at u toward v: don't draw on top of spawner
-                if not is_u_spawner and seg_name:
-                    s_out = self._get_scaled_sprite(seg_name, sprite_box_size, angle=0)
+                if not is_u_spawner:
+                    s_out = self._get_scaled_sprite("path_seg_out", sprite_box_size, angle=angle)
                     if s_out:
-                        self.screen.blit(s_out, (int(p1_x) - sprite_half_box, int(p1_y) - sprite_half_box))
+                        self.screen.blit(s_out, s_out.get_rect(center=(int(p1_x), int(p1_y))))
                         active_path_nodes.add(u)
 
                 # Segment entering v from u: don't draw on top of core
-                # Rotate 180 degrees so that it points from the incoming edge inward toward v's center (matching DAG direction u -> v)
-                if v != core_pos and seg_name:
-                    s_in = self._get_scaled_sprite(seg_name, sprite_box_size, angle=180)
+                if v != core_pos:
+                    s_in = self._get_scaled_sprite("path_seg_in", sprite_box_size, angle=angle)
                     if s_in:
-                        self.screen.blit(s_in, (int(p2_x) - sprite_half_box, int(p2_y) - sprite_half_box))
+                        self.screen.blit(s_in, s_in.get_rect(center=(int(p2_x), int(p2_y))))
                         active_path_nodes.add(v)
 
         # Draw path_seg_center on active intermediate path tiles to cleanly cover segment overlap

@@ -95,12 +95,8 @@ ASSET_MAPPINGS = {
     Path("tiles/spawners/void/void.svg"): "spawner_void.png",
 
     # Directional Path Segments
-    Path("tiles/path_segments/e/e.svg"): "path_seg_e.png",
-    Path("tiles/path_segments/se/se.svg"): "path_seg_se.png",
-    Path("tiles/path_segments/sw/sw.svg"): "path_seg_sw.png",
-    Path("tiles/path_segments/w/w.svg"): "path_seg_w.png",
-    Path("tiles/path_segments/nw/nw.svg"): "path_seg_nw.png",
-    Path("tiles/path_segments/ne/ne.svg"): "path_seg_ne.png",
+    Path("tiles/path_segments/in/in.svg"): "path_seg_in.png",
+    Path("tiles/path_segments/out/out.svg"): "path_seg_out.png",
     Path("tiles/path_segments/center/center.svg"): "path_seg_center.png",
 
     # Tile Overlays

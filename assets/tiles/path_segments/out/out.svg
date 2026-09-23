@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <linearGradient id="segGradE" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="segGradOutE" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#14532d" />
       <stop offset="50%" stop-color="#22c55e" />
       <stop offset="100%" stop-color="#84cc16" />
     </linearGradient>
   </defs>
-  <!-- Slime Mold Tendril: East arm from center (32,32) to East edge (59,32) -->
+  <!-- Slime Mold Outbound Tendril: from Center (32,32) to East edge (59,32) moving Eastward (+X) -->
   <path d="M 32 24 L 59 24 L 59 40 L 32 40 Z" fill="#0f2918" stroke="#166534" stroke-width="1.5"/>
   <path d="M 32 27 L 59 27 L 59 37 L 32 37 Z" fill="#052010"/>
-  <path d="M 32 30 L 59 30 L 59 34 L 32 34 Z" fill="url(#segGradE)"/>
-  <!-- Flow chevrons pointing outward from center toward east edge (32,32 -> 59,32) -->
+  <path d="M 32 30 L 59 30 L 59 34 L 32 34 Z" fill="url(#segGradOutE)"/>
+  <!-- Flow chevrons starting from center (32,32) and pointing outward toward edge (59,32) -->
   <path d="M 39 27 L 45 32 L 39 37" fill="none" stroke="#ecfccb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M 49 28 L 54 32 L 49 36" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="43" cy="32" r="1.5" fill="#bef264" opacity="0.8"/>
   <circle cx="52" cy="32" r="1.2" fill="#d9f99d" opacity="0.8"/>
 </svg>
+
