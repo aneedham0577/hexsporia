@@ -6,6 +6,8 @@ from enum import Enum
 HEX_DIRECTIONS = [
     (1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)
 ]
+SQRT3 = 1.7320508075688772
+HALF_SQRT3 = SQRT3 / 2.0
 
 def hex_distance(a, b=(0, 0)):
     return (abs(a[0] - b[0]) + abs(a[0] + a[1] - (b[0] + b[1])) + abs(a[1] - b[1])) // 2
@@ -125,8 +127,10 @@ class Graph:
         self.path_tiles = set()
         self.ground_tiles = set()
         self.defense_tiles = set()
-        self.spawners = []
+        self.spawners = set()
+        self.active_spawners = set()
         self.stuck_spawners = set()
+        self.open_path_tiles = set()
 
     def clear(self):
         """Clears all nodes and indexed sets."""
@@ -137,7 +141,9 @@ class Graph:
         self.ground_tiles.clear()
         self.defense_tiles.clear()
         self.spawners.clear()
+        self.active_spawners.clear()
         self.stuck_spawners.clear()
+        self.open_path_tiles.clear()
         self.cached_boundary.clear()
 
     @property
@@ -147,21 +153,33 @@ class Graph:
     def set_node(self, coord, node):
         prev = self.nodes.get(coord)
         if prev:
-            if prev.type in (NodeType.PATH, NodeType.CORE): self.path_tiles.discard(coord)
-            elif prev.type == NodeType.GROUND: self.ground_tiles.discard(coord)
-            elif prev.type == NodeType.DEFENSE: self.defense_tiles.discard(coord)
-            elif prev.type == NodeType.SPAWNER:
-                if coord in self.spawners: self.spawners.remove(coord)
+            pt = prev.type
+            if pt in (NodeType.PATH, NodeType.CORE):
+                self.path_tiles.discard(coord)
+                self.open_path_tiles.discard(coord)
+            elif pt == NodeType.GROUND: self.ground_tiles.discard(coord)
+            elif pt == NodeType.DEFENSE: self.defense_tiles.discard(coord)
+            elif pt == NodeType.SPAWNER:
+                self.spawners.discard(coord)
+                self.active_spawners.discard(coord)
                 self.stuck_spawners.discard(coord)
 
         self.nodes[coord] = node
-        if node.type in (NodeType.PATH, NodeType.CORE): self.path_tiles.add(coord)
-        elif node.type == NodeType.GROUND: self.ground_tiles.add(coord)
-        elif node.type == NodeType.DEFENSE: self.defense_tiles.add(coord)
-        elif node.type == NodeType.SPAWNER:
-            self.spawners.append(coord)
+        nt = node.type
+        if nt in (NodeType.PATH, NodeType.CORE):
+            self.path_tiles.add(coord)
+            if nt == NodeType.PATH and coord != self.core:
+                self.open_path_tiles.add(coord)
+        elif nt == NodeType.GROUND: self.ground_tiles.add(coord)
+        elif nt == NodeType.DEFENSE: self.defense_tiles.add(coord)
+        elif nt == NodeType.SPAWNER:
+            self.spawners.add(coord)
             if getattr(node, 'is_stuck', False):
                 self.stuck_spawners.add(coord)
+                self.active_spawners.discard(coord)
+            else:
+                self.active_spawners.add(coord)
+                self.stuck_spawners.discard(coord)
         return node
 
     def get_node(self, coord):
@@ -169,28 +187,37 @@ class Graph:
 
     def add_edge(self, from_coord, to_coord):
         """Adds a directed DAG route edge (from_coord -> to_coord)."""
-        self.dag.setdefault(from_coord, [])
-        if to_coord not in self.dag[from_coord]:
-            self.dag[from_coord].append(to_coord)
+        edge_list = self.dag.setdefault(from_coord, [])
+        if to_coord not in edge_list:
+            edge_list.append(to_coord)
 
     def pave_path(self, coord):
         """Paves a path tile at coord."""
+        if coord != self.core:
+            self.open_path_tiles.add(coord)
         return self.set_node(coord, PathNode(coord))
 
     def update_boundary(self, new_hexes):
         """Incrementally updates boundary and camera bounding box in O(|new_hexes|)."""
-        revealed = self.revealed_tiles
-        for t in new_hexes:
-            self.cached_boundary.discard(t)
-            for n in get_neighbors(t):
-                if n not in revealed:
-                    self.cached_boundary.add(n)
-                    nx = math.sqrt(3) * n[0] + (math.sqrt(3)/2) * n[1]
-                    ny = (3/2) * n[1]
-                    if nx < self.cached_camera[0]: self.cached_camera[0] = nx
-                    if nx > self.cached_camera[1]: self.cached_camera[1] = nx
-                    if ny < self.cached_camera[2]: self.cached_camera[2] = ny
-                    if ny > self.cached_camera[3]: self.cached_camera[3] = ny
+        nodes = self.nodes
+        boundary = self.cached_boundary
+        cam = self.cached_camera
+        min_x, max_x, min_y, max_y = cam[0], cam[1], cam[2], cam[3]
+
+        for tq, tr in new_hexes:
+            boundary.discard((tq, tr))
+            for dq, dr in HEX_DIRECTIONS:
+                n = (tq + dq, tr + dr)
+                if n not in nodes:
+                    boundary.add(n)
+                    nx = SQRT3 * n[0] + HALF_SQRT3 * n[1]
+                    ny = 1.5 * n[1]
+                    if nx < min_x: min_x = nx
+                    elif nx > max_x: max_x = nx
+                    if ny < min_y: min_y = ny
+                    elif ny > max_y: max_y = ny
+
+        cam[0], cam[1], cam[2], cam[3] = min_x, max_x, min_y, max_y
 
     def place_defense(self, coord, sub_type=0):
         """Places or recalls a defense structure on a neutral ground node."""
@@ -278,17 +305,17 @@ class GraphGenerator:
                     g.set_node(n, GroundNode(n))
 
         g.cached_boundary = {n for t in g.revealed_tiles for n in get_neighbors(t) if n not in g.nodes}
-        all_vis = g.revealed_tiles | g.cached_boundary
-        xs = [math.sqrt(3) * q + (math.sqrt(3)/2) * r for q, r in all_vis]
-        ys = [(3/2) * r for q, r in all_vis]
+        all_vis = set(g.revealed_tiles) | g.cached_boundary
+        xs = [SQRT3 * q + HALF_SQRT3 * r for q, r in all_vis]
+        ys = [1.5 * r for q, r in all_vis]
         g.cached_camera = [min(xs), max(xs), min(ys), max(ys)]
 
     def _score_candidate(self, c, old_sp):
         """
         Scores candidates:
-        - Contour moves (r == cur_r) have high weight (e.g. 5.0) to encourage filling the area.
-        - Expanding moves (r > cur_r) have low weight (e.g. 1.0) so branches can split outward and avoid infinite spirals.
-        - Inward moves (r < cur_r) have minimal weight (0.1).
+        - Contour moves (r == cur_r) have highest weight (5.0) to encourage filling the area.
+        - Expanding moves (r > cur_r) decrease in weight the further out they are, preventing sparse sprawl.
+        - Inward moves (r < cur_r) increase in weight with distance, encouraging filling empty pockets.
         """
         cur_r = hex_distance(old_sp, self.graph.core)
         cand_r = hex_distance(c, self.graph.core)
@@ -296,9 +323,11 @@ class GraphGenerator:
         if cand_r == cur_r:
             base = 5.0
         elif cand_r > cur_r:
-            base = 1.0  # Low weight to expand outward
+            # Expansion weight scales down with distance to keep the board dense
+            base = max(0.25, 8.0 / (6.0 + cur_r))
         else:
-            base = 0.1
+            # Inward weight scales up with distance to promote back-filling internal gaps
+            base = min(1.0, 0.3 + 0.02 * cur_r)
 
         if c not in self.graph.nodes:
             base *= 1.3
@@ -307,26 +336,41 @@ class GraphGenerator:
     def _has_future_exit(self, cand, old_sp):
         """
         1-step lookahead: checks if stepping to `cand` leaves at least 1 valid unrevealed
-        fog neighbor to move to next turn (distance >= 2, not a node/core/old_sp).
+        fog or unoccupied neutral ground neighbor to move to next turn (distance >= 2, not a path/defense/core/old_sp).
         """
         g = self.graph
-        for nbr in get_neighbors(cand):
-            if nbr != old_sp and nbr != g.core and nbr not in g.nodes and hex_distance(nbr, g.core) >= 2:
-                return True
+        nodes = g.nodes
+        core = g.core
+        ground_set = g.ground_tiles
+        defense_set = g.defense_tiles
+        cq, cr = cand
+        for dq, dr in HEX_DIRECTIONS:
+            nbr = (cq + dq, cr + dr)
+            if nbr != old_sp and nbr != core and hex_distance(nbr, core) >= 2:
+                if (nbr not in nodes) or (nbr in ground_set and nbr not in defense_set):
+                    return True
         return False
 
     def _get_move_candidates(self, old_sp):
         """
-        Finds valid frontier candidates in unrevealed fog (at least distance 2 from core).
+        Finds valid frontier candidates in unrevealed fog OR unoccupied neutral ground (at least distance 2 from core).
         Avoids dead-end pockets by filtering out tiles that have no future exit.
+        Enforces anti-parallel rule by strictly prioritizing isolated candidates that do not run adjacent to other paths.
         """
         g = self.graph
+        nodes = g.nodes
+        core = g.core
         path_set = g.path_tiles
+        ground_set = g.ground_tiles
+        defense_set = g.defense_tiles
+        oq, or_ = old_sp
 
-        raw = [
-            n for n in get_neighbors(old_sp)
-            if n not in g.nodes and n != g.core and hex_distance(n, g.core) >= 2
-        ]
+        raw = []
+        for dq, dr in HEX_DIRECTIONS:
+            n = (oq + dq, or_ + dr)
+            if n != core and hex_distance(n, core) >= 2:
+                if (n not in nodes) or (n in ground_set and n not in defense_set):
+                    raw.append(n)
 
         if not raw:
             return []
@@ -335,11 +379,19 @@ class GraphGenerator:
         viable = [c for c in raw if self._has_future_exit(c, old_sp)]
         candidates_to_filter = viable if viable else raw
 
-        # Prioritize candidates not adjacent to other existing paths
-        isolated = [
-            c for c in candidates_to_filter
-            if not [nbr for nbr in get_neighbors(c) if nbr in path_set and nbr != old_sp]
-        ]
+        # Anti-parallel rule: candidates must NOT be adjacent to any other existing path tile
+        isolated = []
+        for c in candidates_to_filter:
+            cq, cr = c
+            has_path_neighbor = False
+            for dq, dr in HEX_DIRECTIONS:
+                nbr = (cq + dq, cr + dr)
+                if nbr in path_set and nbr != old_sp:
+                    has_path_neighbor = True
+                    break
+            if not has_path_neighbor:
+                isolated.append(c)
+
         return isolated if isolated else candidates_to_filter
 
     def _resolve_confluence(self, new_spawners, new_paths_paved, newly_revealed):
@@ -362,7 +414,8 @@ class GraphGenerator:
         consolidated = {}
         for s, data in by_coord.items():
             s_type = data["type"]
-            adjacent = [c for c in consolidated if c in get_neighbors(s)]
+            sq, sr = s
+            adjacent = [(sq + dq, sr + dr) for dq, dr in HEX_DIRECTIONS if (sq + dq, sr + dr) in consolidated]
             if adjacent and random.random() < self.merge_chance:
                 target = adjacent[0]
                 if hex_distance(s, g.core) >= hex_distance(target, g.core):
@@ -382,58 +435,103 @@ class GraphGenerator:
 
         return consolidated
 
+    def _spawn_branch_from_path(self):
+        """
+        Spawns a new active spawner budding off an existing PathNode into adjacent unoccupied ground or fog.
+        Prefers path nodes closer to the core or middle lanes.
+        """
+        g = self.graph
+        if not g.open_path_tiles:
+            return False
 
+        eligible = []
+        exhausted = []
+        for p in list(g.open_path_tiles):
+            if p == g.core:
+                exhausted.append(p)
+                continue
+            cands = self._get_move_candidates(p)
+            if cands:
+                dist = g.dist_to_core.get(p, hex_distance(p, g.core))
+                weight = 10.0 / (2.0 + dist)
+                eligible.append((p, cands, dist, weight))
+            else:
+                exhausted.append(p)
+
+        for p in exhausted:
+            g.open_path_tiles.discard(p)
+
+        if not eligible:
+            return False
+
+        weights = [e[3] for e in eligible]
+        chosen_p, cands, p_dist, _ = random.choices(eligible, weights=weights, k=1)[0]
+
+        c_weights = [self._score_candidate(c, chosen_p) for c in cands]
+        new_sp = random.choices(cands, weights=c_weights, k=1)[0]
+
+        sp_type = random.randint(0, 2)
+        node = SpawnerNode(new_sp, sub_type=sp_type)
+        g.set_node(new_sp, node)
+        g.add_edge(new_sp, chosen_p)
+        g.dist_to_core[new_sp] = p_dist + 1
+
+        newly_revealed = set()
+        for ref in [chosen_p, new_sp]:
+            rq, rr = ref
+            for dq, dr in HEX_DIRECTIONS:
+                n = (rq + dq, rr + dr)
+                if n not in g.nodes and n not in g.spawners and n != g.core:
+                    g.set_node(n, GroundNode(n))
+                    newly_revealed.add(n)
+
+        if newly_revealed:
+            g.update_boundary(newly_revealed)
+
+        return True
 
     def step(self):
         """Advances spawners one wave forward."""
         g = self.graph
-        current_spawners = list(g.spawners)
-        if not current_spawners:
-            return False
+        if not g.active_spawners:
+            if not self._spawn_branch_from_path():
+                return False
 
         self.step_count += 1
         g.step_count = self.step_count
         
-        stuck_set = g.stuck_spawners
-        active_spawners_count = len([s for s in current_spawners if s not in stuck_set])
+        current_active = list(g.active_spawners)
+        active_cnt = len(current_active)
         max_allowed_active = max(self.num_spawners, int(round(self.step_count ** (2.0 / 3.0))))
         g.max_spawners_cap = max_allowed_active
 
         new_paths_paved = set()
         newly_revealed = set()
-        newly_stuck = set()
-
-        spawner_nodes = {s: g.get_node(s) for s in current_spawners}
-        path_set = g.path_tiles
         new_spawner_candidates = []
 
         # 1. Advance spawners, fork at tip, or bridge-merge
-        for old_sp in current_spawners:
-            sp_node = spawner_nodes.get(old_sp)
+        for old_sp in current_active:
+            sp_node = g.nodes.get(old_sp)
             sp_type = sp_node.sub_type if (sp_node and sp_node.sub_type is not None) else 0
             old_dist = g.dist_to_core.get(old_sp, 1)
-
-            if old_sp in stuck_set:
-                new_spawner_candidates.append((old_sp, sp_type, [old_sp]))
-                newly_stuck.add(old_sp)
-                continue
 
             valid_cands = self._get_move_candidates(old_sp)
 
             if not valid_cands:
-                newly_stuck.add(old_sp)
-                new_spawner_candidates.append((old_sp, sp_type, [old_sp]))
+                if sp_node:
+                    sp_node.is_stuck = True
+                g.stuck_spawners.add(old_sp)
+                g.active_spawners.discard(old_sp)
                 continue
 
-            # Fork check: any active spawner can fork, with higher probability for spawners closer to the core
-            fork_pair = None
-            cur_dist = hex_distance(old_sp, g.core)
             # Distance weight: gentle falloff so outer branches can still fork frequently
-            # Near core (d <= 3): ~1.3x - 1.5x base chance. Far out (d=20): ~0.6x base chance.
+            # Preserve a baseline split chance if active spawner count falls low to keep the front alive
+            cur_dist = hex_distance(old_sp, g.core)
             dist_factor = 6.0 / (3.0 + cur_dist)
-            sp_split_chance = min(0.85, self.split_chance * dist_factor)
-
-            if self.allow_splits and (active_spawners_count < max_allowed_active) and (random.random() < sp_split_chance):
+            base_split = self.split_chance if active_cnt <= self.num_spawners else self.split_chance * dist_factor
+            sp_split_chance = min(0.85, base_split)
+            fork_pair = None
+            if self.allow_splits and (active_cnt < max_allowed_active) and (random.random() < sp_split_chance):
                 if len(valid_cands) >= 2:
                     # Sort by score (contour moves first, expanding moves second)
                     sorted_c = sorted(valid_cands, key=lambda c: self._score_candidate(c, old_sp), reverse=True)
@@ -454,7 +552,7 @@ class GraphGenerator:
 
             if fork_pair:
                 targets = [(next_sp, (sp_type + idx) % 3) for idx, next_sp in enumerate(fork_pair)]
-                active_spawners_count += 1
+                active_cnt += 1
             else:
                 weights = [self._score_candidate(c, old_sp) for c in valid_cands]
                 next_sp = random.choices(valid_cands, weights=weights, k=1)[0]
@@ -466,24 +564,33 @@ class GraphGenerator:
                 g.dist_to_core[next_sp] = min(g.dist_to_core.get(next_sp, old_dist + 1), old_dist + 1)
                 g.add_edge(next_sp, old_sp)
 
-
         # 2. Confluence resolution: consolidate multiple spawners moving to the same tile or touching tips
         consolidated = self._resolve_confluence(new_spawner_candidates, new_paths_paved, newly_revealed)
-
 
         # 3. Update SpawnerNodes
         for s, s_type in consolidated.items():
             node = SpawnerNode(s, sub_type=s_type)
-            node.is_stuck = (s in newly_stuck)
             g.set_node(s, node)
 
         # 4. Reveal neutral ground adjacent to newly paved path ends
-        active_spawners = set(consolidated.keys())
+        active_sp_set = set(consolidated.keys())
         for p in new_paths_paved:
-            for n in get_neighbors(p):
-                if n not in g.nodes and n not in active_spawners and n != g.core:
+            pq, pr = p
+            for dq, dr in HEX_DIRECTIONS:
+                n = (pq + dq, pr + dr)
+                if n not in g.nodes and n not in active_sp_set and n != g.core:
                     g.set_node(n, GroundNode(n))
                     newly_revealed.add(n)
+
+        # 5. Liveness & Arterial Branching:
+        # Guarantee active count never drops to 0 while open paths exist
+        while len(g.active_spawners) < self.num_spawners:
+            if not self._spawn_branch_from_path():
+                break
+
+        # Periodic organic arterial branch off existing paths
+        if self.allow_splits and len(g.active_spawners) < max_allowed_active and random.random() < 0.08:
+            self._spawn_branch_from_path()
 
         if newly_revealed:
             g.update_boundary(newly_revealed)

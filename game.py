@@ -284,7 +284,8 @@ class Game:
                         step_count = 1
 
                     for _ in range(step_count):
-                        self.generator.step()
+                        if not self.generator.step():
+                            break
 
             elif event.type == pygame.MOUSEWHEEL:
                 mx, my = pygame.mouse.get_pos()
@@ -380,29 +381,35 @@ class Game:
 
         # Precompute sprite rendering parameters and decoupled animation clocks
         now = pygame.time.get_ticks()
+        mx, my = pygame.mouse.get_pos()
         sprite_box_size = max(2, int(hex_radius * 2.0))
         sprite_half_box = sprite_box_size // 2
 
-        # 1. Fog of War boundary tiles: Ambient, gentle drift (300ms per frame) with spatial phase
-        for coord in g.cached_boundary:
-            q, r = coord
-            if not (r_min <= r <= r_max):
-                continue
-            px = hex_radius * (SQRT3 * q + (SQRT3 / 2.0) * r) + center_x
-            if not (v_min_x <= px <= v_max_x):
-                continue
-            py = hex_radius * 1.5 * r + center_y
-            if not (v_min_y <= py <= v_max_y):
-                continue
+        # 1. Fog of War boundary tiles
+        # When zoomed way out (tiny hex radius < 4px), skip expensive animated fog boundary
+        draw_fog = hex_radius >= 3.5
+        if draw_fog:
+            for coord in g.cached_boundary:
+                q, r = coord
+                if not (r_min <= r <= r_max):
+                    continue
+                px = hex_radius * (SQRT3 * q + (SQRT3 / 2.0) * r) + center_x
+                if not (v_min_x <= px <= v_max_x):
+                    continue
+                py = hex_radius * 1.5 * r + center_y
+                if not (v_min_y <= py <= v_max_y):
+                    continue
 
-            fog_frame = (now // 300 + q * 2 + r * 3) % 10
-            fog_sprite = self._get_scaled_sprite("tile_fog", sprite_box_size, frame=fog_frame)
-            if fog_sprite:
-                self.screen.blit(fog_sprite, (int(px) - sprite_half_box, int(py) - sprite_half_box))
+                fog_frame = (now // 300 + q * 2 + r * 3) % 10
+                fog_sprite = self._get_scaled_sprite("tile_fog", sprite_box_size, frame=fog_frame)
+                if fog_sprite:
+                    self.screen.blit(fog_sprite, (int(px) - sprite_half_box, int(py) - sprite_half_box))
 
         # 2. Base board tiles (Ground, Path tiles underneath paths, spawners, core, defenses)
         nodes_dict = g.nodes
         core_pos = g.core
+        s_path = self._get_scaled_sprite("tile_path", sprite_box_size)
+        s_ground = self._get_scaled_sprite("tile_ground", sprite_box_size)
 
         for coord, node in nodes_dict.items():
             q, r = coord
@@ -417,20 +424,17 @@ class Game:
 
             blit_x = int(px) - sprite_half_box
             blit_y = int(py) - sprite_half_box
-            ntype = node.type
 
-            # Spawners and Path nodes have a path tile underneath them; Core and Defenses have a ground tile underneath
-            if ntype in (NodeType.PATH, NodeType.SPAWNER):
-                s = self._get_scaled_sprite("tile_path", sprite_box_size)
-                if s: self.screen.blit(s, (blit_x, blit_y))
+            if node.type in (NodeType.PATH, NodeType.SPAWNER):
+                if s_path: self.screen.blit(s_path, (blit_x, blit_y))
             else:
-                # Ground tile (under neutral ground, defense, or core)
-                s = self._get_scaled_sprite("tile_ground", sprite_box_size)
-                if s: self.screen.blit(s, (blit_x, blit_y))
+                if s_ground: self.screen.blit(s_ground, (blit_x, blit_y))
 
-        # 3. Path Connectors (rendered on top of base path tiles, beneath spawners/core/centers)
-        # Traveling pulse (180ms per frame) with flow along edge coordinates toward core
+        # 3. Path Connectors
+        # When zoomed in (hex_radius >= 6.0), render animated rotated sprites.
+        # When zoomed out (hex_radius < 6.0), render crisp anti-aliased green conduit lines for high FPS.
         active_path_nodes = set()
+        render_sprite_connectors = hex_radius >= 6.0
 
         for u, targets in g.dag.items():
             p1_x = hex_radius * (SQRT3 * u[0] + (SQRT3 / 2.0) * u[1]) + center_x
@@ -443,31 +447,57 @@ class Game:
                 if not (u_in_view or (v_min_x <= p2_x <= v_max_x and v_min_y <= p2_y <= v_max_y)):
                     continue
 
-                du = (v[0] - u[0], v[1] - u[1])
-                angle = self.dir_to_angle.get(du, 0)
+                active_path_nodes.add(u)
+                active_path_nodes.add(v)
 
-                # Midpoint between tile u and tile v
-                mid_x = int((p1_x + p2_x) / 2.0)
-                mid_y = int((p1_y + p2_y) / 2.0)
+                if render_sprite_connectors:
+                    du = (v[0] - u[0], v[1] - u[1])
+                    angle = self.dir_to_angle.get(du, 0)
+                    mid_x = int((p1_x + p2_x) / 2.0)
+                    mid_y = int((p1_y + p2_y) / 2.0)
+                    flow_phase = (u[0] * 3 + u[1] * 2 + v[0] + v[1]) % 10
+                    conn_frame = (now // 180 + flow_phase) % 10
 
-                # Distance-based flow phase along the path network
-                flow_phase = (u[0] * 3 + u[1] * 2 + v[0] + v[1]) % 10
-                conn_frame = (now // 180 + flow_phase) % 10
+                    s_conn = self._get_scaled_sprite("path_connector", sprite_box_size, angle=angle, frame=conn_frame)
+                    if s_conn:
+                        self.screen.blit(s_conn, s_conn.get_rect(center=(mid_x, mid_y)))
+                else:
+                    # High-performance LOD line
+                    line_w = max(1, int(hex_radius * 0.45))
+                    pygame.draw.line(self.screen, (34, 197, 94), (int(p1_x), int(p1_y)), (int(p2_x), int(p2_y)), line_w)
 
-                s_conn = self._get_scaled_sprite("path_connector", sprite_box_size, angle=angle, frame=conn_frame)
-                if s_conn:
-                    self.screen.blit(s_conn, s_conn.get_rect(center=(mid_x, mid_y)))
-                    active_path_nodes.add(u)
-                    active_path_nodes.add(v)
+        # 4. Top Feature Overlays: Path Center Hubs (only when zoomed in enough)
+        if hex_radius >= 6.0:
+            for coord in active_path_nodes:
+                if coord == core_pos:
+                    continue
+                q, r = coord
+                if not (r_min <= r <= r_max):
+                    continue
+                px = hex_radius * (SQRT3 * q + (SQRT3 / 2.0) * r) + center_x
+                if not (v_min_x <= px <= v_max_x):
+                    continue
+                py = hex_radius * 1.5 * r + center_y
+                if not (v_min_y <= py <= v_max_y):
+                    continue
 
-        # 4. Top Feature Overlays: Spawners / Path Center Hubs / Core Nucleus / Defenses
-        # Calm breathing rates: Core & Spawners (160ms), Defenses (220ms), Hubs (180ms)
-        core_frame = (now // 160) % 10
+                hub_frame = (now // 180 + q * 3 + r * 2) % 10
+                center_sprite = self._get_scaled_sprite("path_seg_center", sprite_box_size, frame=hub_frame)
+                if center_sprite:
+                    self.screen.blit(center_sprite, (int(px) - sprite_half_box, int(py) - sprite_half_box))
+
+        # 5. Core Nucleus
+        core_px = hex_radius * (SQRT3 * core_pos[0] + (SQRT3 / 2.0) * core_pos[1]) + center_x
+        core_py = hex_radius * 1.5 * core_pos[1] + center_y
+        if (v_min_x <= core_px <= v_max_x and v_min_y <= core_py <= v_max_y):
+            core_frame = (now // 160) % 10
+            s_core = self._get_scaled_sprite("core_nucleus", sprite_box_size, frame=core_frame)
+            if s_core:
+                self.screen.blit(s_core, (int(core_px) - sprite_half_box, int(core_py) - sprite_half_box))
+
+        # 6. Spawners (iterate directly over g.spawners instead of all 4,000 nodes)
         spawner_frame = (now // 160) % 10
-        defense_frame = (now // 220) % 10
-        mx, my = pygame.mouse.get_pos()
-
-        for coord, node in nodes_dict.items():
+        for coord in g.spawners:
             q, r = coord
             if not (r_min <= r <= r_max):
                 continue
@@ -478,39 +508,43 @@ class Game:
             if not (v_min_y <= py <= v_max_y):
                 continue
 
-            blit_x = int(px) - sprite_half_box
-            blit_y = int(py) - sprite_half_box
-            ntype = node.type
+            node = nodes_dict.get(coord)
+            spawner_sprite_name = {
+                0: "spawner_acid",
+                1: "spawner_magma",
+                2: "spawner_void",
+            }.get(getattr(node, "sub_type", 0) % 3 if node else 0, "spawner_acid")
 
-            if coord == core_pos:
-                s = self._get_scaled_sprite("core_nucleus", sprite_box_size, frame=core_frame)
-                if s: self.screen.blit(s, (blit_x, blit_y))
-            elif ntype == NodeType.SPAWNER:
-                spawner_sprite_name = {
-                    0: "spawner_acid",
-                    1: "spawner_magma",
-                    2: "spawner_void",
-                }.get(getattr(node, "sub_type", 0) % 3, "spawner_acid")
-                # Offset spawner animation phase by spawner ID/location so they don't pulse simultaneously
-                s_frame = (spawner_frame + q * 2 + r * 4) % 10
-                s = self._get_scaled_sprite(spawner_sprite_name, sprite_box_size, frame=s_frame)
-                if s: self.screen.blit(s, (blit_x, blit_y))
-            elif ntype == NodeType.PATH and coord in active_path_nodes:
-                hub_frame = (now // 180 + q * 3 + r * 2) % 10
-                center_sprite = self._get_scaled_sprite("path_seg_center", sprite_box_size, frame=hub_frame)
-                if center_sprite:
-                    self.screen.blit(center_sprite, (blit_x, blit_y))
-            elif ntype == NodeType.DEFENSE:
-                # Rotate defense turret to pivot toward the mouse cursor
+            s_frame = (spawner_frame + q * 2 + r * 4) % 10
+            s = self._get_scaled_sprite(spawner_sprite_name, sprite_box_size, frame=s_frame)
+            if s:
+                self.screen.blit(s, (int(px) - sprite_half_box, int(py) - sprite_half_box))
+
+        # 7. Defenses (iterate directly over g.defense_tiles)
+        if g.defense_tiles:
+            defense_frame = (now // 220) % 10
+            for coord in g.defense_tiles:
+                q, r = coord
+                if not (r_min <= r <= r_max):
+                    continue
+                px = hex_radius * (SQRT3 * q + (SQRT3 / 2.0) * r) + center_x
+                if not (v_min_x <= px <= v_max_x):
+                    continue
+                py = hex_radius * 1.5 * r + center_y
+                if not (v_min_y <= py <= v_max_y):
+                    continue
+
                 dx = mx - px
                 dy = my - py
                 aim_angle = int((-math.degrees(math.atan2(dy, dx)) - 90)) % 360
 
+                node = nodes_dict.get(coord)
                 defense_sprite_name = {
                     DefenseType.TURRET: "tower_turret",
                     DefenseType.ARTILLERY: "tower_artillery",
                     DefenseType.PYLON: "tower_pylon",
-                }.get(node.sub_type, "tower_turret")
+                }.get(getattr(node, "sub_type", 0) if node else 0, "tower_turret")
+
                 d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size, angle=aim_angle, frame=defense_frame)
                 if d_s:
                     self.screen.blit(d_s, d_s.get_rect(center=(int(px), int(py))))

@@ -157,47 +157,51 @@ class TestGraphSimulations(unittest.TestCase):
         WHITE, GRAY, BLACK = 0, 1, 2
         node_colors = {coord: WHITE for coord in g.nodes}
 
-        def dfs_check_cycle(u, current_path):
-            node_colors[u] = GRAY
-            current_path.append(u)
-            for v in g.dag.get(u, []):
-                v_color = node_colors.get(v, WHITE)
-                if v_color == GRAY:
-                    cycle_start = current_path.index(v)
-                    cycle = current_path[cycle_start:] + [v]
-                    self.fail(f"Directed cycle detected in DAG: {cycle}")
-                elif v_color == WHITE:
-                    dfs_check_cycle(v, current_path)
-            current_path.pop()
-            node_colors[u] = BLACK
-
         for sp in spawners:
-            if node_colors.get(sp, WHITE) == WHITE:
-                dfs_check_cycle(sp, [])
+            if node_colors.get(sp, WHITE) != WHITE:
+                continue
+            stack = [(sp, 0)]
+            node_colors[sp] = GRAY
+            while stack:
+                u, child_idx = stack[-1]
+                neighbors = g.dag.get(u, [])
+                if child_idx < len(neighbors):
+                    stack[-1] = (u, child_idx + 1)
+                    v = neighbors[child_idx]
+                    v_color = node_colors.get(v, WHITE)
+                    if v_color == GRAY:
+                        self.fail(f"Directed cycle detected in DAG at {v}")
+                    elif v_color == WHITE:
+                        node_colors[v] = GRAY
+                        stack.append((v, 0))
+                else:
+                    node_colors[u] = BLACK
+                    stack.pop()
 
         # Invariant 3: Core Reachability (Every spawner must have a path leading to Core)
+        reaches_core = {core}
         for sp in spawners:
-            visited = set()
-            queue = [sp]
-            reached_core = False
-            while queue:
-                node = queue.pop(0)
-                if node == core:
-                    reached_core = True
+            stack = [sp]
+            seen = {sp}
+            can_reach = False
+            while stack:
+                node = stack.pop()
+                if node in reaches_core:
+                    can_reach = True
                     break
                 for nxt in g.dag.get(node, []):
-                    if nxt not in visited:
-                        visited.add(nxt)
-                        queue.append(nxt)
-            self.assertTrue(reached_core, f"Spawner {sp} cannot reach Core {core} via DAG edges!")
-
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        stack.append(nxt)
+            self.assertTrue(can_reach, f"Spawner {sp} cannot reach Core {core} via DAG edges!")
+            reaches_core.update(seen)
 
         # Invariant 4: Zero Dead/Orphaned Path Tiles
         # Every path tile must be reachable downstream from at least one spawner
         downstream_reachable = set()
         queue = list(spawners)
         while queue:
-            node = queue.pop(0)
+            node = queue.pop()
             downstream_reachable.add(node)
             for nxt in g.dag.get(node, []):
                 if nxt not in downstream_reachable:
@@ -255,13 +259,14 @@ class TestGraphSimulations(unittest.TestCase):
                 seen_stuck.update(current_stuck)
 
     def test_deep_long_horizon_simulation(self):
-        """Stress test deep long-horizon map generation up to 1000 expansion waves."""
+        """Stress test deep long-horizon map generation up to n expansion waves."""
+        n = 1000
         for mode in [1, 2, 3]:
             random.seed(42 + mode)
             gen = GraphGenerator(num_spawners=mode, allow_splits=True)
-            for step_i in range(1, 1001):
+            for step_i in range(1, n+1):
                 gen.step()
-                if step_i % 50 == 0 or step_i == 1000:
+                if step_i % 50 == 0 or step_i == n:
                     self._verify_dag_invariants(gen.graph)
 
 
