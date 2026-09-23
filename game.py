@@ -134,6 +134,9 @@ class Game:
 
         # Camera state
         self.auto_fit = True
+        self.hex_radius = 35.0
+        self.center_x = SCREEN_WIDTH // 2
+        self.center_y = (SCREEN_HEIGHT // 2) + 30
         self.user_hex_radius = 35.0
         self.user_pan_x = SCREEN_WIDTH // 2
         self.user_pan_y = (SCREEN_HEIGHT // 2) + 30
