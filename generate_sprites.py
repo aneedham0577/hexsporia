@@ -1,6 +1,8 @@
 """
 Sprite and Tile Generator for HexDefense
 Converts source vector SVG assets in `assets/` into 32x32 raster sprites in `sprites/`.
+Uses `resvg-py` (Rust-based resvg engine) for high-fidelity SVG rasterization with full
+standards compliance (radial gradients, dash arrays, nested transforms, opacity).
 
 Directory Structure:
   assets/
@@ -28,6 +30,11 @@ Directory Structure:
         w/w.svg
         nw/nw.svg
         ne/ne.svg
+      overlays/
+        hover_valid/hover_valid.svg
+        hover_invalid/hover_invalid.svg
+        selection/selection.svg
+        danger_zone/danger_zone.svg
 
 Outputs to sprites/:
   sprites/
@@ -50,11 +57,19 @@ Outputs to sprites/:
     path_seg_w.png
     path_seg_nw.png
     path_seg_ne.png
+    overlay_hover_valid.png
+    overlay_hover_invalid.png
+    overlay_selection.png
+    overlay_danger_zone.png
 """
 
 import sys
 from pathlib import Path
-import pygame
+
+try:
+    import resvg_py
+except ImportError:
+    resvg_py = None
 
 # Mapping of source SVG paths (relative to assets/) to output sprite filenames (in sprites/)
 ASSET_MAPPINGS = {
@@ -86,6 +101,12 @@ ASSET_MAPPINGS = {
     Path("tiles/path_segments/w/w.svg"): "path_seg_w.png",
     Path("tiles/path_segments/nw/nw.svg"): "path_seg_nw.png",
     Path("tiles/path_segments/ne/ne.svg"): "path_seg_ne.png",
+
+    # Tile Overlays
+    Path("tiles/overlays/hover_valid/hover_valid.svg"): "overlay_hover_valid.png",
+    Path("tiles/overlays/hover_invalid/hover_invalid.svg"): "overlay_hover_invalid.png",
+    Path("tiles/overlays/selection/selection.svg"): "overlay_selection.png",
+    Path("tiles/overlays/danger_zone/danger_zone.svg"): "overlay_danger_zone.png",
 }
 
 def convert_svg_to_sprite(
@@ -93,20 +114,34 @@ def convert_svg_to_sprite(
     out_path: Path,
     size: tuple[int, int] = (32, 32),
 ) -> bool:
-    """Renders an SVG file to a 32x32 transparent PNG sprite using pygame-ce."""
+    """Renders an SVG file to a transparent PNG sprite using resvg-py."""
     if not svg_path.exists():
         print(f"  [ERROR] Missing source SVG: {svg_path}")
         return False
 
-    try:
-        surf = pygame.image.load_sized_svg(str(svg_path), size)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        pygame.image.save(surf, str(out_path))
-        print(f"  [OK] {svg_path} -> {out_path.name} ({surf.get_width()}x{surf.get_height()})")
-        return True
-    except Exception as e:
-        print(f"  [FAIL] Error converting {svg_path}: {e}")
-        return False
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if resvg_py is not None:
+        try:
+            svg_text = svg_path.read_text(encoding="utf-8")
+            png_bytes = resvg_py.svg_to_bytes(svg_text, width=size[0], height=size[1])
+            out_path.write_bytes(png_bytes)
+            print(f"  [OK:resvg] {svg_path} -> {out_path.name} ({size[0]}x{size[1]})")
+            return True
+        except Exception as e:
+            print(f"  [FAIL:resvg] Error converting {svg_path}: {e}")
+            return False
+    else:
+        # Fallback if resvg-py is not installed
+        try:
+            import pygame
+            surf = pygame.image.load_sized_svg(str(svg_path), size)
+            pygame.image.save(surf, str(out_path))
+            print(f"  [OK:pygame] {svg_path} -> {out_path.name} ({size[0]}x{size[1]})")
+            return True
+        except Exception as e:
+            print(f"  [FAIL:pygame] Error converting {svg_path}: {e}")
+            return False
 
 def convert_all(
     assets_dir: Path | str = "assets",
@@ -114,12 +149,12 @@ def convert_all(
     size: tuple[int, int] = (32, 32),
 ) -> int:
     """Converts all configured SVG assets into target sprites."""
-    pygame.init()
     assets_root = Path(assets_dir)
     out_root = Path(output_dir)
     out_root.mkdir(parents=True, exist_ok=True)
 
-    print(f"Converting SVG assets from '{assets_root.resolve()}' to '{out_root.resolve()}'...")
+    backend = "resvg-py (high-precision)" if resvg_py is not None else "pygame-ce (fallback)"
+    print(f"Converting SVG assets from '{assets_root.resolve()}' using {backend}...")
     success_count = 0
 
     for rel_svg, out_filename in ASSET_MAPPINGS.items():
