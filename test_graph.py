@@ -208,39 +208,39 @@ class TestGraphSimulations(unittest.TestCase):
         )
 
     def test_seeded_simulations_1_spawner(self):
-        """Simulate single spawner mode across multiple seeds and wave steps."""
-        for seed in range(20):
+        """Simulate single spawner mode across multiple seeds for 100 wave steps each."""
+        for seed in range(10):
             random.seed(seed)
             gen = GraphGenerator(num_spawners=1, allow_splits=True)
-            for step_i in range(25):
+            for step_i in range(100):
                 gen.step()
                 self._verify_dag_invariants(gen.graph)
 
     def test_seeded_simulations_2_spawners(self):
-        """Simulate two spawners mode across multiple seeds and wave steps."""
-        for seed in range(20):
+        """Simulate two spawners mode across multiple seeds for 100 wave steps each."""
+        for seed in range(10):
             random.seed(seed + 100)
             gen = GraphGenerator(num_spawners=2, allow_splits=True)
-            for step_i in range(25):
+            for step_i in range(100):
                 gen.step()
                 self._verify_dag_invariants(gen.graph)
 
     def test_seeded_simulations_3_spawners(self):
-        """Simulate three spawners mode across multiple seeds and wave steps."""
-        for seed in range(20):
+        """Simulate three spawners mode across multiple seeds for 100 wave steps each."""
+        for seed in range(10):
             random.seed(seed + 200)
             gen = GraphGenerator(num_spawners=3, allow_splits=True)
-            for step_i in range(25):
+            for step_i in range(100):
                 gen.step()
                 self._verify_dag_invariants(gen.graph)
 
     def test_stuck_persistence_invariant(self):
-        """Verify that stuck spawners persist their stuck state and do not unstick on alternate steps."""
-        for seed in range(15):
+        """Verify that stuck spawners persist their stuck state over 80 steps and do not unstick."""
+        for seed in range(10):
             random.seed(seed + 300)
             gen = GraphGenerator(num_spawners=3)
             seen_stuck = set()
-            for _ in range(30):
+            for _ in range(80):
                 gen.step()
                 current_stuck = gen.graph.stuck_spawners
                 # Any spawner previously seen as stuck must stay stuck
@@ -251,6 +251,18 @@ class TestGraphSimulations(unittest.TestCase):
                     )
                 seen_stuck.update(current_stuck)
 
+    def test_deep_long_horizon_simulation(self):
+        """Stress test deep long-horizon map generation up to 1000 expansion waves."""
+        for mode in [1, 2, 3]:
+            random.seed(42 + mode)
+            gen = GraphGenerator(num_spawners=mode, allow_splits=True)
+            for step_i in range(1, 1001):
+                gen.step()
+                if step_i % 50 == 0 or step_i == 1000:
+                    self._verify_dag_invariants(gen.graph)
+
 
 if __name__ == "__main__":
+
     unittest.main()
+
