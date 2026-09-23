@@ -11,20 +11,18 @@
       <stop offset="100%" stop-color="#0284c7" />
     </radialGradient>
   </defs>
-  <!-- Top-down Hex Mounting Base Plate -->
-  <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-  <polygon points="32,8 52,20 52,44 32,56 12,44 12,20" fill="#1e293b"/>
-  <!-- Top-down Dual Barrels pointing Up -->
-  <rect x="23" y="6" width="6" height="24" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
-  <rect x="35" y="6" width="6" height="24" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+  <!-- Top-down Dual Barrels pointing Up (-Y, 0 degrees forward) centered at (32, 32) -->
+  <rect x="23" y="4" width="6" height="28" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="35" y="4" width="6" height="28" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
   <!-- Barrel Emitter Nozzles -->
-  <circle cx="26" cy="7" r="3" fill="#38bdf8"/>
-  <circle cx="26" cy="7" r="1.5" fill="#ffffff"/>
-  <circle cx="38" cy="7" r="3" fill="#38bdf8"/>
-  <circle cx="38" cy="7" r="1.5" fill="#ffffff"/>
-  <!-- Rotating Circular Turret Ring Base -->
-  <circle cx="32" cy="35" r="17" fill="url(#turretBody)" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="26" cy="5" r="3" fill="#38bdf8"/>
+  <circle cx="26" cy="5" r="1.5" fill="#ffffff"/>
+  <circle cx="38" cy="5" r="3" fill="#38bdf8"/>
+  <circle cx="38" cy="5" r="1.5" fill="#ffffff"/>
+  <!-- Rotating Circular Turret Base (centered exactly at 32, 32) -->
+  <circle cx="32" cy="32" r="19" fill="url(#turretBody)" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="32" cy="32" r="13" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
   <!-- Center Power Cell / Optical Lens (Top-down) -->
-  <circle cx="32" cy="35" r="8" fill="url(#turretCore)" stroke="#bae6fd" stroke-width="1.5"/>
-  <circle cx="30" cy="33" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <circle cx="32" cy="32" r="7" fill="url(#turretCore)" stroke="#bae6fd" stroke-width="1.5"/>
+  <circle cx="30" cy="30" r="2.2" fill="#ffffff" opacity="0.9"/>
 </svg>

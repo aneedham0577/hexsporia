@@ -422,6 +422,7 @@ class Game:
         # 4. Top Feature Overlays: Spawners / Path Center Hubs / Core Nucleus / Defenses
         # (rendered cleanly on top of path connectors)
         center_sprite = self._get_scaled_sprite("path_seg_center", sprite_box_size)
+        mx, my = pygame.mouse.get_pos()
 
         for coord, node in nodes_dict.items():
             q, r = coord
@@ -453,16 +454,25 @@ class Game:
                 if center_sprite:
                     self.screen.blit(center_sprite, (blit_x, blit_y))
             elif ntype == NodeType.DEFENSE:
+                # Rotate defense turret to pivot toward the mouse cursor
+                # Defense base sprite points North (dy < 0, angle = 90° standard CCW from +X)
+                # Angle to mouse (mx - px, my - py): screen_angle = atan2(my - py, mx - px)
+                # CCW degrees from +X is -math.degrees(atan2)
+                # Offset by -90° because base sprite points North (+90° CCW):
+                dx = mx - px
+                dy = my - py
+                aim_angle = int((-math.degrees(math.atan2(dy, dx)) - 90)) % 360
+
                 defense_sprite_name = {
                     DefenseType.TURRET: "tower_turret",
                     DefenseType.ARTILLERY: "tower_artillery",
                     DefenseType.PYLON: "tower_pylon",
                 }.get(node.sub_type, "tower_turret")
-                d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size)
-                if d_s: self.screen.blit(d_s, (blit_x, blit_y))
+                d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size, angle=aim_angle)
+                if d_s:
+                    self.screen.blit(d_s, d_s.get_rect(center=(int(px), int(py))))
 
-        # 4. Mouse Hover Preview
-        mx, my = pygame.mouse.get_pos()
+        # 5. Mouse Hover Preview
         hover_coord = pixel_to_hex((mx, my), center_x, center_y, hex_radius)
         h_px = hex_radius * (SQRT3 * hover_coord[0] + (SQRT3 / 2.0) * hover_coord[1]) + center_x
         h_py = hex_radius * 1.5 * hover_coord[1] + center_y
