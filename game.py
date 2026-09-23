@@ -175,6 +175,7 @@ class Game:
             "slime_acid", "slime_magma", "slime_void",
             "path_seg_e", "path_seg_se", "path_seg_sw",
             "path_seg_w", "path_seg_nw", "path_seg_ne",
+            "path_seg_center",
             "overlay_hover_valid", "overlay_hover_invalid",
             "overlay_selection", "overlay_danger_zone",
         ]
@@ -183,12 +184,17 @@ class Game:
             if img_path.exists():
                 self.raw_sprites[name] = pygame.image.load(str(img_path)).convert_alpha()
 
-    def _get_scaled_sprite(self, name: str, size: int):
-        key = (name, size)
+    def _get_scaled_sprite(self, name: str, size: int, angle: int = 0):
+        size = max(1, int(size))
+        key = (name, size, angle)
         if key not in self.scaled_sprite_cache:
             raw = self.raw_sprites.get(name)
             if raw:
-                self.scaled_sprite_cache[key] = pygame.transform.smoothscale(raw, (size, size))
+                # Nearest-neighbor scaling ensures anti-aliasing / smoothing is off
+                scaled = pygame.transform.scale(raw, (size, size))
+                if angle != 0:
+                    scaled = pygame.transform.rotate(scaled, angle)
+                self.scaled_sprite_cache[key] = scaled
             else:
                 self.scaled_sprite_cache[key] = None
         return self.scaled_sprite_cache[key]
@@ -334,25 +340,12 @@ class Game:
         r_min = int((v_min_y - center_y) / (1.5 * hex_radius)) - 1
         r_max = int((v_max_y - center_y) / (1.5 * hex_radius)) + 1
 
-        draw_r = max(1.0, hex_radius - 1.0)
-        hex_offsets = [(draw_r * ox, draw_r * oy) for ox, oy in self.unit_offsets]
-        draw_borders = hex_radius > 8
-        is_subpixel = hex_radius <= 3.0
-
-        # Precompute scaled inner offsets
-        core_inner_offsets = [(ox * 0.75, oy * 0.75) for ox, oy in hex_offsets] if hex_radius > 10 else None
-        spawner_inner_offsets = [(ox * 0.70, oy * 0.70) for ox, oy in hex_offsets] if hex_radius > 8 else None
-        road_inner_offsets = [(ox * 0.72, oy * 0.72) for ox, oy in hex_offsets] if hex_radius > 8 else None
-        facet_inner_offsets = [(ox * 0.65, oy * 0.65) for ox, oy in hex_offsets] if hex_radius > 16 else None
-
         # Precompute sprite rendering parameters
-        use_sprites = hex_radius >= 12.0
-        sprite_box_size = int(hex_radius * 2.0)
+        sprite_box_size = max(2, int(hex_radius * 2.0))
         sprite_half_box = sprite_box_size // 2
 
         # 1. Fog of War boundary tiles (only visible)
-        pt_size = max(1, int(hex_radius))
-        fog_sprite = self._get_scaled_sprite("tile_fog", sprite_box_size) if use_sprites else None
+        fog_sprite = self._get_scaled_sprite("tile_fog", sprite_box_size)
 
         for coord in g.cached_boundary:
             q, r = coord
@@ -367,13 +360,6 @@ class Game:
 
             if fog_sprite:
                 self.screen.blit(fog_sprite, (int(px) - sprite_half_box, int(py) - sprite_half_box))
-            elif is_subpixel:
-                pygame.draw.circle(self.screen, COLOR_UNREVEALED, (int(px), int(py)), pt_size)
-            else:
-                poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
-                pygame.draw.polygon(self.screen, COLOR_UNREVEALED, poly)
-                if draw_borders:
-                    pygame.draw.polygon(self.screen, COLOR_UNREVEALED_BORDER, poly, 1)
 
         # 2. Revealed board tiles (only visible)
         nodes_dict = g.nodes
@@ -390,215 +376,111 @@ class Game:
             if not (v_min_y <= py <= v_max_y):
                 continue
 
-            poly = [(px + ox, py + oy) for ox, oy in hex_offsets]
+            blit_x = int(px) - sprite_half_box
+            blit_y = int(py) - sprite_half_box
             ntype = node.type
 
-            if use_sprites:
-                blit_x = int(px) - sprite_half_box
-                blit_y = int(py) - sprite_half_box
-
-                if coord == core_pos:
-                    s = self._get_scaled_sprite("core_nucleus", sprite_box_size)
-                    if s: self.screen.blit(s, (blit_x, blit_y))
-                elif ntype == NodeType.SPAWNER:
-                    spawner_sprite_name = {
-                        0: "spawner_acid",
-                        1: "spawner_magma",
-                        2: "spawner_void",
-                    }.get(getattr(node, "sub_type", 0) % 3, "spawner_acid")
-                    s = self._get_scaled_sprite(spawner_sprite_name, sprite_box_size)
-                    if s: self.screen.blit(s, (blit_x, blit_y))
-                elif ntype == NodeType.PATH:
-                    s = self._get_scaled_sprite("tile_path", sprite_box_size)
-                    if s: self.screen.blit(s, (blit_x, blit_y))
-                elif ntype == NodeType.DEFENSE:
-                    # Ground base tile underneath defense
-                    g_s = self._get_scaled_sprite("tile_ground", sprite_box_size)
-                    if g_s: self.screen.blit(g_s, (blit_x, blit_y))
-
-                    defense_sprite_name = {
-                        DefenseType.TURRET: "tower_turret",
-                        DefenseType.ARTILLERY: "tower_artillery",
-                        DefenseType.PYLON: "tower_pylon",
-                    }.get(node.sub_type, "tower_turret")
-                    d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size)
-                    if d_s: self.screen.blit(d_s, (blit_x, blit_y))
-                else: # Ground tile
-                    s = self._get_scaled_sprite("tile_ground", sprite_box_size)
-                    if s: self.screen.blit(s, (blit_x, blit_y))
-
-            elif coord == core_pos:
-                pygame.draw.polygon(self.screen, (30, 58, 138), poly)
-                if core_inner_offsets:
-                    inner_poly = [(px + ox, py + oy) for ox, oy in core_inner_offsets]
-                    pygame.draw.polygon(self.screen, COLOR_CORE, inner_poly)
-                    pygame.draw.polygon(self.screen, COLOR_CORE_BORDER, poly, max(1, int(hex_radius * 0.08)))
-                    pygame.draw.circle(self.screen, (255, 255, 255), (int(px), int(py)), max(3, int(hex_radius * 0.25)))
+            if coord == core_pos:
+                s = self._get_scaled_sprite("core_nucleus", sprite_box_size)
+                if s: self.screen.blit(s, (blit_x, blit_y))
             elif ntype == NodeType.SPAWNER:
-                c_info = LANE_COLORS[node.color_idx % len(LANE_COLORS)]
-                pygame.draw.polygon(self.screen, c_info["glow"], poly)
-                if spawner_inner_offsets:
-                    inner_poly = [(px + ox, py + oy) for ox, oy in spawner_inner_offsets]
-                    pygame.draw.polygon(self.screen, c_info["portal"], inner_poly)
-                    pygame.draw.polygon(self.screen, (255, 255, 255), inner_poly, 1)
+                spawner_sprite_name = {
+                    0: "spawner_acid",
+                    1: "spawner_magma",
+                    2: "spawner_void",
+                }.get(getattr(node, "sub_type", 0) % 3, "spawner_acid")
+                s = self._get_scaled_sprite(spawner_sprite_name, sprite_box_size)
+                if s: self.screen.blit(s, (blit_x, blit_y))
             elif ntype == NodeType.PATH:
-                if is_subpixel:
-                    pygame.draw.circle(self.screen, COLOR_GROUND, (int(px), int(py)), pt_size)
-                else:
-                    pygame.draw.polygon(self.screen, COLOR_GROUND, poly)
-                    if draw_borders:
-                        pygame.draw.polygon(self.screen, COLOR_GROUND_BORDER, poly, 1)
-                    if road_inner_offsets:
-                        inner_road = [(px + ox, py + oy) for ox, oy in road_inner_offsets]
-                        pygame.draw.polygon(self.screen, COLOR_PATH_INNER, inner_road)
-                        pygame.draw.polygon(self.screen, COLOR_PATH_BORDER, inner_road, 1)
+                s = self._get_scaled_sprite("tile_path", sprite_box_size)
+                if s: self.screen.blit(s, (blit_x, blit_y))
             elif ntype == NodeType.DEFENSE:
-                d_cfg = DEFENSE_CONFIG.get(node.sub_type, DEFENSE_CONFIG[DefenseType.TURRET])
-                d_col = d_cfg["color"]
-                d_bdr = d_cfg["border"]
-                d_core = d_cfg["core"]
-                d_shape = d_cfg["shape"]
+                # Ground base tile underneath defense
+                g_s = self._get_scaled_sprite("tile_ground", sprite_box_size)
+                if g_s: self.screen.blit(g_s, (blit_x, blit_y))
 
-                if is_subpixel:
-                    pygame.draw.circle(self.screen, d_col, (int(px), int(py)), pt_size)
-                else:
-                    pygame.draw.polygon(self.screen, d_col, poly)
-                    if draw_borders:
-                        pygame.draw.polygon(self.screen, d_bdr, poly, max(1, int(hex_radius * 0.08)))
+                defense_sprite_name = {
+                    DefenseType.TURRET: "tower_turret",
+                    DefenseType.ARTILLERY: "tower_artillery",
+                    DefenseType.PYLON: "tower_pylon",
+                }.get(node.sub_type, "tower_turret")
+                d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size)
+                if d_s: self.screen.blit(d_s, (blit_x, blit_y))
+            else: # Ground tile
+                s = self._get_scaled_sprite("tile_ground", sprite_box_size)
+                if s: self.screen.blit(s, (blit_x, blit_y))
 
-                    if hex_radius > 8:
-                        c_rad = max(3, int(hex_radius * 0.28))
-                        if d_shape == "triangle":
-                            tri_pts = [
-                                (px, py - c_rad * 1.2),
-                                (px - c_rad, py + c_rad * 0.8),
-                                (px + c_rad, py + c_rad * 0.8)
-                            ]
-                            pygame.draw.polygon(self.screen, d_core, tri_pts)
-                            pygame.draw.polygon(self.screen, (255, 255, 255), tri_pts, 1)
-                        elif d_shape == "diamond":
-                            dia_pts = [
-                                (px, py - c_rad * 1.1),
-                                (px + c_rad * 1.1, py),
-                                (px, py + c_rad * 1.1),
-                                (px - c_rad * 1.1, py)
-                            ]
-                            pygame.draw.polygon(self.screen, d_core, dia_pts)
-                            pygame.draw.polygon(self.screen, (255, 255, 255), dia_pts, 1)
-                        else: # circle (turret)
-                            pygame.draw.circle(self.screen, d_core, (int(px), int(py)), c_rad)
-                            pygame.draw.circle(self.screen, (255, 255, 255), (int(px), int(py)), c_rad, 1)
+        # 3. Directional Path Segments & Central Hub
+        # In the DAG, edges direct traffic from u -> v (toward the Core).
+        # du = v - u: outgoing direction from u to v.
+        # dv = u - v: incoming direction at v from u.
+        # Outgoing half (on tile u toward v): uses base sprite seg_u (pointing from center outward toward v).
+        # Incoming half (on tile v from u): uses opposite direction sprite seg_u rotated 180 degrees so its chevrons point from the edge inward toward v's center along the DAG flow.
+        active_path_nodes = set()
 
-            else:
-                if is_subpixel:
-                    pygame.draw.circle(self.screen, COLOR_GROUND, (int(px), int(py)), pt_size)
-                else:
-                    pygame.draw.polygon(self.screen, COLOR_GROUND, poly)
-                    if draw_borders:
-                        pygame.draw.polygon(self.screen, COLOR_GROUND_BORDER, poly, 1)
-                        if facet_inner_offsets:
-                            facet_poly = [(px + ox, py + oy) for ox, oy in facet_inner_offsets]
-                            pygame.draw.polygon(self.screen, COLOR_GROUND_INNER, facet_poly)
+        for u, targets in g.dag.items():
+            p1_x = hex_radius * (SQRT3 * u[0] + (SQRT3 / 2.0) * u[1]) + center_x
+            p1_y = hex_radius * 1.5 * u[1] + center_y
+            u_in_view = (v_min_x <= p1_x <= v_max_x and v_min_y <= p1_y <= v_max_y)
 
-        # 3. Continuous Road Ribbons / Directional Path Segments
-        if hex_radius >= 4:
-            draw_arrows = hex_radius >= 14
-            road_bed_w = max(4, int(hex_radius * 0.46))
-            curb_w = max(2, int(hex_radius * 0.28))
-            laser_w = max(1, int(hex_radius * 0.08))
-            c_info = LANE_COLORS[0]
-            arrow_sz = max(5, int(hex_radius * 0.20)) if draw_arrows else 0
+            u_node = g.get_node(u)
+            is_u_spawner = (u_node and u_node.type == NodeType.SPAWNER)
 
-            # Single combined pass for visible edges
-            for u, targets in g.dag.items():
-                p1_x = hex_radius * (SQRT3 * u[0] + (SQRT3 / 2.0) * u[1]) + center_x
-                p1_y = hex_radius * 1.5 * u[1] + center_y
-                u_in_view = (v_min_x <= p1_x <= v_max_x and v_min_y <= p1_y <= v_max_y)
-
-                for v in targets:
-                    p2_x = hex_radius * (SQRT3 * v[0] + (SQRT3 / 2.0) * v[1]) + center_x
-                    p2_y = hex_radius * 1.5 * v[1] + center_y
-                    if not (u_in_view or (v_min_x <= p2_x <= v_max_x and v_min_y <= p2_y <= v_max_y)):
-                        continue
-
-                    p1 = (p1_x, p1_y)
-                    p2 = (p2_x, p2_y)
-
-                    if use_sprites:
-                        # Blit directional path segment sprites connecting u to v
-                        du = (v[0] - u[0], v[1] - u[1])
-                        dv = (u[0] - v[0], u[1] - v[1])
-
-                        seg_u = self.dir_to_seg_name.get(du)
-                        if seg_u:
-                            s = self._get_scaled_sprite(seg_u, sprite_box_size)
-                            if s:
-                                self.screen.blit(s, (int(p1_x) - sprite_half_box, int(p1_y) - sprite_half_box))
-
-                        seg_v = self.dir_to_seg_name.get(dv)
-                        if seg_v:
-                            s = self._get_scaled_sprite(seg_v, sprite_box_size)
-                            if s:
-                                self.screen.blit(s, (int(p2_x) - sprite_half_box, int(p2_y) - sprite_half_box))
-
-                        if draw_arrows:
-                            draw_arrow(self.screen, (255, 255, 255), p1, p2, arrow_size=arrow_sz)
-                    else:
-                        pygame.draw.line(self.screen, COLOR_PATH_BASE, p1, p2, road_bed_w)
-                        pygame.draw.line(self.screen, c_info["glow"], p1, p2, curb_w)
-                        pygame.draw.line(self.screen, c_info["path"], p1, p2, laser_w)
-                        if draw_arrows:
-                            draw_arrow(self.screen, (255, 255, 255), p1, p2, arrow_size=arrow_sz)
-
-        # 4. Spawner Portals & Waypoints (queried from Graph directly; skipped if sprites are drawn)
-        if not use_sprites:
-            portal_r = max(4, int(hex_radius * 0.32))
-            ring_w = max(2, int(hex_radius * 0.06))
-            for node_coord in g.spawners:
-                node = g.get_node(node_coord)
-                if not node or node.type != NodeType.SPAWNER:
+            for v in targets:
+                p2_x = hex_radius * (SQRT3 * v[0] + (SQRT3 / 2.0) * v[1]) + center_x
+                p2_y = hex_radius * 1.5 * v[1] + center_y
+                if not (u_in_view or (v_min_x <= p2_x <= v_max_x and v_min_y <= p2_y <= v_max_y)):
                     continue
-                pt_x = hex_radius * (SQRT3 * node_coord[0] + (SQRT3 / 2.0) * node_coord[1]) + center_x
-                pt_y = hex_radius * 1.5 * node_coord[1] + center_y
-                if v_min_x <= pt_x <= v_max_x and v_min_y <= pt_y <= v_max_y:
-                    c_idx = getattr(node, "color_idx", 0)
-                    c_info = LANE_COLORS[c_idx % len(LANE_COLORS)]
-                    pos = (int(pt_x), int(pt_y))
-                    pygame.draw.circle(self.screen, c_info["portal"], pos, portal_r, ring_w)
-                    pygame.draw.circle(self.screen, (255, 255, 255), pos, max(2, portal_r // 2))
 
-        # 5. Mouse Hover Preview
+                du = (v[0] - u[0], v[1] - u[1])
+                seg_name = self.dir_to_seg_name.get(du)
+
+                # Segment originating at u toward v: don't draw on top of spawner
+                if not is_u_spawner and seg_name:
+                    s_out = self._get_scaled_sprite(seg_name, sprite_box_size, angle=0)
+                    if s_out:
+                        self.screen.blit(s_out, (int(p1_x) - sprite_half_box, int(p1_y) - sprite_half_box))
+                        active_path_nodes.add(u)
+
+                # Segment entering v from u: don't draw on top of core
+                # Rotate 180 degrees so that it points from the incoming edge inward toward v's center (matching DAG direction u -> v)
+                if v != core_pos and seg_name:
+                    s_in = self._get_scaled_sprite(seg_name, sprite_box_size, angle=180)
+                    if s_in:
+                        self.screen.blit(s_in, (int(p2_x) - sprite_half_box, int(p2_y) - sprite_half_box))
+                        active_path_nodes.add(v)
+
+        # Draw path_seg_center on active intermediate path tiles to cleanly cover segment overlap
+        center_sprite = self._get_scaled_sprite("path_seg_center", sprite_box_size)
+        if center_sprite:
+            for coord in active_path_nodes:
+                node = g.get_node(coord)
+                if node and node.type == NodeType.PATH:
+                    cx = hex_radius * (SQRT3 * coord[0] + (SQRT3 / 2.0) * coord[1]) + center_x
+                    cy = hex_radius * 1.5 * coord[1] + center_y
+                    if v_min_x <= cx <= v_max_x and v_min_y <= cy <= v_max_y:
+                        self.screen.blit(center_sprite, (int(cx) - sprite_half_box, int(cy) - sprite_half_box))
+
+        # 4. Mouse Hover Preview
         mx, my = pygame.mouse.get_pos()
         hover_coord = pixel_to_hex((mx, my), center_x, center_y, hex_radius)
         h_px = hex_radius * (SQRT3 * hover_coord[0] + (SQRT3 / 2.0) * hover_coord[1]) + center_x
         h_py = hex_radius * 1.5 * hover_coord[1] + center_y
 
-        if v_min_x <= h_px <= v_max_x and v_min_y <= h_py <= v_max_y and hex_radius > 6:
-            h_poly = [(h_px + ox, h_py + oy) for ox, oy in hex_offsets]
+        if v_min_x <= h_px <= v_max_x and v_min_y <= h_py <= v_max_y:
             node = g.get_node(hover_coord)
             h_blit_x = int(h_px) - sprite_half_box
             h_blit_y = int(h_py) - sprite_half_box
 
             if node and node.type == NodeType.DEFENSE:
-                if use_sprites:
-                    s = self._get_scaled_sprite("overlay_selection", sprite_box_size)
-                    if s: self.screen.blit(s, (h_blit_x, h_blit_y))
-                else:
-                    pygame.draw.polygon(self.screen, (245, 158, 11), h_poly, 2)
+                s = self._get_scaled_sprite("overlay_selection", sprite_box_size)
+                if s: self.screen.blit(s, (h_blit_x, h_blit_y))
             elif node and node.type == NodeType.GROUND:
-                if use_sprites:
-                    s = self._get_scaled_sprite("overlay_hover_valid", sprite_box_size)
-                    if s: self.screen.blit(s, (h_blit_x, h_blit_y))
-                else:
-                    cur_cfg = DEFENSE_CONFIG[self.selected_defense_type]
-                    pygame.draw.polygon(self.screen, cur_cfg["border"], h_poly, 2)
-                    pygame.draw.circle(self.screen, cur_cfg["color"], (int(h_px), int(h_py)), max(2, int(hex_radius * 0.20)))
+                s = self._get_scaled_sprite("overlay_hover_valid", sprite_box_size)
+                if s: self.screen.blit(s, (h_blit_x, h_blit_y))
             elif node and node.type in (NodeType.PATH, NodeType.CORE, NodeType.SPAWNER):
-                if use_sprites:
-                    s = self._get_scaled_sprite("overlay_hover_invalid", sprite_box_size)
-                    if s: self.screen.blit(s, (h_blit_x, h_blit_y))
-                else:
-                    pygame.draw.polygon(self.screen, (239, 68, 68), h_poly, 1)
+                s = self._get_scaled_sprite("overlay_hover_invalid", sprite_box_size)
+                if s: self.screen.blit(s, (h_blit_x, h_blit_y))
 
         # 6. UI Overlay (Pure Graph data)
         mode_names = {1: "1 Spawner", 2: "2 Spawners", 3: "3 Spawners"}

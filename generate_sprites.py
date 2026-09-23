@@ -101,6 +101,7 @@ ASSET_MAPPINGS = {
     Path("tiles/path_segments/w/w.svg"): "path_seg_w.png",
     Path("tiles/path_segments/nw/nw.svg"): "path_seg_nw.png",
     Path("tiles/path_segments/ne/ne.svg"): "path_seg_ne.png",
+    Path("tiles/path_segments/center/center.svg"): "path_seg_center.png",
 
     # Tile Overlays
     Path("tiles/overlays/hover_valid/hover_valid.svg"): "overlay_hover_valid.png",
