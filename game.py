@@ -166,32 +166,53 @@ class Game:
             (0, -1): 120,       # North-West (screen -120° -> Pygame +120°)
             (1, -1): 60,        # North-East (screen -60° -> Pygame +60°)
         }
-        self.raw_sprites = {}
+        self.animations = {}  # name -> list of surfaces
+        self.raw_sprites = {}  # name -> surface
         self.scaled_sprite_cache = {}
         self.last_cache_radius = -1
         self._load_sprites()
 
     def _load_sprites(self):
         sprites_dir = Path("sprites")
-        sprite_names = [
-            "tile_ground", "tile_fog", "tile_path", "core_nucleus",
-            "spawner_acid", "spawner_magma", "spawner_void",
-            "tower_turret", "tower_artillery", "tower_pylon",
-            "slime_acid", "slime_magma", "slime_void",
-            "path_connector", "path_seg_center",
-            "overlay_hover_valid", "overlay_hover_invalid",
-            "overlay_selection", "overlay_danger_zone",
-        ]
-        for name in sprite_names:
-            img_path = sprites_dir / f"{name}.png"
-            if img_path.exists():
-                self.raw_sprites[name] = pygame.image.load(str(img_path)).convert_alpha()
 
-    def _get_scaled_sprite(self, name: str, size: int, angle: int = 0):
+        # 1. Load static sprites from sprites/static/ or sprites/
+        static_dirs = [sprites_dir / "static", sprites_dir]
+        for s_dir in static_dirs:
+            if s_dir.exists():
+                for p in s_dir.glob("*.png"):
+                    name = p.stem
+                    if name not in self.raw_sprites:
+                        self.raw_sprites[name] = pygame.image.load(str(p)).convert_alpha()
+
+        # 2. Load animated object folders (sprites/<object_name>/<frame_idx>.png)
+        for item in sprites_dir.iterdir():
+            if item.is_dir() and item.name != "static":
+                frames = []
+                frame_files = sorted(
+                    item.glob("*.png"),
+                    key=lambda f: int(f.stem) if f.stem.isdigit() else f.stem
+                )
+                for f_path in frame_files:
+                    frames.append(pygame.image.load(str(f_path)).convert_alpha())
+                if frames:
+                    self.animations[item.name] = frames
+                    # Default base frame
+                    self.raw_sprites[item.name] = frames[0]
+
+    def _get_scaled_sprite(self, name: str, size: int, angle: int = 0, frame: int = -1):
         size = max(1, int(size))
-        key = (name, size, angle)
+        actual_frame = -1
+        if frame >= 0 and name in self.animations:
+            actual_frame = frame % len(self.animations[name])
+
+        key = (name, actual_frame, size, angle)
         if key not in self.scaled_sprite_cache:
-            raw = self.raw_sprites.get(name)
+            raw = None
+            if actual_frame >= 0 and name in self.animations:
+                raw = self.animations[name][actual_frame]
+            elif name in self.raw_sprites:
+                raw = self.raw_sprites[name]
+
             if raw:
                 # Nearest-neighbor scaling ensures anti-aliasing / smoothing is off
                 scaled = pygame.transform.scale(raw, (size, size))
@@ -343,12 +364,13 @@ class Game:
         r_min = int((v_min_y - center_y) / (1.5 * hex_radius)) - 1
         r_max = int((v_max_y - center_y) / (1.5 * hex_radius)) + 1
 
-        # Precompute sprite rendering parameters
+        # Precompute sprite rendering parameters and global animation frame (10 frames looping at ~100ms per frame)
+        anim_frame = (pygame.time.get_ticks() // 100) % 10
         sprite_box_size = max(2, int(hex_radius * 2.0))
         sprite_half_box = sprite_box_size // 2
 
         # 1. Fog of War boundary tiles (only visible)
-        fog_sprite = self._get_scaled_sprite("tile_fog", sprite_box_size)
+        fog_sprite = self._get_scaled_sprite("tile_fog", sprite_box_size, frame=anim_frame)
 
         for coord in g.cached_boundary:
             q, r = coord
@@ -413,7 +435,7 @@ class Game:
                 mid_x = int((p1_x + p2_x) / 2.0)
                 mid_y = int((p1_y + p2_y) / 2.0)
 
-                s_conn = self._get_scaled_sprite("path_connector", sprite_box_size, angle=angle)
+                s_conn = self._get_scaled_sprite("path_connector", sprite_box_size, angle=angle, frame=anim_frame)
                 if s_conn:
                     self.screen.blit(s_conn, s_conn.get_rect(center=(mid_x, mid_y)))
                     active_path_nodes.add(u)
@@ -421,7 +443,7 @@ class Game:
 
         # 4. Top Feature Overlays: Spawners / Path Center Hubs / Core Nucleus / Defenses
         # (rendered cleanly on top of path connectors)
-        center_sprite = self._get_scaled_sprite("path_seg_center", sprite_box_size)
+        center_sprite = self._get_scaled_sprite("path_seg_center", sprite_box_size, frame=anim_frame)
         mx, my = pygame.mouse.get_pos()
 
         for coord, node in nodes_dict.items():
@@ -440,7 +462,7 @@ class Game:
             ntype = node.type
 
             if coord == core_pos:
-                s = self._get_scaled_sprite("core_nucleus", sprite_box_size)
+                s = self._get_scaled_sprite("core_nucleus", sprite_box_size, frame=anim_frame)
                 if s: self.screen.blit(s, (blit_x, blit_y))
             elif ntype == NodeType.SPAWNER:
                 spawner_sprite_name = {
@@ -448,7 +470,7 @@ class Game:
                     1: "spawner_magma",
                     2: "spawner_void",
                 }.get(getattr(node, "sub_type", 0) % 3, "spawner_acid")
-                s = self._get_scaled_sprite(spawner_sprite_name, sprite_box_size)
+                s = self._get_scaled_sprite(spawner_sprite_name, sprite_box_size, frame=anim_frame)
                 if s: self.screen.blit(s, (blit_x, blit_y))
             elif ntype == NodeType.PATH and coord in active_path_nodes:
                 if center_sprite:
@@ -468,7 +490,7 @@ class Game:
                     DefenseType.ARTILLERY: "tower_artillery",
                     DefenseType.PYLON: "tower_pylon",
                 }.get(node.sub_type, "tower_turret")
-                d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size, angle=aim_angle)
+                d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size, angle=aim_angle, frame=anim_frame)
                 if d_s:
                     self.screen.blit(d_s, d_s.get_rect(center=(int(px), int(py))))
 
