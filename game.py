@@ -214,8 +214,8 @@ class Game:
                 raw = self.raw_sprites[name]
 
             if raw:
-                # Nearest-neighbor scaling ensures anti-aliasing / smoothing is off
-                scaled = pygame.transform.scale(raw, (size, size))
+                scaled = pygame.transform.scale(raw, (size, size)) # Use scale for pixel-perfect scaling
+                # scaled = pygame.transform.smoothscale(raw, (size, size)) # Use smoothscale for better quality
                 if angle != 0:
                     scaled = pygame.transform.rotate(scaled, angle)
                 self.scaled_sprite_cache[key] = scaled

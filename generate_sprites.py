@@ -15,8 +15,10 @@ try:
 except ImportError:
     resvg_py = None
 
+SIZE = 32
+
 FRAMES_COUNT = 10
-DEFAULT_SIZE = (128, 128)
+DEFAULT_SIZE = (SIZE, SIZE)
 SPRITES_DIR = Path("sprites")
 
 # Static assets mapped from assets/ -> sprites/static/<filename>.png
