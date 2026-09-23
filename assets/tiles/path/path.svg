@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Regular Pointy-Topped Hexagon Path Tile (R=31, center=32,32) -->
+  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#181d28" stroke="#252c3c" stroke-width="2"/>
+  <!-- Recessed Inner Road Bed (R=23) -->
+  <polygon points="32,9 51.92,20.5 51.92,43.5 32,55 12.08,43.5 12.08,20.5" fill="#121620" stroke="#1f2533" stroke-width="1.5"/>
+  <!-- Central Hub / Conduit Junction Node -->
+  <circle cx="32" cy="32" r="7" fill="#1e2638" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="3" fill="#38bdf8" opacity="0.8"/>
+</svg>

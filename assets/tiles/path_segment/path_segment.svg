@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="segmentGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#1e3a8a" />
+    </linearGradient>
+  </defs>
+  <!-- Modular path segment extending from center (32, 32) to top hex vertex (32, 1) -->
+  <!-- Outer road curbing / bio-vein casing -->
+  <path d="M 23 32 L 23 1 L 41 1 L 41 32 Z" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <!-- Recessed channel -->
+  <path d="M 26 32 L 26 1 L 38 1 L 38 32 Z" fill="#0f172a"/>
+  <!-- Bioluminescent nutrient flow ribbon -->
+  <path d="M 29 32 L 29 1 L 35 1 L 35 32 Z" fill="url(#segmentGrad)"/>
+  <!-- Flow pulse nodes -->
+  <circle cx="32" cy="16" r="2.5" fill="#e0f2fe"/>
+  <circle cx="32" cy="16" r="1.2" fill="#ffffff"/>
+</svg>

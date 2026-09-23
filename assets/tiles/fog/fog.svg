@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="fogShimmer" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2a253b" stop-opacity="0.95" />
+      <stop offset="60%" stop-color="#141120" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#090710" stop-opacity="1.0" />
+    </radialGradient>
+  </defs>
+  <!-- Regular Pointy-Topped Hexagon Fog Tile (R=31, center=32,32) -->
+  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="url(#fogShimmer)" stroke="#1a1429" stroke-width="2"/>
+  <!-- Fog swirls / spore cloud -->
+  <ellipse cx="28" cy="28" rx="14" ry="9" fill="#3b3252" opacity="0.45" transform="rotate(-15 28 28)"/>
+  <ellipse cx="36" cy="38" rx="14" ry="8" fill="#4d3f6d" opacity="0.35" transform="rotate(25 36 38)"/>
+  <!-- Obscured spore wisps -->
+  <circle cx="22" cy="22" r="2.5" fill="#7860a8" opacity="0.4"/>
+  <circle cx="43" cy="30" r="3" fill="#7860a8" opacity="0.3"/>
+  <circle cx="30" cy="45" r="2" fill="#7860a8" opacity="0.3"/>
+</svg>
