@@ -14,7 +14,7 @@ def get_neighbors(coord):
     q, r = coord
     return [(q + dq, r + dr) for dq, dr in HEX_DIRECTIONS]
 
-# --- NODE HIERARCHY & SUBTYPES ---
+# --- NODE HIERARCHY & GENERIC TYPES ---
 
 class NodeType(Enum):
     CORE = "core"
@@ -23,23 +23,10 @@ class NodeType(Enum):
     GROUND = "ground"
     DEFENSE = "defense"
 
-class SpawnerType(Enum):
-    SWARM = 0     # Rose / Quick wave
-    ASSAULT = 1   # Amber / Heavy units
-    VOID = 2      # Violet / Flying or shielded units
-
-class DefenseType(Enum):
-    TURRET = "turret"       # Standard rapid-fire defense
-    ARTILLERY = "artillery" # Long-range siege defense
-    PYLON = "pylon"         # Buff / support energy conduit
-
 class Node:
-    """Base class for any cell/tile on the hex grid."""
-    def __init__(self, coord, node_type=NodeType.GROUND, sub_type=None):
+    """Base class for any cell/tile on the hex grid. Stores only spatial coordinates."""
+    def __init__(self, coord):
         self.coord = coord
-        self.type = node_type
-        self.sub_type = sub_type
-        self.dist_to_core = 0
 
     @property
     def q(self):
@@ -49,36 +36,74 @@ class Node:
     def r(self):
         return self.coord[1]
 
+    @property
+    def type(self):
+        raise NotImplementedError
+
+    @property
+    def sub_type(self):
+        return None
+
     def __repr__(self):
-        return f"{self.__class__.__name__}({self.coord}, sub_type={self.sub_type})"
-
-class CoreNode(Node):
-    def __init__(self, coord):
-        super().__init__(coord, node_type=NodeType.CORE)
-
-class GroundNode(Node):
-    def __init__(self, coord):
-        super().__init__(coord, node_type=NodeType.GROUND)
+        return f"{self.__class__.__name__}({self.coord})"
 
 class PathNode(Node):
-    def __init__(self, coord):
-        super().__init__(coord, node_type=NodeType.PATH)
+    """Traversable road tile along the DAG."""
+    @property
+    def type(self):
+        return NodeType.PATH
 
-class SpawnerNode(Node):
-    def __init__(self, coord, sub_type=SpawnerType.SWARM):
-        if isinstance(sub_type, int):
-            types = list(SpawnerType)
-            sub_type = types[sub_type % len(types)]
-        super().__init__(coord, node_type=NodeType.SPAWNER, sub_type=sub_type)
+class CoreNode(PathNode):
+    """Destination sink of the DAG."""
+    @property
+    def type(self):
+        return NodeType.CORE
+
+class SpawnerNode(PathNode):
+    """Active frontier leaf/portal of the DAG. sub_type is a generic integer type index."""
+    def __init__(self, coord, sub_type=0):
+        super().__init__(coord)
+        self._sub_type = sub_type
         self.is_stuck = False
 
     @property
-    def color_idx(self):
-        return self.sub_type.value if isinstance(self.sub_type, SpawnerType) else 0
+    def type(self):
+        return NodeType.SPAWNER
 
-class DefenseNode(Node):
-    def __init__(self, coord, sub_type=DefenseType.TURRET):
-        super().__init__(coord, node_type=NodeType.DEFENSE, sub_type=sub_type)
+    @property
+    def sub_type(self):
+        return self._sub_type
+
+    @property
+    def color_idx(self):
+        return self._sub_type
+
+class GroundNode(Node):
+    """
+    Buildable neutral terrain tile.
+    If occupied, defense_type is a generic integer index (0, 1, 2, ...).
+    """
+    def __init__(self, coord, defense_type=None):
+        super().__init__(coord)
+        self.defense_type = defense_type
+
+    @property
+    def is_occupied(self):
+        return self.defense_type is not None
+
+    @property
+    def type(self):
+        return NodeType.DEFENSE if self.is_occupied else NodeType.GROUND
+
+    @property
+    def sub_type(self):
+        return self.defense_type
+
+class DefenseNode(GroundNode):
+    """Semantic alias/convenience subclass for an occupied ground tile."""
+    def __init__(self, coord, sub_type=0):
+        super().__init__(coord, defense_type=sub_type)
+
 
 # --- GRAPH STRUCTURE ---
 
@@ -167,18 +192,23 @@ class Graph:
                     if ny < self.cached_camera[2]: self.cached_camera[2] = ny
                     if ny > self.cached_camera[3]: self.cached_camera[3] = ny
 
-    def place_defense(self, coord, sub_type=DefenseType.TURRET):
-        """Places or recalls a defense node."""
+    def place_defense(self, coord, sub_type=0):
+        """Places or recalls a defense structure on a neutral ground node."""
         node = self.get_node(coord)
-        if node and node.type == NodeType.DEFENSE:
-            self.set_node(coord, GroundNode(coord))
-            return True
-
-        if not node or node.type != NodeType.GROUND:
+        if not node or not isinstance(node, GroundNode):
             return False
 
-        self.set_node(coord, DefenseNode(coord, sub_type=sub_type))
+        if node.is_occupied:
+            node.defense_type = None
+            self.defense_tiles.discard(coord)
+            self.ground_tiles.add(coord)
+            return True
+
+        node.defense_type = sub_type
+        self.ground_tiles.discard(coord)
+        self.defense_tiles.add(coord)
         return True
+
 
     def get_path_stats(self):
         """Fast DAG analysis: returns for each spawner (coord, dist_to_core, number_of_routes)."""
@@ -229,11 +259,10 @@ class GraphGenerator:
         else:
             start_dirs = [HEX_DIRECTIONS[0], HEX_DIRECTIONS[2], HEX_DIRECTIONS[4]]
 
-        spawner_types = list(SpawnerType)
         for idx, (dq, dr) in enumerate(start_dirs):
             p1, p2 = (dq, dr), (dq * 2, dr * 2)
             g.pave_path(p1)
-            g.set_node(p2, SpawnerNode(p2, sub_type=spawner_types[idx % len(spawner_types)]))
+            g.set_node(p2, SpawnerNode(p2, sub_type=idx % 3))
             g.add_edge(p1, g.core)
             g.add_edge(p2, p1)
             g.dist_to_core[p1] = 1
@@ -270,13 +299,12 @@ class GraphGenerator:
             base *= 1.3
         return base
 
-    def _get_move_candidates(self, old_sp, is_explorer, chosen_this_step):
+    def _get_move_candidates(self, old_sp, is_explorer):
         """Finds valid frontier candidates in unrevealed fog."""
         g = self.graph
         cur_r = hex_distance(old_sp, g.core)
         min_r = cur_r if is_explorer else 2
         path_set = g.path_tiles
-        all_spawners = g.spawners
 
         raw = [
             n for n in get_neighbors(old_sp)
@@ -289,39 +317,31 @@ class GraphGenerator:
             if not [nbr for nbr in get_neighbors(c) if nbr in path_set and nbr != old_sp]
         ]
 
-        valid = isolated if isolated else raw
-        return valid
-
+        return isolated if isolated else raw
 
     def _resolve_confluence(self, new_spawners, new_paths_paved, newly_revealed):
         """
         Merges spawners that advance to the same tile or into adjacent tips.
-        Ensures the surviving spawner at the confluence tile splits DAG edges
-        to all upstream parent paths, preventing any dead or orphaned lanes.
+        Surviving spawner splits DAG edges to all upstream parent paths.
         """
         g = self.graph
-        # 1. Group all parents moving to the exact same tile C
         by_coord = {}
         for s, s_type, parents in new_spawners:
             if s not in by_coord:
                 by_coord[s] = {"type": s_type, "parents": set(parents)}
             else:
                 by_coord[s]["parents"].update(parents)
-
-        # Ensure DAG edges exist from candidate C to all of its parents
-        for s, data in by_coord.items():
-            for p in data["parents"]:
+            for p in parents:
                 if p != s:
                     g.add_edge(s, p)
 
-        # 2. Adjacent tip consolidation (when two separate frontier tips land next to each other)
+        # Consolidate adjacent frontier tips
         consolidated = {}
         for s, data in by_coord.items():
             s_type = data["type"]
             adjacent = [c for c in consolidated if c in get_neighbors(s)]
             if adjacent and random.random() < self.merge_chance:
                 target = adjacent[0]
-                # Combine both tips: survivor connects to both branches
                 if hex_distance(s, g.core) >= hex_distance(target, g.core):
                     del consolidated[target]
                     consolidated[s] = s_type
@@ -340,6 +360,7 @@ class GraphGenerator:
         return consolidated
 
 
+
     def step(self):
         """Advances spawners one wave forward."""
         g = self.graph
@@ -355,12 +376,10 @@ class GraphGenerator:
         new_paths_paved = set()
         newly_revealed = set()
         newly_stuck = set()
-        chosen_this_step = set()
 
         explorer_spawner = self._get_explorer()
         stuck_set = g.stuck_spawners
         spawner_nodes = {s: g.get_node(s) for s in current_spawners}
-        spawner_types = list(SpawnerType)
 
         path_set = g.path_tiles
         new_spawner_candidates = []
@@ -368,7 +387,7 @@ class GraphGenerator:
         # 1. Advance spawners, fork at tip, or bridge-merge
         for old_sp in current_spawners:
             sp_node = spawner_nodes.get(old_sp)
-            sp_type = sp_node.sub_type if sp_node else SpawnerType.SWARM
+            sp_type = sp_node.sub_type if (sp_node and sp_node.sub_type is not None) else 0
             old_dist = g.dist_to_core.get(old_sp, 1)
             cur_r = hex_distance(old_sp, g.core)
             is_explorer = (old_sp == explorer_spawner)
@@ -376,15 +395,13 @@ class GraphGenerator:
             if old_sp in stuck_set:
                 new_spawner_candidates.append((old_sp, sp_type, [old_sp]))
                 newly_stuck.add(old_sp)
-                chosen_this_step.add(old_sp)
                 continue
 
-            valid_cands = self._get_move_candidates(old_sp, is_explorer, chosen_this_step)
+            valid_cands = self._get_move_candidates(old_sp, is_explorer)
 
             if not valid_cands:
                 newly_stuck.add(old_sp)
                 new_spawner_candidates.append((old_sp, sp_type, [old_sp]))
-                chosen_this_step.add(old_sp)
                 continue
 
             # Fork check: explorer only
@@ -399,27 +416,22 @@ class GraphGenerator:
                     if fork_pair:
                         break
 
-            if fork_pair:
-                g.pave_path(old_sp)
-                new_paths_paved.add(old_sp)
-                for idx, next_sp in enumerate(fork_pair):
-                    b_type = spawner_types[(sp_type.value + idx) % len(spawner_types)]
-                    new_spawner_candidates.append((next_sp, b_type, [old_sp]))
-                    newly_revealed.add(next_sp)
-                    chosen_this_step.add(next_sp)
-                    g.dist_to_core[next_sp] = old_dist + 1
-                    g.add_edge(next_sp, old_sp)
+            # Pave current spawner and determine targets (fork or single move)
+            g.pave_path(old_sp)
+            new_paths_paved.add(old_sp)
 
+            if fork_pair:
+                targets = [(next_sp, (sp_type + idx) % 3) for idx, next_sp in enumerate(fork_pair)]
             else:
                 weights = [self._score_candidate(c, cur_r, is_explorer) for c in valid_cands]
-                next_sp = random.choices(valid_cands, weights=weights, k=1)[0]
-                g.pave_path(old_sp)
-                new_paths_paved.add(old_sp)
-                new_spawner_candidates.append((next_sp, sp_type, [old_sp]))
+                targets = [(random.choices(valid_cands, weights=weights, k=1)[0], sp_type)]
+
+            for next_sp, b_type in targets:
+                new_spawner_candidates.append((next_sp, b_type, [old_sp]))
                 newly_revealed.add(next_sp)
-                chosen_this_step.add(next_sp)
                 g.dist_to_core[next_sp] = min(g.dist_to_core.get(next_sp, old_dist + 1), old_dist + 1)
                 g.add_edge(next_sp, old_sp)
+
 
         # 2. Confluence resolution: consolidate multiple spawners moving to the same tile or touching tips
         consolidated = self._resolve_confluence(new_spawner_candidates, new_paths_paved, newly_revealed)

@@ -1,7 +1,7 @@
 import unittest
 import random
 from graph import (
-    Graph, GraphGenerator, NodeType, SpawnerType, DefenseType,
+    Graph, GraphGenerator, NodeType,
     CoreNode, GroundNode, PathNode, SpawnerNode, DefenseNode,
     hex_distance, get_neighbors
 )
@@ -17,18 +17,20 @@ class TestGraphManual(unittest.TestCase):
 
         ground = GroundNode((1, 0))
         self.assertEqual(ground.type, NodeType.GROUND)
+        self.assertFalse(ground.is_occupied)
 
         path = PathNode((2, 0))
         self.assertEqual(path.type, NodeType.PATH)
 
-        spawner = SpawnerNode((3, 0), sub_type=SpawnerType.SWARM)
+        spawner = SpawnerNode((3, 0), sub_type=1)
         self.assertEqual(spawner.type, NodeType.SPAWNER)
-        self.assertEqual(spawner.sub_type, SpawnerType.SWARM)
-        self.assertEqual(spawner.color_idx, 0)
+        self.assertEqual(spawner.sub_type, 1)
+        self.assertEqual(spawner.color_idx, 1)
 
-        defense = DefenseNode((1, 1), sub_type=DefenseType.ARTILLERY)
+        defense = DefenseNode((1, 1), sub_type=2)
         self.assertEqual(defense.type, NodeType.DEFENSE)
-        self.assertEqual(defense.sub_type, DefenseType.ARTILLERY)
+        self.assertEqual(defense.sub_type, 2)
+        self.assertTrue(defense.is_occupied)
 
     def test_graph_set_node_and_type_sets(self):
         g = Graph(core_coord=(0, 0))
@@ -47,7 +49,7 @@ class TestGraphManual(unittest.TestCase):
         self.assertIn(g1, g.ground_tiles)
 
         # Place defense on ground
-        self.assertTrue(g.place_defense(g1, sub_type=DefenseType.TURRET))
+        self.assertTrue(g.place_defense(g1, sub_type=1))
         self.assertIn(g1, g.defense_tiles)
         self.assertNotIn(g1, g.ground_tiles)
 
@@ -95,11 +97,12 @@ class TestGraphManual(unittest.TestCase):
 
         merge_tile = (2, 1)
         new_spawners = [
-            (merge_tile, SpawnerType.SWARM, [parent_a]),
-            (merge_tile, SpawnerType.ASSAULT, [parent_b]),
+            (merge_tile, 0, [parent_a]),
+            (merge_tile, 1, [parent_b]),
         ]
         new_paths_paved = set()
         newly_revealed = set()
+
 
         consolidated = gen._resolve_confluence(new_spawners, new_paths_paved, newly_revealed)
 

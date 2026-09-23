@@ -2,7 +2,13 @@ import os
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame
 import math
-from graph import Graph, GraphGenerator, NodeType, DefenseType
+from enum import IntEnum
+from graph import Graph, GraphGenerator, NodeType
+
+class DefenseType(IntEnum):
+    TURRET = 0
+    ARTILLERY = 1
+    PYLON = 2
 
 def pixel_to_hex(pixel_pos, center_x, center_y, size):
     """Pointy-topped 2D pixel space to rounded (q, r) axial hex coordinate."""
@@ -43,7 +49,7 @@ COLOR_PATH_BASE = (28, 33, 46)          # Integrated ground road base
 COLOR_PATH_BORDER = (44, 52, 70)        # Road curbing
 COLOR_PATH_INNER = (22, 26, 36)         # Inset recessed road bed
 
-# Defense types styling & metadata
+# Defense types styling & metadata (keyed by integer index)
 DEFENSE_CONFIG = {
     DefenseType.TURRET: {
         "name": "Turret",
@@ -70,6 +76,7 @@ DEFENSE_CONFIG = {
         "shape": "diamond",
     },
 }
+
 
 
 # Distinct lane colors
