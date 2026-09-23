@@ -16,8 +16,18 @@ Directory Structure:
       ground/ground.svg
       fog/fog.svg
       path/path.svg
-      path_segment/path_segment.svg
       core/core.svg
+      spawners/
+        acid/acid.svg
+        magma/magma.svg
+        void/void.svg
+      path_segments/
+        e/e.svg
+        se/se.svg
+        sw/sw.svg
+        w/w.svg
+        nw/nw.svg
+        ne/ne.svg
 
 Outputs to sprites/:
   sprites/
@@ -30,8 +40,16 @@ Outputs to sprites/:
     tile_ground.png
     tile_fog.png
     tile_path.png
-    tile_path_segment.png
     core_nucleus.png
+    spawner_acid.png
+    spawner_magma.png
+    spawner_void.png
+    path_seg_e.png
+    path_seg_se.png
+    path_seg_sw.png
+    path_seg_w.png
+    path_seg_nw.png
+    path_seg_ne.png
 """
 
 import sys
@@ -40,7 +58,7 @@ import pygame
 
 # Mapping of source SVG paths (relative to assets/) to output sprite filenames (in sprites/)
 ASSET_MAPPINGS = {
-    # Enemies (no playful eyes, organic visceral slimes)
+    # Enemies
     Path("enemies/acid/acid.svg"): "slime_acid.png",
     Path("enemies/magma/magma.svg"): "slime_magma.png",
     Path("enemies/void/void.svg"): "slime_void.png",
@@ -50,12 +68,24 @@ ASSET_MAPPINGS = {
     Path("defenses/artillery/artillery.svg"): "tower_artillery.png",
     Path("defenses/pylon/pylon.svg"): "tower_pylon.png",
 
-    # Tiles
+    # Base Tiles
     Path("tiles/ground/ground.svg"): "tile_ground.png",
     Path("tiles/fog/fog.svg"): "tile_fog.png",
     Path("tiles/path/path.svg"): "tile_path.png",
-    Path("tiles/path_segment/path_segment.svg"): "tile_path_segment.png",
     Path("tiles/core/core.svg"): "core_nucleus.png",
+
+    # Spawner Tiles
+    Path("tiles/spawners/acid/acid.svg"): "spawner_acid.png",
+    Path("tiles/spawners/magma/magma.svg"): "spawner_magma.png",
+    Path("tiles/spawners/void/void.svg"): "spawner_void.png",
+
+    # Directional Path Segments
+    Path("tiles/path_segments/e/e.svg"): "path_seg_e.png",
+    Path("tiles/path_segments/se/se.svg"): "path_seg_se.png",
+    Path("tiles/path_segments/sw/sw.svg"): "path_seg_sw.png",
+    Path("tiles/path_segments/w/w.svg"): "path_seg_w.png",
+    Path("tiles/path_segments/nw/nw.svg"): "path_seg_nw.png",
+    Path("tiles/path_segments/ne/ne.svg"): "path_seg_ne.png",
 }
 
 def convert_svg_to_sprite(
@@ -69,7 +99,6 @@ def convert_svg_to_sprite(
         return False
 
     try:
-        # Load and rasterize SVG directly at target resolution
         surf = pygame.image.load_sized_svg(str(svg_path), size)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         pygame.image.save(surf, str(out_path))

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="voidRift" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" />
+      <stop offset="45%" stop-color="#2e1065" />
+      <stop offset="75%" stop-color="#7e22ce" />
+      <stop offset="100%" stop-color="#c084fc" />
+    </radialGradient>
+  </defs>
+  <!-- Regular Hexagon Base (R=31, center=32,32) -->
+  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#170f2b" stroke="#581c87" stroke-width="2"/>
+  <!-- Void Spore Rifting Ring -->
+  <circle cx="32" cy="32" r="22" fill="#090514" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <!-- Central Gravitational Singularity Rift Spawner -->
+  <circle cx="32" cy="32" r="16" fill="url(#voidRift)" stroke="#d8b4fe" stroke-width="2"/>
+  <!-- Dimensional Rift Tendrils -->
+  <ellipse cx="32" cy="32" rx="13" ry="5" fill="none" stroke="#f0abfc" stroke-width="1.5" transform="rotate(-30 32 32)"/>
+  <ellipse cx="32" cy="32" rx="13" ry="5" fill="none" stroke="#e879f9" stroke-width="1.5" transform="rotate(45 32 32)"/>
+  <circle cx="32" cy="32" r="4.5" fill="#000000" stroke="#f5d0fe" stroke-width="1"/>
+</svg>
+

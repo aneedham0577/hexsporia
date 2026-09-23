@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="segGradW" x1="0%" y1="0%" x2="-100%" y2="0%">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="60%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+  </defs>
+  <!-- Path Segment: West (180 degrees, (-1, 0)) -->
+  <g transform="rotate(180 32 32)">
+    <path d="M 32 24 L 59 24 L 59 40 L 32 40 Z" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <path d="M 32 27 L 59 27 L 59 37 L 32 37 Z" fill="#0f172a"/>
+    <path d="M 32 30 L 59 30 L 59 34 L 32 34 Z" fill="url(#segGradW)"/>
+    <circle cx="45" cy="32" r="2" fill="#e0f2fe"/>
+  </g>
+</svg>
+

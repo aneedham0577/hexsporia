@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="magmaCaldera" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="25%" stop-color="#f97316" />
+      <stop offset="65%" stop-color="#b91c1c" />
+      <stop offset="100%" stop-color="#450a0a" />
+    </radialGradient>
+  </defs>
+  <!-- Regular Hexagon Base (R=31, center=32,32) -->
+  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#241412" stroke="#7f1d1d" stroke-width="2"/>
+  <!-- Basalt Caldera Rim with Cracks -->
+  <circle cx="32" cy="32" r="22" fill="#1c0f0e" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="8,4"/>
+  <!-- Central Molten Lava Spawner Vent -->
+  <circle cx="32" cy="32" r="16" fill="url(#magmaCaldera)" stroke="#f97316" stroke-width="2"/>
+  <!-- Tectonic Crust Flakes & Glowing Magma -->
+  <path d="M 24 25 Q 30 22 34 26 Q 29 32 23 30 Z" fill="#292524"/>
+  <path d="M 33 34 Q 40 31 42 37 Q 35 41 31 37 Z" fill="#292524"/>
+  <circle cx="32" cy="31" r="3.5" fill="#ffffff" opacity="0.9"/>
+  <circle cx="27" cy="37" r="2" fill="#fde047"/>
+</svg>
+

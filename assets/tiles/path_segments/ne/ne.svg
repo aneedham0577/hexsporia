@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="segGradNE" x1="0%" y1="0%" x2="50%" y2="-86.6%">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="60%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+  </defs>
+  <!-- Path Segment: North-East (300 degrees, (1, -1)) -->
+  <g transform="rotate(300 32 32)">
+    <path d="M 32 24 L 59 24 L 59 40 L 32 40 Z" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <path d="M 32 27 L 59 27 L 59 37 L 32 37 Z" fill="#0f172a"/>
+    <path d="M 32 30 L 59 30 L 59 34 L 32 34 Z" fill="url(#segGradNE)"/>
+    <circle cx="45" cy="32" r="2" fill="#e0f2fe"/>
+  </g>
+</svg>
+
