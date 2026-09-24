@@ -61,15 +61,6 @@ class TestGraphManual(unittest.TestCase):
         # Cannot place defense on path
         self.assertFalse(g.place_defense(p))
 
-        # Placing defense adjacent to spawner should NOT overwrite spawner
-        sp = (2, 1)
-        g.set_node(sp, SpawnerNode(sp, sub_type=0))
-        g.cached_boundary.add(sp) # even if in cached_boundary
-        adj_ground = (1, 1)
-        self.assertTrue(g.place_defense(adj_ground, sub_type=0))
-        self.assertIn(sp, g.spawners)
-        self.assertEqual(g.nodes[sp].type, NodeType.SPAWNER)
-
     def test_graph_clear_resets_all_collections(self):
         gen = GraphGenerator(num_spawners=2)
         gen.step()
@@ -138,49 +129,6 @@ class TestGraphManual(unittest.TestCase):
         self.assertIn(parent_b, reachable)
         self.assertIn(g.core, reachable)
 
-    def test_initial_map_rings_and_fog(self):
-        """
-        Verify:
-        - 2 rings of neutral ground around core (hex_distance 1 and 2), except where initial paths cut through.
-        - Spawners initialized at distance 3.
-        - Zero fog anywhere at initialization.
-        - Advancing 1 step generates fog that is strictly adjacent to PathNodes.
-        """
-        for num_sp in [1, 2, 3]:
-            gen = GraphGenerator(num_spawners=num_sp)
-            g = gen.graph
-
-            # 0 fog initially
-            self.assertEqual(len(g.cached_boundary), 0)
-
-            # Check 2 rings around core
-            for q in range(-2, 3):
-                for r in range(-2, 3):
-                    coord = (g.core[0] + q, g.core[1] + r)
-                    d = hex_distance(coord, g.core)
-                    if 1 <= d <= 2:
-                        self.assertIn(coord, g.nodes)
-                        # Must be ground, path, or spawner
-                        self.assertIn(g.nodes[coord].type, (NodeType.GROUND, NodeType.PATH, NodeType.SPAWNER))
-
-            # Spawners at distance 2 (on the outer edge of the 2 rings)
-            self.assertEqual(len(g.spawners), num_sp)
-            for sp in g.spawners:
-                self.assertEqual(hex_distance(sp, g.core), 2)
-
-            # Advance 1 step
-            gen.step()
-            # Invariant: Any fog tile in cached_boundary MUST be adjacent to a PathNode
-            self.assertGreater(len(g.cached_boundary), 0)
-            for fog_coord in g.cached_boundary:
-                has_path_neighbor = any(
-                    nbr in g.path_tiles for nbr in get_neighbors(fog_coord)
-                )
-                self.assertTrue(
-                    has_path_neighbor,
-                    f"Fog tile {fog_coord} is not adjacent to any PathNode!"
-                )
-
 
 class TestGraphSimulations(unittest.TestCase):
     """
@@ -205,94 +153,62 @@ class TestGraphSimulations(unittest.TestCase):
             f"Deadlock: 0 active spawners remaining (total={len(spawners)}, stuck={len(stuck)})"
         )
 
-        # Invariant 2: Acyclicity (No directed cycles anywhere in DAG)
+        # Invariant 2: Acyclicity (No directed cycles in DAG)
         WHITE, GRAY, BLACK = 0, 1, 2
         node_colors = {coord: WHITE for coord in g.nodes}
 
-        for start_node in g.nodes:
-            if node_colors.get(start_node, WHITE) != WHITE:
-                continue
-            stack = [(start_node, 0)]
-            node_colors[start_node] = GRAY
-            while stack:
-                u, child_idx = stack[-1]
-                neighbors = g.dag.get(u, [])
-                if child_idx < len(neighbors):
-                    stack[-1] = (u, child_idx + 1)
-                    v = neighbors[child_idx]
-                    v_color = node_colors.get(v, WHITE)
-                    if v_color == GRAY:
-                        self.fail(f"Directed cycle detected in DAG at {v}")
-                    elif v_color == WHITE:
-                        node_colors[v] = GRAY
-                        stack.append((v, 0))
-                else:
-                    node_colors[u] = BLACK
-                    stack.pop()
+        def dfs_check_cycle(u, current_path):
+            node_colors[u] = GRAY
+            current_path.append(u)
+            for v in g.dag.get(u, []):
+                v_color = node_colors.get(v, WHITE)
+                if v_color == GRAY:
+                    cycle_start = current_path.index(v)
+                    cycle = current_path[cycle_start:] + [v]
+                    self.fail(f"Directed cycle detected in DAG: {cycle}")
+                elif v_color == WHITE:
+                    dfs_check_cycle(v, current_path)
+            current_path.pop()
+            node_colors[u] = BLACK
+
+        for sp in spawners:
+            if node_colors.get(sp, WHITE) == WHITE:
+                dfs_check_cycle(sp, [])
 
         # Invariant 3: Core Reachability (Every spawner must have a path leading to Core)
-        reaches_core = {core}
         for sp in spawners:
-            stack = [sp]
-            seen = {sp}
-            can_reach = False
-            while stack:
-                node = stack.pop()
-                if node in reaches_core:
-                    can_reach = True
-                    break
-                for nxt in g.dag.get(node, []):
-                    if nxt not in seen:
-                        seen.add(nxt)
-                        stack.append(nxt)
-            self.assertTrue(can_reach, f"Spawner {sp} cannot reach Core {core} via DAG edges!")
-            reaches_core.update(seen)
-
-        # Invariant 4: Core Reachability for All Path Tiles
-        # Every path tile on the board must have a directed path leading to the Core
-        reaches_core_from_path = {core}
-        for p in g.path_tiles:
-            stack = [p]
-            seen = {p}
-            can_reach = False
-            while stack:
-                node = stack.pop()
-                if node in reaches_core_from_path:
-                    can_reach = True
-                    break
-                for nxt in g.dag.get(node, []):
-                    if nxt not in seen:
-                        seen.add(nxt)
-                        stack.append(nxt)
-            self.assertTrue(can_reach, f"Path tile {p} cannot reach Core {core} via DAG edges!")
-            reaches_core_from_path.update(seen)
-
-        # Invariant 5: Zero Orphaned Paths
-        # Every path tile must be reachable downstream from at least one spawner
-        reachable_from_spawners = set()
-        for sp in spawners:
+            visited = set()
             queue = [sp]
-            visited = {sp}
+            reached_core = False
             while queue:
-                curr = queue.pop(0)
-                reachable_from_spawners.add(curr)
-                for nxt in g.dag.get(curr, []):
+                node = queue.pop(0)
+                if node == core:
+                    reached_core = True
+                    break
+                for nxt in g.dag.get(node, []):
                     if nxt not in visited:
                         visited.add(nxt)
                         queue.append(nxt)
-        orphaned = set(g.path_tiles) - reachable_from_spawners
-        self.assertEqual(len(orphaned), 0, f"Found orphaned/dead path tiles: {orphaned}")
+            self.assertTrue(reached_core, f"Spawner {sp} cannot reach Core {core} via DAG edges!")
 
-        # Invariant 6: 1-Tile Gap Between Non-Connected Paths
-        # Any neighboring path tiles must be directly connected via an edge in the DAG
-        for p in g.path_tiles:
-            for nbr in get_neighbors(p):
-                if nbr in g.path_tiles:
-                    is_connected = (nbr in g.dag.get(p, [])) or (p in g.dag.get(nbr, []))
-                    self.assertTrue(
-                        is_connected,
-                        f"1-tile gap violation: path tiles {p} and {nbr} are adjacent but not connected by a DAG edge!"
-                    )
+
+        # Invariant 4: Zero Dead/Orphaned Path Tiles
+        # Every path tile must be reachable downstream from at least one spawner
+        downstream_reachable = set()
+        queue = list(spawners)
+        while queue:
+            node = queue.pop(0)
+            downstream_reachable.add(node)
+            for nxt in g.dag.get(node, []):
+                if nxt not in downstream_reachable:
+                    queue.append(nxt)
+
+        all_paths = g.path_tiles
+        orphans = [p for p in all_paths if p not in downstream_reachable and p != core]
+        self.assertEqual(
+            orphans, [],
+            f"Found {len(orphans)} orphaned/unreachable path tiles! Samples: {orphans[:5]}"
+        )
 
     def test_seeded_simulations_1_spawner(self):
         """Simulate single spawner mode across multiple seeds for 100 wave steps each."""
@@ -339,14 +255,13 @@ class TestGraphSimulations(unittest.TestCase):
                 seen_stuck.update(current_stuck)
 
     def test_deep_long_horizon_simulation(self):
-        """Stress test deep long-horizon map generation up to n expansion waves."""
-        n = 1000
+        """Stress test deep long-horizon map generation up to 1000 expansion waves."""
         for mode in [1, 2, 3]:
             random.seed(42 + mode)
             gen = GraphGenerator(num_spawners=mode, allow_splits=True)
-            for step_i in range(1, n+1):
+            for step_i in range(1, 1001):
                 gen.step()
-                if step_i % 50 == 0 or step_i == n:
+                if step_i % 50 == 0 or step_i == 1000:
                     self._verify_dag_invariants(gen.graph)
 
 

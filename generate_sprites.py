@@ -31,7 +31,6 @@ STATIC_ASSET_MAPPINGS = {
     # Base Tiles
     Path("tiles/ground/ground.svg"): "tile_ground.png",
     Path("tiles/path/path.svg"): "tile_path.png",
-    Path("tiles/fog/fog.svg"): "tile_fog.png",
 
     # Tile Overlays
     Path("tiles/overlays/hover_valid/hover_valid.svg"): "overlay_hover_valid.png",
@@ -373,6 +372,7 @@ def generate_all_animations(out_dir: Path, size: tuple[int, int] = DEFAULT_SIZE)
     print("Generating animation sequences...")
     generators = [
         ("core_nucleus", generate_core_frames),
+        ("tile_fog", generate_fog_frames),
         ("spawner_acid", generate_spawner_acid_frames),
         ("spawner_magma", generate_spawner_magma_frames),
         ("spawner_void", generate_spawner_void_frames),
