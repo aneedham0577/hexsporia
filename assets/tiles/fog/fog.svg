@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Regular Pointy-Topped Hexagon Base matching Ground tile border (R=31, center=32,32) -->
-  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#151824" stroke="#242a3a" stroke-width="2"/>
-  <!-- Fog / Unrevealed Inner Facet matching ground facet geometry (R=22) -->
-  <polygon points="32,10 51.05,21 51.05,43 32,54 12.95,43 12.95,21" fill="#10131c" stroke="#1c202e" stroke-width="1.2"/>
-  <!-- Subtle mist wisps within the inner facet -->
-  <ellipse cx="30" cy="30" rx="10" ry="6" fill="#1e2436" opacity="0.4" transform="rotate(-15 30 30)"/>
-  <ellipse cx="34" cy="35" rx="9" ry="5" fill="#283046" opacity="0.3" transform="rotate(20 34 35)"/>
-  <circle cx="27" cy="27" r="1.5" fill="#475569" opacity="0.3"/>
-  <circle cx="37" cy="36" r="1.5" fill="#475569" opacity="0.25"/>
+  <!-- Regular Pointy-Topped Hexagon (Darker version of neutral ground: fill #0f121a vs ground #1b1f2b, stroke #181d28 vs ground #2c3345) -->
+  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#0f121a" stroke="#181d28" stroke-width="2"/>
+  <!-- Regular Inner Facet (Darker inner facet: fill #131722 vs ground #222838) -->
+  <polygon points="32,10 51.05,21 51.05,43 32,54 12.95,43 12.95,21" fill="#131722"/>
 </svg>

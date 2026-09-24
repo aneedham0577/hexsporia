@@ -395,8 +395,7 @@ class Game:
             if not (v_min_y <= py <= v_max_y):
                 continue
 
-            fog_frame = (now // 300 + q * 2 + r * 3) % 10
-            fog_sprite = self._get_scaled_sprite("tile_fog", sprite_box_size, frame=fog_frame)
+            fog_sprite = self._get_scaled_sprite("tile_fog", sprite_box_size)
             if fog_sprite:
                 self.screen.blit(fog_sprite, (int(px) - sprite_half_box, int(py) - sprite_half_box))
 

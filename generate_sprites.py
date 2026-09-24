@@ -31,6 +31,7 @@ STATIC_ASSET_MAPPINGS = {
     # Base Tiles
     Path("tiles/ground/ground.svg"): "tile_ground.png",
     Path("tiles/path/path.svg"): "tile_path.png",
+    Path("tiles/fog/fog.svg"): "tile_fog.png",
 
     # Tile Overlays
     Path("tiles/overlays/hover_valid/hover_valid.svg"): "overlay_hover_valid.png",
@@ -84,28 +85,6 @@ def generate_anim_frame(svg_str: str, name: str, frame_idx: int, out_dir: Path, 
     obj_dir.mkdir(parents=True, exist_ok=True)
     dest = obj_dir / f"{frame_idx}.png"
     rasterize_svg_str(svg_str, dest, size=size)
-
-def generate_fog_frames(out_dir: Path, size: tuple[int, int] = DEFAULT_SIZE):
-    for f in range(FRAMES_COUNT):
-        t = f / FRAMES_COUNT
-        angle1 = -15 + 360 * t
-        angle2 = 25 - 360 * t
-        wisp1_x = 28 + 4 * math.cos(2 * math.pi * t)
-        wisp1_y = 28 + 3 * math.sin(2 * math.pi * t)
-        wisp2_x = 36 - 3 * math.cos(2 * math.pi * t)
-        wisp2_y = 38 - 4 * math.sin(2 * math.pi * t)
-        op1 = 0.35 + 0.15 * math.sin(2 * math.pi * t)
-        op2 = 0.30 + 0.15 * math.cos(2 * math.pi * t)
-
-        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#151824" stroke="#242a3a" stroke-width="2"/>
-  <polygon points="32,10 51.05,21 51.05,43 32,54 12.95,43 12.95,21" fill="#10131c" stroke="#1c202e" stroke-width="1.2"/>
-  <ellipse cx="{wisp1_x:.1f}" cy="{wisp1_y:.1f}" rx="11" ry="6" fill="#283046" opacity="{op1:.2f}" transform="rotate({angle1:.1f} {wisp1_x:.1f} {wisp1_y:.1f})"/>
-  <ellipse cx="{wisp2_x:.1f}" cy="{wisp2_y:.1f}" rx="10" ry="5" fill="#1e2436" opacity="{op2:.2f}" transform="rotate({angle2:.1f} {wisp2_x:.1f} {wisp2_y:.1f})"/>
-  <circle cx="{32 + 9 * math.cos(2*math.pi*t):.1f}" cy="{32 + 9 * math.sin(2*math.pi*t):.1f}" r="1.5" fill="#475569" opacity="0.4"/>
-  <circle cx="{32 + 12 * math.cos(2*math.pi*t + 2.5):.1f}" cy="{32 + 12 * math.sin(2*math.pi*t + 2.5):.1f}" r="1.2" fill="#64748b" opacity="0.35"/>
-</svg>"""
-        generate_anim_frame(svg, "tile_fog", f, out_dir, size)
 
 def generate_spawner_acid_frames(out_dir: Path, size: tuple[int, int] = DEFAULT_SIZE):
     for f in range(FRAMES_COUNT):
@@ -372,7 +351,6 @@ def generate_all_animations(out_dir: Path, size: tuple[int, int] = DEFAULT_SIZE)
     print("Generating animation sequences...")
     generators = [
         ("core_nucleus", generate_core_frames),
-        ("tile_fog", generate_fog_frames),
         ("spawner_acid", generate_spawner_acid_frames),
         ("spawner_magma", generate_spawner_magma_frames),
         ("spawner_void", generate_spawner_void_frames),
