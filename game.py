@@ -386,24 +386,23 @@ class Game:
         sprite_half_box = sprite_box_size // 2
 
         # 1. Fog of War boundary tiles
-        # When zoomed way out (tiny hex radius < 4px), skip expensive animated fog boundary
+        # When zoomed way out (tiny hex radius < 3.5px), skip boundary rendering
         draw_fog = hex_radius >= 3.5
         if draw_fog:
-            for coord in g.cached_boundary:
-                q, r = coord
-                if not (r_min <= r <= r_max):
-                    continue
-                px = hex_radius * (SQRT3 * q + (SQRT3 / 2.0) * r) + center_x
-                if not (v_min_x <= px <= v_max_x):
-                    continue
-                py = hex_radius * 1.5 * r + center_y
-                if not (v_min_y <= py <= v_max_y):
-                    continue
+            s_fog = self._get_scaled_sprite("tile_fog", sprite_box_size)
+            if s_fog:
+                for coord in g.cached_boundary:
+                    q, r = coord
+                    if not (r_min <= r <= r_max):
+                        continue
+                    px = hex_radius * (SQRT3 * q + (SQRT3 / 2.0) * r) + center_x
+                    if not (v_min_x <= px <= v_max_x):
+                        continue
+                    py = hex_radius * 1.5 * r + center_y
+                    if not (v_min_y <= py <= v_max_y):
+                        continue
 
-                fog_frame = (now // 300 + q * 2 + r * 3) % 10
-                fog_sprite = self._get_scaled_sprite("tile_fog", sprite_box_size, frame=fog_frame)
-                if fog_sprite:
-                    self.screen.blit(fog_sprite, (int(px) - sprite_half_box, int(py) - sprite_half_box))
+                    self.screen.blit(s_fog, (int(px) - sprite_half_box, int(py) - sprite_half_box))
 
         # 2. Base board tiles (Ground, Path tiles underneath paths, spawners, core, defenses)
         nodes_dict = g.nodes
@@ -562,11 +561,12 @@ class Game:
             if node and node.type == NodeType.DEFENSE:
                 s = self._get_scaled_sprite("overlay_selection", sprite_box_size)
                 if s: self.screen.blit(s, (h_blit_x, h_blit_y))
-            elif node and node.type == NodeType.GROUND:
-                s = self._get_scaled_sprite("overlay_hover_valid", sprite_box_size)
-                if s: self.screen.blit(s, (h_blit_x, h_blit_y))
             elif node and node.type in (NodeType.PATH, NodeType.CORE, NodeType.SPAWNER):
                 s = self._get_scaled_sprite("overlay_hover_invalid", sprite_box_size)
+                if s: self.screen.blit(s, (h_blit_x, h_blit_y))
+            else:
+                # Neutral ground or open fog are valid locations to build defenses
+                s = self._get_scaled_sprite("overlay_hover_valid", sprite_box_size)
                 if s: self.screen.blit(s, (h_blit_x, h_blit_y))
 
         # 6. UI Overlay (Pure Graph data)
