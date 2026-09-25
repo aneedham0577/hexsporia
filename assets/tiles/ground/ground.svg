@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Regular Pointy-Topped Hexagon (R=31, center=32,32, 60*i - 30 deg) -->
+  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#1b1f2b" stroke="#2c3345" stroke-width="2"/>
+  <!-- Regular Inner Facet (R=22) -->
+  <polygon points="32,10 51.05,21 51.05,43 32,54 12.95,43 12.95,21" fill="#222838"/>
+</svg>

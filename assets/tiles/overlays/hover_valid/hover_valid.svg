@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Valid Placement Hexagon Overlay -->
+  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2.5"/>
+  <!-- Corner targeting brackets -->
+  <circle cx="32" cy="32" r="6" fill="#38bdf8" fill-opacity="0.5"/>
+  <circle cx="32" cy="32" r="2.5" fill="#ffffff"/>
+</svg>
+
