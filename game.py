@@ -32,6 +32,16 @@ class Enemy:
         self.emerge_progress = 0.0
         self.emerge_duration = 0.85  # Seconds to inflate to full adult scale
 
+        # Core absorption / shrink animation (when reaching core)
+        self.is_shrinking = False
+        self.shrink_progress = 0.0
+        self.shrink_duration = 0.6  # Seconds to shrink into core nucleus
+
+        # Death pop / explosion animation (when killed by defenses)
+        self.is_dead = False
+        self.death_progress = 0.0
+        self.death_duration = 0.45  # Seconds for death pop effect
+
 
 
 
@@ -99,6 +109,31 @@ DEFENSE_CONFIG = {
         "border": (110, 231, 183),    # Mint green
         "core": (209, 250, 229),      # Bright optic white-green
         "shape": "diamond",
+    },
+}
+
+# Unified combat stats for defense towers
+TOWER_COMBAT_STATS = {
+    DefenseType.TURRET: {
+        "cooldown": 0.45,
+        "range_hex": 2.5,        # 2.5 hex tiles reach
+        "dmg": 22,
+        "shoot_dur": 0.35,
+        "proj_speed": 650.0,
+    },
+    DefenseType.ARTILLERY: {
+        "cooldown": 1.25,
+        "range_hex": 3.8,        # 3.8 hex tiles reach
+        "dmg": 65,
+        "shoot_dur": 0.70,
+        "proj_speed": 400.0,
+    },
+    DefenseType.PYLON: {
+        "cooldown": 0.75,
+        "range_hex": 3.0,        # 3.0 hex tiles reach
+        "dmg": 38,
+        "shoot_dur": 0.40,
+        "proj_speed": 0.0,       # Instant optic laser beam
     },
 }
 
@@ -214,6 +249,10 @@ class Game:
         self.core_hit_timer = 0.0
         self.dt = 0.016
         self.defense_angles = {}  # coord -> float angle
+        self.defense_cooldowns = {}  # coord -> float cooldown timer
+        self.defense_shooting_timer = {}  # coord -> float remaining shooting animation time
+        self.projectiles = []  # list of active visual combat projectiles / effects
+        self.death_effects = []  # list of (x, y, progress, duration, size)
 
 
 
@@ -423,8 +462,19 @@ class Game:
 
         # 2. Slime Movement along DAG toward Core
         surviving = []
+        # 2. Slime Movement along DAG toward Core & Core Shrinking
+        surviving = []
         now_sec = pygame.time.get_ticks() / 1000.0
         for enemy in self.enemies:
+            # Handle core absorption shrinking
+            if enemy.is_shrinking:
+                enemy.shrink_progress += dt / enemy.shrink_duration
+                if enemy.shrink_progress >= 1.0:
+                    # Finished shrinking into core
+                    continue
+                surviving.append(enemy)
+                continue
+
             # Synchronized stepped movement: quick forward lunge, followed by a slow glide (never completely stopping)
             # Aligned with the 1.0 step/sec squish animation cycle
             step_phase = ((now_sec + enemy.anim_phase) * 1.0) % 1.0
@@ -448,9 +498,11 @@ class Game:
                 enemy.current_node = enemy.target_node
                 enemy.is_emerging = False
                 if enemy.current_node == g.core:
-                    enemy.reached_core = True
+                    # Trigger core absorption shrink animation!
+                    enemy.is_shrinking = True
+                    enemy.shrink_progress = 0.0
                     self.core_hp = max(0, self.core_hp - 10)
-                    self.core_hit_timer = 0.35
+                    self.core_hit_timer = 0.4
                     break
 
                 targets = g.dag.get(enemy.current_node, [])
@@ -461,7 +513,10 @@ class Game:
                         du = (enemy.target_node[0] - enemy.current_node[0], enemy.target_node[1] - enemy.current_node[1])
                         enemy.target_angle = float((self.dir_to_angle.get(du, 0) - 90) % 360)
                     else:
-                        enemy.reached_core = True
+                        enemy.is_shrinking = True
+                        enemy.shrink_progress = 0.0
+                        self.core_hp = max(0, self.core_hp - 10)
+                        self.core_hit_timer = 0.4
                         break
                 else:
                     min_dist = min(g.dist_to_core.get(t, 999) for t in targets)
@@ -471,10 +526,166 @@ class Game:
                     du = (enemy.target_node[0] - enemy.current_node[0], enemy.target_node[1] - enemy.current_node[1])
                     enemy.target_angle = float((self.dir_to_angle.get(du, 0) - 90) % 360)
 
-            if not enemy.reached_core:
+            if not enemy.is_shrinking or enemy.shrink_progress < 1.0:
                 surviving.append(enemy)
 
         self.enemies = surviving
+
+        # 3. Defense Towers: Targeting, Attacking Slimes & Recoil Timers
+        # Decrement shooting recoil animation timers
+        for coord in list(self.defense_shooting_timer.keys()):
+            self.defense_shooting_timer[coord] = max(0.0, self.defense_shooting_timer[coord] - dt)
+            if self.defense_shooting_timer[coord] <= 0:
+                del self.defense_shooting_timer[coord]
+
+        # Tower firing configurations: (cooldown, range_hexes, damage, shoot_anim_dur)
+        tower_stats = {
+            DefenseType.TURRET: {"cooldown": 0.45, "range": 3.2, "dmg": 22, "shoot_dur": 0.35, "proj_speed": 650.0},
+            DefenseType.ARTILLERY: {"cooldown": 1.25, "range": 4.5, "dmg": 65, "shoot_dur": 0.70, "proj_speed": 400.0},
+            DefenseType.PYLON: {"cooldown": 0.75, "range": 3.8, "dmg": 38, "shoot_dur": 0.40, "proj_speed": 0.0}, # Instant beam
+        }
+
+        active_defenses = [c for c, n in g.nodes.items() if n.type == NodeType.DEFENSE]
+        for d_coord in active_defenses:
+            d_node = g.nodes[d_coord]
+            stats = TOWER_COMBAT_STATS.get(d_node.sub_type, TOWER_COMBAT_STATS[DefenseType.TURRET])
+            d_q, d_r = d_coord
+            t_px = self.hex_radius * (SQRT3 * d_q + (SQRT3 / 2.0) * d_r) + self.center_x
+            t_py = self.hex_radius * 1.5 * d_r + self.center_y
+            max_range_px = self.hex_radius * stats["range_hex"]
+            
+            # Update cooldown timer
+            curr_cd = self.defense_cooldowns.get(d_coord, 0.0)
+            if curr_cd > 0:
+                self.defense_cooldowns[d_coord] = max(0.0, curr_cd - dt)
+
+            # Check if tower can attack (ONLY when enemy is strictly within physical range_px)
+            if self.defense_cooldowns.get(d_coord, 0.0) <= 0:
+                best_enemy = None
+                best_dist = float("inf")
+
+                for enemy in self.enemies:
+                    if enemy.is_shrinking or enemy.emerge_progress < 0.3:
+                        continue
+                    # Strict screen distance check in pixels
+                    px_dist = math.hypot(enemy.pos_px[0] - t_px, enemy.pos_px[1] - t_py)
+                    if px_dist <= max_range_px:
+                        # Priority to enemies closest to core
+                        core_dist = g.dist_to_core.get(enemy.current_node, 100) - enemy.progress
+                        if core_dist < best_dist:
+                            best_dist = core_dist
+                            best_enemy = enemy
+
+                if best_enemy:
+                    # Fire weapon!
+                    self.defense_cooldowns[d_coord] = stats["cooldown"]
+                    self.defense_shooting_timer[d_coord] = stats["shoot_dur"]
+
+                    if d_node.sub_type == DefenseType.PYLON:
+                        # Instant beam laser attack
+                        best_enemy.health -= stats["dmg"]
+                        self.projectiles.append({
+                            "type": "laser",
+                            "start": (t_px, t_py),
+                            "target_enemy": best_enemy,
+                            "target_pos": best_enemy.pos_px,
+                            "timer": 0.18,
+                            "max_timer": 0.18,
+                            "color": (52, 211, 153),
+                        })
+                    elif d_node.sub_type == DefenseType.ARTILLERY:
+                        # Heavy explosive shell
+                        self.projectiles.append({
+                            "type": "shell",
+                            "pos": [t_px, t_py],
+                            "start": (t_px, t_py),
+                            "target_enemy": best_enemy,
+                            "target_pos": best_enemy.pos_px,
+                            "damage": stats["dmg"],
+                            "speed": stats["proj_speed"],
+                            "progress": 0.0,
+                            "color": (251, 146, 60),
+                        })
+                    else:
+                        # Rapid twin plasma bullet
+                        self.projectiles.append({
+                            "type": "bullet",
+                            "pos": [t_px, t_py],
+                            "target_enemy": best_enemy,
+                            "damage": stats["dmg"],
+                            "speed": stats["proj_speed"],
+                            "color": (56, 189, 248),
+                        })
+
+        # 4. Projectile Flight, Hits, and Damage
+        surviving_proj = []
+        for p in self.projectiles:
+            if p["type"] == "laser":
+                p["timer"] -= dt
+                if p["timer"] > 0:
+                    surviving_proj.append(p)
+            elif p["type"] == "bullet":
+                target = p["target_enemy"]
+                tx, ty = target.pos_px if target in self.enemies else p["pos"]
+                dx = tx - p["pos"][0]
+                dy = ty - p["pos"][1]
+                dist = math.hypot(dx, dy)
+                step = p["speed"] * dt
+                if dist <= step or dist < 8:
+                    # Impact bullet
+                    if target in self.enemies:
+                        target.health -= p["damage"]
+                else:
+                    p["pos"][0] += (dx / dist) * step
+                    p["pos"][1] += (dy / dist) * step
+                    surviving_proj.append(p)
+            elif p["type"] == "shell":
+                target = p["target_enemy"]
+                tx, ty = target.pos_px if target in self.enemies else p["target_pos"]
+                sx, sy = p["start"]
+                total_dist = max(1.0, math.hypot(tx - sx, ty - sy))
+                p["progress"] += (p["speed"] * dt) / total_dist
+                if p["progress"] >= 1.0:
+                    # Explode shell at impact point
+                    impact_x = sx + (tx - sx)
+                    impact_y = sy + (ty - sy)
+                    if target in self.enemies:
+                        target.health -= p["damage"]
+                    # Splash damage to nearby slimes within 0.8 hex radius
+                    splash_rad = self.hex_radius * 0.9
+                    for other_e in self.enemies:
+                        if other_e != target and not other_e.is_shrinking:
+                            if math.hypot(other_e.pos_px[0] - impact_x, other_e.pos_px[1] - impact_y) <= splash_rad:
+                                other_e.health -= int(p["damage"] * 0.5)
+                else:
+                    p["pos"][0] = sx + (tx - sx) * p["progress"]
+                    p["pos"][1] = sy + (ty - sy) * p["progress"]
+                    surviving_proj.append(p)
+
+        self.projectiles = surviving_proj
+
+        # 5. Check Slime Deaths -> Spawn Pop/Explosion Effect
+        living_enemies = []
+        for enemy in self.enemies:
+            if enemy.health <= 0:
+                # Slime exploded! Spawn pop animation at enemy position
+                self.death_effects.append({
+                    "pos": enemy.pos_px,
+                    "progress": 0.0,
+                    "duration": 0.45,
+                    "slime_type": enemy.slime_type,
+                })
+            else:
+                living_enemies.append(enemy)
+        self.enemies = living_enemies
+
+        # 6. Update Death Pop Effects
+        surviving_effects = []
+        for eff in self.death_effects:
+            eff["progress"] += dt / eff["duration"]
+            if eff["progress"] < 1.0:
+                surviving_effects.append(eff)
+        self.death_effects = surviving_effects
 
     def handle_events(self):
         for event in pygame.event.get():
@@ -771,15 +982,20 @@ class Game:
                 if center_sprite:
                     self.screen.blit(center_sprite, (blit_x, blit_y))
             elif ntype == NodeType.DEFENSE:
-                # Rotate upper cannon: track nearest approaching enemy within range, else track mouse
+                # Rotate upper cannon: track nearest approaching enemy strictly within firing range, else track mouse
+                d_stats = TOWER_COMBAT_STATS.get(node.sub_type, TOWER_COMBAT_STATS[DefenseType.TURRET])
+                max_range_px = hex_radius * d_stats["range_hex"]
                 target_px, target_py = mx, my
                 best_dist = float("inf")
-                max_range_px = hex_radius * 4.5
+                has_enemy_in_range = False
                 for enemy in self.enemies:
+                    if enemy.is_shrinking or enemy.emerge_progress < 0.3:
+                        continue
                     edist = math.hypot(enemy.pos_px[0] - px, enemy.pos_px[1] - py)
-                    if edist < max_range_px and edist < best_dist:
+                    if edist <= max_range_px and edist < best_dist:
                         best_dist = edist
                         target_px, target_py = enemy.pos_px
+                        has_enemy_in_range = True
 
                 dx = target_px - px
                 dy = target_py - py
@@ -807,8 +1023,23 @@ class Game:
                 if base_surf:
                     self.screen.blit(base_surf, base_surf.get_rect(center=(int(px), int(py))))
 
-                # 2. Blit rotating animated upper cannon (shooting recoil & muzzle flash)
-                d_frame = self.get_anim_frame(defense_sprite_name)
+                # Separate Idle vs Shooting Animation:
+                # If shooting timer is active, evaluate shooting recoil animation frame.
+                # When idle (no enemies attacked recently), remain rested in idle position (frame 15 / settled).
+                shoot_time_remaining = self.defense_shooting_timer.get(coord, 0.0)
+                stats = {
+                    DefenseType.TURRET: 0.35,
+                    DefenseType.ARTILLERY: 0.70,
+                    DefenseType.PYLON: 0.40,
+                }
+                total_shoot_dur = stats.get(node.sub_type, 0.40)
+                if shoot_time_remaining > 0:
+                    shoot_t = max(0.0, min(1.0, 1.0 - (shoot_time_remaining / total_shoot_dur)))
+                    d_frame = int(shoot_t * 19)
+                else:
+                    # Idle state: calm, settled, resting frame
+                    d_frame = 15
+
                 d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size, angle=aim_angle, frame=d_frame)
                 if d_s:
                     self.screen.blit(d_s, d_s.get_rect(center=(int(px), int(py))))
@@ -824,23 +1055,32 @@ class Game:
             # Lerped heading angle along path (quantized to 2 degrees for cache performance)
             angle = int(round(enemy.current_angle / 2.0) * 2) % 360
 
-            # Emergence fade & rising offset from spawner portal (zero pixel scale distortion)
-            if enemy.is_emerging:
+            # Compute emergence or core absorption shrink factors
+            if enemy.is_shrinking:
+                t_shrink = enemy.shrink_progress
+                # Ease-in cubic shrink curve into core center
+                shrink_factor = max(0.0, 1.0 - t_shrink ** 1.6)
+                alpha = int(255 * max(0.0, 1.0 - t_shrink))
+                # Slight attraction glide directly toward core center
+                core_px = hex_radius * (SQRT3 * core_pos[0] + (SQRT3 / 2.0) * core_pos[1]) + center_x
+                core_py = hex_radius * 1.5 * core_pos[1] + center_y
+                e_px = e_px + (core_px - e_px) * (t_shrink * 0.8)
+                e_py = e_py + (core_py - e_py) * (t_shrink * 0.8)
+                render_box = max(2, int(sprite_box_size * shrink_factor))
+            elif enemy.is_emerging:
                 t_grow = enemy.emerge_progress
-                # Organic ease-out cubic curve from 0.0 up to 1.0
                 emerge_factor = min(1.0, max(0.0, 1.0 - (1.0 - t_grow) ** 2.2))
                 alpha = int(255 * emerge_factor)
-                # Slime organically surfaces up out of the spawner pit
                 rise_offset = int((1.0 - emerge_factor) * hex_radius * 0.25)
+                e_py = e_py + rise_offset
+                render_box = sprite_box_size
             else:
                 alpha = 255
-                rise_offset = 0
+                render_box = sprite_box_size
 
-            draw_y = e_py + rise_offset
-
-            # Subtle drop shadow beneath slime
-            shadow_w = int(hex_radius * 0.70)
-            shadow_h = int(hex_radius * 0.35)
+            # Subtle drop shadow beneath slime (scaled when shrinking into core)
+            shadow_w = int(hex_radius * 0.70 * (render_box / sprite_box_size))
+            shadow_h = int(hex_radius * 0.35 * (render_box / sprite_box_size))
             if shadow_w > 0 and shadow_h > 0 and alpha > 20:
                 shadow_surf = pygame.Surface((shadow_w, shadow_h), pygame.SRCALPHA)
                 pygame.draw.ellipse(shadow_surf, (0, 0, 0, int(90 * (alpha / 255.0))), (0, 0, shadow_w, shadow_h))
@@ -848,9 +1088,9 @@ class Game:
 
             # Animated slime sprite
             s_frame = self.get_anim_frame(enemy.slime_type, phase_offset=enemy.anim_phase)
-            s_slime = self._get_scaled_sprite(enemy.slime_type, sprite_box_size, angle=angle, frame=s_frame)
+            s_slime = self._get_scaled_sprite(enemy.slime_type, render_box, angle=angle, frame=s_frame)
             if s_slime:
-                slime_rect = s_slime.get_rect(center=(int(e_px), int(draw_y)))
+                slime_rect = s_slime.get_rect(center=(int(e_px), int(e_py)))
                 if alpha < 255:
                     faded = s_slime.copy()
                     faded.set_alpha(alpha)
@@ -858,8 +1098,8 @@ class Game:
                 else:
                     self.screen.blit(s_slime, slime_rect)
 
-            # Health bar above slime (only once established)
-            if not enemy.is_emerging and enemy.health < enemy.max_health:
+            # Health bar above slime (only once established and not shrinking into core)
+            if not enemy.is_emerging and not enemy.is_shrinking and enemy.health < enemy.max_health:
                 bar_w = int(hex_radius * 0.6)
                 bar_h = 3
                 bx = int(e_px) - bar_w // 2
@@ -867,6 +1107,45 @@ class Game:
                 hp_ratio = max(0.0, enemy.health / enemy.max_health)
                 pygame.draw.rect(self.screen, (30, 30, 30), (bx, by, bar_w, bar_h))
                 pygame.draw.rect(self.screen, (239, 68, 68), (bx, by, int(bar_w * hp_ratio), bar_h))
+
+        # 6. Active Projectiles & Laser Beams
+        for p in self.projectiles:
+            if p["type"] == "laser":
+                sx, sy = p["start"]
+                tx, ty = p["target_enemy"].pos_px if p["target_enemy"] in self.enemies else p["target_pos"]
+                ratio = p["timer"] / p["max_timer"]
+                # Pulsing laser beam line
+                beam_alpha = int(255 * ratio)
+                beam_width = max(2, int(hex_radius * 0.12 * ratio))
+                # Outer glow
+                pygame.draw.line(self.screen, (16, 185, 129), (int(sx), int(sy)), (int(tx), int(ty)), width=beam_width + 3)
+                # Bright optic white core
+                pygame.draw.line(self.screen, (240, 253, 244), (int(sx), int(sy)), (int(tx), int(ty)), width=max(1, beam_width - 1))
+            elif p["type"] == "bullet":
+                bx, by = p["pos"]
+                bullet_r = max(2, int(hex_radius * 0.08))
+                pygame.draw.circle(self.screen, (56, 189, 248), (int(bx), int(by)), bullet_r)
+                pygame.draw.circle(self.screen, (255, 255, 255), (int(bx), int(by)), max(1, bullet_r // 2))
+            elif p["type"] == "shell":
+                sx, sy = p["pos"]
+                shell_r = max(3, int(hex_radius * 0.11))
+                pygame.draw.circle(self.screen, (249, 115, 22), (int(sx), int(sy)), shell_r)
+                pygame.draw.circle(self.screen, (254, 240, 138), (int(sx), int(sy)), max(1, shell_r // 2))
+
+        # 7. Slime Death Pop / Explosion Effects
+        for eff in self.death_effects:
+            d_px, d_py = eff["pos"]
+            pop_t = eff["progress"]
+            pop_frame = int(pop_t * 19)
+            s_pop = self._get_scaled_sprite("slime_pop", sprite_box_size, frame=pop_frame)
+            if s_pop:
+                pop_alpha = int(255 * max(0.0, 1.0 - pop_t))
+                if pop_alpha < 255:
+                    faded_pop = s_pop.copy()
+                    faded_pop.set_alpha(pop_alpha)
+                    self.screen.blit(faded_pop, faded_pop.get_rect(center=(int(d_px), int(d_py))))
+                else:
+                    self.screen.blit(s_pop, s_pop.get_rect(center=(int(d_px), int(d_py))))
 
         # 6. Mouse Hover Preview
         hover_coord = pixel_to_hex((mx, my), center_x, center_y, hex_radius)

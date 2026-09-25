@@ -54,6 +54,7 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
     "slime_acid": (32, 32),
     "slime_void": (32, 32),
     "slime_magma": (32, 32),
+    "slime_pop": (32, 32),
 }
 
 
@@ -605,6 +606,47 @@ def eval_slime_void(t: float, root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
+def eval_slime_pop(t: float, root: ET.Element) -> str:
+    # 0.0 to 1.0 single-cycle explosion/pop
+    # Core rapidly expands then dissolves
+    pop_r = 6.0 + 26.0 * (t ** 0.6)
+    pop_op = max(0.0, 1.0 - (t / 0.75))
+
+    core = root.find(".//*[@id='pop_core']")
+    if core is not None:
+        core.attrib["r"] = f"{pop_r:.1f}"
+        core.attrib["opacity"] = f"{pop_op:.2f}"
+
+    ring = root.find(".//*[@id='pop_ring']")
+    if ring is not None:
+        ring_r = 10.0 + 32.0 * t
+        ring_op = max(0.0, 1.0 - t)
+        ring.attrib["r"] = f"{ring_r:.1f}"
+        ring.attrib["opacity"] = f"{ring_op:.2f}"
+
+    # Radial droplets fly outwards and evaporate
+    droplets = [
+        ("drop1", 0.0, -1.0),
+        ("drop2", 0.7, -0.7),
+        ("drop3", 1.0, 0.0),
+        ("drop4", 0.7, 0.7),
+        ("drop5", 0.0, 1.0),
+        ("drop6", -0.7, 0.7),
+        ("drop7", -1.0, 0.0),
+        ("drop8", -0.7, -0.7),
+    ]
+    drop_dist = 6.0 + 30.0 * (1.0 - (1.0 - t) ** 1.8)
+    drop_op = max(0.0, 1.0 - (t / 0.85))
+    for did, dx, dy in droplets:
+        drop = root.find(f".//*[@id='{did}']")
+        if drop is not None:
+            drop.attrib["cx"] = f"{32.0 + dx * drop_dist:.1f}"
+            drop.attrib["cy"] = f"{32.0 + dy * drop_dist:.1f}"
+            drop.attrib["opacity"] = f"{drop_op:.2f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
 # Registry of Animated Assets -> Evaluator Function
 ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "core_nucleus": eval_core_nucleus,
@@ -619,6 +661,7 @@ ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "slime_acid": eval_slime_acid,
     "slime_magma": eval_slime_magma,
     "slime_void": eval_slime_void,
+    "slime_pop": eval_slime_pop,
 }
 
 STATIC_ASSETS: List[str] = [
