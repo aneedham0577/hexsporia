@@ -1,6 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Regular Pointy-Topped Hexagon (R=31, center=32,32, 60*i - 30 deg) -->
-  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#1b1f2b" stroke="#2c3345" stroke-width="2"/>
-  <!-- Regular Inner Facet (R=22) -->
-  <polygon points="32,10 51.05,21 51.05,43 32,54 12.95,43 12.95,21" fill="#222838"/>
+  <defs>
+    <radialGradient id="groundBed" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#1d2721" />
+      <stop offset="65%" stop-color="#141c17" />
+      <stop offset="100%" stop-color="#0c140f" />
+    </radialGradient>
+  </defs>
+  <!-- Unified Hex Rim: identical stroke #18231c and 100% edge color #0c140f across all tiles -->
+  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="url(#groundBed)" stroke="#18231c" stroke-width="1.5"/>
+  <!-- Soft organic inner substrate bed -->
+  <polygon points="32,8 52.78,20 52.78,44 32,56 11.22,44 11.22,20" fill="#17221c" opacity="0.5"/>
+  <!-- Subtle dormant capillary micro-texture -->
+  <path d="M 20 28 Q 28 32 36 24" fill="none" stroke="#25382b" stroke-width="0.8" opacity="0.3" stroke-linecap="round"/>
+  <path d="M 28 40 Q 34 36 44 38" fill="none" stroke="#25382b" stroke-width="0.8" opacity="0.3" stroke-linecap="round"/>
 </svg>

@@ -19,7 +19,7 @@ import resvg_py
 
 TEMPLATES_DIR = Path("assets/templates")
 DEFAULT_SIZE = (32, 32)
-DEFAULT_FPS = 30.0
+DEFAULT_FPS = 10.0
 DEFAULT_DURATION = 2.0
 
 
@@ -167,44 +167,109 @@ def eval_core_nucleus(t: float, root: ET.Element) -> str:
 
 
 def eval_tower_turret(t: float, root: ET.Element) -> str:
-    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t)
-    emitter_r = 2.5 + 0.8 * pulse
-    core_r = 6.5 + 0.8 * pulse
+    # Turret Shooter: alternating rapid recoil shots (left barrel fires at t=0, right at t=0.5)
+    # Left recoil: sharp kick back (-y) and flash decay
+    recoil_left = 3.5 * max(0.0, 1.0 - (t / 0.35)) if t < 0.35 else 0.0
+    flash_left = max(0.0, 1.0 - (t / 0.2)) if t < 0.2 else 0.0
 
-    e1 = root.find(".//*[@id='emitter1']")
-    if e1 is not None:
-        e1.attrib["r"] = f"{emitter_r:.1f}"
+    # Right recoil: fires half-phase offset
+    t_right = (t + 0.5) % 1.0
+    recoil_right = 3.5 * max(0.0, 1.0 - (t_right / 0.35)) if t_right < 0.35 else 0.0
+    flash_right = max(0.0, 1.0 - (t_right / 0.2)) if t_right < 0.2 else 0.0
 
-    e2 = root.find(".//*[@id='emitter2']")
-    if e2 is not None:
-        e2.attrib["r"] = f"{emitter_r:.1f}"
+    bl = root.find(".//*[@id='barrel_left']")
+    br = root.find(".//*[@id='barrel_right']")
+    if bl is not None:
+        bl.attrib["transform"] = f"translate(0, {recoil_left:.1f})"
+    if br is not None:
+        br.attrib["transform"] = f"translate(0, {recoil_right:.1f})"
+
+    fl = root.find(".//*[@id='flash_left']")
+    fr = root.find(".//*[@id='flash_right']")
+    if fl is not None:
+        fl.attrib["opacity"] = f"{flash_left:.2f}"
+    if fr is not None:
+        fr.attrib["opacity"] = f"{flash_right:.2f}"
 
     core = root.find(".//*[@id='core']")
     if core is not None:
-        core.attrib["r"] = f"{core_r:.1f}"
+        pulse = 0.5 + 0.5 * math.sin(4 * math.pi * t)
+        core.attrib["r"] = f"{4.8 + 0.8 * pulse:.1f}"
 
     return ET.tostring(root, encoding="unicode")
 
 
 def eval_tower_artillery(t: float, root: ET.Element) -> str:
-    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t)
-    heat_r = 3.2 + 0.9 * pulse
+    # Explosion Blaster: INSTANT recoil kick at t=0, followed by a slow smooth mechanical recovery reset
+    # t=0.0 -> max kickback (5.5px) instantly
+    # t=0.0..0.7 -> slow exponential / cubic reset back to 0
+    # t=0.7..1.0 -> settled resting / loading next shell
+    recoil_max = 5.5
+    if t < 0.05:
+        # Snap instant kickback
+        recoil_y = recoil_max
+        burst_op = 1.0
+        spike_op = 1.0
+        burst_rx = 11.0
+    elif t < 0.70:
+        # Slow mechanical reset
+        progress = (t - 0.05) / 0.65
+        # Smooth ease-out deceleration curve
+        recoil_y = recoil_max * ((1.0 - progress) ** 2.2)
+        burst_op = max(0.0, 1.0 - (t / 0.15))
+        spike_op = max(0.0, 1.0 - (t / 0.12))
+        burst_rx = max(0.0, 11.0 * (1.0 - t / 0.18))
+    else:
+        recoil_y = 0.0
+        burst_op = 0.0
+        spike_op = 0.0
+        burst_rx = 0.0
+
+    ca = root.find(".//*[@id='cannon_assembly']")
+    if ca is not None:
+        ca.attrib["transform"] = f"translate(0, {recoil_y:.1f})"
+
+    mb = root.find(".//*[@id='muzzle_burst']")
+    if mb is not None:
+        mb.attrib["opacity"] = f"{burst_op:.2f}"
+        if burst_rx > 0:
+            mb.attrib["rx"] = f"{burst_rx:.1f}"
+
+    ms = root.find(".//*[@id='muzzle_spikes']")
+    if ms is not None:
+        ms.attrib["opacity"] = f"{spike_op:.2f}"
 
     hc = root.find(".//*[@id='heat_core']")
     if hc is not None:
-        hc.attrib["r"] = f"{heat_r:.1f}"
+        # Heating up immediately, slowly cooling
+        heat_val = max(0.0, 1.0 - (t / 0.6))
+        hc.attrib["r"] = f"{2.6 + 1.6 * heat_val:.1f}"
 
     return ET.tostring(root, encoding="unicode")
 
 
 def eval_tower_pylon(t: float, root: ET.Element) -> str:
-    ring_r = 21 + 2.0 * math.sin(2 * math.pi * t)
-    glow_op = 0.5 + 0.4 * math.sin(2 * math.pi * t)
+    # Laser Cannon: sharp, intense bright beam discharge with zero extra clutter rings
+    # Cycle: intense flash spike at firing pulses
+    pulse = 0.5 + 0.5 * math.sin(4 * math.pi * t)
+    # Spike brightness sharply peaks
+    flare_op = pulse ** 3.0  # Sharp power curve for blinding flash
 
-    pr = root.find(".//*[@id='pulse_ring']")
-    if pr is not None:
-        pr.attrib["r"] = f"{ring_r:.1f}"
-        pr.attrib["opacity"] = f"{glow_op:.2f}"
+    bg = root.find(".//*[@id='laser_beam_group']")
+    if bg is not None:
+        bg.attrib["opacity"] = f"{flare_op:.2f}"
+
+    lt = root.find(".//*[@id='lens_tip']")
+    if lt is not None:
+        lt.attrib["r"] = f"{2.8 + 1.4 * flare_op:.1f}"
+
+    lc = root.find(".//*[@id='lens_core']")
+    if lc is not None:
+        lc.attrib["r"] = f"{1.3 + 0.8 * flare_op:.1f}"
+
+    cg = root.find(".//*[@id='crystal_glow']")
+    if cg is not None:
+        cg.attrib["r"] = f"{2.2 + 1.2 * flare_op:.1f}"
 
     return ET.tostring(root, encoding="unicode")
 
@@ -327,6 +392,9 @@ STATIC_ASSETS: List[str] = [
     "overlay_hover_valid",
     "overlay_hover_invalid",
     "overlay_selection",
+    "tower_turret_base",
+    "tower_artillery_base",
+    "tower_pylon_base",
 ]
 
 

@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Regular Pointy-Topped Hexagon Base matching Ground tile (R=31, center=32,32) -->
-  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="#1b1f2b" stroke="#2c3345" stroke-width="2"/>
-  <!-- Inner Facet transitioning into a dark slime-tinted plateau (R=22) -->
-  <polygon points="32,10 51.05,21 51.05,43 32,54 12.95,43 12.95,21" fill="#162220" stroke="#1d3d2c" stroke-width="1.2"/>
-  <!-- Subtle organic slime vein network connecting to ground borders -->
-  <path d="M 22 24 Q 30 30 32 32 T 42 40" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
-  <path d="M 24 40 Q 31 34 32 32 T 40 22" fill="none" stroke="#4ade80" stroke-width="1.4" stroke-linecap="round" opacity="0.4"/>
-  <!-- Central organic node / spore hub -->
-  <circle cx="32" cy="32" r="5" fill="#0f2918" stroke="#22c55e" stroke-width="1.4"/>
-  <circle cx="32" cy="32" r="2.2" fill="#84cc16" opacity="0.9"/>
-  <circle cx="28" cy="29" r="1.2" fill="#bef264" opacity="0.7"/>
-  <circle cx="36" cy="35" r="1.2" fill="#bef264" opacity="0.7"/>
+  <defs>
+    <radialGradient id="pathBed" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#0b2114" />
+      <stop offset="60%" stop-color="#08180e" />
+      <stop offset="100%" stop-color="#0c140f" />
+    </radialGradient>
+  </defs>
+  <!-- Unified Hex Rim: identical stroke #18231c and 100% edge color #0c140f across all tiles -->
+  <polygon points="32,1 58.85,16.5 58.85,47.5 32,63 5.15,47.5 5.15,16.5" fill="url(#pathBed)" stroke="#18231c" stroke-width="1.5"/>
+  <!-- Recessed inner moisture channel (corridor) -->
+  <polygon points="32,8 52.78,20 52.78,44 32,56 11.22,44 11.22,20" fill="#081b10" opacity="0.85"/>
+  <!-- Subtle bio-luminescent nutrient film in channel -->
+  <circle cx="32" cy="32" r="16" fill="#15803d" opacity="0.14"/>
 </svg>

@@ -53,27 +53,27 @@ COLOR_PATH_INNER = (22, 26, 36)         # Inset recessed road bed
 # Defense types styling & metadata (keyed by integer index)
 DEFENSE_CONFIG = {
     DefenseType.TURRET: {
-        "name": "Turret",
+        "name": "Turret Shooter",
         "key": "T",
-        "color": (59, 130, 246),       # Bright blue
-        "border": (147, 197, 253),     # Light blue
-        "core": (239, 246, 255),       # White-blue glow
+        "color": (56, 189, 248),      # Cyan blue
+        "border": (186, 230, 253),    # Sky blue
+        "core": (240, 249, 255),      # Bright white core
         "shape": "circle",
     },
     DefenseType.ARTILLERY: {
-        "name": "Artillery",
+        "name": "Explosion Blaster",
         "key": "A",
-        "color": (234, 88, 12),        # Fiery orange
-        "border": (253, 186, 116),     # Light peach
-        "core": (255, 237, 213),       # Warm core glow
+        "color": (249, 115, 22),      # Explosive orange
+        "border": (254, 215, 170),    # Warm peach
+        "core": (254, 240, 138),      # Thermal yellow glow
         "shape": "triangle",
     },
     DefenseType.PYLON: {
-        "name": "Pylon",
+        "name": "Laser Cannon",
         "key": "P",
-        "color": (16, 185, 129),       # Emerald green
-        "border": (110, 231, 183),     # Mint green
-        "core": (209, 250, 229),       # Bright mint core
+        "color": (16, 185, 129),      # Emerald laser beam
+        "border": (110, 231, 183),    # Mint green
+        "core": (209, 250, 229),      # Bright optic white-green
         "shape": "diamond",
     },
 }
@@ -579,16 +579,29 @@ class Game:
                 if center_sprite:
                     self.screen.blit(center_sprite, (blit_x, blit_y))
             elif ntype == NodeType.DEFENSE:
-                # Rotate defense turret to pivot toward the mouse cursor
+                # Rotate upper cannon to pivot toward the mouse cursor
                 dx = mx - px
                 dy = my - py
                 aim_angle = int((-math.degrees(math.atan2(dy, dx)) - 90)) % 360
+
+                base_sprite_name = {
+                    DefenseType.TURRET: "tower_turret_base",
+                    DefenseType.ARTILLERY: "tower_artillery_base",
+                    DefenseType.PYLON: "tower_pylon_base",
+                }.get(node.sub_type, "tower_turret_base")
 
                 defense_sprite_name = {
                     DefenseType.TURRET: "tower_turret",
                     DefenseType.ARTILLERY: "tower_artillery",
                     DefenseType.PYLON: "tower_pylon",
                 }.get(node.sub_type, "tower_turret")
+
+                # 1. Blit static foundation base (grounded, not rotating)
+                base_surf = self._get_scaled_sprite(base_sprite_name, sprite_box_size, angle=0)
+                if base_surf:
+                    self.screen.blit(base_surf, base_surf.get_rect(center=(int(px), int(py))))
+
+                # 2. Blit rotating animated upper cannon (shooting recoil & muzzle flash)
                 d_frame = self.get_anim_frame(defense_sprite_name)
                 d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size, angle=aim_angle, frame=d_frame)
                 if d_s:

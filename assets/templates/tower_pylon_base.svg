@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Heavy Hex Foundation Base for Laser Cannon -->
+  <polygon points="32,7 53.65,19.5 53.65,44.5 32,57 10.35,44.5 10.35,19.5" fill="#0f172a" stroke="#10b981" stroke-width="1.8"/>
+  <circle cx="32" cy="32" r="22" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+  <!-- Corner power conduits -->
+  <circle cx="16" cy="23" r="2.0" fill="#10b981"/>
+  <circle cx="48" cy="23" r="2.0" fill="#10b981"/>
+  <circle cx="32" cy="51" r="2.0" fill="#10b981"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Heavy Hexagonal Recoil Foundation Plate for Explosion Blaster -->
+  <polygon points="32,6 54.52,19 54.52,45 32,58 9.48,45 9.48,19" fill="#141211" stroke="#44403c" stroke-width="2"/>
+  <!-- Hydraulic Shock Absorbers -->
+  <rect x="13" y="24" width="5" height="16" rx="2" fill="#78716c" stroke="#292524" stroke-width="1.2"/>
+  <rect x="46" y="24" width="5" height="16" rx="2" fill="#78716c" stroke="#292524" stroke-width="1.2"/>
+  <circle cx="15.5" cy="32" r="1.5" fill="#f59e0b"/>
+  <circle cx="48.5" cy="32" r="1.5" fill="#f59e0b"/>
+</svg>
