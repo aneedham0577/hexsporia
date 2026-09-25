@@ -12,18 +12,22 @@
       <stop offset="100%" stop-color="#65a30d" stop-opacity="0" />
     </radialGradient>
   </defs>
-  <!-- Acid slime organic amorphous organism (No playful eyes) -->
-  <path d="M 32 8 C 48 7 57 19 55 34 C 54 48 45 57 32 57 C 18 57 9 47 9 33 C 9 18 19 9 32 8 Z" fill="url(#acidGrad)"/>
-  <!-- Pseudopod lobes -->
-  <path d="M 45 16 C 54 20 59 30 55 38 C 50 36 46 28 45 16 Z" fill="#65a30d" opacity="0.7"/>
-  <path d="M 12 36 C 7 42 12 52 22 53 C 18 46 16 39 12 36 Z" fill="#3f6212" opacity="0.6"/>
-  <!-- Internal bio-luminescent vacuoles and organelles -->
-  <circle cx="25" cy="24" r="8" fill="url(#bubble1)"/>
-  <circle cx="41" cy="33" r="6" fill="url(#bubble1)"/>
-  <circle cx="28" cy="42" r="4.5" fill="url(#bubble1)"/>
-  <circle cx="36" cy="21" r="3" fill="#ffffff" opacity="0.7"/>
-  <!-- Membrane visceral inclusions -->
-  <circle cx="23" cy="22" r="2.5" fill="#facc15" opacity="0.75"/>
-  <circle cx="39" cy="34" r="2" fill="#facc15" opacity="0.75"/>
-  <circle cx="29" cy="41" r="1.5" fill="#ecfccb" opacity="0.8"/>
+  <!-- Acid slime organic amorphous organism wrapped in scalable carrier -->
+  <g id="slime_carrier">
+    <g id="slime_body">
+      <path id="body_blob" d="M 32 8 C 48 7 57 19 55 34 C 54 48 45 57 32 57 C 18 57 9 47 9 33 C 9 18 19 9 32 8 Z" fill="url(#acidGrad)"/>
+      <!-- Pseudopod lobes -->
+      <path id="pseudopod1" d="M 45 16 C 54 20 59 30 55 38 C 50 36 46 28 45 16 Z" fill="#65a30d" opacity="0.7"/>
+      <path id="pseudopod2" d="M 12 36 C 7 42 12 52 22 53 C 18 46 16 39 12 36 Z" fill="#3f6212" opacity="0.6"/>
+    </g>
+    <!-- Internal bio-luminescent vacuoles and organelles -->
+    <circle id="vacuole1" cx="25" cy="24" r="8" fill="url(#bubble1)"/>
+    <circle id="vacuole2" cx="41" cy="33" r="6" fill="url(#bubble1)"/>
+    <circle id="vacuole3" cx="28" cy="42" r="4.5" fill="url(#bubble1)"/>
+    <circle id="vacuole4" cx="36" cy="21" r="3" fill="#ffffff" opacity="0.7"/>
+    <!-- Membrane visceral inclusions -->
+    <circle id="inclusion1" cx="23" cy="22" r="2.5" fill="#facc15" opacity="0.75"/>
+    <circle id="inclusion2" cx="39" cy="34" r="2" fill="#facc15" opacity="0.75"/>
+    <circle id="inclusion3" cx="29" cy="41" r="1.5" fill="#ecfccb" opacity="0.8"/>
+  </g>
 </svg>

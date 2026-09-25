@@ -14,24 +14,26 @@
       <stop offset="100%" stop-color="#a855f7" />
     </radialGradient>
   </defs>
-  <!-- Cosmic Spore / Void Slime Body (No eyes) -->
-  <!-- Radiating Anomaly Tendrils -->
-  <g fill="#6b21a8" opacity="0.75">
-    <ellipse cx="32" cy="12" rx="6" ry="11"/>
-    <ellipse cx="32" cy="52" rx="6" ry="11"/>
-    <ellipse cx="12" cy="32" rx="11" ry="6"/>
-    <ellipse cx="52" cy="32" rx="11" ry="6"/>
-    <ellipse cx="18" cy="18" rx="7" ry="9" transform="rotate(-45 18 18)"/>
-    <ellipse cx="46" cy="18" rx="7" ry="9" transform="rotate(45 46 18)"/>
-    <ellipse cx="18" cy="46" rx="7" ry="9" transform="rotate(45 18 46)"/>
-    <ellipse cx="46" cy="46" rx="7" ry="9" transform="rotate(-45 46 46)"/>
+  <!-- Cosmic Spore / Void Slime Body wrapped in scalable carrier -->
+  <g id="slime_carrier">
+    <!-- Radiating Anomaly Tendrils -->
+    <g id="tendrils" fill="#6b21a8" opacity="0.75">
+      <ellipse cx="32" cy="12" rx="6" ry="11"/>
+      <ellipse cx="32" cy="52" rx="6" ry="11"/>
+      <ellipse cx="12" cy="32" rx="11" ry="6"/>
+      <ellipse cx="52" cy="32" rx="11" ry="6"/>
+      <ellipse cx="18" cy="18" rx="7" ry="9" transform="rotate(-45 18 18)"/>
+      <ellipse cx="46" cy="18" rx="7" ry="9" transform="rotate(45 46 18)"/>
+      <ellipse cx="18" cy="46" rx="7" ry="9" transform="rotate(45 18 46)"/>
+      <ellipse cx="46" cy="46" rx="7" ry="9" transform="rotate(-45 46 46)"/>
+    </g>
+    <!-- Pulsing Void Corona -->
+    <circle id="corona" cx="32" cy="32" r="23" fill="url(#voidHalo)"/>
+    <!-- Central Gravitational Singularity Core -->
+    <circle id="singularity_core" cx="32" cy="32" r="14" fill="url(#singularity)" stroke="#d8b4fe" stroke-width="1.5"/>
+    <!-- Event Horizon Accretion Nodes -->
+    <ellipse id="accretion_ring" cx="32" cy="32" rx="11" ry="4" fill="none" stroke="#f0abfc" stroke-width="1.2" transform="rotate(-30 32 32)"/>
+    <circle id="node1" cx="26" cy="27" r="1.5" fill="#ffffff"/>
+    <circle id="node2" cx="38" cy="37" r="1.2" fill="#ffffff"/>
   </g>
-  <!-- Pulsing Void Corona -->
-  <circle cx="32" cy="32" r="23" fill="url(#voidHalo)"/>
-  <!-- Central Gravitational Singularity Core -->
-  <circle cx="32" cy="32" r="14" fill="url(#singularity)" stroke="#d8b4fe" stroke-width="1.5"/>
-  <!-- Event Horizon Accretion Nodes -->
-  <ellipse cx="32" cy="32" rx="11" ry="4" fill="none" stroke="#f0abfc" stroke-width="1.2" transform="rotate(-30 32 32)"/>
-  <circle cx="26" cy="27" r="1.5" fill="#ffffff"/>
-  <circle cx="38" cy="37" r="1.2" fill="#ffffff"/>
 </svg>

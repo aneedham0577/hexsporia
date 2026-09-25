@@ -22,6 +22,42 @@ DEFAULT_SIZE = (32, 32)
 DEFAULT_FPS = 10.0
 DEFAULT_DURATION = 2.0
 
+# Relative asset resolution mapping: full hex objects (32x32) vs small minions (12-16px)
+ASSET_SIZES: Dict[str, Tuple[int, int]] = {
+    # Full Hex Grid Tiles & Overlays (32x32 pixel size)
+    "tile_ground": (32, 32),
+    "tile_path": (32, 32),
+    "tile_fog": (32, 32),
+    "overlay_hover_valid": (32, 32),
+    "overlay_hover_invalid": (32, 32),
+    "overlay_selection": (32, 32),
+
+    # Core & Spawners
+    "core_nucleus": (32, 32),
+    "spawner_acid": (32, 32),
+    "spawner_magma": (32, 32),
+    "spawner_void": (32, 32),
+
+    # Path Connectors & Hubs
+    "path_connector": (32, 32),
+    "path_seg_center": (32, 32),
+
+    # Defense Foundations and Rotating Turrets
+    "tower_turret_base": (32, 32),
+    "tower_artillery_base": (32, 32),
+    "tower_pylon_base": (32, 32),
+    "tower_turret": (32, 32),
+    "tower_artillery": (32, 32),
+    "tower_pylon": (32, 32),
+
+    # Slime Enemies: all exported to standard 32x32 tiles (exact uniform pixel grid)
+    "slime_acid": (32, 32),
+    "slime_void": (32, 32),
+    "slime_magma": (32, 32),
+}
+
+
+
 
 def rasterize_svg_to_bytes(svg_str: str, size: Tuple[int, int] = DEFAULT_SIZE) -> bytes:
     """Renders raw SVG string directly to PNG bytes in memory using resvg."""
@@ -369,6 +405,206 @@ def eval_path_connector(t: float, root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
+
+def eval_slime_acid(t: float, root: ET.Element) -> str:
+    # 2 step cycles per 2s animation (1 step/sec)
+    cycle_t = (2 * t) % 1.0
+    s_val = math.sin(2 * math.pi * cycle_t - math.pi / 2.0)
+    wobble_rot = 4.5 * math.sin(4 * math.pi * t)
+
+    # Base scale inside the 64x64 viewBox (scout size ~52%)
+    base_scale = 0.52
+
+    # Pronounced squish & stretch: 0.76 (flat pancake) to 1.26 (elongated lunge)
+    sy = (1.0 + 0.26 * s_val) * base_scale
+    sx = (1.0 - 0.21 * s_val) * base_scale
+
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        carrier.attrib["transform"] = f"translate(32 32) scale({sx:.3f} {sy:.3f}) rotate({wobble_rot:.2f}) translate(-32 -32)"
+
+    # Pseudopods flare outward when pancake flat, tuck in when lunging forward
+    spread = -s_val  # +1 when pancake flat, -1 when elongated
+    p1 = root.find(".//*[@id='pseudopod1']")
+    if p1 is not None:
+        p1_s = 1.0 + 0.25 * spread
+        p1.attrib["transform"] = f"translate(48 24) scale({p1_s:.3f}) translate(-48 -24)"
+
+    p2 = root.find(".//*[@id='pseudopod2']")
+    if p2 is not None:
+        p2_s = 1.0 + 0.25 * spread
+        p2.attrib["transform"] = f"translate(15 44) scale({p2_s:.3f}) translate(-15 -44)"
+
+    # Internal cytoplasmic streaming (vacuoles surge forward during lunge)
+    vacuole1 = root.find(".//*[@id='vacuole1']")
+    if vacuole1 is not None:
+        vacuole1.attrib["cx"] = f"{25.0 - 2.5 * s_val:.2f}"
+        vacuole1.attrib["cy"] = f"{24.0 - 4.5 * s_val:.2f}"
+        vacuole1.attrib["r"] = f"{8.0 - 1.2 * s_val:.2f}"
+
+    vacuole2 = root.find(".//*[@id='vacuole2']")
+    if vacuole2 is not None:
+        vacuole2.attrib["cx"] = f"{41.0 + 2.0 * s_val:.2f}"
+        vacuole2.attrib["cy"] = f"{33.0 - 3.5 * s_val:.2f}"
+        vacuole2.attrib["r"] = f"{6.0 - 1.0 * s_val:.2f}"
+
+    vacuole3 = root.find(".//*[@id='vacuole3']")
+    if vacuole3 is not None:
+        vacuole3.attrib["cx"] = f"{28.0 - 1.5 * s_val:.2f}"
+        vacuole3.attrib["cy"] = f"{42.0 - 3.0 * s_val:.2f}"
+
+    vacuole4 = root.find(".//*[@id='vacuole4']")
+    if vacuole4 is not None:
+        vacuole4.attrib["cx"] = f"{36.0 + 1.2 * s_val:.2f}"
+        vacuole4.attrib["cy"] = f"{21.0 - 2.0 * s_val:.2f}"
+
+    # Inclusions move alongside vacuoles
+    inc1 = root.find(".//*[@id='inclusion1']")
+    if inc1 is not None:
+        inc1.attrib["cx"] = f"{23.0 - 2.5 * s_val:.2f}"
+        inc1.attrib["cy"] = f"{22.0 - 4.0 * s_val:.2f}"
+
+    inc2 = root.find(".//*[@id='inclusion2']")
+    if inc2 is not None:
+        inc2.attrib["cx"] = f"{39.0 + 1.8 * s_val:.2f}"
+        inc2.attrib["cy"] = f"{34.0 - 3.0 * s_val:.2f}"
+
+    inc3 = root.find(".//*[@id='inclusion3']")
+    if inc3 is not None:
+        inc3.attrib["cx"] = f"{29.0 - 1.2 * s_val:.2f}"
+        inc3.attrib["cy"] = f"{41.0 - 2.5 * s_val:.2f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_slime_magma(t: float, root: ET.Element) -> str:
+    # 2 step cycles per 2s animation (1 step/sec)
+    cycle_t = (2 * t) % 1.0
+    s_val = math.sin(2 * math.pi * cycle_t - math.pi / 2.0)
+
+    # Base scale inside the 64x64 viewBox (juggernaut size ~70%)
+    base_scale = 0.70
+
+    # Heavy, massive molten lava squish: 0.78 (compressed blob) to 1.22 (heaving lunge)
+    sy = (1.0 + 0.22 * s_val) * base_scale
+    sx = (1.0 - 0.18 * s_val) * base_scale
+
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        carrier.attrib["transform"] = f"translate(32 32) scale({sx:.3f} {sy:.3f}) translate(-32 -32)"
+
+    # Basalt tectonic plates drift outward dramatically when flattened and snap inward during lunge
+    spread = -s_val  # +1 when flattened, -1 when elongated
+    p1 = root.find(".//*[@id='plate1']")
+    if p1 is not None:
+        p1.attrib["transform"] = f"translate({-3.2 * spread:.2f} {-2.2 * spread:.2f})"
+
+    p2 = root.find(".//*[@id='plate2']")
+    if p2 is not None:
+        p2.attrib["transform"] = f"translate({3.2 * spread:.2f} {-2.2 * spread:.2f})"
+
+    p3 = root.find(".//*[@id='plate3']")
+    if p3 is not None:
+        p3.attrib["transform"] = f"translate({-2.8 * spread:.2f} {2.8 * spread:.2f})"
+
+    p4 = root.find(".//*[@id='plate4']")
+    if p4 is not None:
+        p4.attrib["transform"] = f"translate({2.8 * spread:.2f} {2.8 * spread:.2f})"
+
+    p5 = root.find(".//*[@id='plate5']")
+    if p5 is not None:
+        p5.attrib["transform"] = f"translate(0.0 {3.5 * spread:.2f})"
+
+    # Fissures open wide and glow brightly when pancake flat
+    fissure_boost = max(0.0, spread)
+    f1 = root.find(".//*[@id='fissure1']")
+    if f1 is not None:
+        f1.attrib["stroke-width"] = f"{2.5 + 1.8 * fissure_boost:.2f}"
+
+    f2 = root.find(".//*[@id='fissure2']")
+    if f2 is not None:
+        f2.attrib["stroke-width"] = f"{2.0 + 1.5 * fissure_boost:.2f}"
+
+    f3 = root.find(".//*[@id='fissure3']")
+    if f3 is not None:
+        f3.attrib["stroke-width"] = f"{2.0 + 1.3 * fissure_boost:.2f}"
+
+    # Vents flare when under high pressure
+    v1 = root.find(".//*[@id='vent1']")
+    if v1 is not None:
+        v1.attrib["r"] = f"{3.0 + 1.2 * fissure_boost:.2f}"
+        v1.attrib["opacity"] = f"{0.70 + 0.30 * fissure_boost:.2f}"
+
+    v2 = root.find(".//*[@id='vent2']")
+    if v2 is not None:
+        v2.attrib["r"] = f"{2.5 + 1.0 * fissure_boost:.2f}"
+        v2.attrib["opacity"] = f"{0.65 + 0.35 * fissure_boost:.2f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_slime_void(t: float, root: ET.Element) -> str:
+    # 2 step cycles per 2s animation (1 step/sec)
+    cycle_t = (2 * t) % 1.0
+    s_val = math.sin(2 * math.pi * cycle_t - math.pi / 2.0)
+    two_pi_t = 2 * math.pi * t
+
+    # Base scale inside the 64x64 viewBox (medium cosmic entity ~60%)
+    base_scale = 0.60
+
+    # Cosmic tendril expansion and lunge
+    tendril_sy = 1.0 + 0.28 * s_val
+    tendril_sx = 1.0 - 0.20 * s_val
+    tendril_rot = 9.0 * math.sin(4 * math.pi * t)
+
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        c_sy = (1.0 + 0.15 * s_val) * base_scale
+        c_sx = (1.0 - 0.12 * s_val) * base_scale
+        carrier.attrib["transform"] = f"translate(32 32) scale({c_sx:.3f} {c_sy:.3f}) translate(-32 -32)"
+
+    tendrils = root.find(".//*[@id='tendrils']")
+    if tendrils is not None:
+        tendrils.attrib["transform"] = f"translate(32 32) scale({tendril_sx:.3f} {tendril_sy:.3f}) rotate({tendril_rot:.2f}) translate(-32 -32)"
+
+    # Pulsing void corona expands and contracts
+    corona = root.find(".//*[@id='corona']")
+    if corona is not None:
+        corona_r = 23.0 + 3.8 * s_val
+        corona.attrib["r"] = f"{corona_r:.2f}"
+
+    # Singularity core contracts on lunge, expands on gather
+    singularity = root.find(".//*[@id='singularity_core']")
+    if singularity is not None:
+        sing_r = 14.0 - 2.2 * s_val
+        sing_stroke = 1.5 + 1.0 * s_val
+        singularity.attrib["r"] = f"{sing_r:.2f}"
+        singularity.attrib["stroke-width"] = f"{sing_stroke:.2f}"
+
+    # Event horizon accretion ring rotation
+    ring = root.find(".//*[@id='accretion_ring']")
+    if ring is not None:
+        ring_rot = -30.0 + 360.0 * t
+        ring.attrib["transform"] = f"rotate({ring_rot:.1f} 32 32)"
+
+    # Orbiting accretion nodes along elliptical horizon
+    node1 = root.find(".//*[@id='node1']")
+    if node1 is not None:
+        n1_x = 32.0 + 10.5 * math.cos(two_pi_t)
+        n1_y = 32.0 + 6.0 * math.sin(two_pi_t)
+        node1.attrib["cx"] = f"{n1_x:.2f}"
+        node1.attrib["cy"] = f"{n1_y:.2f}"
+
+    node2 = root.find(".//*[@id='node2']")
+    if node2 is not None:
+        n2_x = 32.0 + 10.5 * math.cos(two_pi_t + math.pi)
+        n2_y = 32.0 + 6.0 * math.sin(two_pi_t + math.pi)
+        node2.attrib["cx"] = f"{n2_x:.2f}"
+        node2.attrib["cy"] = f"{n2_y:.2f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
 # Registry of Animated Assets -> Evaluator Function
 ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "core_nucleus": eval_core_nucleus,
@@ -380,12 +616,12 @@ ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "tower_turret": eval_tower_turret,
     "tower_artillery": eval_tower_artillery,
     "tower_pylon": eval_tower_pylon,
+    "slime_acid": eval_slime_acid,
+    "slime_magma": eval_slime_magma,
+    "slime_void": eval_slime_void,
 }
 
 STATIC_ASSETS: List[str] = [
-    "slime_acid",
-    "slime_magma",
-    "slime_void",
     "tile_ground",
     "tile_path",
     "tile_fog",
@@ -463,14 +699,15 @@ class SpriteGenerator:
         # Static
         for name in STATIC_ASSETS:
             svg = self.get_static_svg(name)
+            asset_size = ASSET_SIZES.get(name, size)
             if svg:
                 results[name] = {
                     "is_animated": False,
                     "frames_svg": [svg],
                     "meta": {
                         "name": name,
-                        "frame_width": size[0],
-                        "frame_height": size[1],
+                        "frame_width": asset_size[0],
+                        "frame_height": asset_size[1],
                         "frames": 1,
                         "fps": 0,
                         "duration": 0.0,
@@ -481,14 +718,15 @@ class SpriteGenerator:
         # Animated
         for name in ANIMATED_ASSETS:
             svg_list = self.get_animation_svgs(name, frames_count)
+            asset_size = ASSET_SIZES.get(name, size)
             if svg_list:
                 results[name] = {
                     "is_animated": True,
                     "frames_svg": svg_list,
                     "meta": {
                         "name": name,
-                        "frame_width": size[0],
-                        "frame_height": size[1],
+                        "frame_width": asset_size[0],
+                        "frame_height": asset_size[1],
                         "frames": frames_count,
                         "fps": fps,
                         "duration": duration,

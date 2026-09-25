@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import List, Tuple
 
 from generate_sprites import (
+    ASSET_SIZES,
     DEFAULT_DURATION,
     DEFAULT_FPS,
     DEFAULT_SIZE,
@@ -20,6 +21,7 @@ from generate_sprites import (
     rasterize_svg_to_bytes,
     resvg_py,
 )
+
 
 
 def export_asset_sheet(
@@ -138,22 +140,24 @@ def export_all(
         is_anim = data["is_animated"]
         svg_list = data["frames_svg"]
         asset_dir = out_root / name
+        asset_size = ASSET_SIZES.get(name, size)
 
         export_asset_sheet(
             asset_name=name,
             svg_list=svg_list,
             out_dir=asset_dir,
-            frame_size=size,
+            frame_size=asset_size,
             fps=fps if is_anim else 0,
             duration=duration if is_anim else 0.0,
             is_animated=is_anim,
         )
 
+        fw, fh = asset_size
         if is_anim:
-            print(f"  [ANIMATED] {name} -> {name}/sheet.png ({len(svg_list)} frames, {len(svg_list)*size[0]}x{size[1]}px)")
+            print(f"  [ANIMATED] {name} -> {name}/sheet.png ({len(svg_list)} frames, {len(svg_list)*fw}x{fh}px)")
             count_anim += 1
         else:
-            print(f"  [STATIC]   {name} -> {name}/sheet.png (1x1 frame, {size[0]}x{size[1]}px)")
+            print(f"  [STATIC]   {name} -> {name}/sheet.png (1x1 frame, {fw}x{fh}px)")
             count_static += 1
 
     print(f"\n[SUCCESS] Exported {count_static} static sprites and {count_anim} animations.")

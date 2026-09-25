@@ -2,14 +2,38 @@ import os
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame
 import math
+import random
 from pathlib import Path
 from enum import IntEnum
-from graph import Graph, GraphGenerator, NodeType
+from graph import Graph, GraphGenerator, NodeType, hex_distance
 
 class DefenseType(IntEnum):
     TURRET = 0
     ARTILLERY = 1
     PYLON = 2
+
+class Enemy:
+    """An organic slime advancing along the DAG path network toward the core."""
+    def __init__(self, current_node, target_node, slime_type: str, speed: float = 1.0, health: int = 100, initial_angle: float = 0.0):
+        self.current_node = current_node
+        self.target_node = target_node
+        self.progress = 0.0  # 0.0 at current_node, 1.0 at target_node
+        self.slime_type = slime_type
+        self.speed = speed  # hex tiles per second
+        self.max_health = health
+        self.health = health
+        self.anim_phase = random.uniform(0.0, 5.0)
+        self.reached_core = False
+        self.pos_px = (0.0, 0.0)
+        self.current_angle = float(initial_angle)
+        self.target_angle = float(initial_angle)
+        # Spawner emergence animation (scales up as it emerges from the portal)
+        self.is_emerging = True
+        self.emerge_progress = 0.0
+        self.emerge_duration = 0.85  # Seconds to inflate to full adult scale
+
+
+
 
 def pixel_to_hex(pixel_pos, center_x, center_y, size):
     """Pointy-topped 2D pixel space to rounded (q, r) axial hex coordinate."""
@@ -80,8 +104,16 @@ DEFENSE_CONFIG = {
 
 
 
+# Relative scale multipliers for slimes (proportional footprint along path conduits)
+SLIME_RELATIVE_SCALE = {
+    "slime_acid": 0.52,   # Nimble, light scout
+    "slime_void": 0.60,   # Medium cosmic entity
+    "slime_magma": 0.70,  # Bulky molten juggernaut
+}
+
 # Distinct lane colors
 LANE_COLORS = [
+
     {"path": (244, 63, 94),  "portal": (251, 113, 133), "glow": (159, 18, 57)},   # Rose
     {"path": (234, 179, 8),  "portal": (250, 204, 21),  "glow": (133, 77, 14)},   # Amber
     {"path": (168, 85, 247), "portal": (192, 132, 252), "glow": (88, 28, 135)}    # Violet
@@ -172,6 +204,18 @@ class Game:
         self.scaled_sprite_cache = {}
         self.last_cache_radius = -1
         self._load_sprites()
+
+        # Enemy Management & Spawning
+        self.enemies = []
+        self.spawn_timer = 0.0
+        self.spawn_interval = 2.5  # Spawn a new slime every 2.5 seconds
+        self.core_hp = 100
+        self.max_core_hp = 100
+        self.core_hit_timer = 0.0
+        self.dt = 0.016
+        self.defense_angles = {}  # coord -> float angle
+
+
 
     def _load_sprites(self):
         import json
@@ -291,8 +335,10 @@ class Game:
                 raw = self.raw_sprites[name]
 
             if raw:
-                scaled = pygame.transform.scale(raw, (size, size)) # Use scale for pixel-perfect scaling
-                # scaled = pygame.transform.smoothscale(raw, (size, size)) # Use smoothscale for better quality
+                if raw.get_size() == (size, size):
+                    scaled = raw
+                else:
+                    scaled = pygame.transform.scale(raw, (size, size))
                 if angle != 0:
                     scaled = pygame.transform.rotate(scaled, angle)
                 self.scaled_sprite_cache[key] = scaled
@@ -311,10 +357,124 @@ class Game:
     def run(self):
         running = True
         while running:
+            dt = self.clock.tick(60) / 1000.0
+            dt = min(dt, 0.1)
+            self.dt = dt
             running = self.handle_events()
+            if not running:
+                break
+            self.update(dt)
             self.render()
-            self.clock.tick(60)
         pygame.quit()
+
+    def spawn_enemy(self):
+        g = self.graph
+        if not g.spawners:
+            return
+
+        # Randomly select an active spawner
+        spawner_coord = random.choice(g.spawners)
+        if spawner_coord == g.core:
+            return
+
+        spawner_node = g.get_node(spawner_coord)
+        sub_type = getattr(spawner_node, "sub_type", 0) % 3
+        type_name = {0: "slime_acid", 1: "slime_magma", 2: "slime_void"}.get(sub_type, "slime_acid")
+
+        # Determine target along DAG toward core
+        targets = g.dag.get(spawner_coord, [])
+        if not targets:
+            if hex_distance(spawner_coord, g.core) <= 1:
+                target = g.core
+            else:
+                return
+        else:
+            min_dist = min(g.dist_to_core.get(t, 999) for t in targets)
+            best_candidates = [t for t in targets if g.dist_to_core.get(t, 999) == min_dist]
+            target = random.choice(best_candidates)
+
+        speed_map = {"slime_acid": 1.35, "slime_magma": 0.85, "slime_void": 1.1}
+        hp_map = {"slime_acid": 60, "slime_magma": 140, "slime_void": 90}
+
+        du = (target[0] - spawner_coord[0], target[1] - spawner_coord[1])
+        initial_angle = float((self.dir_to_angle.get(du, 0) - 90) % 360)
+
+        enemy = Enemy(
+            current_node=spawner_coord,
+            target_node=target,
+            slime_type=type_name,
+            speed=speed_map.get(type_name, 1.0),
+            health=hp_map.get(type_name, 100),
+            initial_angle=initial_angle,
+        )
+        self.enemies.append(enemy)
+
+    def update(self, dt: float):
+        g = self.graph
+
+        if self.core_hit_timer > 0.0:
+            self.core_hit_timer = max(0.0, self.core_hit_timer - dt)
+
+        # 1. Periodic Slime Spawning
+        self.spawn_timer += dt
+        if self.spawn_timer >= self.spawn_interval:
+            self.spawn_timer = 0.0
+            self.spawn_enemy()
+
+        # 2. Slime Movement along DAG toward Core
+        surviving = []
+        now_sec = pygame.time.get_ticks() / 1000.0
+        for enemy in self.enemies:
+            # Synchronized stepped movement: quick forward lunge, followed by a slow glide (never completely stopping)
+            # Aligned with the 1.0 step/sec squish animation cycle
+            step_phase = ((now_sec + enemy.anim_phase) * 1.0) % 1.0
+            surge = ((1.0 + math.sin(2.0 * math.pi * step_phase - math.pi / 2.0)) / 2.0) ** 1.8
+            step_factor = 0.25 + 1.55 * surge
+
+            enemy.progress += dt * enemy.speed * step_factor
+
+            # Spawner emergence growth: inflate organically as it emerges from the portal
+            if enemy.is_emerging:
+                enemy.emerge_progress = min(1.0, max(enemy.emerge_progress + dt / enemy.emerge_duration, enemy.progress / 0.7))
+                if enemy.emerge_progress >= 1.0:
+                    enemy.is_emerging = False
+
+            # Smoothly lerp rotation toward target_angle via shortest angular difference
+            diff = (enemy.target_angle - enemy.current_angle + 180.0) % 360.0 - 180.0
+            turn_speed = 9.0  # radians/sec equivalent - smooth banking around path bends
+            enemy.current_angle = (enemy.current_angle + diff * (1.0 - math.exp(-turn_speed * dt))) % 360.0
+
+            while enemy.progress >= 1.0:
+                enemy.current_node = enemy.target_node
+                enemy.is_emerging = False
+                if enemy.current_node == g.core:
+                    enemy.reached_core = True
+                    self.core_hp = max(0, self.core_hp - 10)
+                    self.core_hit_timer = 0.35
+                    break
+
+                targets = g.dag.get(enemy.current_node, [])
+                if not targets:
+                    if hex_distance(enemy.current_node, g.core) <= 1:
+                        enemy.target_node = g.core
+                        enemy.progress -= 1.0
+                        du = (enemy.target_node[0] - enemy.current_node[0], enemy.target_node[1] - enemy.current_node[1])
+                        enemy.target_angle = float((self.dir_to_angle.get(du, 0) - 90) % 360)
+                    else:
+                        enemy.reached_core = True
+                        break
+                else:
+                    min_dist = min(g.dist_to_core.get(t, 999) for t in targets)
+                    best_candidates = [t for t in targets if g.dist_to_core.get(t, 999) == min_dist]
+                    enemy.target_node = random.choice(best_candidates)
+                    enemy.progress -= 1.0
+                    du = (enemy.target_node[0] - enemy.current_node[0], enemy.target_node[1] - enemy.current_node[1])
+                    enemy.target_angle = float((self.dir_to_angle.get(du, 0) - 90) % 360)
+
+            if not enemy.reached_core:
+                surviving.append(enemy)
+
+        self.enemies = surviving
 
     def handle_events(self):
         for event in pygame.event.get():
@@ -324,14 +484,26 @@ class Game:
                 if event.key in [pygame.K_1, pygame.K_KP1]:
                     self.current_mode = 1
                     self.generator.reset(num_spawners=1)
+                    self.enemies.clear()
+                    self.defense_angles.clear()
+                    self.core_hp = self.max_core_hp
+                    self.spawn_timer = 0.0
                     self.auto_fit = True
                 elif event.key in [pygame.K_2, pygame.K_KP2]:
                     self.current_mode = 2
                     self.generator.reset(num_spawners=2)
+                    self.enemies.clear()
+                    self.defense_angles.clear()
+                    self.core_hp = self.max_core_hp
+                    self.spawn_timer = 0.0
                     self.auto_fit = True
                 elif event.key in [pygame.K_3, pygame.K_KP3]:
                     self.current_mode = 3
                     self.generator.reset(num_spawners=3)
+                    self.enemies.clear()
+                    self.defense_angles.clear()
+                    self.core_hp = self.max_core_hp
+                    self.spawn_timer = 0.0
                     self.auto_fit = True
                 elif event.key == pygame.K_s:
                     self.allow_splits = not self.allow_splits
@@ -539,6 +711,23 @@ class Game:
                     active_path_nodes.add(u)
                     active_path_nodes.add(v)
 
+        if self.last_cache_radius != hex_radius:
+            self.scaled_sprite_cache.clear()
+            self.last_cache_radius = hex_radius
+
+        # Precompute active enemy screen coordinates
+        for enemy in self.enemies:
+            q1, r1 = enemy.current_node
+            q2, r2 = enemy.target_node
+            p1_x = hex_radius * (SQRT3 * q1 + (SQRT3 / 2.0) * r1) + center_x
+            p1_y = hex_radius * 1.5 * r1 + center_y
+            p2_x = hex_radius * (SQRT3 * q2 + (SQRT3 / 2.0) * r2) + center_x
+            p2_y = hex_radius * 1.5 * r2 + center_y
+            enemy.pos_px = (
+                p1_x + (p2_x - p1_x) * enemy.progress,
+                p1_y + (p2_y - p1_y) * enemy.progress,
+            )
+
         # 4. Top Feature Overlays: Spawners / Path Center Hubs / Core Nucleus / Defenses
         mx, my = pygame.mouse.get_pos()
 
@@ -561,6 +750,9 @@ class Game:
                 core_frame = self.get_anim_frame("core_nucleus")
                 s = self._get_scaled_sprite("core_nucleus", sprite_box_size, frame=core_frame)
                 if s: self.screen.blit(s, (blit_x, blit_y))
+                if self.core_hit_timer > 0.0:
+                    hit_radius = int(hex_radius * (0.8 + self.core_hit_timer * 1.2))
+                    pygame.draw.circle(self.screen, (239, 68, 68), (int(px), int(py)), hit_radius, width=2)
             elif ntype == NodeType.SPAWNER:
                 spawner_sprite_name = {
                     0: "spawner_acid",
@@ -579,10 +771,24 @@ class Game:
                 if center_sprite:
                     self.screen.blit(center_sprite, (blit_x, blit_y))
             elif ntype == NodeType.DEFENSE:
-                # Rotate upper cannon to pivot toward the mouse cursor
-                dx = mx - px
-                dy = my - py
-                aim_angle = int((-math.degrees(math.atan2(dy, dx)) - 90)) % 360
+                # Rotate upper cannon: track nearest approaching enemy within range, else track mouse
+                target_px, target_py = mx, my
+                best_dist = float("inf")
+                max_range_px = hex_radius * 4.5
+                for enemy in self.enemies:
+                    edist = math.hypot(enemy.pos_px[0] - px, enemy.pos_px[1] - py)
+                    if edist < max_range_px and edist < best_dist:
+                        best_dist = edist
+                        target_px, target_py = enemy.pos_px
+
+                dx = target_px - px
+                dy = target_py - py
+                desired_aim = float((-math.degrees(math.atan2(dy, dx)) - 90) % 360)
+                curr_aim = self.defense_angles.get(coord, desired_aim)
+                diff = (desired_aim - curr_aim + 180.0) % 360.0 - 180.0
+                curr_aim = (curr_aim + diff * (1.0 - math.exp(-12.0 * self.dt))) % 360.0
+                self.defense_angles[coord] = curr_aim
+                aim_angle = int(round(curr_aim / 2.0) * 2) % 360
 
                 base_sprite_name = {
                     DefenseType.TURRET: "tower_turret_base",
@@ -607,7 +813,62 @@ class Game:
                 if d_s:
                     self.screen.blit(d_s, d_s.get_rect(center=(int(px), int(py))))
 
-        # 5. Mouse Hover Preview
+        # 5. Slimes (Enemies traveling along the path network toward Core)
+        for enemy in self.enemies:
+            e_px, e_py = enemy.pos_px
+            if not (v_min_x <= e_px <= v_max_x and v_min_y <= e_py <= v_max_y):
+                continue
+
+            # Slimes are rendered at sprite_box_size so that every sprite pixel on screen
+            # is identical in size to tiles, path connectors, and centers (hex_radius / 16.0).
+            # Lerped heading angle along path (quantized to 2 degrees for cache performance)
+            angle = int(round(enemy.current_angle / 2.0) * 2) % 360
+
+            # Emergence fade & rising offset from spawner portal (zero pixel scale distortion)
+            if enemy.is_emerging:
+                t_grow = enemy.emerge_progress
+                # Organic ease-out cubic curve from 0.0 up to 1.0
+                emerge_factor = min(1.0, max(0.0, 1.0 - (1.0 - t_grow) ** 2.2))
+                alpha = int(255 * emerge_factor)
+                # Slime organically surfaces up out of the spawner pit
+                rise_offset = int((1.0 - emerge_factor) * hex_radius * 0.25)
+            else:
+                alpha = 255
+                rise_offset = 0
+
+            draw_y = e_py + rise_offset
+
+            # Subtle drop shadow beneath slime
+            shadow_w = int(hex_radius * 0.70)
+            shadow_h = int(hex_radius * 0.35)
+            if shadow_w > 0 and shadow_h > 0 and alpha > 20:
+                shadow_surf = pygame.Surface((shadow_w, shadow_h), pygame.SRCALPHA)
+                pygame.draw.ellipse(shadow_surf, (0, 0, 0, int(90 * (alpha / 255.0))), (0, 0, shadow_w, shadow_h))
+                self.screen.blit(shadow_surf, (int(e_px) - shadow_w // 2, int(e_py) - shadow_h // 2 + int(hex_radius * 0.25)))
+
+            # Animated slime sprite
+            s_frame = self.get_anim_frame(enemy.slime_type, phase_offset=enemy.anim_phase)
+            s_slime = self._get_scaled_sprite(enemy.slime_type, sprite_box_size, angle=angle, frame=s_frame)
+            if s_slime:
+                slime_rect = s_slime.get_rect(center=(int(e_px), int(draw_y)))
+                if alpha < 255:
+                    faded = s_slime.copy()
+                    faded.set_alpha(alpha)
+                    self.screen.blit(faded, slime_rect)
+                else:
+                    self.screen.blit(s_slime, slime_rect)
+
+            # Health bar above slime (only once established)
+            if not enemy.is_emerging and enemy.health < enemy.max_health:
+                bar_w = int(hex_radius * 0.6)
+                bar_h = 3
+                bx = int(e_px) - bar_w // 2
+                by = int(e_py) - int(hex_radius * 0.45) - 4
+                hp_ratio = max(0.0, enemy.health / enemy.max_health)
+                pygame.draw.rect(self.screen, (30, 30, 30), (bx, by, bar_w, bar_h))
+                pygame.draw.rect(self.screen, (239, 68, 68), (bx, by, int(bar_w * hp_ratio), bar_h))
+
+        # 6. Mouse Hover Preview
         hover_coord = pixel_to_hex((mx, my), center_x, center_y, hex_radius)
         h_px = hex_radius * (SQRT3 * hover_coord[0] + (SQRT3 / 2.0) * hover_coord[1]) + center_x
         h_py = hex_radius * 1.5 * hover_coord[1] + center_y
@@ -627,7 +888,7 @@ class Game:
                 s = self._get_scaled_sprite("overlay_hover_invalid", sprite_box_size)
                 if s: self.screen.blit(s, (h_blit_x, h_blit_y))
 
-        # 6. UI Overlay (Pure Graph data)
+        # 7. UI Overlay (Pure Graph data)
         mode_names = {1: "1 Spawner", 2: "2 Spawners", 3: "3 Spawners"}
         spawners_count = len(g.spawners)
         stuck_count = len(g.stuck_spawners)
@@ -636,7 +897,7 @@ class Game:
 
         title_txt = self.header_font.render("PROCEDURAL HEX DEFENSE: PERIMETER FILL & TIP-ONLY FORKING", True, (241, 245, 249))
         mode_txt = self.font.render(
-            f"Mode: {mode_names.get(self.current_mode, '')}  |  Step: {g.step_count}  |  Ground: {len(g.ground_tiles)}  |  Defenses: {len(g.defense_tiles)}  |  Spawners: {spawners_count}/{cap} (Active: {active_cnt})  |  Splits: {'ON' if self.allow_splits else 'OFF'}",
+            f"Mode: {mode_names.get(self.current_mode, '')}  |  Core HP: {self.core_hp}/{self.max_core_hp}  |  Slimes: {len(self.enemies)}  |  Step: {g.step_count}  |  Spawners: {spawners_count}/{cap} (Active: {active_cnt})  |  Splits: {'ON' if self.allow_splits else 'OFF'}",
             True, (148, 163, 184)
         )
         help_txt = self.font.render("[Click] Place/Recall Defense  |  [SPACE] Step (+Shift: 10, +Ctrl: 100, +Ctrl+Shift: 1000)  |  [S] Splits  |  [Drag] Pan  |  [Scroll] Zoom", True, (100, 116, 139))
