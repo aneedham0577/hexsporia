@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Center Hexagon Hub with side length = 16 (matching the 16px width of in/out paths, y: 24 to 40) -->
-  <polygon points="45.86,24 45.86,40 32,48 18.14,40 18.14,24 32,16" fill="#14261d" stroke="#166534" stroke-width="1.5"/>
-  <!-- Inner Slime Hub (side length = 11) -->
-  <polygon points="41.53,26.5 41.53,37.5 32,43 22.47,37.5 22.47,26.5 32,21" fill="#052e16"/>
-  <!-- Central Spore Bubble -->
-  <circle cx="32" cy="32" r="4.2" fill="#22c55e" stroke="#84cc16" stroke-width="1.2"/>
-  <circle cx="30.8" cy="30.8" r="1.5" fill="#ecfccb"/>
-</svg>
