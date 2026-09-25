@@ -6,16 +6,12 @@
       <stop offset="100%" stop-color="#1c1917" />
     </radialGradient>
   </defs>
-  <!-- Heavy Rotating Mortar Carriage Plate centered at (32, 32) -->
   <circle cx="32" cy="32" r="21" fill="url(#artilleryBase)" stroke="#1c1917" stroke-width="2"/>
   <circle cx="32" cy="32" r="15" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
-  <!-- Mortar Heavy Barrel pointing North/Up (-Y) from center (32, 32) -->
   <rect x="23" y="4" width="18" height="30" rx="3" fill="#57534e" stroke="#1c1917" stroke-width="2"/>
-  <!-- Recoil Buffers / Piston Rails on sides -->
   <rect x="20" y="14" width="3.5" height="18" rx="1" fill="#a8a29e"/>
   <rect x="40.5" y="14" width="3.5" height="18" rx="1" fill="#a8a29e"/>
-  <!-- Top-down Large Cannon Bore Hole -->
   <circle cx="32" cy="10" r="6.5" fill="#0c0a09" stroke="#292524" stroke-width="1.5"/>
-  <circle cx="32" cy="10" r="3.5" fill="#f97316"/>
+  <circle id="heat_core" cx="32" cy="10" r="3.2" fill="#f97316"/>
   <circle cx="32" cy="10" r="1.5" fill="#fef08a"/>
 </svg>

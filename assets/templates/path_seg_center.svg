@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="centerJunction" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#bef264" />
+      <stop offset="45%" stop-color="#22c55e" />
+      <stop offset="85%" stop-color="#14532d" />
+      <stop offset="100%" stop-color="#052e16" />
+    </radialGradient>
+  </defs>
+  <!-- Compact Junction Hub (R=9) with organic slime collar -->
+  <circle id="outer_glow" cx="32" cy="32" r="6.5" fill="#14532d" opacity="0.5"/>
+  <circle id="collar" cx="32" cy="32" r="5.0" fill="#0f2918" stroke="#166534" stroke-width="1.2"/>
+  <!-- Central Spore/Node Bulb -->
+  <circle id="core" cx="32" cy="32" r="3.4" fill="url(#centerJunction)" stroke="#84cc16" stroke-width="1.1"/>
+  <!-- Gentle breathing highlight -->
+  <circle id="highlight" cx="31.2" cy="31.2" r="1.1" fill="#ffffff" opacity="0.85"/>
+</svg>

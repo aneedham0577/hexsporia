@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="nucleusGrad" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="25%" stop-color="#fde047" />
+      <stop offset="60%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#dc2626" />
+    </radialGradient>
+    <radialGradient id="containmentShield" cx="50%" cy="50%" r="50%">
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0" />
+      <stop id="shield_mid" offset="85%" stop-color="#38bdf8" stop-opacity="0.31" />
+      <stop id="shield_outer" offset="100%" stop-color="#bae6fd" stop-opacity="0.45" />
+    </radialGradient>
+  </defs>
+  <polygon id="base_hex" points="50.19,21.5 50.19,42.5 32,53 13.81,42.5 13.81,21.5 32,11" fill="#1e1b2e" stroke="#60a5fa" stroke-width="1.6"/>
+  <circle id="shield" cx="32" cy="32" r="15.5" fill="url(#containmentShield)"/>
+  <circle id="nucleus" cx="32" cy="32" r="10.5" fill="url(#nucleusGrad)" stroke="#fef08a" stroke-width="1.8"/>
+  <circle id="nodule1" cx="36.5" cy="32" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <circle id="nodule2" cx="30" cy="35" r="2.0" fill="#fef08a" opacity="0.9"/>
+  <circle id="nodule3" cx="30" cy="28.5" r="1.6" fill="#fde047" opacity="0.85"/>
+</svg>
