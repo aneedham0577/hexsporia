@@ -167,43 +167,120 @@ class Game:
             (1, -1): 60,        # North-East (screen -60° -> Pygame +60°)
         }
         self.animations = {}  # name -> list of surfaces
+        self.anim_meta = {}    # name -> dict(fps=float, frames=int, duration=float)
         self.raw_sprites = {}  # name -> surface
         self.scaled_sprite_cache = {}
         self.last_cache_radius = -1
         self._load_sprites()
 
     def _load_sprites(self):
+        import json
         sprites_dir = Path("sprites")
+        if not sprites_dir.exists():
+            return
 
-        # 1. Load static sprites from sprites/static/ or sprites/
-        static_dirs = [sprites_dir / "static", sprites_dir]
-        for s_dir in static_dirs:
-            if s_dir.exists():
-                for p in s_dir.glob("*.png"):
-                    name = p.stem
-                    if name not in self.raw_sprites:
-                        self.raw_sprites[name] = pygame.image.load(str(p)).convert_alpha()
+        loaded_static = 0
+        loaded_anim = 0
 
-        # 2. Load animated object folders (sprites/<object_name>/<frame_idx>.png)
-        for item in sprites_dir.iterdir():
-            if item.is_dir() and item.name != "static":
-                frames = []
-                frame_files = sorted(
-                    item.glob("*.png"),
-                    key=lambda f: int(f.stem) if f.stem.isdigit() else f.stem
-                )
-                for f_path in frame_files:
-                    frames.append(pygame.image.load(str(f_path)).convert_alpha())
-                if frames:
-                    self.animations[item.name] = frames
-                    # Default base frame
-                    self.raw_sprites[item.name] = frames[0]
+        # Primary loader: per-asset folders sprites/<asset_name>/sheet.png + meta.json
+        for asset_dir in sprites_dir.iterdir():
+            if not asset_dir.is_dir():
+                continue
+
+            sheet_path = asset_dir / "sheet.png"
+            meta_path = asset_dir / "meta.json"
+            name = asset_dir.name
+
+            if sheet_path.exists():
+                try:
+                    sheet = pygame.image.load(str(sheet_path)).convert_alpha()
+                    fps = 10.0
+                    duration = 1.0
+                    if meta_path.exists():
+                        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                        frames_count = meta.get("frames", 1)
+                        fw = meta.get("frame_width", sheet.get_width() // max(1, frames_count))
+                        fh = meta.get("frame_height", sheet.get_height())
+                        fps = float(meta.get("fps", 10.0))
+                        duration = float(meta.get("duration", 1.0))
+                    else:
+                        fw = sheet.get_height()
+                        fh = sheet.get_height()
+                        frames_count = sheet.get_width() // max(1, fw)
+
+                    if frames_count > 1:
+                        frames = []
+                        for i in range(frames_count):
+                            frame_rect = pygame.Rect(i * fw, 0, fw, fh)
+                            frames.append(sheet.subsurface(frame_rect))
+                        self.animations[name] = frames
+                        self.anim_meta[name] = {
+                            "fps": fps if fps > 0 else (frames_count / max(0.001, duration)),
+                            "frames": frames_count,
+                            "duration": duration,
+                        }
+                        self.raw_sprites[name] = frames[0]
+                        loaded_anim += 1
+                    else:
+                        self.raw_sprites[name] = sheet
+                        loaded_static += 1
+                except Exception as e:
+                    print(f"[WARN] Error loading asset '{name}': {e}")
+
+        # Fallback: legacy atlas.png / atlas.json if per-asset folders weren't used
+        atlas_png = sprites_dir / "atlas.png"
+        atlas_json = sprites_dir / "atlas.json"
+        if not self.raw_sprites and atlas_png.exists() and atlas_json.exists():
+            try:
+                meta = json.loads(atlas_json.read_text(encoding="utf-8"))
+                sheet = pygame.image.load(str(atlas_png)).convert_alpha()
+                frames_info = meta.get("frames", {})
+                animations_info = meta.get("animations", {})
+                meta_fps = float(meta.get("meta", {}).get("fps", 10.0))
+
+                for anim_name, rect_list in animations_info.items():
+                    anim_frames = [
+                        sheet.subsurface(pygame.Rect(r["x"], r["y"], r["w"], r["h"]))
+                        for r in rect_list
+                    ]
+                    if anim_frames:
+                        self.animations[anim_name] = anim_frames
+                        self.anim_meta[anim_name] = {
+                            "fps": meta_fps,
+                            "frames": len(anim_frames),
+                            "duration": len(anim_frames) / max(0.001, meta_fps),
+                        }
+                        self.raw_sprites[anim_name] = anim_frames[0]
+
+                for key, rect_data in frames_info.items():
+                    if ":" not in key and key not in self.raw_sprites:
+                        self.raw_sprites[key] = sheet.subsurface(
+                            pygame.Rect(rect_data["x"], rect_data["y"], rect_data["w"], rect_data["h"])
+                        )
+                return
+            except Exception as e:
+                print(f"[WARN] Failed loading from master atlas ({e})")
+
+        print(f"[OK] Loaded {loaded_static} static sprites and {loaded_anim} animations from per-asset sheets in {sprites_dir}/")
+
+    def get_anim_frame(self, name: str, phase_offset: float = 0.0) -> int:
+        """Computes current frame index for an animation based on elapsed time and its meta.json FPS."""
+        info = self.anim_meta.get(name)
+        if not info or info["frames"] <= 0:
+            return 0
+        now_sec = pygame.time.get_ticks() / 1000.0
+        fps = info.get("fps", 10.0)
+        n_frames = info["frames"]
+        return int((now_sec + phase_offset) * fps) % n_frames
 
     def _get_scaled_sprite(self, name: str, size: int, angle: int = 0, frame: int = -1):
         size = max(1, int(size))
         actual_frame = -1
-        if frame >= 0 and name in self.animations:
-            actual_frame = frame % len(self.animations[name])
+        if name in self.animations:
+            if frame < 0:
+                actual_frame = self.get_anim_frame(name)
+            else:
+                actual_frame = frame % len(self.animations[name])
 
         key = (name, actual_frame, size, angle)
         if key not in self.scaled_sprite_cache:
@@ -449,21 +526,20 @@ class Game:
                 mid_x = int((p1_x + p2_x) / 2.0)
                 mid_y = int((p1_y + p2_y) / 2.0)
 
-                # Distance-based flow phase along the path network
-                flow_phase = (u[0] * 3 + u[1] * 2 + v[0] + v[1]) % 10
-                conn_frame = (now // 180 + flow_phase) % 10
-
-                s_conn = self._get_scaled_sprite("path_connector", sprite_box_size, angle=angle, frame=conn_frame)
+                # Distance-based flow phase along the path network (in seconds)
+                flow_phase_sec = (u[0] * 0.12 + u[1] * 0.08 + v[0] * 0.04 + v[1] * 0.04)
+                s_conn = self._get_scaled_sprite(
+                    "path_connector",
+                    sprite_box_size,
+                    angle=angle,
+                    frame=self.get_anim_frame("path_connector", phase_offset=flow_phase_sec),
+                )
                 if s_conn:
                     self.screen.blit(s_conn, s_conn.get_rect(center=(mid_x, mid_y)))
                     active_path_nodes.add(u)
                     active_path_nodes.add(v)
 
         # 4. Top Feature Overlays: Spawners / Path Center Hubs / Core Nucleus / Defenses
-        # Calm breathing rates: Core & Spawners (160ms), Defenses (220ms), Hubs (180ms)
-        core_frame = (now // 160) % 10
-        spawner_frame = (now // 160) % 10
-        defense_frame = (now // 220) % 10
         mx, my = pygame.mouse.get_pos()
 
         for coord, node in nodes_dict.items():
@@ -482,6 +558,7 @@ class Game:
             ntype = node.type
 
             if coord == core_pos:
+                core_frame = self.get_anim_frame("core_nucleus")
                 s = self._get_scaled_sprite("core_nucleus", sprite_box_size, frame=core_frame)
                 if s: self.screen.blit(s, (blit_x, blit_y))
             elif ntype == NodeType.SPAWNER:
@@ -490,12 +567,14 @@ class Game:
                     1: "spawner_magma",
                     2: "spawner_void",
                 }.get(getattr(node, "sub_type", 0) % 3, "spawner_acid")
-                # Offset spawner animation phase by spawner ID/location so they don't pulse simultaneously
-                s_frame = (spawner_frame + q * 2 + r * 4) % 10
+                # Offset spawner animation phase by location so they don't pulse synchronously
+                spawner_phase_sec = (q * 0.35 + r * 0.65)
+                s_frame = self.get_anim_frame(spawner_sprite_name, phase_offset=spawner_phase_sec)
                 s = self._get_scaled_sprite(spawner_sprite_name, sprite_box_size, frame=s_frame)
                 if s: self.screen.blit(s, (blit_x, blit_y))
             elif ntype == NodeType.PATH and coord in active_path_nodes:
-                hub_frame = (now // 180 + q * 3 + r * 2) % 10
+                hub_phase_sec = (q * 0.2 + r * 0.15)
+                hub_frame = self.get_anim_frame("path_seg_center", phase_offset=hub_phase_sec)
                 center_sprite = self._get_scaled_sprite("path_seg_center", sprite_box_size, frame=hub_frame)
                 if center_sprite:
                     self.screen.blit(center_sprite, (blit_x, blit_y))
@@ -510,7 +589,8 @@ class Game:
                     DefenseType.ARTILLERY: "tower_artillery",
                     DefenseType.PYLON: "tower_pylon",
                 }.get(node.sub_type, "tower_turret")
-                d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size, angle=aim_angle, frame=defense_frame)
+                d_frame = self.get_anim_frame(defense_sprite_name)
+                d_s = self._get_scaled_sprite(defense_sprite_name, sprite_box_size, angle=aim_angle, frame=d_frame)
                 if d_s:
                     self.screen.blit(d_s, d_s.get_rect(center=(int(px), int(py))))
 
