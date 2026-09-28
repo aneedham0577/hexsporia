@@ -1,0 +1,75 @@
+class_name HexMath
+extends RefCounted
+
+const SQRT3 = 1.7320508075688772
+
+# Standard Pointy-topped neighbor vectors in axial (q, r) coordinates:
+# (1, 0) East, (0, 1) South-East, (-1, 1) South-West,
+# (-1, 0) West, (0, -1) North-West, (1, -1) North-East
+const DIRECTIONS: Array[Vector2i] = [
+	Vector2i(1, 0),
+	Vector2i(0, 1),
+	Vector2i(-1, 1),
+	Vector2i(-1, 0),
+	Vector2i(0, -1),
+	Vector2i(1, -1)
+]
+
+# Standard HexDefense base tile radius in pixels (32px tall hex)
+const DEFAULT_HEX_RADIUS: float = 16.0
+
+## Axial distance between two hex coordinates (cube coordinate Manhattan metric / 2)
+static func hex_distance(a: Vector2i, b: Vector2i = Vector2i.ZERO) -> int:
+	var dq = a.x - b.x
+	var dr = a.y - b.y
+	return int((abs(dq) + abs(dq + dr) + abs(dr)) / 2)
+
+## Returns the 6 adjacent axial neighbor coordinates of a hex
+static func get_neighbors(coord: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for d in DIRECTIONS:
+		result.append(coord + d)
+	return result
+
+## Converts axial (q, r) coordinate to 2D pixel position
+static func hex_to_pixel(coord: Vector2i, radius: float = DEFAULT_HEX_RADIUS) -> Vector2:
+	var q = coord.x
+	var r = coord.y
+	var x = radius * (SQRT3 * q + (SQRT3 / 2.0) * r)
+	var y = radius * 1.5 * r
+	return Vector2(x, y)
+
+## Converts 2D pixel position to nearest axial (q, r) hex coordinate
+static func pixel_to_hex(pos: Vector2, radius: float = DEFAULT_HEX_RADIUS) -> Vector2i:
+	var x = pos.x / radius
+	var y = pos.y / radius
+	var q_frac = (SQRT3 / 3.0) * x - (1.0 / 3.0) * y
+	var r_frac = (2.0 / 3.0) * y
+	var s_frac = -q_frac - r_frac
+
+	var rq = roundi(q_frac)
+	var rr = roundi(r_frac)
+	var rs = roundi(s_frac)
+
+	var q_diff = abs(rq - q_frac)
+	var r_diff = abs(rr - r_frac)
+	var s_diff = abs(rs - s_frac)
+
+	if q_diff > r_diff and q_diff > s_diff:
+		rq = -rr - rs
+	elif r_diff > s_diff:
+		rr = -rq - rs
+
+	return Vector2i(rq, rr)
+
+## Directional rotation angle in degrees for path connectors between u and v
+static func get_edge_angle(u: Vector2i, v: Vector2i) -> float:
+	var du = v - u
+	match du:
+		Vector2i(1, 0): return 0.0        # East
+		Vector2i(0, 1): return 60.0       # South-East
+		Vector2i(-1, 1): return 120.0     # South-West
+		Vector2i(-1, 0): return 180.0     # West
+		Vector2i(0, -1): return 240.0     # North-West
+		Vector2i(1, -1): return 300.0     # North-East
+		_: return 0.0
