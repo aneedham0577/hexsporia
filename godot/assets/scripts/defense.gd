@@ -16,13 +16,14 @@ enum Type {
 
 var coord: Vector2i
 var cooldown: float = 0.0
-var base_sprite: Sprite2D
-var head_sprite: AnimatedSprite2D
+@onready var base_sprite: Sprite2D = get_node_or_null("BaseSprite")
+@onready var head_sprite: AnimatedSprite2D = get_node_or_null("HeadSprite")
+@onready var range_indicator: Line2D = get_node_or_null("RangeIndicator")
 
 var shoot_anim_time: float = 0.0
 var target_enemy: Enemy = null
 
-func setup(p_coord: Vector2i, p_type: int, base_tex: Texture2D, head_frames: SpriteFrames) -> void:
+func setup(p_coord: Vector2i, p_type: int, base_tex: Texture2D = null, head_frames: SpriteFrames = null) -> void:
 	coord = p_coord
 	defense_type = p_type
 	position = HexMath.hex_to_pixel(coord)
@@ -41,30 +42,77 @@ func setup(p_coord: Vector2i, p_type: int, base_tex: Texture2D, head_frames: Spr
 			damage = 50
 			fire_rate = 1.0  # 1 attack per second (2 attacks over 2.0s)
 
-
-
 	# Base sprite (ground mount)
-	base_sprite = Sprite2D.new()
-	base_sprite.texture = base_tex
-	base_sprite.z_as_relative = true
-	base_sprite.z_index = 0 # within defense layer
-	add_child(base_sprite)
+	if not base_sprite:
+		base_sprite = get_node_or_null("BaseSprite")
+	if not base_sprite and base_tex:
+		base_sprite = Sprite2D.new()
+		base_sprite.name = "BaseSprite"
+		base_sprite.z_as_relative = true
+		base_sprite.z_index = 0
+		add_child(base_sprite)
+	if base_sprite and base_tex:
+		base_sprite.texture = base_tex
 
 	# Head sprite (rotating turret)
-	head_sprite = AnimatedSprite2D.new()
-	head_sprite.sprite_frames = head_frames
-	head_sprite.z_as_relative = true
-	head_sprite.z_index = 1 # on top of base mount
-	if head_sprite.sprite_frames.has_animation("idle"):
-		head_sprite.play("idle")
-	elif head_sprite.sprite_frames.has_animation("default"):
-		head_sprite.frame = 15
-		head_sprite.stop()
-	head_sprite.animation_finished.connect(_on_head_animation_finished)
-	add_child(head_sprite)
+	if not head_sprite:
+		head_sprite = get_node_or_null("HeadSprite")
+	if not head_sprite and head_frames:
+		head_sprite = AnimatedSprite2D.new()
+		head_sprite.name = "HeadSprite"
+		head_sprite.z_as_relative = true
+		head_sprite.z_index = 1
+		add_child(head_sprite)
+	if head_sprite:
+		if head_frames:
+			head_sprite.sprite_frames = head_frames
+		if head_sprite.sprite_frames:
+			if head_sprite.sprite_frames.has_animation("idle"):
+				head_sprite.play("idle")
+			elif head_sprite.sprite_frames.has_animation("default"):
+				head_sprite.frame = 15
+				head_sprite.stop()
+		if not head_sprite.animation_finished.is_connected(_on_head_animation_finished):
+			head_sprite.animation_finished.connect(_on_head_animation_finished)
+
+	# Pointy-topped hexagon range indicator
+	_setup_range_indicator()
+
+func _setup_range_indicator() -> void:
+	if not range_indicator:
+		range_indicator = get_node_or_null("RangeIndicator")
+	if not range_indicator:
+		range_indicator = Line2D.new()
+		range_indicator.name = "RangeIndicator"
+		add_child(range_indicator)
+
+	range_indicator.z_as_relative = false
+	range_indicator.z_index = 28
+	range_indicator.width = 1.5
+	range_indicator.clear_points()
+
+	match defense_type:
+		Type.TURRET:
+			range_indicator.default_color = Color(1.0, 0.85, 0.2, 0.9)
+		Type.ARTILLERY:
+			range_indicator.default_color = Color(1.0, 0.4, 0.15, 0.9)
+		Type.PYLON:
+			range_indicator.default_color = Color(0.3, 0.8, 1.0, 0.9)
+
+	# Pointy-topped regular hexagon: 6 vertices around center closed with 7th point
+	for i in range(7):
+		var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
+		var pt = Vector2(cos(angle_rad), sin(angle_rad)) * range_px
+		range_indicator.add_point(pt)
+
+	range_indicator.visible = false
+
+func set_highlight(active: bool) -> void:
+	if range_indicator:
+		range_indicator.visible = active
 
 func _on_head_animation_finished() -> void:
-	if head_sprite.sprite_frames.has_animation("idle"):
+	if head_sprite and head_sprite.sprite_frames and head_sprite.sprite_frames.has_animation("idle"):
 		head_sprite.play("idle")
 
 func update_combat(delta: float, enemies: Array) -> void:
@@ -82,8 +130,8 @@ func update_combat(delta: float, enemies: Array) -> void:
 			best_dist = d
 			target_enemy = e
 
-	# Aim turret
-	if target_enemy:
+	# Aim turret: rotation is never reset when no target is present
+	if target_enemy and head_sprite:
 		var aim_angle = (target_enemy.global_position - global_position).angle()
 		# Add 90 deg because top-down turret sprites face north by default
 		head_sprite.rotation = lerp_angle(head_sprite.rotation, aim_angle + PI / 2.0, 18.0 * delta)
@@ -93,7 +141,7 @@ func update_combat(delta: float, enemies: Array) -> void:
 
 func fire(target: Enemy) -> void:
 	cooldown = fire_rate
-	if head_sprite.sprite_frames.has_animation("attack"):
+	if head_sprite and head_sprite.sprite_frames and head_sprite.sprite_frames.has_animation("attack"):
 		head_sprite.frame = 0
 		head_sprite.play("attack")
 

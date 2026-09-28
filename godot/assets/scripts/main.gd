@@ -17,6 +17,12 @@ var tex_turret_base: Texture2D = preload("res://assets/sprites/tower_turret_base
 var tex_artillery_base: Texture2D = preload("res://assets/sprites/tower_artillery_base/sheet.png")
 var tex_pylon_base: Texture2D = preload("res://assets/sprites/tower_pylon_base/sheet.png")
 
+# Preloaded Overlay Textures
+var tex_hover_valid: Texture2D = preload("res://assets/sprites/overlay_hover_valid/sheet.png")
+var tex_hover_invalid: Texture2D = preload("res://assets/sprites/overlay_hover_invalid/sheet.png")
+var tex_selection: Texture2D = preload("res://assets/sprites/overlay_selection/sheet.png")
+var hover_overlay: Sprite2D
+
 # Preloaded SpriteFrames Resources (.tres)
 const SF_CORE: SpriteFrames = preload("res://assets/animations/core_nucleus.tres")
 const SF_CONNECTOR: SpriteFrames = preload("res://assets/animations/path_connector.tres")
@@ -43,6 +49,12 @@ const SF_SLIMES: Dictionary = {
 
 var dag: HexDAG
 var camera: CameraController
+
+# Selection & Build State
+var selected_defense_type: int = Defense.Type.TURRET
+var preview_range_line: Line2D
+var hud_layer: CanvasLayer
+var hud_buttons: Array[Button] = []
 
 # Active Entities
 var active_enemies: Array[Enemy] = []
@@ -71,7 +83,26 @@ func _ready() -> void:
 	# Add dedicated CameraController
 	camera = CameraController.new()
 	camera.hex_clicked.connect(_on_hex_clicked)
+	camera.hex_hovered.connect(_on_hex_hovered)
 	add_child(camera)
+
+	# Hover & Selection Overlay Sprite
+	hover_overlay = Sprite2D.new()
+	hover_overlay.texture = tex_hover_valid
+	hover_overlay.z_as_relative = false
+	hover_overlay.z_index = 25 # Above connectors, below projectile lines
+	hover_overlay.visible = false
+	add_child(hover_overlay)
+
+	# Preview Range Indicator
+	preview_range_line = Line2D.new()
+	preview_range_line.z_as_relative = false
+	preview_range_line.z_index = 27
+	preview_range_line.width = 1.5
+	preview_range_line.visible = false
+	add_child(preview_range_line)
+
+	_setup_hud()
 
 	# Initialize DAG
 	dag = HexDAG.new(1)
@@ -155,6 +186,9 @@ func rebuild_board() -> void:
 			connectors_node.add_child(center_spr)
 		elif node.type == HexDAG.NodeType.DEFENSE:
 			_spawn_defense_instance(coord, node.sub_type)
+
+	if camera:
+		_update_hover_overlay(camera.selector_coord)
 
 func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 	var def = Defense.new()
@@ -248,6 +282,42 @@ func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: in
 	tween.tween_property(line, "modulate:a", 0.0, 0.15)
 	tween.tween_callback(line.queue_free)
 
+func _setup_hud() -> void:
+	hud_layer = CanvasLayer.new()
+	add_child(hud_layer)
+
+	var hbox = HBoxContainer.new()
+	hbox.anchors_preset = Control.PRESET_BOTTOM_WIDE
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.offset_bottom = -16.0
+	hbox.add_theme_constant_override("separation", 16)
+	hud_layer.add_child(hbox)
+
+	var names = ["[LB/Q] [1] Turret", "[2] Artillery", "[RB/E] [3] Pylon"]
+	for i in range(3):
+		var btn = Button.new()
+		btn.text = names[i]
+		btn.custom_minimum_size = Vector2(145, 36)
+		btn.focus_mode = Control.FOCUS_NONE # Avoid stealing navigation focus from controller
+		var type_idx = i
+		btn.pressed.connect(func():
+			selected_defense_type = type_idx
+			_update_hud_display()
+			_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+		)
+		hbox.add_child(btn)
+		hud_buttons.append(btn)
+
+	_update_hud_display()
+
+func _update_hud_display() -> void:
+	for i in range(hud_buttons.size()):
+		var btn = hud_buttons[i]
+		if i == selected_defense_type:
+			btn.modulate = Color(1.2, 1.2, 0.4, 1.0)
+		else:
+			btn.modulate = Color(0.7, 0.7, 0.7, 0.75)
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Advance DAG step forward (Space / Enter action)
 	if event.is_action_pressed("space"):
@@ -255,18 +325,121 @@ func _unhandled_input(event: InputEvent) -> void:
 		rebuild_board()
 		get_viewport().set_input_as_handled()
 		return
-	elif event is InputEventKey and event.pressed and not event.echo:
+
+	# Defense selection cycling (LB / RB, Q / E)
+	if event.is_action_pressed("prev_defense"):
+		selected_defense_type = (selected_defense_type - 1 + 3) % 3
+		_update_hud_display()
+		_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+		get_viewport().set_input_as_handled()
+		return
+	elif event.is_action_pressed("next_defense"):
+		selected_defense_type = (selected_defense_type + 1) % 3
+		_update_hud_display()
+		_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+		get_viewport().set_input_as_handled()
+		return
+
+	# Direct selection (1, 2, 3) or DAG reset (Ctrl+1, Ctrl+2, Ctrl+3)
+	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode in [KEY_1, KEY_KP_1]:
-			dag.reset(1)
-			rebuild_board()
+			if event.ctrl_pressed:
+				dag.reset(1)
+				rebuild_board()
+			else:
+				selected_defense_type = Defense.Type.TURRET
+				_update_hud_display()
+				_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+			get_viewport().set_input_as_handled()
+			return
 		elif event.keycode in [KEY_2, KEY_KP_2]:
-			dag.reset(2)
-			rebuild_board()
+			if event.ctrl_pressed:
+				dag.reset(2)
+				rebuild_board()
+			else:
+				selected_defense_type = Defense.Type.ARTILLERY
+				_update_hud_display()
+				_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+			get_viewport().set_input_as_handled()
+			return
 		elif event.keycode in [KEY_3, KEY_KP_3]:
-			dag.reset(3)
-			rebuild_board()
+			if event.ctrl_pressed:
+				dag.reset(3)
+				rebuild_board()
+			else:
+				selected_defense_type = Defense.Type.PYLON
+				_update_hud_display()
+				_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+			get_viewport().set_input_as_handled()
+			return
 
 func _on_hex_clicked(clicked_hex: Vector2i) -> void:
-	# Place defense on valid open hex
-	if dag.place_defense(clicked_hex, randi() % 3):
+	# Place currently selected defense on valid open hex
+	if dag.place_defense(clicked_hex, selected_defense_type):
 		rebuild_board()
+		_update_hover_overlay(clicked_hex)
+
+func _on_hex_hovered(hover_hex: Vector2i) -> void:
+	_update_hover_overlay(hover_hex)
+
+func _update_hover_overlay(coord: Vector2i) -> void:
+	if not hover_overlay:
+		return
+
+	hover_overlay.position = HexMath.hex_to_pixel(coord)
+	var node = dag.get_node(coord)
+
+	if node != null:
+		hover_overlay.visible = true
+		if node.type == HexDAG.NodeType.GROUND:
+			hover_overlay.texture = tex_hover_valid
+			_update_preview_range(coord)
+		elif node.type == HexDAG.NodeType.DEFENSE:
+			hover_overlay.texture = tex_selection
+			if preview_range_line:
+				preview_range_line.visible = false
+		else:
+			hover_overlay.texture = tex_hover_invalid
+			if preview_range_line:
+				preview_range_line.visible = false
+	elif dag.cached_boundary.has(coord):
+		hover_overlay.visible = true
+		hover_overlay.texture = tex_hover_invalid
+		if preview_range_line:
+			preview_range_line.visible = false
+	else:
+		hover_overlay.visible = false
+		if preview_range_line:
+			preview_range_line.visible = false
+
+	# Show pointy-topped hexagon range indicator when hovering an existing defense
+	for d in active_defenses:
+		if is_instance_valid(d):
+			d.set_highlight(d.coord == coord)
+
+func _update_preview_range(coord: Vector2i) -> void:
+	if not preview_range_line:
+		return
+
+	preview_range_line.position = HexMath.hex_to_pixel(coord)
+	preview_range_line.clear_points()
+
+	var radius: float = 110.0
+	var col = Color(1.0, 0.85, 0.2, 0.6)
+	match selected_defense_type:
+		Defense.Type.TURRET:
+			radius = 110.0
+			col = Color(1.0, 0.85, 0.2, 0.6)
+		Defense.Type.ARTILLERY:
+			radius = 160.0
+			col = Color(1.0, 0.4, 0.15, 0.6)
+		Defense.Type.PYLON:
+			radius = 100.0
+			col = Color(0.3, 0.8, 1.0, 0.6)
+
+	preview_range_line.default_color = col
+	for i in range(7):
+		var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
+		preview_range_line.add_point(Vector2(cos(angle_rad), sin(angle_rad)) * radius)
+
+	preview_range_line.visible = true
