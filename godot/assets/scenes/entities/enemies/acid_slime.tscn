@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://ckxp2cpjylwfw"]
 
-[ext_resource type="SpriteFrames" uid="uid://0dl7us46yf5t" path="res://assets/animations/slime_acid.tres" id="1_bi5r4"]
+[ext_resource type="PackedScene" uid="uid://b2krb2btwn06k" path="res://assets/scenes/entities/base_enemy.tscn" id="1_base"]
+[ext_resource type="SpriteFrames" uid="uid://bcpvm45aan16y" path="res://assets/animations/slime_acid.tres" id="2_bi5r4"]
 
-[node name="BaseEnemy" unique_id=1628854982]
+[node name="BaseEnemy" unique_id=421257190 instance=ExtResource("1_base")]
 
 [node name="Sprite" parent="." index="0" unique_id=2075354157]
-sprite_frames = ExtResource("1_bi5r4")
+sprite_frames = ExtResource("2_bi5r4")
 frame = 0
 frame_progress = 0.0
