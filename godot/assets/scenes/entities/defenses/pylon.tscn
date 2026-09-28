@@ -10,3 +10,6 @@ texture = ExtResource("1_ntig8")
 
 [node name="HeadSprite" parent="." index="1" unique_id=654669567]
 sprite_frames = ExtResource("2_8sihb")
+animation = &"attack"
+frame = 19
+frame_progress = 1.0

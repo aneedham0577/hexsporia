@@ -31,15 +31,17 @@ func setup(p_coord: Vector2i, p_type: int, base_tex: Texture2D, head_frames: Spr
 		Type.TURRET:
 			range_px = 110.0
 			damage = 25
-			fire_rate = 0.45
+			fire_rate = 0.5  # 2 attacks per second (4 attacks over 2.0s)
 		Type.ARTILLERY:
 			range_px = 160.0
-			damage = 70
-			fire_rate = 1.3
+			damage = 110
+			fire_rate = 2.0  # 0.5 attack per second (1 attack over 2.0s)
 		Type.PYLON:
-			range_px = 90.0
-			damage = 15
-			fire_rate = 0.15 # Rapid pulse / beam tick
+			range_px = 100.0
+			damage = 50
+			fire_rate = 1.0  # 1 attack per second (2 attacks over 2.0s)
+
+
 
 	# Base sprite (ground mount)
 	base_sprite = Sprite2D.new()
@@ -51,24 +53,23 @@ func setup(p_coord: Vector2i, p_type: int, base_tex: Texture2D, head_frames: Spr
 	# Head sprite (rotating turret)
 	head_sprite = AnimatedSprite2D.new()
 	head_sprite.sprite_frames = head_frames
-	head_sprite.animation = "default"
-	head_sprite.frame = 15 # Idle frame
-	head_sprite.stop()
 	head_sprite.z_as_relative = true
 	head_sprite.z_index = 1 # on top of base mount
+	if head_sprite.sprite_frames.has_animation("idle"):
+		head_sprite.play("idle")
+	elif head_sprite.sprite_frames.has_animation("default"):
+		head_sprite.frame = 15
+		head_sprite.stop()
+	head_sprite.animation_finished.connect(_on_head_animation_finished)
 	add_child(head_sprite)
 
+func _on_head_animation_finished() -> void:
+	if head_sprite.sprite_frames.has_animation("idle"):
+		head_sprite.play("idle")
 
 func update_combat(delta: float, enemies: Array) -> void:
 	if cooldown > 0.0:
 		cooldown -= delta
-
-	# Manage shoot animation timer
-	if shoot_anim_time > 0.0:
-		shoot_anim_time -= delta
-		if shoot_anim_time <= 0.0:
-			head_sprite.frame = 15
-			head_sprite.stop()
 
 	# Find closest valid enemy in range
 	target_enemy = null
@@ -92,9 +93,9 @@ func update_combat(delta: float, enemies: Array) -> void:
 
 func fire(target: Enemy) -> void:
 	cooldown = fire_rate
-	shoot_anim_time = 0.25
-	head_sprite.frame = 0
-	head_sprite.play("default")
+	if head_sprite.sprite_frames.has_animation("attack"):
+		head_sprite.frame = 0
+		head_sprite.play("attack")
 
 	target.take_damage(damage)
 	projectile_fired.emit(global_position, target.global_position, defense_type)

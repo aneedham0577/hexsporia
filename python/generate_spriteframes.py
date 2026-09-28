@@ -12,47 +12,121 @@ def get_texture_uid(import_path):
                 return m.group(1)
     return None
 
-def generate_sprite_frames(sprite_dir, out_dir):
-    meta_path = os.path.join(sprite_dir, "meta.json")
-    if not os.path.exists(meta_path):
-        return None
-    
-    with open(meta_path, "r", encoding="utf-8") as f:
-        meta = json.load(f)
-        
-    num_frames = meta.get("frames", 1)
-    if num_frames <= 1:
-        # Single frame tiles don't need animated SpriteFrames
+def generate_tower_spriteframes(tower_name, sprites_dir, out_dir):
+    """
+    Creates a unified tower SpriteFrames (.tres) resource with:
+      - 'idle': 10 frames @ 10.0 FPS from tower_{type}_idle/sheet.png (loop: true)
+      - 'attack': 10 frames @ 10.0 FPS from tower_{type}_attack/sheet.png (loop: false)
+    """
+    idle_dir = os.path.join(sprites_dir, f"{tower_name}_idle")
+    attack_dir = os.path.join(sprites_dir, f"{tower_name}_attack")
+    if not os.path.exists(idle_dir) or not os.path.exists(attack_dir):
         return None
         
-    name = meta.get("name", os.path.basename(sprite_dir))
-    fps = meta.get("fps", 10.0)
-    loop = meta.get("loop", True)
-    if name == "slime_pop":
-        loop = False
-        fps = 14.0
-        
-    fw = meta.get("frame_width", 32)
-    fh = meta.get("frame_height", 32)
+    idle_import = os.path.join(idle_dir, "sheet.png.import")
+    attack_import = os.path.join(attack_dir, "sheet.png.import")
+    idle_uid = get_texture_uid(idle_import)
+    attack_uid = get_texture_uid(attack_import)
     
-    sheet_rel = f"res://assets/sprites/{name}/sheet.png"
-    import_path = os.path.join(sprite_dir, "sheet.png.import")
-    uid = get_texture_uid(import_path)
+    idle_rel = f"res://assets/sprites/{tower_name}_idle/sheet.png"
+    attack_rel = f"res://assets/sprites/{tower_name}_attack/sheet.png"
     
-    # Build .tres content
     lines = [
         '[gd_resource type="SpriteFrames" format=3]',
         ''
     ]
     
-    # ExtResource for texture
+    # Textures
+    if attack_uid:
+        lines.append(f'[ext_resource type="Texture2D" uid="{attack_uid}" path="{attack_rel}" id="1_attack"]')
+    else:
+        lines.append(f'[ext_resource type="Texture2D" path="{attack_rel}" id="1_attack"]')
+        
+    if idle_uid:
+        lines.append(f'[ext_resource type="Texture2D" uid="{idle_uid}" path="{idle_rel}" id="2_idle"]')
+    else:
+        lines.append(f'[ext_resource type="Texture2D" path="{idle_rel}" id="2_idle"]')
+    lines.append('')
+    
+    # 20 attack frames (10 FPS, 2.0s total)
+    for i in range(20):
+        x = i * 32
+        lines.append(f'[sub_resource type="AtlasTexture" id="AtlasTexture_atk_{i:02d}"]')
+        lines.append('atlas = ExtResource("1_attack")')
+        lines.append(f'region = Rect2({x}, 0, 32, 32)')
+        lines.append('')
+        
+    # 20 idle frames (10 FPS, 2.0s total)
+    for i in range(20):
+        x = i * 32
+        lines.append(f'[sub_resource type="AtlasTexture" id="AtlasTexture_idle_{i:02d}"]')
+        lines.append('atlas = ExtResource("2_idle")')
+        lines.append(f'region = Rect2({x}, 0, 32, 32)')
+        lines.append('')
+        
+    lines.append('[resource]')
+    atk_entries = ", ".join([f'{{"duration": 1.0, "texture": SubResource("AtlasTexture_atk_{i:02d}")}}' for i in range(20)])
+    idle_entries = ", ".join([f'{{"duration": 1.0, "texture": SubResource("AtlasTexture_idle_{i:02d}")}}' for i in range(20)])
+
+    
+    lines.append('animations = [{')
+    lines.append(f'"frames": [{atk_entries}],')
+    lines.append('"loop": false,')
+    lines.append('"name": &"attack",')
+    lines.append('"speed": 10.0')
+    lines.append('}, {')
+    lines.append(f'"frames": [{idle_entries}],')
+    lines.append('"loop": true,')
+    lines.append('"name": &"idle",')
+    lines.append('"speed": 10.0')
+    lines.append('}]')
+    lines.append('')
+    
+    out_file = os.path.join(out_dir, f"{tower_name}.tres")
+    with open(out_file, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    print(f"Generated Tower: {out_file} (attack & idle @ 10.0 FPS)")
+    return out_file
+
+def generate_standard_spriteframes(sprite_dir, out_dir):
+    name = os.path.basename(sprite_dir)
+    # Skip individual idle/attack sheets since they are combined by generate_tower_spriteframes
+    if name.endswith("_idle") or name.endswith("_attack"):
+        return None
+    if name in ["tower_turret", "tower_artillery", "tower_pylon"]:
+        return None
+
+    meta_path = os.path.join(sprite_dir, "meta.json")
+    if not os.path.exists(meta_path):
+        return None
+    with open(meta_path, "r", encoding="utf-8") as f:
+        meta = json.load(f)
+        
+    num_frames = meta.get("frames", 1)
+    if num_frames <= 1:
+        return None
+        
+    fps = 10.0 # Always 10 FPS
+    loop = meta.get("loop", True)
+    if name == "slime_pop":
+        loop = False
+        
+    fw = meta.get("frame_width", 32)
+    fh = meta.get("frame_height", 32)
+    sheet_rel = f"res://assets/sprites/{name}/sheet.png"
+    import_path = os.path.join(sprite_dir, "sheet.png.import")
+    uid = get_texture_uid(import_path)
+    
+    lines = [
+        '[gd_resource type="SpriteFrames" format=3]',
+        ''
+    ]
     if uid:
         lines.append(f'[ext_resource type="Texture2D" uid="{uid}" path="{sheet_rel}" id="1_tex"]')
     else:
         lines.append(f'[ext_resource type="Texture2D" path="{sheet_rel}" id="1_tex"]')
     lines.append('')
     
-    # SubResources for AtlasTextures
     for i in range(num_frames):
         x = i * fw
         lines.append(f'[sub_resource type="AtlasTexture" id="AtlasTexture_{i:02d}"]')
@@ -60,10 +134,8 @@ def generate_sprite_frames(sprite_dir, out_dir):
         lines.append(f'region = Rect2({x}, 0, {fw}, {fh})')
         lines.append('')
         
-    # Resource block
     lines.append('[resource]')
     frame_entries = ", ".join([f'{{"duration": 1.0, "texture": SubResource("AtlasTexture_{i:02d}")}}' for i in range(num_frames)])
-    
     lines.append('animations = [{')
     lines.append(f'"frames": [{frame_entries}],')
     lines.append(f'"loop": {"true" if loop else "false"},')
@@ -85,10 +157,15 @@ def main():
     out_dir = os.path.join(project_root, "godot", "assets", "animations")
     os.makedirs(out_dir, exist_ok=True)
     
+    # 1. Standard assets
     for item in sorted(os.listdir(sprites_dir)):
         p = os.path.join(sprites_dir, item)
         if os.path.isdir(p):
-            generate_sprite_frames(p, out_dir)
+            generate_standard_spriteframes(p, out_dir)
+            
+    # 2. Combined Tower assets (idle + attack)
+    for tower in ["tower_turret", "tower_artillery", "tower_pylon"]:
+        generate_tower_spriteframes(tower, sprites_dir, out_dir)
 
 if __name__ == "__main__":
     main()

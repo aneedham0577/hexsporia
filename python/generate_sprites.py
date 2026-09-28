@@ -42,13 +42,18 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
     "path_connector": (32, 32),
     "path_seg_center": (32, 32),
 
-    # Defense Foundations and Rotating Turrets
+    # Defense Foundations and Rotating Turrets (Idle and Attack variants)
     "tower_turret_base": (32, 32),
     "tower_artillery_base": (32, 32),
     "tower_pylon_base": (32, 32),
-    "tower_turret": (32, 32),
-    "tower_artillery": (32, 32),
-    "tower_pylon": (32, 32),
+    "tower_turret_idle": (32, 32),
+    "tower_turret_attack": (32, 32),
+    "tower_artillery_idle": (32, 32),
+    "tower_artillery_attack": (32, 32),
+    "tower_pylon_idle": (32, 32),
+    "tower_pylon_attack": (32, 32),
+
+
 
     # Slime Enemies: all exported to standard 32x32 tiles (exact uniform pixel grid)
     "slime_acid": (32, 32),
@@ -203,16 +208,30 @@ def eval_core_nucleus(t: float, root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
-def eval_tower_turret(t: float, root: ET.Element) -> str:
-    # Turret Shooter: alternating rapid recoil shots (left barrel fires at t=0, right at t=0.5)
-    # Left recoil: sharp kick back (-y) and flash decay
-    recoil_left = 3.5 * max(0.0, 1.0 - (t / 0.35)) if t < 0.35 else 0.0
-    flash_left = max(0.0, 1.0 - (t / 0.2)) if t < 0.2 else 0.0
+# --- TOWER TURRET (IDLE & ATTACK) ---
 
-    # Right recoil: fires half-phase offset
-    t_right = (t + 0.5) % 1.0
-    recoil_right = 3.5 * max(0.0, 1.0 - (t_right / 0.35)) if t_right < 0.35 else 0.0
-    flash_right = max(0.0, 1.0 - (t_right / 0.2)) if t_right < 0.2 else 0.0
+def eval_tower_turret_idle(t: float, root: ET.Element) -> str:
+    # Turret Idle: resting barrels, gentle ambient optical sensor breathing (2s period)
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t)
+    core = root.find(".//*[@id='core']")
+    if core is not None:
+        core.attrib["r"] = f"{4.8 + 0.5 * pulse:.1f}"
+    return ET.tostring(root, encoding="unicode")
+
+def eval_tower_turret_attack(t: float, root: ET.Element) -> str:
+    # Turret Attack: 2 attacks per second over 2.0s duration = 4 attacks total (0.5s per attack)
+    # Alternating Left and Right barrels across the 2.0s animation
+    # L1: t=0.0 (0s), R1: t=0.25 (0.5s), L2: t=0.5 (1.0s), R2: t=0.75 (1.5s)
+    
+    # Left barrel fires at sub-phase 0.0 and 0.5 (period = 0.5)
+    t_left = (t * 2.0) % 1.0 # cycles twice over the 2s duration
+    recoil_left = 3.5 * max(0.0, 1.0 - (t_left / 0.45)) if t_left < 0.45 else 0.0
+    flash_left = max(0.0, 1.0 - (t_left / 0.25)) if t_left < 0.25 else 0.0
+
+    # Right barrel fires at sub-phase 0.25 and 0.75 (offset by 0.25)
+    t_right = ((t + 0.25) * 2.0) % 1.0
+    recoil_right = 3.5 * max(0.0, 1.0 - (t_right / 0.45)) if t_right < 0.45 else 0.0
+    flash_right = max(0.0, 1.0 - (t_right / 0.25)) if t_right < 0.25 else 0.0
 
     bl = root.find(".//*[@id='barrel_left']")
     br = root.find(".//*[@id='barrel_right']")
@@ -230,32 +249,39 @@ def eval_tower_turret(t: float, root: ET.Element) -> str:
 
     core = root.find(".//*[@id='core']")
     if core is not None:
-        pulse = 0.5 + 0.5 * math.sin(4 * math.pi * t)
-        core.attrib["r"] = f"{4.8 + 0.8 * pulse:.1f}"
+        pulse = 0.5 + 0.5 * math.sin(8 * math.pi * t)
+        core.attrib["r"] = f"{4.8 + 1.0 * pulse:.1f}"
 
     return ET.tostring(root, encoding="unicode")
 
+eval_tower_turret = eval_tower_turret_attack
 
-def eval_tower_artillery(t: float, root: ET.Element) -> str:
-    # Explosion Blaster: INSTANT recoil kick at t=0, followed by a slow smooth mechanical recovery reset
-    # t=0.0 -> max kickback (5.5px) instantly
-    # t=0.0..0.7 -> slow exponential / cubic reset back to 0
-    # t=0.7..1.0 -> settled resting / loading next shell
-    recoil_max = 5.5
-    if t < 0.05:
-        # Snap instant kickback
+
+# --- TOWER ARTILLERY (IDLE & ATTACK) ---
+
+def eval_tower_artillery_idle(t: float, root: ET.Element) -> str:
+    # Artillery Idle: resting cannon, cooling heat core
+    hc = root.find(".//*[@id='heat_core']")
+    if hc is not None:
+        pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t)
+        hc.attrib["r"] = f"{2.6 + 0.4 * pulse:.1f}"
+    return ET.tostring(root, encoding="unicode")
+
+def eval_tower_artillery_attack(t: float, root: ET.Element) -> str:
+    # Artillery Attack: 0.5 attack per second = 1 massive shot over the full 2.0s duration
+    # Recoil kick at t=0, slow heavy pneumatic recovery t=0.05..0.70 (1.4s), settled t=0.70..1.0 (0.6s)
+    recoil_max = 5.8
+    if t < 0.06:
         recoil_y = recoil_max
         burst_op = 1.0
         spike_op = 1.0
-        burst_rx = 11.0
+        burst_rx = 12.0
     elif t < 0.70:
-        # Slow mechanical reset
-        progress = (t - 0.05) / 0.65
-        # Smooth ease-out deceleration curve
+        progress = (t - 0.06) / 0.64
         recoil_y = recoil_max * ((1.0 - progress) ** 2.2)
-        burst_op = max(0.0, 1.0 - (t / 0.15))
+        burst_op = max(0.0, 1.0 - (t / 0.16))
         spike_op = max(0.0, 1.0 - (t / 0.12))
-        burst_rx = max(0.0, 11.0 * (1.0 - t / 0.18))
+        burst_rx = max(0.0, 12.0 * (1.0 - t / 0.20))
     else:
         recoil_y = 0.0
         burst_op = 0.0
@@ -278,19 +304,31 @@ def eval_tower_artillery(t: float, root: ET.Element) -> str:
 
     hc = root.find(".//*[@id='heat_core']")
     if hc is not None:
-        # Heating up immediately, slowly cooling
-        heat_val = max(0.0, 1.0 - (t / 0.6))
-        hc.attrib["r"] = f"{2.6 + 1.6 * heat_val:.1f}"
+        heat_val = max(0.0, 1.0 - (t / 0.65))
+        hc.attrib["r"] = f"{2.6 + 1.8 * heat_val:.1f}"
 
     return ET.tostring(root, encoding="unicode")
 
+eval_tower_artillery = eval_tower_artillery_attack
 
-def eval_tower_pylon(t: float, root: ET.Element) -> str:
-    # Laser Cannon: sharp, intense bright beam discharge with zero extra clutter rings
-    # Cycle: intense flash spike at firing pulses
+
+# --- TOWER PYLON (IDLE & ATTACK) ---
+
+def eval_tower_pylon_idle(t: float, root: ET.Element) -> str:
+    # Pylon Idle: low calm glow hum, beam hidden
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t)
+    bg = root.find(".//*[@id='laser_beam_group']")
+    if bg is not None:
+        bg.attrib["opacity"] = "0.0"
+    lt = root.find(".//*[@id='lens_tip']")
+    if lt is not None:
+        lt.attrib["r"] = f"{2.8 + 0.4 * pulse:.1f}"
+    return ET.tostring(root, encoding="unicode")
+
+def eval_tower_pylon_attack(t: float, root: ET.Element) -> str:
+    # Pylon Attack: 1 attack per second over 2.0s duration = 2 laser discharge pulses (at t=0 and t=0.5)
     pulse = 0.5 + 0.5 * math.sin(4 * math.pi * t)
-    # Spike brightness sharply peaks
-    flare_op = pulse ** 3.0  # Sharp power curve for blinding flash
+    flare_op = pulse ** 3.2
 
     bg = root.find(".//*[@id='laser_beam_group']")
     if bg is not None:
@@ -298,17 +336,21 @@ def eval_tower_pylon(t: float, root: ET.Element) -> str:
 
     lt = root.find(".//*[@id='lens_tip']")
     if lt is not None:
-        lt.attrib["r"] = f"{2.8 + 1.4 * flare_op:.1f}"
+        lt.attrib["r"] = f"{2.8 + 1.6 * flare_op:.1f}"
 
     lc = root.find(".//*[@id='lens_core']")
     if lc is not None:
-        lc.attrib["r"] = f"{1.3 + 0.8 * flare_op:.1f}"
+        lc.attrib["r"] = f"{1.3 + 0.9 * flare_op:.1f}"
 
     cg = root.find(".//*[@id='crystal_glow']")
     if cg is not None:
-        cg.attrib["r"] = f"{2.2 + 1.2 * flare_op:.1f}"
+        cg.attrib["r"] = f"{2.2 + 1.4 * flare_op:.1f}"
 
     return ET.tostring(root, encoding="unicode")
+
+eval_tower_pylon = eval_tower_pylon_attack
+
+
 
 
 def eval_path_seg_center(t: float, root: ET.Element) -> str:
@@ -655,10 +697,15 @@ ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "spawner_void": eval_spawner_void,
     "path_connector": eval_path_connector,
     "path_seg_center": eval_path_seg_center,
-    "tower_turret": eval_tower_turret,
-    "tower_artillery": eval_tower_artillery,
-    "tower_pylon": eval_tower_pylon,
+    "tower_turret_idle": eval_tower_turret_idle,
+    "tower_turret_attack": eval_tower_turret_attack,
+    "tower_artillery_idle": eval_tower_artillery_idle,
+    "tower_artillery_attack": eval_tower_artillery_attack,
+    "tower_pylon_idle": eval_tower_pylon_idle,
+    "tower_pylon_attack": eval_tower_pylon_attack,
     "slime_acid": eval_slime_acid,
+
+
     "slime_magma": eval_slime_magma,
     "slime_void": eval_slime_void,
     "slime_pop": eval_slime_pop,
@@ -708,7 +755,14 @@ class SpriteGenerator:
     def get_animation_svgs(self, name: str, frames_count: int) -> List[str]:
         """Evaluates and returns N frames of SVG strings for an animation using XML trees."""
         eval_fn = ANIMATED_ASSETS.get(name)
-        base_tree = self._parsed_trees.get(name)
+        # Map variant names (e.g. tower_turret_attack) back to their base template (tower_turret)
+        template_name = name
+        for prefix in ["tower_turret", "tower_artillery", "tower_pylon"]:
+            if name.startswith(prefix):
+                template_name = prefix
+                break
+
+        base_tree = self._parsed_trees.get(template_name)
         if not eval_fn or base_tree is None:
             return []
 
@@ -719,6 +773,7 @@ class SpriteGenerator:
             frame_tree = copy.deepcopy(base_tree)
             svg_frames.append(eval_fn(t, frame_tree))
         return svg_frames
+
 
     def generate_all_in_memory(
         self,
