@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://b1yj2awm2gyv7"]
+
+[ext_resource type="SpriteFrames" path="res://assets/animations/slime_void.tres" id="1_npdpk"]
+
+[node name="BaseEnemy" unique_id=1628854982]
+
+[node name="Sprite" parent="." index="0" unique_id=2075354157]
+sprite_frames = ExtResource("1_npdpk")
+frame = 0
+frame_progress = 0.0

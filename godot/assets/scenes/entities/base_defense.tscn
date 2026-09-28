@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://b5hdin2hdvuxv"]
+
+[node name="BaseDefense" type="Node2D" unique_id=1459039579]
+
+[node name="BaseSprite" type="Sprite2D" parent="." unique_id=282196487]
+
+[node name="HeadSprite" type="AnimatedSprite2D" parent="." unique_id=654669567]
+
+[node name="RangeIndicator" type="Line2D" parent="." unique_id=1176546901]

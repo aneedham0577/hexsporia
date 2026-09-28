@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://vuikowx46uqe"]
 
-[ext_resource type="Script" uid="uid://bmjvdyrnuvjvw" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://bmjvdyrnuvjvw" path="res://assets/scripts/main.gd" id="1_mr7gh"]
 
 [node name="main" type="Node2D" unique_id=134910271]
-script = ExtResource("1_main")
+script = ExtResource("1_mr7gh")
 
 [node name="Graph" type="Node2D" parent="." unique_id=1425032398]
 

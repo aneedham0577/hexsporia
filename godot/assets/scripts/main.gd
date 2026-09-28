@@ -7,40 +7,39 @@ extends Node2D
 @onready var enemies_node: Node2D = $Graph/Enemies
 @onready var effects_node: Node2D = $Graph/Effects
 
-# Preloaded Textures & Animations
+# Preloaded Tile Textures
 var tex_ground: Texture2D = preload("res://assets/sprites/tile_ground/sheet.png")
 var tex_path: Texture2D = preload("res://assets/sprites/tile_path/sheet.png")
 var tex_fog: Texture2D = preload("res://assets/sprites/tile_fog/sheet.png")
 
-# Core & Spawner Animated Spritesheets
-var anim_core: Texture2D = preload("res://assets/sprites/core_nucleus/sheet.png")
-var anim_spawners: Array[Texture2D] = [
-	preload("res://assets/sprites/spawner_acid/sheet.png"),
-	preload("res://assets/sprites/spawner_magma/sheet.png"),
-	preload("res://assets/sprites/spawner_void/sheet.png")
-]
-var anim_connector: Texture2D = preload("res://assets/sprites/path_connector/sheet.png")
-var anim_center: Texture2D = preload("res://assets/sprites/path_seg_center/sheet.png")
-
-# Tower Sprites
+# Preloaded Tower Base Textures
 var tex_turret_base: Texture2D = preload("res://assets/sprites/tower_turret_base/sheet.png")
 var tex_artillery_base: Texture2D = preload("res://assets/sprites/tower_artillery_base/sheet.png")
 var tex_pylon_base: Texture2D = preload("res://assets/sprites/tower_pylon_base/sheet.png")
 
-var anim_turret: Texture2D = preload("res://assets/sprites/tower_turret/sheet.png")
-var anim_artillery: Texture2D = preload("res://assets/sprites/tower_artillery/sheet.png")
-var anim_pylon: Texture2D = preload("res://assets/sprites/tower_pylon/sheet.png")
+# Preloaded SpriteFrames Resources (.tres)
+const SF_CORE: SpriteFrames = preload("res://assets/animations/core_nucleus.tres")
+const SF_CONNECTOR: SpriteFrames = preload("res://assets/animations/path_connector.tres")
+const SF_CENTER: SpriteFrames = preload("res://assets/animations/path_seg_center.tres")
 
-# Slime Animations
-var anim_slimes: Dictionary = {
-	"slime_acid": preload("res://assets/sprites/slime_acid/sheet.png"),
-	"slime_magma": preload("res://assets/sprites/slime_magma/sheet.png"),
-	"slime_void": preload("res://assets/sprites/slime_void/sheet.png"),
-	"slime_pop": preload("res://assets/sprites/slime_pop/sheet.png")
+const SF_SPAWNERS: Array[SpriteFrames] = [
+	preload("res://assets/animations/spawner_acid.tres"),
+	preload("res://assets/animations/spawner_magma.tres"),
+	preload("res://assets/animations/spawner_void.tres")
+]
+
+const SF_TOWERS: Array[SpriteFrames] = [
+	preload("res://assets/animations/tower_turret.tres"),
+	preload("res://assets/animations/tower_artillery.tres"),
+	preload("res://assets/animations/tower_pylon.tres")
+]
+
+const SF_SLIMES: Dictionary = {
+	"slime_acid": preload("res://assets/animations/slime_acid.tres"),
+	"slime_magma": preload("res://assets/animations/slime_magma.tres"),
+	"slime_void": preload("res://assets/animations/slime_void.tres"),
+	"slime_pop": preload("res://assets/animations/slime_pop.tres")
 }
-
-# SpriteFrames caches
-var sf_cache: Dictionary = {}
 
 var dag: HexDAG
 var camera: CameraController
@@ -74,49 +73,9 @@ func _ready() -> void:
 	camera.hex_clicked.connect(_on_hex_clicked)
 	add_child(camera)
 
-
-
-	# Pre-build SpriteFrames cache
-	_build_sprite_frames_cache()
-
 	# Initialize DAG
 	dag = HexDAG.new(1)
 	rebuild_board()
-
-func _build_sprite_frames_cache() -> void:
-	sf_cache["core"] = _make_sprite_frames(anim_core, 20, 10.0)
-	sf_cache["spawner_0"] = _make_sprite_frames(anim_spawners[0], 20, 10.0)
-	sf_cache["spawner_1"] = _make_sprite_frames(anim_spawners[1], 20, 10.0)
-	sf_cache["spawner_2"] = _make_sprite_frames(anim_spawners[2], 20, 10.0)
-	sf_cache["connector"] = _make_sprite_frames(anim_connector, 20, 10.0)
-	sf_cache["center"] = _make_sprite_frames(anim_center, 20, 10.0)
-
-	sf_cache["turret"] = _make_sprite_frames(anim_turret, 20, 12.0)
-	sf_cache["artillery"] = _make_sprite_frames(anim_artillery, 20, 10.0)
-	sf_cache["pylon"] = _make_sprite_frames(anim_pylon, 20, 14.0)
-
-	for k in anim_slimes.keys():
-		var loop = (k != "slime_pop")
-		sf_cache[k] = _make_sprite_frames(anim_slimes[k], 20, 14.0 if k == "slime_pop" else 10.0, loop)
-
-func _make_sprite_frames(sheet: Texture2D, frame_count: int, fps: float, loop: bool = true) -> SpriteFrames:
-	var sf = SpriteFrames.new()
-	if not sf.has_animation("default"):
-		sf.add_animation("default")
-	sf.set_animation_speed("default", fps)
-	sf.set_animation_loop("default", loop)
-
-
-	var fw = int(float(sheet.get_width()) / float(frame_count))
-	var fh = sheet.get_height()
-
-	for i in range(frame_count):
-		var atlas = AtlasTexture.new()
-		atlas.atlas = sheet
-		atlas.region = Rect2(i * fw, 0, fw, fh)
-		sf.add_frame("default", atlas)
-
-	return sf
 
 func rebuild_board() -> void:
 	# Clear previous nodes
@@ -155,7 +114,7 @@ func rebuild_board() -> void:
 			var angle_deg = HexMath.get_edge_angle(u, v)
 
 			var conn = AnimatedSprite2D.new()
-			conn.sprite_frames = sf_cache["connector"]
+			conn.sprite_frames = SF_CONNECTOR
 			conn.animation = "default"
 			conn.position = mid
 			conn.rotation_degrees = angle_deg
@@ -169,7 +128,7 @@ func rebuild_board() -> void:
 
 		if node.type == HexDAG.NodeType.CORE:
 			var core_spr = AnimatedSprite2D.new()
-			core_spr.sprite_frames = sf_cache["core"]
+			core_spr.sprite_frames = SF_CORE
 			core_spr.animation = "default"
 			core_spr.position = pos
 			core_spr.z_as_relative = true
@@ -178,7 +137,7 @@ func rebuild_board() -> void:
 			connectors_node.add_child(core_spr)
 		elif node.type == HexDAG.NodeType.SPAWNER:
 			var sp_spr = AnimatedSprite2D.new()
-			sp_spr.sprite_frames = sf_cache["spawner_%d" % (node.sub_type % 3)]
+			sp_spr.sprite_frames = SF_SPAWNERS[node.sub_type % SF_SPAWNERS.size()]
 			sp_spr.animation = "default"
 			sp_spr.position = pos
 			sp_spr.z_as_relative = true
@@ -187,7 +146,7 @@ func rebuild_board() -> void:
 			connectors_node.add_child(sp_spr)
 		elif node.type == HexDAG.NodeType.PATH:
 			var center_spr = AnimatedSprite2D.new()
-			center_spr.sprite_frames = sf_cache["center"]
+			center_spr.sprite_frames = SF_CENTER
 			center_spr.animation = "default"
 			center_spr.position = pos
 			center_spr.z_as_relative = true
@@ -197,18 +156,17 @@ func rebuild_board() -> void:
 		elif node.type == HexDAG.NodeType.DEFENSE:
 			_spawn_defense_instance(coord, node.sub_type)
 
-
 func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 	var def = Defense.new()
 	var base_tex = tex_turret_base
-	var head_sf = sf_cache["turret"]
+	var head_sf = SF_TOWERS[0]
 
 	if sub_type == 1:
 		base_tex = tex_artillery_base
-		head_sf = sf_cache["artillery"]
+		head_sf = SF_TOWERS[1]
 	elif sub_type == 2:
 		base_tex = tex_pylon_base
-		head_sf = sf_cache["pylon"]
+		head_sf = SF_TOWERS[2]
 
 	def.setup(coord, sub_type, base_tex, head_sf)
 	def.projectile_fired.connect(_on_defense_projectile_fired)
@@ -217,7 +175,6 @@ func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 
 func _process(delta: float) -> void:
 	# 1. Spawning
-
 	spawn_timer += delta
 	if spawn_timer >= spawn_interval:
 		spawn_timer = 0.0
@@ -251,7 +208,7 @@ func _spawn_enemy() -> void:
 	var type_name = types[sp_node.sub_type % types.size()]
 
 	var enemy = Enemy.new()
-	enemy.setup(type_name, sp_coord, next_node, sf_cache[type_name])
+	enemy.setup(type_name, sp_coord, next_node, SF_SLIMES[type_name])
 	enemy.died.connect(_on_enemy_died)
 	enemies_node.add_child(enemy)
 	active_enemies.append(enemy)
@@ -259,7 +216,7 @@ func _spawn_enemy() -> void:
 func _on_enemy_died(enemy: Enemy) -> void:
 	# Spawn slime_pop burst effect
 	var pop = AnimatedSprite2D.new()
-	pop.sprite_frames = sf_cache["slime_pop"]
+	pop.sprite_frames = SF_SLIMES["slime_pop"]
 	pop.animation = "default"
 	pop.position = enemy.position
 	pop.rotation_degrees = randf_range(0.0, 360.0)

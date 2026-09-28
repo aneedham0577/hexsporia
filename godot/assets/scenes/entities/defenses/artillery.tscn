@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://d02teciq5ft24"]
+
+[ext_resource type="Texture2D" uid="uid://cu14qa767n1v1" path="res://assets/sprites/tower_artillery_base/sheet.png" id="1_cqhni"]
+[ext_resource type="SpriteFrames" path="res://assets/animations/tower_artillery.tres" id="2_mvjwq"]
+
+[node name="BaseDefense" unique_id=1459039579]
+
+[node name="BaseSprite" parent="." index="0" unique_id=282196487]
+texture = ExtResource("1_cqhni")
+
+[node name="HeadSprite" parent="." index="1" unique_id=654669567]
+sprite_frames = ExtResource("2_mvjwq")

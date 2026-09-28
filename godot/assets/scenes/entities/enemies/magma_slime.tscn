@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://c8tpeu7ab060s"]
+
+[ext_resource type="SpriteFrames" path="res://assets/animations/slime_magma.tres" id="1_hv84c"]
+
+[node name="BaseEnemy" unique_id=1628854982]
+
+[node name="Sprite" parent="." index="0" unique_id=2075354157]
+sprite_frames = ExtResource("1_hv84c")
+frame = 0
+frame_progress = 0.0
