@@ -130,19 +130,30 @@ func reset(p_num_spawners: int = 1) -> void:
 	set_node(core, HexNode.new(core, NodeType.CORE))
 
 	var start_dirs: Array[Vector2i] = []
+	var base_offset = randi() % 6
 	if num_spawners == 1:
-		start_dirs = [HexMath.DIRECTIONS[0]]
+		start_dirs = [HexMath.DIRECTIONS[base_offset]]
 	elif num_spawners == 2:
-		start_dirs = [HexMath.DIRECTIONS[0], HexMath.DIRECTIONS[3]]
+		# Directly opposite directions (180 degrees apart, 3 steps on hex ring)
+		start_dirs = [
+			HexMath.DIRECTIONS[base_offset],
+			HexMath.DIRECTIONS[(base_offset + 3) % 6]
+		]
 	else:
-		start_dirs = [HexMath.DIRECTIONS[0], HexMath.DIRECTIONS[2], HexMath.DIRECTIONS[4]]
+		# Equilateral triad (120 degrees apart, 2 steps on hex ring)
+		start_dirs = [
+			HexMath.DIRECTIONS[base_offset],
+			HexMath.DIRECTIONS[(base_offset + 2) % 6],
+			HexMath.DIRECTIONS[(base_offset + 4) % 6]
+		]
 
 	for idx in range(start_dirs.size()):
 		var dir = start_dirs[idx]
 		var p1 = dir
 		var p2 = dir * 2
+		var random_spawner_type = randi() % 3
 		pave_path(p1)
-		set_node(p2, HexNode.new(p2, NodeType.SPAWNER, idx % 3))
+		set_node(p2, HexNode.new(p2, NodeType.SPAWNER, random_spawner_type))
 		add_edge(p1, core)
 		add_edge(p2, p1)
 		dist_to_core[p1] = 1
@@ -263,8 +274,12 @@ func step() -> bool:
 
 		var targets: Array[Dictionary] = []
 		if not fork_pair.is_empty():
+			# Keep existing parent spawner type on primary branch, roll a random type for the newly spawned branch
+			var fork_types = [0, 1, 2]
+			fork_types.erase(sp_type)
+			var new_branch_type = fork_types.pick_random()
 			targets.append({"coord": fork_pair[0], "type": sp_type})
-			targets.append({"coord": fork_pair[1], "type": (sp_type + 1) % 3})
+			targets.append({"coord": fork_pair[1], "type": new_branch_type})
 		else:
 			# Weighted choice
 			var total_weight = 0.0

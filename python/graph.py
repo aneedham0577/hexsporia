@@ -252,17 +252,28 @@ class GraphGenerator:
         g.dist_to_core = {g.core: 0}
         g.set_node(g.core, CoreNode(g.core))
 
+        base_offset = random.randint(0, 5)
         if self.num_spawners == 1:
-            start_dirs = [HEX_DIRECTIONS[0]]
+            start_dirs = [HEX_DIRECTIONS[base_offset]]
         elif self.num_spawners == 2:
-            start_dirs = [HEX_DIRECTIONS[0], HEX_DIRECTIONS[3]]
+            # Directly opposite directions (180 degrees apart, 3 steps on hex ring)
+            start_dirs = [
+                HEX_DIRECTIONS[base_offset],
+                HEX_DIRECTIONS[(base_offset + 3) % 6],
+            ]
         else:
-            start_dirs = [HEX_DIRECTIONS[0], HEX_DIRECTIONS[2], HEX_DIRECTIONS[4]]
+            # Equilateral triad (120 degrees apart, 2 steps on hex ring)
+            start_dirs = [
+                HEX_DIRECTIONS[base_offset],
+                HEX_DIRECTIONS[(base_offset + 2) % 6],
+                HEX_DIRECTIONS[(base_offset + 4) % 6],
+            ]
 
         for idx, (dq, dr) in enumerate(start_dirs):
             p1, p2 = (dq, dr), (dq * 2, dr * 2)
+            rand_type = random.randint(0, 2)
             g.pave_path(p1)
-            g.set_node(p2, SpawnerNode(p2, sub_type=idx % 3))
+            g.set_node(p2, SpawnerNode(p2, sub_type=rand_type))
             g.add_edge(p1, g.core)
             g.add_edge(p2, p1)
             g.dist_to_core[p1] = 1
@@ -421,7 +432,8 @@ class GraphGenerator:
             new_paths_paved.add(old_sp)
 
             if fork_pair:
-                targets = [(next_sp, (sp_type + idx) % 3) for idx, next_sp in enumerate(fork_pair)]
+                branch_type = random.choice([t for t in [0, 1, 2] if t != sp_type])
+                targets = [(fork_pair[0], sp_type), (fork_pair[1], branch_type)]
             else:
                 weights = [self._score_candidate(c, cur_r, is_explorer) for c in valid_cands]
                 targets = [(random.choices(valid_cands, weights=weights, k=1)[0], sp_type)]
