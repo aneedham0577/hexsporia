@@ -78,6 +78,13 @@ var core_max_health: int = 100
 var spawner_timers: Dictionary = {}
 var spawner_delays: Dictionary = {}
 
+# Board Visual Cache (enables O(1) incremental sync without teardown)
+var tile_sprites: Dictionary = {}        # Vector2i -> Sprite2D
+var fog_sprites: Dictionary = {}         # Vector2i -> Sprite2D
+var connector_sprites: Dictionary = {}   # Vector4i -> AnimatedSprite2D
+var center_sprites: Dictionary = {}      # Vector2i -> AnimatedSprite2D
+var spawner_sprites: Dictionary = {}     # Vector2i -> AnimatedSprite2D
+
 func _ready() -> void:
 	# Enforce absolute global render layer hierarchy
 	tiles_node.z_as_relative = false
@@ -130,8 +137,7 @@ func _ready() -> void:
 		camera.board_dag = dag
 	rebuild_board()
 
-func rebuild_board() -> void:
-	# Clear previous nodes
+func _clear_board_visuals() -> void:
 	for child in tiles_node.get_children():
 		child.queue_free()
 	for child in connectors_node.get_children():
@@ -139,85 +145,129 @@ func rebuild_board() -> void:
 	for child in defenses_node.get_children():
 		child.queue_free()
 	active_defenses.clear()
-	core_health = core_max_health
-	_update_core_health_display()
+	tile_sprites.clear()
+	fog_sprites.clear()
+	connector_sprites.clear()
+	center_sprites.clear()
+	spawner_sprites.clear()
+	core_sprite = null
 
-	# Initialize per-spawner random timers (each spawner runs on a 3 to 5 second interval)
-	spawner_timers.clear()
-	spawner_delays.clear()
-	for sp in dag.spawners:
-		spawner_timers[sp] = randf_range(0.0, 2.0)
-		spawner_delays[sp] = randf_range(3.0, 5.0)
+func rebuild_board() -> void:
+	sync_board()
 
+func sync_board() -> void:
 	# 1. Base Boundary / Fog Tiles
-	for fog_coord in dag.cached_boundary.keys():
-		var tile = Sprite2D.new()
-		tile.texture = tex_fog
-		tile.position = HexMath.hex_to_pixel(fog_coord)
-		tiles_node.add_child(tile)
+	for fog_c in fog_sprites.keys():
+		if not dag.cached_boundary.has(fog_c):
+			fog_sprites[fog_c].queue_free()
+			fog_sprites.erase(fog_c)
+
+	for fog_c in dag.cached_boundary.keys():
+		if not fog_sprites.has(fog_c):
+			var tile = Sprite2D.new()
+			tile.texture = tex_fog
+			tile.position = HexMath.hex_to_pixel(fog_c)
+			tiles_node.add_child(tile)
+			fog_sprites[fog_c] = tile
 
 	# 2. Base Ground & Path Tiles
 	for coord in dag.nodes.keys():
 		var node = dag.nodes[coord]
-		var tile = Sprite2D.new()
-		if node.type == HexDAG.NodeType.PATH or node.type == HexDAG.NodeType.SPAWNER:
-			tile.texture = tex_path
-		else:
-			tile.texture = tex_ground
-		tile.position = HexMath.hex_to_pixel(coord)
-		tiles_node.add_child(tile)
+		var desired_tex = tex_path if (node.type == HexDAG.NodeType.PATH or node.type == HexDAG.NodeType.SPAWNER) else tex_ground
+		if not tile_sprites.has(coord):
+			var tile = Sprite2D.new()
+			tile.texture = desired_tex
+			tile.position = HexMath.hex_to_pixel(coord)
+			tiles_node.add_child(tile)
+			tile_sprites[coord] = tile
+		elif tile_sprites[coord].texture != desired_tex:
+			tile_sprites[coord].texture = desired_tex
 
 	# 3. Path Connectors between nodes
 	for u in dag.dag.keys():
-		var p1 = HexMath.hex_to_pixel(u)
 		for v in dag.dag[u]:
-			var p2 = HexMath.hex_to_pixel(v)
-			var mid = (p1 + p2) / 2.0
-			var angle_deg = HexMath.get_edge_angle(u, v)
+			var edge_key = Vector4i(u.x, u.y, v.x, v.y)
+			if not connector_sprites.has(edge_key):
+				var p1 = HexMath.hex_to_pixel(u)
+				var p2 = HexMath.hex_to_pixel(v)
+				var mid = (p1 + p2) / 2.0
+				var angle_deg = HexMath.get_edge_angle(u, v)
 
-			var conn = AnimatedSprite2D.new()
-			conn.sprite_frames = SF_CONNECTOR
-			conn.animation = "default"
-			conn.position = mid
-			conn.rotation_degrees = angle_deg
-			conn.play()
-			connectors_node.add_child(conn)
+				var conn = AnimatedSprite2D.new()
+				conn.sprite_frames = SF_CONNECTOR
+				conn.animation = "default"
+				conn.position = mid
+				conn.rotation_degrees = angle_deg
+				conn.play()
+				connectors_node.add_child(conn)
+				connector_sprites[edge_key] = conn
 
 	# 4. Spawners, Centers, Core & Defenses
+	if core_sprite == null and dag.nodes.has(dag.core):
+		var core_spr = AnimatedSprite2D.new()
+		core_spr.sprite_frames = SF_CORE
+		core_spr.animation = "default"
+		core_spr.position = HexMath.hex_to_pixel(dag.core)
+		core_spr.z_as_relative = true
+		core_spr.z_index = 2 # Strictly above connectors
+		core_spr.play()
+		connectors_node.add_child(core_spr)
+		core_sprite = core_spr
+
+	# 5. Centers (for PATH nodes)
 	for coord in dag.nodes.keys():
 		var node = dag.nodes[coord]
-		var pos = HexMath.hex_to_pixel(coord)
+		if node.type == HexDAG.NodeType.PATH:
+			if spawner_sprites.has(coord):
+				spawner_sprites[coord].queue_free()
+				spawner_sprites.erase(coord)
+			if not center_sprites.has(coord):
+				var center_spr = AnimatedSprite2D.new()
+				center_spr.sprite_frames = SF_CENTER
+				center_spr.animation = "default"
+				center_spr.position = HexMath.hex_to_pixel(coord)
+				center_spr.z_as_relative = true
+				center_spr.z_index = 2
+				center_spr.play()
+				connectors_node.add_child(center_spr)
+				center_sprites[coord] = center_spr
 
-		if node.type == HexDAG.NodeType.CORE:
-			var core_spr = AnimatedSprite2D.new()
-			core_spr.sprite_frames = SF_CORE
-			core_spr.animation = "default"
-			core_spr.position = pos
-			core_spr.z_as_relative = true
-			core_spr.z_index = 2 # Strictly above connectors
-			core_spr.play()
-			connectors_node.add_child(core_spr)
-			core_sprite = core_spr
-		elif node.type == HexDAG.NodeType.SPAWNER:
+	# 6. Spawners
+	for coord in dag.spawners:
+		var node = dag.get_node(coord)
+		var s_type = node.sub_type if node else 0
+		if not spawner_sprites.has(coord):
 			var sp_spr = AnimatedSprite2D.new()
-			sp_spr.sprite_frames = SF_SPAWNERS[node.sub_type % SF_SPAWNERS.size()]
+			sp_spr.sprite_frames = SF_SPAWNERS[s_type % SF_SPAWNERS.size()]
 			sp_spr.animation = "default"
-			sp_spr.position = pos
+			sp_spr.position = HexMath.hex_to_pixel(coord)
 			sp_spr.z_as_relative = true
-			sp_spr.z_index = 2 # Strictly above connectors
+			sp_spr.z_index = 2
 			sp_spr.play()
 			connectors_node.add_child(sp_spr)
-		elif node.type == HexDAG.NodeType.PATH:
-			var center_spr = AnimatedSprite2D.new()
-			center_spr.sprite_frames = SF_CENTER
-			center_spr.animation = "default"
-			center_spr.position = pos
-			center_spr.z_as_relative = true
-			center_spr.z_index = 2 # Strictly above connectors
-			center_spr.play()
-			connectors_node.add_child(center_spr)
-		elif node.type == HexDAG.NodeType.DEFENSE:
+			spawner_sprites[coord] = sp_spr
+
+	for coord in spawner_sprites.keys():
+		if not dag.spawners.has(coord):
+			spawner_sprites[coord].queue_free()
+			spawner_sprites.erase(coord)
+
+	# 7. Defenses (only spawn if not already active)
+	var active_coords: Dictionary = {}
+	for d in active_defenses:
+		if is_instance_valid(d):
+			active_coords[d.coord] = true
+
+	for coord in dag.nodes.keys():
+		var node = dag.nodes[coord]
+		if node.type == HexDAG.NodeType.DEFENSE and not active_coords.has(coord):
 			_spawn_defense_instance(coord, node.sub_type)
+
+	# 8. Spawner Timers for new spawners
+	for sp in dag.spawners:
+		if not spawner_timers.has(sp):
+			spawner_timers[sp] = randf_range(0.0, 2.0)
+			spawner_delays[sp] = randf_range(3.0, 5.0)
 
 	_refresh_hover_overlay()
 	_update_hud_display()
@@ -233,7 +283,16 @@ func reset_board(num_spawners: int) -> void:
 	for child in effects_node.get_children():
 		child.queue_free()
 
+	core_health = core_max_health
+	_update_core_health_display()
+
+	spawner_timers.clear()
+	spawner_delays.clear()
+
+	_clear_board_visuals()
 	dag.reset(num_spawners)
+	if camera:
+		camera.reset_camera(true)
 	rebuild_board()
 
 func _refresh_hover_overlay() -> void:
@@ -382,15 +441,17 @@ func _spawn_turret_bullet(origin: Vector2, target: Vector2, dmg: int, target_ref
 	var dist = origin.distance_to(target)
 	var speed = 750.0 # px/s
 	var duration = clampf(dist / speed, 0.05, 0.25)
+	var target_id: int = target_ref.get_instance_id() if is_instance_valid(target_ref) else 0
 
-	var tween = create_tween()
+	var tween = create_tween().bind_node(bullet)
 	tween.tween_property(bullet, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
 	tween.tween_callback(func():
 		if is_instance_valid(bullet):
 			bullet.queue_free()
 		# If target is still valid, damage it, otherwise check if any enemy is right at the target spot
-		if is_instance_valid(target_ref) and not target_ref.is_queued_for_deletion():
-			target_ref.take_damage(dmg)
+		var enemy_obj = instance_from_id(target_id) if target_id != 0 else null
+		if is_instance_valid(enemy_obj) and not enemy_obj.is_queued_for_deletion() and enemy_obj is Enemy:
+			enemy_obj.take_damage(dmg)
 		else:
 			for e in active_enemies:
 				if is_instance_valid(e) and not e.is_queued_for_deletion() and e.global_position.distance_to(target) < 14.0:
@@ -464,7 +525,7 @@ func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int) -> void:
 				e.take_damage(dmg)
 
 	# Fade out lasers
-	var tween = create_tween().set_parallel(true)
+	var tween = create_tween().bind_node(beam_outer).set_parallel(true)
 	tween.tween_property(beam_outer, "modulate:a", 0.0, 0.16)
 	tween.tween_property(beam_inner, "modulate:a", 0.0, 0.12)
 	tween.chain().tween_callback(func():
@@ -496,7 +557,7 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, dmg: int) -> void:
 	var flight_duration: float = 0.75 # Lobbed flight time
 	var arc_elevation: float = 24.0 # Upward altitude offset in pixels
 
-	var tween = create_tween()
+	var tween = create_tween().bind_node(shell)
 	tween.tween_method(func(t: float):
 		if not is_instance_valid(shell) or not is_instance_valid(shadow):
 			return
@@ -528,11 +589,7 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, dmg: int) -> void:
 	)
 
 func _detonate_artillery_shell(impact_pos: Vector2, dmg: int) -> void:
-	# 1. Camera impact shake
-	if camera:
-		camera.shake(0.4)
-
-	# 2. Spawn explosion animated sprite
+	# 1. Spawn explosion animated sprite
 	var exp_spr = AnimatedSprite2D.new()
 	exp_spr.sprite_frames = SF_EXPLOSION
 	exp_spr.animation = "default"
@@ -652,8 +709,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_hex_clicked(clicked_hex: Vector2i) -> void:
 	# Place currently selected defense on valid open hex
 	if dag.place_defense(clicked_hex, selected_defense_type):
-		rebuild_board()
-		_update_hover_overlay(clicked_hex)
+		var node = dag.get_node(clicked_hex)
+		if node and node.type == HexDAG.NodeType.DEFENSE:
+			_spawn_defense_instance(clicked_hex, node.sub_type)
+		else:
+			for i in range(active_defenses.size() - 1, -1, -1):
+				var d = active_defenses[i]
+				if is_instance_valid(d) and d.coord == clicked_hex:
+					active_defenses.remove_at(i)
+					d.queue_free()
+		_refresh_hover_overlay()
 
 func _on_hex_hovered(hover_hex: Vector2i) -> void:
 	_update_hover_overlay(hover_hex)

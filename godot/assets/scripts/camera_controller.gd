@@ -4,7 +4,7 @@ extends Camera2D
 signal hex_clicked(coord: Vector2i)
 signal hex_hovered(coord: Vector2i)
 
-@export var min_zoom: float = 0.5
+@export var min_zoom: float = 0.1
 @export var max_zoom: float = 5.0
 @export var zoom_step: float = 1.15
 @export var lerp_speed: float = 22.0
@@ -240,7 +240,28 @@ func _vector_to_hex_direction(dir: Vector2) -> Vector2i:
 	var sector = int(floor((angle_deg + 30.0) / 60.0)) % 6
 	return HexMath.DIRECTIONS[sector]
 
+func reset_camera(instant: bool = false) -> void:
+	target_cam_pos = Vector2.ZERO
+	target_zoom = Vector2(2.0, 2.0)
+	if instant:
+		position = target_cam_pos
+		zoom = target_zoom
+	selector_coord = Vector2i.ZERO
+	if not is_gamepad_mode:
+		selector_coord = HexMath.pixel_to_hex(get_global_mouse_position())
+	hex_hovered.emit(selector_coord)
+
 func _unhandled_input(event: InputEvent) -> void:
+	# Reset Camera shortcut (R key or Gamepad Right Stick Click)
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R and not event.ctrl_pressed:
+		reset_camera()
+		get_viewport().set_input_as_handled()
+		return
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_RIGHT_STICK:
+		reset_camera()
+		get_viewport().set_input_as_handled()
+		return
+
 	# 1. Discrete Mouse Wheel Focal Zooming
 	if event is InputEventMouseButton and event.is_pressed():
 		if event.is_action("zoom_in"):
