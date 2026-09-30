@@ -1,7 +1,7 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" uid="uid://yj4uqdgsoexm" path="res://assets/sprites/tower_turret_attack/sheet.png" id="1_attack"]
-[ext_resource type="Texture2D" uid="uid://doomyimlyhc12" path="res://assets/sprites/tower_turret_idle/sheet.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tower_turret_attack/sheet.png" id="1_attack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tower_turret_idle/sheet.png" id="2_idle"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_atk_00"]
 atlas = ExtResource("1_attack")

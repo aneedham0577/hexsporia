@@ -18,6 +18,17 @@ const DIRECTIONS: Array[Vector2i] = [
 # Standard HexDefense base tile radius in pixels (32px tall hex)
 const DEFAULT_HEX_RADIUS: float = 16.0
 
+## Center-to-center distance between adjacent hex tiles: sqrt(3) * radius (~27.7128px for radius=16.0)
+const HEX_STEP_DISTANCE: float = SQRT3 * DEFAULT_HEX_RADIUS
+
+## Converts distance in tiles to pixels
+static func tiles_to_pixel_dist(tiles: float, radius: float = DEFAULT_HEX_RADIUS) -> float:
+	return tiles * (SQRT3 * radius)
+
+## Converts distance in pixels to tiles
+static func pixel_to_tiles_dist(pixels: float, radius: float = DEFAULT_HEX_RADIUS) -> float:
+	return pixels / (SQRT3 * radius)
+
 ## Axial distance between two hex coordinates (cube coordinate Manhattan metric / 2)
 static func hex_distance(a: Vector2i, b: Vector2i = Vector2i.ZERO) -> int:
 	var dq = a.x - b.x

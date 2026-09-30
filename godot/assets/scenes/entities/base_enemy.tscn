@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://b2krb2btwn06k"]
+[gd_scene format=3 uid="uid://b2krb2btwn06k"]
 
 [ext_resource type="Script" uid="uid://duplaqg6pdqhm" path="res://assets/scripts/enemy.gd" id="1_script"]
 
@@ -6,5 +6,4 @@
 script = ExtResource("1_script")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=2075354157]
-frame = 13
 frame_progress = 0.74284935

@@ -66,6 +66,9 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
     "slime_void_spawn": (32, 32),
     "slime_void_pop": (32, 32),
     "slime_pop": (32, 32),
+    "explosion": (32, 32),
+    "projectile_bullet": (16, 16),
+    "projectile_shell": (16, 16),
 }
 
 ASSET_DURATIONS: Dict[str, float] = {
@@ -76,6 +79,7 @@ ASSET_DURATIONS: Dict[str, float] = {
     "slime_magma_pop": 1.0,
     "slime_void_pop": 1.0,
     "slime_pop": 1.0,
+    "explosion": 0.8,
 }
 
 
@@ -795,6 +799,56 @@ def eval_slime_void_pop(t: float, root: ET.Element) -> str:
             drop.attrib["cy"] = f"{32.0 + dy * drop_dist:.1f}"
             drop.attrib["opacity"] = f"{drop_op:.2f}"
 
+def eval_explosion(t: float, root: ET.Element) -> str:
+    # 0.0 to 1.0 single-cycle artillery blast explosion
+    # Rapid fireball expansion and shockwave followed by smoke dissipation
+    if t < 0.45:
+        # Expanding flash and core fireball
+        p = t / 0.45
+        core_r = 6.0 + 17.0 * (p ** 0.6)
+        core_op = 1.0
+        ring_r = 7.0 + 18.0 * (p ** 0.7)
+        ring_op = 0.95 - 0.3 * p
+        smoke_op = 0.0
+    else:
+        # Fireball cools into expanding smoke cloud and dissolves
+        p = (t - 0.45) / 0.55
+        core_r = 23.0 + 3.0 * p
+        core_op = max(0.0, 1.0 - p * 1.5)
+        ring_r = 25.0 + 2.0 * p
+        ring_op = max(0.0, 0.65 - p * 1.5)
+        smoke_r = 14.0 + 10.0 * (p ** 0.7)
+        smoke_op = max(0.0, 0.85 * (1.0 - p))
+        smoke = root.find(".//*[@id='exp_smoke']")
+        if smoke is not None:
+            smoke.attrib["r"] = f"{smoke_r:.1f}"
+            smoke.attrib["opacity"] = f"{smoke_op:.2f}"
+
+    core = root.find(".//*[@id='exp_core']")
+    if core is not None:
+        core.attrib["r"] = f"{core_r:.1f}"
+        core.attrib["opacity"] = f"{core_op:.2f}"
+
+    ring = root.find(".//*[@id='exp_ring']")
+    if ring is not None:
+        ring.attrib["r"] = f"{ring_r:.1f}"
+        ring.attrib["opacity"] = f"{ring_op:.2f}"
+
+    # Debris / flame clumps expanding outwards
+    debris = [
+        ("eblast1", 0.0, -1.0), ("eblast2", 0.7, -0.7), ("eblast3", 1.0, 0.0),
+        ("eblast4", 0.7, 0.7), ("eblast5", 0.0, 1.0), ("eblast6", -0.7, 0.7),
+        ("eblast7", -1.0, 0.0), ("eblast8", -0.7, -0.7),
+    ]
+    deb_dist = 6.0 + 20.0 * (1.0 - (1.0 - t) ** 1.9)
+    deb_op = max(0.0, 1.0 - (t / 0.70)) ** 1.3
+    for did, dx, dy in debris:
+        d = root.find(f".//*[@id='{did}']")
+        if d is not None:
+            d.attrib["cx"] = f"{32.0 + dx * deb_dist:.1f}"
+            d.attrib["cy"] = f"{32.0 + dy * deb_dist:.1f}"
+            d.attrib["opacity"] = f"{deb_op:.2f}"
+
     return ET.tostring(root, encoding="unicode")
 
 
@@ -1011,6 +1065,7 @@ ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "slime_void_spawn": eval_slime_void_spawn,
     "slime_void_pop": eval_slime_void_pop,
     "slime_pop": eval_slime_pop,
+    "explosion": eval_explosion,
 }
 
 STATIC_ASSETS: List[str] = [
@@ -1023,6 +1078,8 @@ STATIC_ASSETS: List[str] = [
     "tower_turret_base",
     "tower_artillery_base",
     "tower_pylon_base",
+    "projectile_bullet",
+    "projectile_shell",
 ]
 
 

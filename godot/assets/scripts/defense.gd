@@ -1,7 +1,7 @@
 class_name Defense
 extends Node2D
 
-signal projectile_fired(origin: Vector2, target: Vector2, defense_type: int)
+signal projectile_fired(origin: Vector2, target: Vector2, defense_type: int, damage_amount: int, target_ref: Enemy)
 
 enum Type {
 	TURRET = 0,
@@ -10,10 +10,11 @@ enum Type {
 }
 
 @export var defense_type: int = Type.TURRET
-@export var range_px: float = 120.0
+@export var range_tiles: float = 3.5
 @export var damage: int = 25
 @export var fire_rate: float = 0.5 # Seconds between shots
 
+var range_px: float = 97.0
 var coord: Vector2i
 var cooldown: float = 0.0
 @onready var base_sprite: Sprite2D = $BaseSprite
@@ -36,23 +37,25 @@ func setup(p_coord: Vector2i, p_type: int) -> void:
 
 	match defense_type:
 		Type.TURRET:
-			range_px = 110.0
+			range_tiles = 3.5
 			damage = 25
 			fire_rate = 0.5  # 2 attacks per second (4 attacks over 2.0s)
 			frames_per_shot = 5
 			total_shots_in_anim = 4
 		Type.ARTILLERY:
-			range_px = 160.0
+			range_tiles = 2.5
 			damage = 110
 			fire_rate = 2.0  # 0.5 attack per second (1 attack over 2.0s)
 			frames_per_shot = 20
 			total_shots_in_anim = 1
 		Type.PYLON:
-			range_px = 100.0
+			range_tiles = 2.5
 			damage = 50
 			fire_rate = 1.0  # 1 attack per second (2 attacks over 2.0s)
 			frames_per_shot = 10
 			total_shots_in_anim = 2
+
+	range_px = HexMath.tiles_to_pixel_dist(range_tiles)
 
 	if head_sprite and head_sprite.sprite_frames:
 		if head_sprite.sprite_frames.has_animation("idle"):
@@ -167,5 +170,14 @@ func fire(target: Enemy) -> void:
 		head_sprite.frame = shot_start_frame
 		current_shot_index = (current_shot_index + 1) % total_shots_in_anim
 
-	target.take_damage(damage)
-	projectile_fired.emit(global_position, target.global_position, defense_type)
+	# Compute origin: for Turret, fire from the muzzle barrel (pointing forward)
+	var shoot_origin = global_position
+	if defense_type == Type.TURRET and head_sprite:
+		# Turret sprite head points north at rotation 0; forward vector in world space is Vector2(sin(r), -cos(r)) or Vector2.UP.rotated(r)
+		var forward_dir = Vector2.UP.rotated(head_sprite.rotation)
+		shoot_origin = global_position + forward_dir * 9.0
+	elif defense_type == Type.ARTILLERY and head_sprite:
+		var forward_dir = Vector2.UP.rotated(head_sprite.rotation)
+		shoot_origin = global_position + forward_dir * 7.0
+
+	projectile_fired.emit(shoot_origin, target.global_position, defense_type, damage, target)

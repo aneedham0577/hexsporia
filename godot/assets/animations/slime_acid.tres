@@ -1,7 +1,7 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" uid="uid://cv335ck3gplst" path="res://assets/sprites/slime_acid/sheet.png" id="1_walk"]
-[ext_resource type="Texture2D" uid="uid://ducprkmoqg264" path="res://assets/sprites/slime_acid_spawn/sheet.png" id="2_spawn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slime_acid/sheet.png" id="1_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slime_acid_spawn/sheet.png" id="2_spawn"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_walk_00"]
 atlas = ExtResource("1_walk")

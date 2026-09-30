@@ -202,7 +202,7 @@ def generate_standard_spriteframes(sprite_dir, out_dir):
         
     fps = 10.0 # Always 10 FPS
     loop = meta.get("loop", True)
-    if name.endswith("_pop") or name == "slime_pop":
+    if name.endswith("_pop") or name == "slime_pop" or name == "explosion":
         loop = False
         
     fw = meta.get("frame_width", 32)

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <defs>
+    <radialGradient id="shellWarhead" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="35%" stop-color="#f97316"/>
+      <stop offset="70%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#374151"/>
+    </radialGradient>
+  </defs>
+  <!-- Outer metallic casing shadow -->
+  <circle cx="8" cy="8" r="6" fill="#1f2937"/>
+  <!-- Hot warhead core -->
+  <circle cx="8" cy="8" r="4.8" fill="url(#shellWarhead)"/>
+  <!-- Bright incendiary tip -->
+  <circle cx="7" cy="7" r="1.6" fill="#ffffff" opacity="0.9"/>
+</svg>

@@ -49,6 +49,10 @@ const SF_POPS: Dictionary = {
 	"slime_pop": preload("res://assets/animations/slime_pop.tres"),
 }
 
+const SF_EXPLOSION: SpriteFrames = preload("res://assets/animations/explosion.tres")
+const TEX_BULLET: Texture2D = preload("res://assets/sprites/projectile_bullet/sheet.png")
+const TEX_SHELL: Texture2D = preload("res://assets/sprites/projectile_shell/sheet.png")
+
 var dag: HexDAG
 var camera: CameraController
 
@@ -332,29 +336,157 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	pop.play()
 	pop.animation_finished.connect(pop.queue_free)
 
-func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int) -> void:
-	# Visual firing line / tracer
-	var line = Line2D.new()
-	line.width = 2.0
-	line.add_point(origin)
-	line.add_point(target)
-
+func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Enemy) -> void:
 	match def_type:
 		Defense.Type.TURRET:
-			line.default_color = Color(1.0, 0.85, 0.2, 0.9)
-			line.width = 1.5
-		Defense.Type.ARTILLERY:
-			line.default_color = Color(1.0, 0.35, 0.1, 0.9)
-			line.width = 3.0
+			_spawn_turret_bullet(origin, target, dmg, target_ref)
 		Defense.Type.PYLON:
-			line.default_color = Color(0.3, 0.8, 1.0, 0.9)
-			line.width = 2.5
+			_spawn_pylon_laser(origin, target, dmg)
+		Defense.Type.ARTILLERY:
+			_spawn_artillery_shell(origin, target, dmg)
 
-	effects_node.add_child(line)
+func _spawn_turret_bullet(origin: Vector2, target: Vector2, dmg: int, target_ref: Enemy) -> void:
+	var bullet = Sprite2D.new()
+	bullet.texture = TEX_BULLET
+	bullet.position = origin
+	var flight_dir = (target - origin).normalized()
+	bullet.rotation = flight_dir.angle() + PI / 2.0
+	bullet.z_as_relative = false
+	bullet.z_index = 25
+	effects_node.add_child(bullet)
+
+	var dist = origin.distance_to(target)
+	var speed = 750.0 # px/s
+	var duration = clampf(dist / speed, 0.05, 0.25)
 
 	var tween = create_tween()
-	tween.tween_property(line, "modulate:a", 0.0, 0.15)
-	tween.tween_callback(line.queue_free)
+	tween.tween_property(bullet, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
+	tween.tween_callback(func():
+		if is_instance_valid(bullet):
+			bullet.queue_free()
+		# If target is still valid, damage it, otherwise check if any enemy is right at the target spot
+		if is_instance_valid(target_ref) and not target_ref.is_queued_for_deletion():
+			target_ref.take_damage(dmg)
+		else:
+			for e in active_enemies:
+				if is_instance_valid(e) and not e.is_queued_for_deletion() and e.global_position.distance_to(target) < 14.0:
+					e.take_damage(dmg)
+					break
+	)
+
+func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int) -> void:
+	# Piercing Laser: Fires a beam piercing through enemies up to full pylon range (2.5 tiles)
+	var dir = (target - origin).normalized()
+	if dir.length_squared() < 0.001:
+		dir = Vector2.UP
+	var max_range: float = HexMath.tiles_to_pixel_dist(2.5)
+	var end_pt = origin + dir * max_range
+
+	# Outer glowing cyan beam
+	var beam_outer = Line2D.new()
+	beam_outer.width = 4.5
+	beam_outer.default_color = Color(0.1, 0.75, 1.0, 0.85)
+	beam_outer.z_as_relative = false
+	beam_outer.z_index = 24
+	beam_outer.add_point(origin)
+	beam_outer.add_point(end_pt)
+	effects_node.add_child(beam_outer)
+
+	# Inner bright white core beam
+	var beam_inner = Line2D.new()
+	beam_inner.width = 1.5
+	beam_inner.default_color = Color(1.0, 1.0, 1.0, 1.0)
+	beam_inner.z_as_relative = false
+	beam_inner.z_index = 25
+	beam_inner.add_point(origin)
+	beam_inner.add_point(end_pt)
+	effects_node.add_child(beam_inner)
+
+	# Hit detection: Damage all enemies along the piercing beam
+	var hit_radius: float = HexMath.tiles_to_pixel_dist(0.4)
+	for e in active_enemies:
+		if is_instance_valid(e) and not e.is_queued_for_deletion():
+			var dist = _dist_point_to_segment(e.global_position, origin, end_pt)
+			if dist <= hit_radius:
+				e.take_damage(dmg)
+
+	# Fade out lasers
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(beam_outer, "modulate:a", 0.0, 0.16)
+	tween.tween_property(beam_inner, "modulate:a", 0.0, 0.12)
+	tween.chain().tween_callback(func():
+		if is_instance_valid(beam_outer):
+			beam_outer.queue_free()
+		if is_instance_valid(beam_inner):
+			beam_inner.queue_free()
+	)
+
+func _spawn_artillery_shell(origin: Vector2, target: Vector2, dmg: int) -> void:
+	var shell = Sprite2D.new()
+	shell.texture = TEX_SHELL
+	shell.position = origin
+	shell.z_as_relative = false
+	shell.z_index = 26
+	effects_node.add_child(shell)
+
+	var flight_duration: float = 0.75 # Lobbed flight time
+	var arc_height: float = 38.0 # Peak arc elevation in pixels
+
+	var tween = create_tween()
+	# Animate horizontal and vertical movement with parabolic arc
+	tween.tween_method(func(t: float):
+		if not is_instance_valid(shell):
+			return
+		var linear_pos = origin.lerp(target, t)
+		var height_offset = -sin(t * PI) * arc_height
+		shell.position = Vector2(linear_pos.x, linear_pos.y + height_offset)
+		# Scale slightly larger at peak to convey 3D elevation
+		var s = 1.0 + sin(t * PI) * 0.4
+		shell.scale = Vector2(s, s)
+	, 0.0, 1.0, flight_duration).set_trans(Tween.TRANS_LINEAR)
+
+	tween.tween_callback(func():
+		if is_instance_valid(shell):
+			shell.queue_free()
+		_detonate_artillery_shell(target, dmg)
+	)
+
+func _detonate_artillery_shell(impact_pos: Vector2, dmg: int) -> void:
+	# 1. Camera impact shake
+	if camera:
+		camera.shake(0.4)
+
+	# 2. Spawn explosion animated sprite
+	var exp_spr = AnimatedSprite2D.new()
+	exp_spr.sprite_frames = SF_EXPLOSION
+	exp_spr.animation = "default"
+	exp_spr.position = impact_pos
+	exp_spr.scale = Vector2(1.5, 1.5)
+	exp_spr.z_as_relative = false
+	exp_spr.z_index = 27
+	effects_node.add_child(exp_spr)
+	exp_spr.play()
+	exp_spr.animation_finished.connect(exp_spr.queue_free)
+
+	# 3. Area of Effect (AoE) damage to all enemies within blast radius (1.15 tiles)
+	var blast_radius: float = HexMath.tiles_to_pixel_dist(1.15)
+	for e in active_enemies:
+		if is_instance_valid(e) and not e.is_queued_for_deletion():
+			var d = e.global_position.distance_to(impact_pos)
+			if d <= blast_radius:
+				# Full damage at center, tapered falloff towards edge
+				var factor = 1.0 - (d / blast_radius) * 0.4
+				var actual_dmg = int(dmg * factor)
+				e.take_damage(actual_dmg)
+
+func _dist_point_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab = b - a
+	var ab_len_sq = ab.length_squared()
+	if ab_len_sq == 0.0:
+		return p.distance_to(a)
+	var t = clampf((p - a).dot(ab) / ab_len_sq, 0.0, 1.0)
+	var proj = a + ab * t
+	return p.distance_to(proj)
 
 func _on_hud_defense_selected(type_idx: int) -> void:
 	selected_defense_type = type_idx
@@ -474,17 +606,17 @@ func _update_preview_range(coord: Vector2i) -> void:
 	preview_range_line.position = HexMath.hex_to_pixel(coord)
 	preview_range_line.clear_points()
 
-	var radius: float = 110.0
+	var radius: float = HexMath.tiles_to_pixel_dist(3.5)
 	var col = Color(1.0, 0.85, 0.2, 0.6)
 	match selected_defense_type:
 		Defense.Type.TURRET:
-			radius = 110.0
+			radius = HexMath.tiles_to_pixel_dist(3.5)
 			col = Color(1.0, 0.85, 0.2, 0.6)
 		Defense.Type.ARTILLERY:
-			radius = 160.0
+			radius = HexMath.tiles_to_pixel_dist(2.5)
 			col = Color(1.0, 0.4, 0.15, 0.6)
 		Defense.Type.PYLON:
-			radius = 100.0
+			radius = HexMath.tiles_to_pixel_dist(2.5)
 			col = Color(0.3, 0.8, 1.0, 0.6)
 
 	preview_range_line.default_color = col
