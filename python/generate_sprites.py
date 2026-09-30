@@ -326,25 +326,46 @@ def eval_tower_pylon_idle(t: float, root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode")
 
 def eval_tower_pylon_attack(t: float, root: ET.Element) -> str:
-    # Pylon Attack: 1 attack per second over 2.0s duration = 2 laser discharge pulses (at t=0 and t=0.5)
-    pulse = 0.5 + 0.5 * math.sin(4 * math.pi * t)
-    flare_op = pulse ** 3.2
+    # Pylon Attack: 1 attack per second over 2.0s duration = 2 laser discharge pulses (at t=0.0 and t=0.5)
+    # The laser discharge starts immediately on frame 0 (sub_t=0.0) aligned with the attack trigger:
+    # - sub_t in [0.0..0.25]: peak laser discharge, beam spike, and aperture bloom (frames 0..2)
+    # - sub_t in [0.25..1.0]: beam cutoff, capacitor recharge & cooling (frames 3..9)
+    sub_t = (t * 2.0) % 1.0
+
+    if sub_t < 0.25:
+        # Firing phase: starts at maximum intensity at sub_t=0.0 and decays smoothly
+        beam_prog = sub_t / 0.25
+        flare_op = max(0.0, 1.0 - beam_prog ** 1.8)
+        beam_op = max(0.0, 1.0 - beam_prog ** 1.4)
+        tip_r = 2.8 + 2.2 * flare_op
+        core_r = 1.3 + 1.2 * flare_op
+        crystal_r = 2.5 + 2.0 * flare_op
+    else:
+        # Recharge / cooling phase
+        recharge_prog = (sub_t - 0.25) / 0.75
+        beam_op = 0.0
+        flare_op = 0.0
+        # Gentle recharge capacitor pulse building up towards the next shot
+        charge_pulse = 0.5 + 0.5 * math.sin(math.pi * recharge_prog)
+        tip_r = 2.8 + 0.4 * charge_pulse
+        core_r = 1.3 + 0.3 * charge_pulse
+        crystal_r = 2.5 + 0.8 * charge_pulse
 
     bg = root.find(".//*[@id='laser_beam_group']")
     if bg is not None:
-        bg.attrib["opacity"] = f"{flare_op:.2f}"
+        bg.attrib["opacity"] = f"{beam_op:.2f}"
 
     lt = root.find(".//*[@id='lens_tip']")
     if lt is not None:
-        lt.attrib["r"] = f"{2.8 + 1.6 * flare_op:.1f}"
+        lt.attrib["r"] = f"{tip_r:.1f}"
 
     lc = root.find(".//*[@id='lens_core']")
     if lc is not None:
-        lc.attrib["r"] = f"{1.3 + 0.9 * flare_op:.1f}"
+        lc.attrib["r"] = f"{core_r:.1f}"
 
     cg = root.find(".//*[@id='crystal_glow']")
     if cg is not None:
-        cg.attrib["r"] = f"{2.2 + 1.4 * flare_op:.1f}"
+        cg.attrib["r"] = f"{crystal_r:.1f}"
 
     return ET.tostring(root, encoding="unicode")
 
