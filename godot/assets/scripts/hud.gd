@@ -60,4 +60,3 @@ func update_core_health(current: int, max_hp: int) -> void:
 func update_step_count(steps: int) -> void:
 	if step_label:
 		step_label.text = "STEP: %d" % steps
-
