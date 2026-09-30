@@ -376,17 +376,43 @@ func _spawn_turret_bullet(origin: Vector2, target: Vector2, dmg: int, target_ref
 	)
 
 func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int) -> void:
-	# Piercing Laser: Fires a beam piercing through enemies up to full pylon range (2.5 tiles)
+	# Piercing Laser: Fires a beam piercing through enemies extending to 4.5 tiles
 	var dir = (target - origin).normalized()
 	if dir.length_squared() < 0.001:
 		dir = Vector2.UP
-	var max_range: float = HexMath.tiles_to_pixel_dist(2.5)
+	var max_range: float = HexMath.tiles_to_pixel_dist(6.5)
 	var end_pt = origin + dir * max_range
+
+	# Width taper curve: full width (1.0) along 85% of length, then tapering to a needle tip
+	var taper_curve = Curve.new()
+	taper_curve.add_point(Vector2(0.0, 1.0))
+	taper_curve.add_point(Vector2(0.90, 1.0))
+	taper_curve.add_point(Vector2(1.0, 0.0))
+
+	# Color gradient: stays 100% solid through 80%, fading only at the very tip (0.80 -> 1.0)
+	var cyan_grad = Gradient.new()
+	cyan_grad.colors = PackedColorArray([
+		Color(0.1, 0.75, 1.0, 0.9),
+		Color(0.1, 0.75, 1.0, 0.9),
+		Color(0.1, 0.75, 1.0, 0.0)
+	])
+	cyan_grad.offsets = PackedFloat32Array([0.0, 0.80, 1.0])
+
+	var white_grad = Gradient.new()
+	white_grad.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.0)
+	])
+	white_grad.offsets = PackedFloat32Array([0.0, 0.80, 1.0])
 
 	# Outer glowing cyan beam
 	var beam_outer = Line2D.new()
 	beam_outer.width = 4.5
-	beam_outer.default_color = Color(0.1, 0.75, 1.0, 0.85)
+	beam_outer.width_curve = taper_curve
+	beam_outer.gradient = cyan_grad
+	beam_outer.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	beam_outer.end_cap_mode = Line2D.LINE_CAP_ROUND
 	beam_outer.z_as_relative = false
 	beam_outer.z_index = 24
 	beam_outer.add_point(origin)
@@ -395,8 +421,11 @@ func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int) -> void:
 
 	# Inner bright white core beam
 	var beam_inner = Line2D.new()
-	beam_inner.width = 1.5
-	beam_inner.default_color = Color(1.0, 1.0, 1.0, 1.0)
+	beam_inner.width = 1.6
+	beam_inner.width_curve = taper_curve
+	beam_inner.gradient = white_grad
+	beam_inner.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	beam_inner.end_cap_mode = Line2D.LINE_CAP_ROUND
 	beam_inner.z_as_relative = false
 	beam_inner.z_index = 25
 	beam_inner.add_point(origin)

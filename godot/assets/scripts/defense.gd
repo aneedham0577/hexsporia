@@ -165,18 +165,22 @@ func fire(target: Enemy) -> void:
 	cooldown = fire_rate
 	is_attacking = true
 
+	var firing_shot = current_shot_index
 	if head_sprite and head_sprite.sprite_frames and head_sprite.sprite_frames.has_animation("attack"):
 		shot_start_frame = current_shot_index * frames_per_shot
 		head_sprite.play("attack")
 		head_sprite.frame = shot_start_frame
 		current_shot_index = (current_shot_index + 1) % total_shots_in_anim
 
-	# Compute origin: for Turret, fire from the muzzle barrel (pointing forward)
+	# Compute origin: for Turret, fire alternating from the left and right barrels
 	var shoot_origin = global_position
 	if defense_type == Type.TURRET and head_sprite:
-		# Turret sprite head points north at rotation 0; forward vector in world space is Vector2(sin(r), -cos(r)) or Vector2.UP.rotated(r)
 		var forward_dir = Vector2.UP.rotated(head_sprite.rotation)
-		shoot_origin = global_position + forward_dir * 9.0
+		var right_dir = Vector2.RIGHT.rotated(head_sprite.rotation)
+		# Shot 0 & 2 = Left barrel (-3.25px), Shot 1 & 3 = Right barrel (+3.25px)
+		var is_left_barrel = (firing_shot % 2 == 0)
+		var lateral_offset = -3.25 if is_left_barrel else 3.25
+		shoot_origin = global_position + forward_dir * 11.5 + right_dir * lateral_offset
 	elif defense_type == Type.ARTILLERY and head_sprite:
 		var forward_dir = Vector2.UP.rotated(head_sprite.rotation)
 		shoot_origin = global_position + forward_dir * 7.0
