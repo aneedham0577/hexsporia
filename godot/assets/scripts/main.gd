@@ -52,6 +52,7 @@ const SF_POPS: Dictionary = {
 const SF_EXPLOSION: SpriteFrames = preload("res://assets/animations/explosion.tres")
 const TEX_BULLET: Texture2D = preload("res://assets/sprites/projectile_bullet/sheet.png")
 const TEX_SHELL: Texture2D = preload("res://assets/sprites/projectile_shell/sheet.png")
+const TEX_SHADOW: Texture2D = preload("res://assets/sprites/shadow_ellipse/sheet.png")
 
 var dag: HexDAG
 var camera: CameraController
@@ -422,32 +423,55 @@ func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int) -> void:
 	)
 
 func _spawn_artillery_shell(origin: Vector2, target: Vector2, dmg: int) -> void:
+	# 1. Ground Shadow (stays pinned to the ground along straight trajectory A -> B)
+	var shadow = Sprite2D.new()
+	shadow.texture = TEX_SHADOW
+	shadow.position = origin
+	shadow.z_as_relative = false
+	shadow.z_index = 25
+	effects_node.add_child(shadow)
+
+	# 2. Elevated Shell (travels directly above the shadow, scaling up & offset along elevation vector)
 	var shell = Sprite2D.new()
 	shell.texture = TEX_SHELL
 	shell.position = origin
+	var flight_dir = (target - origin).normalized()
+	shell.rotation = flight_dir.angle() + PI / 2.0
 	shell.z_as_relative = false
-	shell.z_index = 26
+	shell.z_index = 27
 	effects_node.add_child(shell)
 
 	var flight_duration: float = 0.75 # Lobbed flight time
-	var arc_height: float = 38.0 # Peak arc elevation in pixels
+	var arc_elevation: float = 24.0 # Upward altitude offset in pixels
 
 	var tween = create_tween()
-	# Animate horizontal and vertical movement with parabolic arc
 	tween.tween_method(func(t: float):
-		if not is_instance_valid(shell):
+		if not is_instance_valid(shell) or not is_instance_valid(shadow):
 			return
-		var linear_pos = origin.lerp(target, t)
-		var height_offset = -sin(t * PI) * arc_height
-		shell.position = Vector2(linear_pos.x, linear_pos.y + height_offset)
-		# Scale slightly larger at peak to convey 3D elevation
-		var s = 1.0 + sin(t * PI) * 0.4
-		shell.scale = Vector2(s, s)
+		# Ground coordinate moves linearly
+		var ground_pos = origin.lerp(target, t)
+		shadow.position = ground_pos
+
+		# Height altitude curve: peaks at t=0.5
+		var altitude_curve = sin(t * PI)
+		# Shadow tracks directly below
+		var shadow_scale = (1.0 - altitude_curve * 0.3) * 0.7
+		shadow.scale = Vector2(shadow_scale, shadow_scale)
+		shadow.modulate.a = 0.65 - altitude_curve * 0.25
+
+		# Shell flies straight along ground vector + upward camera elevation offset (-Y)
+		shell.position = Vector2(ground_pos.x, ground_pos.y - altitude_curve * arc_elevation)
+
+		# Compact shell projectile scaling from 0.75x at launch to 1.25x at peak
+		var shell_scale = 0.75 + altitude_curve * 0.50
+		shell.scale = Vector2(shell_scale, shell_scale)
 	, 0.0, 1.0, flight_duration).set_trans(Tween.TRANS_LINEAR)
 
 	tween.tween_callback(func():
 		if is_instance_valid(shell):
 			shell.queue_free()
+		if is_instance_valid(shadow):
+			shadow.queue_free()
 		_detonate_artillery_shell(target, dmg)
 	)
 

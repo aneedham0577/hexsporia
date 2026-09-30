@@ -69,6 +69,7 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
     "explosion": (32, 32),
     "projectile_bullet": (16, 16),
     "projectile_shell": (16, 16),
+    "shadow_ellipse": (16, 16),
 }
 
 ASSET_DURATIONS: Dict[str, float] = {
@@ -799,6 +800,9 @@ def eval_slime_void_pop(t: float, root: ET.Element) -> str:
             drop.attrib["cy"] = f"{32.0 + dy * drop_dist:.1f}"
             drop.attrib["opacity"] = f"{drop_op:.2f}"
 
+    return ET.tostring(root, encoding="unicode")
+
+
 def eval_explosion(t: float, root: ET.Element) -> str:
     # 0.0 to 1.0 single-cycle artillery blast explosion
     # Rapid fireball expansion and shockwave followed by smoke dissipation
@@ -1080,6 +1084,7 @@ STATIC_ASSETS: List[str] = [
     "tower_pylon_base",
     "projectile_bullet",
     "projectile_shell",
+    "shadow_ellipse",
 ]
 
 

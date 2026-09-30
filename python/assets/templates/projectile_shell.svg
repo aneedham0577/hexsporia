@@ -1,16 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
   <defs>
-    <radialGradient id="shellWarhead" cx="45%" cy="40%" r="55%">
-      <stop offset="0%" stop-color="#fef08a"/>
-      <stop offset="35%" stop-color="#f97316"/>
-      <stop offset="70%" stop-color="#dc2626"/>
-      <stop offset="100%" stop-color="#374151"/>
+    <radialGradient id="shellWarhead" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#fef08a"/>
+      <stop offset="55%" stop-color="#f97316"/>
+      <stop offset="85%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#1f2937"/>
     </radialGradient>
   </defs>
-  <!-- Outer metallic casing shadow -->
-  <circle cx="8" cy="8" r="6" fill="#1f2937"/>
-  <!-- Hot warhead core -->
-  <circle cx="8" cy="8" r="4.8" fill="url(#shellWarhead)"/>
-  <!-- Bright incendiary tip -->
-  <circle cx="7" cy="7" r="1.6" fill="#ffffff" opacity="0.9"/>
+  <!-- Outer metallic casing ring (compact 7px diameter) -->
+  <circle cx="8" cy="8" r="3.6" fill="#18181b" stroke="#3f3f46" stroke-width="0.8"/>
+  <!-- Hot incendiary warhead core -->
+  <circle cx="8" cy="8" r="2.8" fill="url(#shellWarhead)"/>
+  <!-- Bright specular gleam -->
+  <circle cx="7.3" cy="7.3" r="0.9" fill="#ffffff" opacity="0.95"/>
 </svg>

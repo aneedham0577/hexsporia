@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Semi-transparent soft dark shadow ellipse -->
+  <ellipse cx="8" cy="8" rx="6" ry="3.5" fill="#000000" opacity="0.6"/>
+</svg>
