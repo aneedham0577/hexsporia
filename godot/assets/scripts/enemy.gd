@@ -15,7 +15,10 @@ var progress: float = 0.0
 var current_angle: float = 0.0
 var target_angle: float = 0.0
 var health: int = 100
-var anim_phase: float = 0.0
+const STRIDE_DISTANCE: float = 0.85 # Constant natural distance (in hex tiles) moved per surge
+
+var walk_time: float = 0.0
+var step_rate: float = 1.0
 
 var is_emerging: bool = true
 var emerge_progress: float = 0.0
@@ -30,7 +33,7 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, frames: Sprite
 	slime_type = p_type
 	current_node = p_start
 	target_node = p_target
-	anim_phase = randf_range(0.0, 5.0)
+	walk_time = 0.0
 
 	match slime_type:
 		"slime_acid":
@@ -45,24 +48,42 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, frames: Sprite
 
 	health = max_health
 
+	# Faster slimes surge more frequently with a natural constant stride distance!
+	var cadence_jitter = randf_range(0.96, 1.04)
+	step_rate = (speed / STRIDE_DISTANCE) * cadence_jitter
+
 	# Animated Sprite
 	anim_sprite = AnimatedSprite2D.new()
 	anim_sprite.sprite_frames = frames
-	anim_sprite.animation = "default"
 	anim_sprite.z_as_relative = true
 	anim_sprite.z_index = 0
-	anim_sprite.play()
 	add_child(anim_sprite)
 
-
+	if frames and frames.has_animation("spawn"):
+		is_emerging = true
+		anim_sprite.speed_scale = 1.0
+		anim_sprite.play("spawn")
+		anim_sprite.animation_finished.connect(_on_animation_finished)
+	else:
+		is_emerging = false
+		anim_sprite.speed_scale = step_rate
+		anim_sprite.play("default")
 
 	position = HexMath.hex_to_pixel(current_node)
 	current_angle = HexMath.get_edge_angle(current_node, target_node) - 90.0
 	target_angle = current_angle
 	anim_sprite.rotation_degrees = current_angle
 
+func _on_animation_finished() -> void:
+	if anim_sprite and anim_sprite.animation == "spawn":
+		is_emerging = false
+		walk_time = 0.0
+		anim_sprite.speed_scale = step_rate
+		anim_sprite.play("default")
+		anim_sprite.frame = 0
+
 func take_damage(amount: int) -> void:
-	if is_shrinking:
+	if is_shrinking or is_emerging:
 		return
 	health -= amount
 	if health <= 0:
@@ -74,8 +95,6 @@ func start_core_shrink() -> void:
 	shrink_progress = 0.0
 
 func advance(delta: float, dag: HexDAG) -> void:
-	var now_sec = Time.get_ticks_msec() / 1000.0
-
 	# 1. Core Shrinking Animation
 	if is_shrinking:
 		shrink_progress += delta / 0.55
@@ -86,20 +105,22 @@ func advance(delta: float, dag: HexDAG) -> void:
 			queue_free()
 		return
 
-	# 2. Stepped Surging Forward Movement
-	var step_phase = fmod((now_sec + anim_phase) * 1.0, 1.0)
-	var surge = pow((1.0 + sin(2.0 * PI * step_phase - PI / 2.0)) / 2.0, 1.8)
-	var step_factor = 0.25 + 1.55 * surge
-	progress += delta * speed * step_factor
-
-	# 3. Spawner Emergence Fade
+	# 2. Spawning Emergence Hold: Stay completely stationary while spawning
 	if is_emerging:
-		emerge_progress = min(1.0, emerge_progress + delta / 0.85)
-		anim_sprite.modulate.a = emerge_progress
-		if emerge_progress >= 1.0:
-			is_emerging = false
-	else:
-		anim_sprite.modulate.a = 1.0
+		progress = 0.0
+		walk_time = 0.0
+		position = HexMath.hex_to_pixel(current_node)
+		return
+
+	anim_sprite.modulate.a = 1.0
+
+	# 3. Stepped Surging Forward Movement:
+	# Each surge covers a natural constant STRIDE_DISTANCE, and faster slimes surge more often
+	walk_time += delta
+	var step_phase = fmod(walk_time * step_rate, 1.0)
+	var surge = pow((1.0 + sin(2.0 * PI * step_phase - PI / 2.0)) / 2.0, 1.8)
+	var step_factor = 2.55 * surge
+	progress += delta * (STRIDE_DISTANCE * step_rate) * step_factor
 
 	# 4. Turn Banking Lerp
 	var diff = fposmod(target_angle - current_angle + 180.0, 360.0) - 180.0

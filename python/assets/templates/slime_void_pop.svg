@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="voidPopCoreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="25%" stop-color="#f3e8ff" />
+      <stop offset="50%" stop-color="#c084fc" />
+      <stop offset="80%" stop-color="#6b21a8" />
+      <stop offset="100%" stop-color="#0f051d" />
+    </radialGradient>
+  </defs>
+
+  <!-- Central Expanding / Collapsing Cosmic Singularity -->
+  <circle id="pop_core" cx="32" cy="32" r="16" fill="url(#voidPopCoreGrad)" opacity="1.0"/>
+  <circle id="pop_ring" cx="32" cy="32" r="14" fill="none" stroke="#d8b4fe" stroke-width="2.5" opacity="0.9"/>
+
+  <!-- Radial Cosmic Stardust & Void Droplets -->
+  <g id="splatter_group">
+    <circle id="drop1" cx="32" cy="20" r="3.2" fill="#faf5ff"/>
+    <circle id="drop2" cx="42" cy="23" r="2.8" fill="#e879f9"/>
+    <circle id="drop3" cx="44" cy="32" r="3.4" fill="#a855f7"/>
+    <circle id="drop4" cx="41" cy="41" r="2.6" fill="#c084fc"/>
+    <circle id="drop5" cx="32" cy="44" r="3.2" fill="#faf5ff"/>
+    <circle id="drop6" cx="22" cy="41" r="2.8" fill="#e879f9"/>
+    <circle id="drop7" cx="19" cy="32" r="3.5" fill="#a855f7"/>
+    <circle id="drop8" cx="23" cy="23" r="2.7" fill="#7e22ce"/>
+  </g>
+</svg>

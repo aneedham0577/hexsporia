@@ -149,6 +149,7 @@ func update_combat(delta: float, enemies: Array) -> void:
 		if not is_instance_valid(target_enemy) \
 		or target_enemy.is_queued_for_deletion() \
 		or target_enemy.is_shrinking \
+		or target_enemy.is_emerging \
 		or target_enemy.health <= 0 \
 		or global_position.distance_to(target_enemy.global_position) > range_px:
 			target_enemy = null
@@ -160,6 +161,7 @@ func update_combat(delta: float, enemies: Array) -> void:
 			if not is_instance_valid(e) \
 			or e.is_queued_for_deletion() \
 			or e.is_shrinking \
+			or e.is_emerging \
 			or e.health <= 0:
 				continue
 			var d = global_position.distance_to(e.global_position)

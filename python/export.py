@@ -125,6 +125,10 @@ def main():
     for tower in ["tower_turret", "tower_artillery", "tower_pylon"]:
         generate_spriteframes.generate_tower_spriteframes(tower, str(args.godot_sprites), str(args.godot_animations))
 
+    # 3c. Combined Slime SpriteFrames (default + spawn)
+    for slime in ["slime_acid", "slime_magma", "slime_void"]:
+        generate_spriteframes.generate_slime_spriteframes(slime, str(args.godot_sprites), str(args.godot_animations))
+
     elapsed = time.perf_counter() - start_time
     print(f"\n[DONE] Full pipeline completed in {elapsed:.2f}s!")
     print("All Godot sprites and animation resources are up to date.")

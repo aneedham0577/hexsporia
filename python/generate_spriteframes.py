@@ -88,12 +88,106 @@ def generate_tower_spriteframes(tower_name, sprites_dir, out_dir):
     print(f"Generated Tower: {out_file} (attack & idle @ 10.0 FPS)")
     return out_file
 
+def generate_slime_spriteframes(slime_name, sprites_dir, out_dir):
+    """
+    Creates a unified slime SpriteFrames (.tres) resource with:
+      - 'default': 20 walk frames @ 10.0 FPS from {slime_name}/sheet.png (loop: true)
+      - 'spawn': 10 emergence frames @ 10.0 FPS from {slime_name}_spawn/sheet.png (loop: false)
+    """
+    walk_dir = os.path.join(sprites_dir, slime_name)
+    spawn_dir = os.path.join(sprites_dir, f"{slime_name}_spawn")
+    if not os.path.exists(walk_dir):
+        return None
+
+    walk_import = os.path.join(walk_dir, "sheet.png.import")
+    walk_uid = get_texture_uid(walk_import)
+    walk_rel = f"res://assets/sprites/{slime_name}/sheet.png"
+
+    spawn_uid = None
+    spawn_rel = None
+    has_spawn = os.path.exists(spawn_dir)
+    if has_spawn:
+        spawn_import = os.path.join(spawn_dir, "sheet.png.import")
+        spawn_uid = get_texture_uid(spawn_import)
+        spawn_rel = f"res://assets/sprites/{slime_name}_spawn/sheet.png"
+
+    lines = [
+        '[gd_resource type="SpriteFrames" format=3]',
+        ''
+    ]
+
+    # Textures
+    if walk_uid:
+        lines.append(f'[ext_resource type="Texture2D" uid="{walk_uid}" path="{walk_rel}" id="1_walk"]')
+    else:
+        lines.append(f'[ext_resource type="Texture2D" path="{walk_rel}" id="1_walk"]')
+
+    if has_spawn:
+        if spawn_uid:
+            lines.append(f'[ext_resource type="Texture2D" uid="{spawn_uid}" path="{spawn_rel}" id="2_spawn"]')
+        else:
+            lines.append(f'[ext_resource type="Texture2D" path="{spawn_rel}" id="2_spawn"]')
+    lines.append('')
+
+    # Walk frames (20 frames @ 10 FPS = 2.0s)
+    walk_meta_path = os.path.join(walk_dir, "meta.json")
+    num_walk_frames = 20
+    if os.path.exists(walk_meta_path):
+        with open(walk_meta_path, "r", encoding="utf-8") as f:
+            num_walk_frames = json.load(f).get("frames", 20)
+
+    for i in range(num_walk_frames):
+        x = i * 32
+        lines.append(f'[sub_resource type="AtlasTexture" id="AtlasTexture_walk_{i:02d}"]')
+        lines.append('atlas = ExtResource("1_walk")')
+        lines.append(f'region = Rect2({x}, 0, 32, 32)')
+        lines.append('')
+
+    # Spawn frames (10 frames @ 10 FPS = 1.0s)
+    num_spawn_frames = 10
+    if has_spawn:
+        spawn_meta_path = os.path.join(spawn_dir, "meta.json")
+        if os.path.exists(spawn_meta_path):
+            with open(spawn_meta_path, "r", encoding="utf-8") as f:
+                num_spawn_frames = json.load(f).get("frames", 10)
+
+        for i in range(num_spawn_frames):
+            x = i * 32
+            lines.append(f'[sub_resource type="AtlasTexture" id="AtlasTexture_spw_{i:02d}"]')
+            lines.append('atlas = ExtResource("2_spawn")')
+            lines.append(f'region = Rect2({x}, 0, 32, 32)')
+            lines.append('')
+
+    lines.append('[resource]')
+    walk_entries = ", ".join([f'{{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_{i:02d}")}}' for i in range(num_walk_frames)])
+
+    anim_blocks = [
+        '{\n"frames": [' + walk_entries + '],\n"loop": true,\n"name": &"default",\n"speed": 10.0\n}'
+    ]
+
+    if has_spawn:
+        spw_entries = ", ".join([f'{{"duration": 1.0, "texture": SubResource("AtlasTexture_spw_{i:02d}")}}' for i in range(num_spawn_frames)])
+        anim_blocks.append('{\n"frames": [' + spw_entries + '],\n"loop": false,\n"name": &"spawn",\n"speed": 10.0\n}')
+
+    lines.append('animations = [' + ", ".join(anim_blocks) + ']')
+    lines.append('')
+
+    out_file = os.path.join(out_dir, f"{slime_name}.tres")
+    with open(out_file, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    print(f"Generated Slime: {out_file} (default & spawn @ 10.0 FPS)")
+    return out_file
+
 def generate_standard_spriteframes(sprite_dir, out_dir):
     name = os.path.basename(sprite_dir)
     # Skip individual idle/attack sheets since they are combined by generate_tower_spriteframes
     if name.endswith("_idle") or name.endswith("_attack"):
         return None
     if name in ["tower_turret", "tower_artillery", "tower_pylon"]:
+        return None
+
+    # Skip slime spawn sheets and base slime sheets (combined by generate_slime_spriteframes)
+    if name.endswith("_spawn") or name in ["slime_acid", "slime_magma", "slime_void"]:
         return None
 
     meta_path = os.path.join(sprite_dir, "meta.json")
@@ -108,7 +202,7 @@ def generate_standard_spriteframes(sprite_dir, out_dir):
         
     fps = 10.0 # Always 10 FPS
     loop = meta.get("loop", True)
-    if name == "slime_pop":
+    if name.endswith("_pop") or name == "slime_pop":
         loop = False
         
     fw = meta.get("frame_width", 32)
@@ -157,7 +251,7 @@ def main():
     out_dir = os.path.join(project_root, "godot", "assets", "animations")
     os.makedirs(out_dir, exist_ok=True)
     
-    # 1. Standard assets
+    # 1. Standard assets (includes pop animations)
     for item in sorted(os.listdir(sprites_dir)):
         p = os.path.join(sprites_dir, item)
         if os.path.isdir(p):
@@ -166,6 +260,10 @@ def main():
     # 2. Combined Tower assets (idle + attack)
     for tower in ["tower_turret", "tower_artillery", "tower_pylon"]:
         generate_tower_spriteframes(tower, sprites_dir, out_dir)
+
+    # 3. Combined Slime assets (default + spawn)
+    for slime in ["slime_acid", "slime_magma", "slime_void"]:
+        generate_slime_spriteframes(slime, sprites_dir, out_dir)
 
 if __name__ == "__main__":
     main()

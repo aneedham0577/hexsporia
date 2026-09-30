@@ -44,7 +44,13 @@ const SF_SLIMES: Dictionary = {
 	"slime_acid": preload("res://assets/animations/slime_acid.tres"),
 	"slime_magma": preload("res://assets/animations/slime_magma.tres"),
 	"slime_void": preload("res://assets/animations/slime_void.tres"),
-	"slime_pop": preload("res://assets/animations/slime_pop.tres")
+}
+
+const SF_POPS: Dictionary = {
+	"slime_acid": preload("res://assets/animations/slime_acid_pop.tres"),
+	"slime_magma": preload("res://assets/animations/slime_magma_pop.tres"),
+	"slime_void": preload("res://assets/animations/slime_void_pop.tres"),
+	"slime_pop": preload("res://assets/animations/slime_pop.tres"),
 }
 
 var dag: HexDAG
@@ -61,9 +67,10 @@ var active_enemies: Array[Enemy] = []
 var active_defenses: Array[Defense] = []
 
 var spawn_timer: float = 0.0
-var spawn_interval: float = 2.0
+var next_spawn_delay: float = 1.8
 
 func _ready() -> void:
+	next_spawn_delay = randf_range(1.2, 2.2)
 	# Enforce absolute global render layer hierarchy
 	tiles_node.z_as_relative = false
 	tiles_node.z_index = 0
@@ -210,8 +217,9 @@ func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 func _process(delta: float) -> void:
 	# 1. Spawning
 	spawn_timer += delta
-	if spawn_timer >= spawn_interval:
+	if spawn_timer >= next_spawn_delay:
 		spawn_timer = 0.0
+		next_spawn_delay = randf_range(1.4, 2.8)
 		_spawn_enemy()
 
 	# 2. Advance Enemies
@@ -248,9 +256,10 @@ func _spawn_enemy() -> void:
 	active_enemies.append(enemy)
 
 func _on_enemy_died(enemy: Enemy) -> void:
-	# Spawn slime_pop burst effect
+	# Spawn slime-specific pop burst effect
+	var pop_sf = SF_POPS.get(enemy.slime_type, SF_POPS["slime_pop"])
 	var pop = AnimatedSprite2D.new()
-	pop.sprite_frames = SF_SLIMES["slime_pop"]
+	pop.sprite_frames = pop_sf
 	pop.animation = "default"
 	pop.position = enemy.position
 	pop.rotation_degrees = randf_range(0.0, 360.0)

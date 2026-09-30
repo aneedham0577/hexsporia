@@ -17,7 +17,7 @@ from typing import Callable, Dict, List, Tuple, Any
 
 import resvg_py
 
-TEMPLATES_DIR = Path("assets/templates")
+TEMPLATES_DIR = Path(__file__).resolve().parent / "assets" / "templates"
 DEFAULT_SIZE = (32, 32)
 DEFAULT_FPS = 10.0
 DEFAULT_DURATION = 2.0
@@ -55,11 +55,27 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
 
 
 
-    # Slime Enemies: all exported to standard 32x32 tiles (exact uniform pixel grid)
+    # Slime Enemies (Walk, Spawn, and Pop variants)
     "slime_acid": (32, 32),
-    "slime_void": (32, 32),
+    "slime_acid_spawn": (32, 32),
+    "slime_acid_pop": (32, 32),
     "slime_magma": (32, 32),
+    "slime_magma_spawn": (32, 32),
+    "slime_magma_pop": (32, 32),
+    "slime_void": (32, 32),
+    "slime_void_spawn": (32, 32),
+    "slime_void_pop": (32, 32),
     "slime_pop": (32, 32),
+}
+
+ASSET_DURATIONS: Dict[str, float] = {
+    "slime_acid_spawn": 1.0,
+    "slime_magma_spawn": 1.0,
+    "slime_void_spawn": 1.0,
+    "slime_acid_pop": 1.0,
+    "slime_magma_pop": 1.0,
+    "slime_void_pop": 1.0,
+    "slime_pop": 1.0,
 }
 
 
@@ -711,6 +727,266 @@ def eval_slime_pop(t: float, root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
+eval_slime_acid_pop = eval_slime_pop
+
+
+def eval_slime_magma_pop(t: float, root: ET.Element) -> str:
+    # 0.0 to 1.0 single-cycle magma explosion/pop
+    pop_r = 6.0 + 19.0 * (t ** 0.55)
+    pop_op = max(0.0, 1.0 - (t / 0.65)) ** 1.6
+
+    core = root.find(".//*[@id='pop_core']")
+    if core is not None:
+        core.attrib["r"] = f"{pop_r:.1f}"
+        core.attrib["opacity"] = f"{pop_op:.2f}"
+
+    ring = root.find(".//*[@id='pop_ring']")
+    if ring is not None:
+        ring_r = 8.0 + 18.0 * (t ** 0.7)
+        ring_op = max(0.0, 1.0 - (t / 0.75)) ** 1.4
+        ring.attrib["r"] = f"{ring_r:.1f}"
+        ring.attrib["opacity"] = f"{ring_op:.2f}"
+
+    droplets = [
+        ("drop1", 0.0, -1.0), ("drop2", 0.7, -0.7), ("drop3", 1.0, 0.0),
+        ("drop4", 0.7, 0.7), ("drop5", 0.0, 1.0), ("drop6", -0.7, 0.7),
+        ("drop7", -1.0, 0.0), ("drop8", -0.7, -0.7),
+    ]
+    drop_dist = 6.0 + 19.0 * (1.0 - (1.0 - t) ** 1.8)
+    drop_op = max(0.0, 1.0 - (t / 0.75))
+    for did, dx, dy in droplets:
+        drop = root.find(f".//*[@id='{did}']")
+        if drop is not None:
+            drop.attrib["cx"] = f"{32.0 + dx * drop_dist:.1f}"
+            drop.attrib["cy"] = f"{32.0 + dy * drop_dist:.1f}"
+            drop.attrib["opacity"] = f"{drop_op:.2f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_slime_void_pop(t: float, root: ET.Element) -> str:
+    # 0.0 to 1.0 single-cycle void collapse/pop
+    pop_r = 5.0 + 20.0 * (t ** 0.7)
+    pop_op = max(0.0, 1.0 - (t / 0.70)) ** 1.5
+
+    core = root.find(".//*[@id='pop_core']")
+    if core is not None:
+        core.attrib["r"] = f"{pop_r:.1f}"
+        core.attrib["opacity"] = f"{pop_op:.2f}"
+
+    ring = root.find(".//*[@id='pop_ring']")
+    if ring is not None:
+        ring_r = 7.0 + 19.0 * (t ** 0.75)
+        ring_op = max(0.0, 1.0 - (t / 0.75))
+        ring.attrib["r"] = f"{ring_r:.1f}"
+        ring.attrib["opacity"] = f"{ring_op:.2f}"
+
+    droplets = [
+        ("drop1", 0.0, -1.0), ("drop2", 0.7, -0.7), ("drop3", 1.0, 0.0),
+        ("drop4", 0.7, 0.7), ("drop5", 0.0, 1.0), ("drop6", -0.7, 0.7),
+        ("drop7", -1.0, 0.0), ("drop8", -0.7, -0.7),
+    ]
+    drop_dist = 6.0 + 18.0 * (1.0 - (1.0 - t) ** 2.0)
+    drop_op = max(0.0, 1.0 - (t / 0.75))
+    for did, dx, dy in droplets:
+        drop = root.find(f".//*[@id='{did}']")
+        if drop is not None:
+            drop.attrib["cx"] = f"{32.0 + dx * drop_dist:.1f}"
+            drop.attrib["cy"] = f"{32.0 + dy * drop_dist:.1f}"
+            drop.attrib["opacity"] = f"{drop_op:.2f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_slime_acid_spawn(t: float, root: ET.Element) -> str:
+    # 0.0 to 1.0 spawn emergence (1.0s duration)
+    # Centered top-down emergence: always centered at (32, 32)
+    # The last frame (t=1.0) is identical to the first walk frame (eval_slime_acid at t=0.0)
+    if t >= 1.0 - 1e-5:
+        return eval_slime_acid(0.0, root)
+
+    progress = min(1.0, max(0.0, t))
+    base_scale = 0.52
+
+    if progress < 0.60:
+        p = progress / 0.60
+        sy = (0.05 + 0.90 * (p ** 1.3)) * base_scale
+        sx = (0.35 + 0.55 * (p ** 0.8)) * base_scale
+        op = 0.30 + 0.65 * p
+    else:
+        p = (progress - 0.60) / 0.40
+        # Rebound settling into pancake flat gather pose (sy -> 0.74 * base_scale, sx -> 1.21 * base_scale)
+        sy = ((0.95 - 0.21 * p) + 0.08 * math.sin(p * math.pi)) * base_scale
+        sx = ((0.90 + 0.31 * p) - 0.06 * math.sin(p * math.pi)) * base_scale
+        op = 0.95 + 0.05 * p
+
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        carrier.attrib["transform"] = f"translate(32 32) scale({sx:.3f} {sy:.3f}) translate(-32 -32)"
+        carrier.attrib["opacity"] = f"{op:.2f}"
+
+    p_spread = min(1.0, progress * 1.2)
+    p_scale = 1.0 + 0.25 * p_spread
+    p1 = root.find(".//*[@id='pseudopod1']")
+    if p1 is not None:
+        p1.attrib["transform"] = f"translate(48 24) scale({p_scale:.3f}) translate(-48 -24)"
+    p2 = root.find(".//*[@id='pseudopod2']")
+    if p2 is not None:
+        p2.attrib["transform"] = f"translate(15 44) scale({p_scale:.3f}) translate(-15 -44)"
+
+    v_prog = min(1.0, progress * 1.1)
+    vacuole1 = root.find(".//*[@id='vacuole1']")
+    if vacuole1 is not None:
+        vacuole1.attrib["cx"] = f"{25.0 + 2.5 * v_prog:.2f}"
+        vacuole1.attrib["cy"] = f"{24.0 + 4.5 * v_prog:.2f}"
+        vacuole1.attrib["r"] = f"{(8.0 + 1.2 * v_prog) * v_prog:.2f}"
+
+    vacuole2 = root.find(".//*[@id='vacuole2']")
+    if vacuole2 is not None:
+        vacuole2.attrib["cx"] = f"{41.0 - 2.0 * v_prog:.2f}"
+        vacuole2.attrib["cy"] = f"{33.0 + 3.5 * v_prog:.2f}"
+        vacuole2.attrib["r"] = f"{(6.0 + 1.0 * v_prog) * v_prog:.2f}"
+
+    vacuole3 = root.find(".//*[@id='vacuole3']")
+    if vacuole3 is not None:
+        vacuole3.attrib["cx"] = f"{28.0 + 1.5 * v_prog:.2f}"
+        vacuole3.attrib["cy"] = f"{42.0 + 3.0 * v_prog:.2f}"
+
+    vacuole4 = root.find(".//*[@id='vacuole4']")
+    if vacuole4 is not None:
+        vacuole4.attrib["cx"] = f"{36.0 - 1.2 * v_prog:.2f}"
+        vacuole4.attrib["cy"] = f"{21.0 + 2.0 * v_prog:.2f}"
+
+    inc1 = root.find(".//*[@id='inclusion1']")
+    if inc1 is not None:
+        inc1.attrib["cx"] = f"{23.0 + 2.5 * v_prog:.2f}"
+        inc1.attrib["cy"] = f"{22.0 + 4.0 * v_prog:.2f}"
+
+    inc2 = root.find(".//*[@id='inclusion2']")
+    if inc2 is not None:
+        inc2.attrib["cx"] = f"{39.0 - 1.8 * v_prog:.2f}"
+        inc2.attrib["cy"] = f"{34.0 + 3.0 * v_prog:.2f}"
+
+    inc3 = root.find(".//*[@id='inclusion3']")
+    if inc3 is not None:
+        inc3.attrib["cx"] = f"{29.0 + 1.2 * v_prog:.2f}"
+        inc3.attrib["cy"] = f"{41.0 + 2.5 * v_prog:.2f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_slime_magma_spawn(t: float, root: ET.Element) -> str:
+    # 0.0 to 1.0 spawn emergence (1.0s duration)
+    # Centered top-down emergence: always centered at (32, 32)
+    # The last frame (t=1.0) is identical to the first walk frame (eval_slime_magma at t=0.0)
+    if t >= 1.0 - 1e-5:
+        return eval_slime_magma(0.0, root)
+
+    progress = min(1.0, max(0.0, t))
+    base_scale = 0.70
+
+    if progress < 0.60:
+        p = progress / 0.60
+        sy = (0.08 + 0.90 * (p ** 1.3)) * base_scale
+        sx = (0.45 + 0.50 * (p ** 0.8)) * base_scale
+        op = 0.35 + 0.65 * p
+        spread = p
+    else:
+        p = (progress - 0.60) / 0.40
+        sy = ((0.98 - 0.20 * p) + 0.06 * math.sin(p * math.pi)) * base_scale
+        sx = ((0.95 + 0.23 * p) - 0.06 * math.sin(p * math.pi)) * base_scale
+        op = 1.0
+        spread = 1.0
+
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        carrier.attrib["transform"] = f"translate(32 32) scale({sx:.3f} {sy:.3f}) translate(-32 -32)"
+        carrier.attrib["opacity"] = f"{op:.2f}"
+
+    p1 = root.find(".//*[@id='plate1']")
+    if p1 is not None:
+        p1.attrib["transform"] = f"translate({-3.2 * spread:.2f} {-2.2 * spread:.2f})"
+    p2 = root.find(".//*[@id='plate2']")
+    if p2 is not None:
+        p2.attrib["transform"] = f"translate({3.2 * spread:.2f} {-2.2 * spread:.2f})"
+    p3 = root.find(".//*[@id='plate3']")
+    if p3 is not None:
+        p3.attrib["transform"] = f"translate({-2.8 * spread:.2f} {2.8 * spread:.2f})"
+    p4 = root.find(".//*[@id='plate4']")
+    if p4 is not None:
+        p4.attrib["transform"] = f"translate({2.8 * spread:.2f} {2.8 * spread:.2f})"
+    p5 = root.find(".//*[@id='plate5']")
+    if p5 is not None:
+        p5.attrib["transform"] = f"translate(0.0 {3.5 * spread:.2f})"
+
+    fissure_boost = spread
+    for fid, base_w in [("fissure1", 2.5), ("fissure2", 2.0), ("fissure3", 2.0)]:
+        f = root.find(f".//*[@id='{fid}']")
+        if f is not None:
+            f.attrib["stroke-width"] = f"{base_w + 2.0 * fissure_boost:.2f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_slime_void_spawn(t: float, root: ET.Element) -> str:
+    # 0.0 to 1.0 spawn emergence (1.0s duration)
+    # The last frame (t=1.0) is identical to the first walk frame (eval_slime_void at t=0.0)
+    if t >= 1.0 - 1e-5:
+        return eval_slime_void(0.0, root)
+
+    progress = min(1.0, max(0.0, t))
+    base_scale = 0.60
+
+    if progress < 0.65:
+        p = progress / 0.65
+        c_sy = (0.10 + 0.80 * (p ** 1.3)) * base_scale
+        c_sx = (0.20 + 0.80 * (p ** 0.8)) * base_scale
+        rot = (1.0 - p) * 180.0
+        op = 0.20 + 0.80 * p
+    else:
+        p = (progress - 0.65) / 0.35
+        c_sy = (0.90 - 0.05 * p) * base_scale
+        c_sx = (1.00 + 0.12 * p) * base_scale
+        rot = (1.0 - p) * 30.0
+        op = 1.0
+
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        carrier.attrib["transform"] = f"translate(32 32) scale({c_sx:.3f} {c_sy:.3f}) rotate({rot:.1f}) translate(-32 -32)"
+        carrier.attrib["opacity"] = f"{op:.2f}"
+
+    tendrils = root.find(".//*[@id='tendrils']")
+    if tendrils is not None:
+        t_sx = (0.4 + 0.8 * progress)
+        t_sy = (0.3 + 0.42 * progress)
+        tendrils.attrib["transform"] = f"translate(32 32) scale({t_sx:.3f} {t_sy:.3f}) translate(-32 -32)"
+
+    corona = root.find(".//*[@id='corona']")
+    if corona is not None:
+        corona.attrib["r"] = f"{19.20 * progress:.2f}"
+
+    singularity = root.find(".//*[@id='singularity_core']")
+    if singularity is not None:
+        singularity.attrib["r"] = f"{16.20 * min(1.0, progress * 1.2):.2f}"
+        singularity.attrib["stroke-width"] = f"{0.50 * progress:.2f}"
+
+    ring = root.find(".//*[@id='accretion_ring']")
+    if ring is not None:
+        ring.attrib["transform"] = f"rotate({-30.0 + 360.0 * (1.0 - progress):.1f} 32 32)"
+
+    node1 = root.find(".//*[@id='node1']")
+    if node1 is not None:
+        node1.attrib["cx"] = f"{32.0 + 10.5 * progress:.2f}"
+        node1.attrib["cy"] = "32.00"
+
+    node2 = root.find(".//*[@id='node2']")
+    if node2 is not None:
+        node2.attrib["cx"] = f"{32.0 - 10.5 * progress:.2f}"
+        node2.attrib["cy"] = "32.00"
+
+    return ET.tostring(root, encoding="unicode")
+
+
 # Registry of Animated Assets -> Evaluator Function
 ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "core_nucleus": eval_core_nucleus,
@@ -726,10 +1002,14 @@ ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "tower_pylon_idle": eval_tower_pylon_idle,
     "tower_pylon_attack": eval_tower_pylon_attack,
     "slime_acid": eval_slime_acid,
-
-
+    "slime_acid_spawn": eval_slime_acid_spawn,
+    "slime_acid_pop": eval_slime_acid_pop,
     "slime_magma": eval_slime_magma,
+    "slime_magma_spawn": eval_slime_magma_spawn,
+    "slime_magma_pop": eval_slime_magma_pop,
     "slime_void": eval_slime_void,
+    "slime_void_spawn": eval_slime_void_spawn,
+    "slime_void_pop": eval_slime_void_pop,
     "slime_pop": eval_slime_pop,
 }
 
@@ -777,10 +1057,10 @@ class SpriteGenerator:
     def get_animation_svgs(self, name: str, frames_count: int) -> List[str]:
         """Evaluates and returns N frames of SVG strings for an animation using XML trees."""
         eval_fn = ANIMATED_ASSETS.get(name)
-        # Map variant names (e.g. tower_turret_attack) back to their base template (tower_turret)
+        # Map variant names (e.g. tower_turret_attack, slime_acid_spawn) back to their base template
         template_name = name
-        for prefix in ["tower_turret", "tower_artillery", "tower_pylon"]:
-            if name.startswith(prefix):
+        for prefix in ["tower_turret", "tower_artillery", "tower_pylon", "slime_acid", "slime_magma", "slime_void"]:
+            if name.startswith(prefix) and not name.endswith("_pop"):
                 template_name = prefix
                 break
 
@@ -789,8 +1069,12 @@ class SpriteGenerator:
             return []
 
         svg_frames = []
+        is_spawn = name.endswith("_spawn")
         for f in range(frames_count):
-            t = f / max(1, frames_count)
+            if is_spawn and frames_count > 1:
+                t = f / (frames_count - 1)
+            else:
+                t = f / max(1, frames_count)
             # Deepcopy tree for independent frame mutation
             frame_tree = copy.deepcopy(base_tree)
             svg_frames.append(eval_fn(t, frame_tree))
@@ -814,7 +1098,6 @@ class SpriteGenerator:
         }
         """
         results = {}
-        frames_count = max(1, int(round(duration * fps)))
 
         # Static
         for name in STATIC_ASSETS:
@@ -837,8 +1120,11 @@ class SpriteGenerator:
 
         # Animated
         for name in ANIMATED_ASSETS:
+            anim_duration = ASSET_DURATIONS.get(name, duration)
+            frames_count = max(1, int(round(anim_duration * fps)))
             svg_list = self.get_animation_svgs(name, frames_count)
             asset_size = ASSET_SIZES.get(name, size)
+            is_loop = not (name.endswith("_pop") or name.endswith("_spawn") or name.endswith("_attack"))
             if svg_list:
                 results[name] = {
                     "is_animated": True,
@@ -849,8 +1135,8 @@ class SpriteGenerator:
                         "frame_height": asset_size[1],
                         "frames": frames_count,
                         "fps": fps,
-                        "duration": duration,
-                        "loop": True,
+                        "duration": anim_duration,
+                        "loop": is_loop,
                     },
                 }
 

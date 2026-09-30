@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="acidPopCoreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="35%" stop-color="#fef08a" />
+      <stop offset="70%" stop-color="#a3e635" />
+      <stop offset="100%" stop-color="#15803d" />
+    </radialGradient>
+  </defs>
+
+  <!-- Central Expanding / Dissolving Pop Core -->
+  <circle id="pop_core" cx="32" cy="32" r="16" fill="url(#acidPopCoreGrad)" opacity="1.0"/>
+  <circle id="pop_ring" cx="32" cy="32" r="14" fill="none" stroke="#86efac" stroke-width="2.5" opacity="0.9"/>
+
+  <!-- Radial Organic Droplet Splatters -->
+  <g id="splatter_group">
+    <circle id="drop1" cx="32" cy="20" r="3.2" fill="#bef264"/>
+    <circle id="drop2" cx="42" cy="23" r="2.8" fill="#a3e635"/>
+    <circle id="drop3" cx="44" cy="32" r="3.4" fill="#65a30d"/>
+    <circle id="drop4" cx="41" cy="41" r="2.6" fill="#84cc16"/>
+    <circle id="drop5" cx="32" cy="44" r="3.2" fill="#a3e635"/>
+    <circle id="drop6" cx="22" cy="41" r="2.8" fill="#bef264"/>
+    <circle id="drop7" cx="19" cy="32" r="3.5" fill="#65a30d"/>
+    <circle id="drop8" cx="23" cy="23" r="2.7" fill="#4d7c0f"/>
+  </g>
+</svg>
