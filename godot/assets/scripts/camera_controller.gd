@@ -64,6 +64,18 @@ func _process(delta: float) -> void:
 	position = position.lerp(target_cam_pos, 1.0 - exp(-lerp_speed * delta))
 	zoom = zoom.lerp(target_zoom, 1.0 - exp(-lerp_speed * delta))
 
+	# Screen Shake
+	if trauma > 0.0:
+		trauma = max(0.0, trauma - delta * 2.6)
+		offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * (trauma * trauma * 10.0)
+	else:
+		offset = Vector2.ZERO
+
+var trauma: float = 0.0
+
+func shake(amount: float = 0.4) -> void:
+	trauma = min(1.0, trauma + amount)
+
 func _process_gamepad_navigation(delta: float) -> void:
 	# Read Joypad Left Stick
 	var stick_x = Input.get_joy_axis(0, JOY_AXIS_LEFT_X)

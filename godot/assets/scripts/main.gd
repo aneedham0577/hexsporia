@@ -59,18 +59,25 @@ var camera: CameraController
 # Selection & Build State
 var selected_defense_type: int = Defense.Type.TURRET
 var preview_range_line: Line2D
-var hud_layer: CanvasLayer
-var hud_buttons: Array[Button] = []
+
+# Dedicated HUD UI Instance
+const HUD_SCENE: PackedScene = preload("res://assets/scenes/ui/hud.tscn")
+var hud: HUD = null
 
 # Active Entities
 var active_enemies: Array[Enemy] = []
 var active_defenses: Array[Defense] = []
 
-var spawn_timer: float = 0.0
-var next_spawn_delay: float = 1.8
+# Core Status & VFX
+var core_sprite: AnimatedSprite2D = null
+var core_health: int = 100
+var core_max_health: int = 100
+
+# Per-Spawner Spawning Timers (each spawner fires every 3 to 5 seconds)
+var spawner_timers: Dictionary = {}
+var spawner_delays: Dictionary = {}
 
 func _ready() -> void:
-	next_spawn_delay = randf_range(1.2, 2.2)
 	# Enforce absolute global render layer hierarchy
 	tiles_node.z_as_relative = false
 	tiles_node.z_index = 0
@@ -109,7 +116,12 @@ func _ready() -> void:
 	preview_range_line.visible = false
 	add_child(preview_range_line)
 
-	_setup_hud()
+	# Dedicated HUD UI
+	hud = HUD_SCENE.instantiate()
+	hud.defense_selected.connect(_on_hud_defense_selected)
+	add_child(hud)
+	hud.update_selection(selected_defense_type)
+	hud.update_core_health(core_health, core_max_health)
 
 	# Initialize DAG
 	dag = HexDAG.new(1)
@@ -124,6 +136,15 @@ func rebuild_board() -> void:
 	for child in defenses_node.get_children():
 		child.queue_free()
 	active_defenses.clear()
+	core_health = core_max_health
+	_update_core_health_display()
+
+	# Initialize per-spawner random timers (each spawner runs on a 3 to 5 second interval)
+	spawner_timers.clear()
+	spawner_delays.clear()
+	for sp in dag.spawners:
+		spawner_timers[sp] = randf_range(0.0, 2.0)
+		spawner_delays[sp] = randf_range(3.0, 5.0)
 
 	# 1. Base Boundary / Fog Tiles
 	for fog_coord in dag.cached_boundary.keys():
@@ -173,6 +194,7 @@ func rebuild_board() -> void:
 			core_spr.z_index = 2 # Strictly above connectors
 			core_spr.play()
 			connectors_node.add_child(core_spr)
+			core_sprite = core_spr
 		elif node.type == HexDAG.NodeType.SPAWNER:
 			var sp_spr = AnimatedSprite2D.new()
 			sp_spr.sprite_frames = SF_SPAWNERS[node.sub_type % SF_SPAWNERS.size()]
@@ -215,12 +237,16 @@ func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 	active_defenses.append(def)
 
 func _process(delta: float) -> void:
-	# 1. Spawning
-	spawn_timer += delta
-	if spawn_timer >= next_spawn_delay:
-		spawn_timer = 0.0
-		next_spawn_delay = randf_range(1.4, 2.8)
-		_spawn_enemy()
+	# 1. Independent Spawner Timers (each spawner runs on its own 3.0 to 5.0 second interval)
+	for sp in dag.spawners:
+		var cur_t = spawner_timers.get(sp, 0.0) + delta
+		var delay = spawner_delays.get(sp, 4.0)
+		if cur_t >= delay:
+			spawner_timers[sp] = 0.0
+			spawner_delays[sp] = randf_range(3.0, 5.0)
+			_spawn_enemy_from_spawner(sp)
+		else:
+			spawner_timers[sp] = cur_t
 
 	# 2. Advance Enemies
 	var surviving: Array[Enemy] = []
@@ -236,10 +262,7 @@ func _process(delta: float) -> void:
 		if is_instance_valid(d):
 			d.update_combat(delta, active_enemies)
 
-func _spawn_enemy() -> void:
-	if dag.spawners.is_empty():
-		return
-	var sp_coord = dag.spawners.pick_random()
+func _spawn_enemy_from_spawner(sp_coord: Vector2i) -> void:
 	var targets = dag.dag.get(sp_coord, [])
 	if targets.is_empty():
 		return
@@ -252,8 +275,50 @@ func _spawn_enemy() -> void:
 	var enemy = Enemy.new()
 	enemy.setup(type_name, sp_coord, next_node, SF_SLIMES[type_name])
 	enemy.died.connect(_on_enemy_died)
+	enemy.reached_core_target.connect(_on_enemy_reached_core)
 	enemies_node.add_child(enemy)
 	active_enemies.append(enemy)
+
+func _on_enemy_reached_core(enemy: Enemy) -> void:
+	if not is_instance_valid(enemy):
+		return
+
+	var dmg = 10
+	match enemy.slime_type:
+		"slime_acid":
+			dmg = 10
+		"slime_magma":
+			dmg = 25
+		"slime_void":
+			dmg = 15
+
+	core_health = max(0, core_health - dmg)
+	_update_core_health_display()
+
+	var core_px = HexMath.hex_to_pixel(dag.core)
+
+	# 1. Camera Impact Trauma Shake
+	if camera:
+		camera.shake(0.35 if enemy.slime_type != "slime_magma" else 0.55)
+
+	# 2. Corrosive Splat Burst at Core Hex edge
+	var pop_sf = SF_POPS.get(enemy.slime_type, SF_POPS["slime_pop"])
+	var pop = AnimatedSprite2D.new()
+	pop.sprite_frames = pop_sf
+	pop.animation = "default"
+	var impact_dir = (core_px - enemy.position).normalized()
+	pop.position = enemy.position + impact_dir * 6.0
+	pop.rotation_degrees = rad_to_deg(impact_dir.angle())
+	pop.scale = Vector2(1.35, 1.35)
+	effects_node.add_child(pop)
+	pop.play()
+	pop.animation_finished.connect(pop.queue_free)
+
+	# 3. Core Nucleus Red Damage Flash
+	if core_sprite:
+		core_sprite.modulate = Color(2.5, 0.3, 0.3, 1.0)
+		var t_core = create_tween()
+		t_core.tween_property(core_sprite, "modulate", Color.WHITE, 0.30)
 
 func _on_enemy_died(enemy: Enemy) -> void:
 	# Spawn slime-specific pop burst effect
@@ -291,41 +356,17 @@ func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: in
 	tween.tween_property(line, "modulate:a", 0.0, 0.15)
 	tween.tween_callback(line.queue_free)
 
-func _setup_hud() -> void:
-	hud_layer = CanvasLayer.new()
-	add_child(hud_layer)
+func _on_hud_defense_selected(type_idx: int) -> void:
+	selected_defense_type = type_idx
+	_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
 
-	var hbox = HBoxContainer.new()
-	hbox.anchors_preset = Control.PRESET_BOTTOM_WIDE
-	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox.offset_bottom = -16.0
-	hbox.add_theme_constant_override("separation", 16)
-	hud_layer.add_child(hbox)
-
-	var names = ["[LB/Q] [1] Turret", "[2] Artillery", "[RB/E] [3] Pylon"]
-	for i in range(3):
-		var btn = Button.new()
-		btn.text = names[i]
-		btn.custom_minimum_size = Vector2(145, 36)
-		btn.focus_mode = Control.FOCUS_NONE # Avoid stealing navigation focus from controller
-		var type_idx = i
-		btn.pressed.connect(func():
-			selected_defense_type = type_idx
-			_update_hud_display()
-			_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
-		)
-		hbox.add_child(btn)
-		hud_buttons.append(btn)
-
-	_update_hud_display()
+func _update_core_health_display() -> void:
+	if hud:
+		hud.update_core_health(core_health, core_max_health)
 
 func _update_hud_display() -> void:
-	for i in range(hud_buttons.size()):
-		var btn = hud_buttons[i]
-		if i == selected_defense_type:
-			btn.modulate = Color(1.2, 1.2, 0.4, 1.0)
-		else:
-			btn.modulate = Color(0.7, 0.7, 0.7, 0.75)
+	if hud:
+		hud.update_selection(selected_defense_type)
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Advance DAG step forward (Space / Enter action)

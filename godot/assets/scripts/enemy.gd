@@ -49,8 +49,7 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, frames: Sprite
 	health = max_health
 
 	# Faster slimes surge more frequently with a natural constant stride distance!
-	var cadence_jitter = randf_range(0.96, 1.04)
-	step_rate = (speed / STRIDE_DISTANCE) * cadence_jitter
+	step_rate = speed / STRIDE_DISTANCE
 
 	# Animated Sprite
 	anim_sprite = AnimatedSprite2D.new()
@@ -138,13 +137,13 @@ func advance(delta: float, dag: HexDAG) -> void:
 		is_emerging = false
 		if current_node == dag.core:
 			reached_core_target.emit(self)
-			start_core_shrink()
+			queue_free()
 			break
 
 		var targets = dag.dag.get(current_node, [])
 		if targets.is_empty():
 			reached_core_target.emit(self)
-			start_core_shrink()
+			queue_free()
 			break
 
 		var min_d = 999
