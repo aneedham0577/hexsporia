@@ -26,10 +26,10 @@ var emerge_progress: float = 0.0
 var is_shrinking: bool = false
 var shrink_progress: float = 0.0
 
-var anim_sprite: AnimatedSprite2D
-var health_bar: ProgressBar
+@onready var anim_sprite: AnimatedSprite2D = $Sprite
+var hit_tween: Tween = null
 
-func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, frames: SpriteFrames) -> void:
+func setup(p_type: String, p_start: Vector2i, p_target: Vector2i) -> void:
 	slime_type = p_type
 	current_node = p_start
 	target_node = p_target
@@ -51,27 +51,24 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, frames: Sprite
 	# Faster slimes surge more frequently with a natural constant stride distance!
 	step_rate = speed / STRIDE_DISTANCE
 
-	# Animated Sprite
-	anim_sprite = AnimatedSprite2D.new()
-	anim_sprite.sprite_frames = frames
-	anim_sprite.z_as_relative = true
-	anim_sprite.z_index = 0
-	add_child(anim_sprite)
-
-	if frames and frames.has_animation("spawn"):
+	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("spawn"):
 		is_emerging = true
 		anim_sprite.speed_scale = 1.0
 		anim_sprite.play("spawn")
-		anim_sprite.animation_finished.connect(_on_animation_finished)
+		if not anim_sprite.animation_finished.is_connected(_on_animation_finished):
+			anim_sprite.animation_finished.connect(_on_animation_finished)
 	else:
 		is_emerging = false
-		anim_sprite.speed_scale = step_rate
-		anim_sprite.play("default")
+		if anim_sprite:
+			anim_sprite.speed_scale = step_rate
+			if anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("default"):
+				anim_sprite.play("default")
 
 	position = HexMath.hex_to_pixel(current_node)
 	current_angle = HexMath.get_edge_angle(current_node, target_node) - 90.0
 	target_angle = current_angle
-	anim_sprite.rotation_degrees = current_angle
+	if anim_sprite:
+		anim_sprite.rotation_degrees = current_angle
 
 func _on_animation_finished() -> void:
 	if anim_sprite and anim_sprite.animation == "spawn":
@@ -85,9 +82,24 @@ func take_damage(amount: int) -> void:
 	if is_shrinking or is_emerging:
 		return
 	health -= amount
+
 	if health <= 0:
 		died.emit(self)
 		queue_free()
+		return
+
+	# Snappy Damage Flash & Squash/Stretch Hit Reaction
+	if anim_sprite:
+		if hit_tween and hit_tween.is_valid():
+			hit_tween.kill()
+		hit_tween = create_tween()
+		hit_tween.set_parallel(true)
+		# Red/White impact flash
+		anim_sprite.modulate = Color(2.5, 0.4, 0.4, 1.0)
+		hit_tween.tween_property(anim_sprite, "modulate", Color.WHITE, 0.08)
+		# Subtle impact squash and stretch
+		anim_sprite.scale = Vector2(1.22, 0.82)
+		hit_tween.tween_property(anim_sprite, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func start_core_shrink() -> void:
 	is_shrinking = true

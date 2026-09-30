@@ -12,11 +12,6 @@ var tex_ground: Texture2D = preload("res://assets/sprites/tile_ground/sheet.png"
 var tex_path: Texture2D = preload("res://assets/sprites/tile_path/sheet.png")
 var tex_fog: Texture2D = preload("res://assets/sprites/tile_fog/sheet.png")
 
-# Preloaded Tower Base Textures
-var tex_turret_base: Texture2D = preload("res://assets/sprites/tower_turret_base/sheet.png")
-var tex_artillery_base: Texture2D = preload("res://assets/sprites/tower_artillery_base/sheet.png")
-var tex_pylon_base: Texture2D = preload("res://assets/sprites/tower_pylon_base/sheet.png")
-
 # Preloaded Overlay Textures
 var tex_hover_valid: Texture2D = preload("res://assets/sprites/overlay_hover_valid/sheet.png")
 var tex_hover_invalid: Texture2D = preload("res://assets/sprites/overlay_hover_invalid/sheet.png")
@@ -34,16 +29,17 @@ const SF_SPAWNERS: Array[SpriteFrames] = [
 	preload("res://assets/animations/spawner_void.tres")
 ]
 
-const SF_TOWERS: Array[SpriteFrames] = [
-	preload("res://assets/animations/tower_turret.tres"),
-	preload("res://assets/animations/tower_artillery.tres"),
-	preload("res://assets/animations/tower_pylon.tres")
+# Preloaded Entity Scenes
+const DEFENSE_SCENES: Array[PackedScene] = [
+	preload("res://assets/scenes/entities/defenses/turret.tscn"),
+	preload("res://assets/scenes/entities/defenses/artillery.tscn"),
+	preload("res://assets/scenes/entities/defenses/pylon.tscn"),
 ]
 
-const SF_SLIMES: Dictionary = {
-	"slime_acid": preload("res://assets/animations/slime_acid.tres"),
-	"slime_magma": preload("res://assets/animations/slime_magma.tres"),
-	"slime_void": preload("res://assets/animations/slime_void.tres"),
+const ENEMY_SCENES: Dictionary = {
+	"slime_acid": preload("res://assets/scenes/entities/enemies/acid_slime.tscn"),
+	"slime_magma": preload("res://assets/scenes/entities/enemies/magma_slime.tscn"),
+	"slime_void": preload("res://assets/scenes/entities/enemies/void_slime.tscn"),
 }
 
 const SF_POPS: Dictionary = {
@@ -125,6 +121,8 @@ func _ready() -> void:
 
 	# Initialize DAG
 	dag = HexDAG.new(1)
+	if camera:
+		camera.board_dag = dag
 	rebuild_board()
 
 func rebuild_board() -> void:
@@ -217,23 +215,20 @@ func rebuild_board() -> void:
 			_spawn_defense_instance(coord, node.sub_type)
 
 	if camera:
+		if camera.board_dag and not camera.board_dag.nodes.has(camera.selector_coord):
+			camera.selector_coord = camera._get_nearest_valid_tile(camera.selector_coord)
 		_update_hover_overlay(camera.selector_coord)
 
 func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
-	var def = Defense.new()
-	var base_tex = tex_turret_base
-	var head_sf = SF_TOWERS[0]
+	var def: Defense = null
+	if sub_type >= 0 and sub_type < DEFENSE_SCENES.size():
+		def = DEFENSE_SCENES[sub_type].instantiate()
+	else:
+		def = Defense.new()
 
-	if sub_type == 1:
-		base_tex = tex_artillery_base
-		head_sf = SF_TOWERS[1]
-	elif sub_type == 2:
-		base_tex = tex_pylon_base
-		head_sf = SF_TOWERS[2]
-
-	def.setup(coord, sub_type, base_tex, head_sf)
-	def.projectile_fired.connect(_on_defense_projectile_fired)
 	defenses_node.add_child(def)
+	def.setup(coord, sub_type)
+	def.projectile_fired.connect(_on_defense_projectile_fired)
 	active_defenses.append(def)
 
 func _process(delta: float) -> void:
@@ -272,11 +267,16 @@ func _spawn_enemy_from_spawner(sp_coord: Vector2i) -> void:
 	var sp_node = dag.get_node(sp_coord)
 	var type_name = types[sp_node.sub_type % types.size()]
 
-	var enemy = Enemy.new()
-	enemy.setup(type_name, sp_coord, next_node, SF_SLIMES[type_name])
+	var enemy: Enemy = null
+	if ENEMY_SCENES.has(type_name):
+		enemy = ENEMY_SCENES[type_name].instantiate()
+	else:
+		enemy = Enemy.new()
+
+	enemies_node.add_child(enemy)
+	enemy.setup(type_name, sp_coord, next_node)
 	enemy.died.connect(_on_enemy_died)
 	enemy.reached_core_target.connect(_on_enemy_reached_core)
-	enemies_node.add_child(enemy)
 	active_enemies.append(enemy)
 
 func _on_enemy_reached_core(enemy: Enemy) -> void:

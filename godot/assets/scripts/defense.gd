@@ -16,9 +16,9 @@ enum Type {
 
 var coord: Vector2i
 var cooldown: float = 0.0
-@onready var base_sprite: Sprite2D = get_node_or_null("BaseSprite")
-@onready var head_sprite: AnimatedSprite2D = get_node_or_null("HeadSprite")
-@onready var range_indicator: Line2D = get_node_or_null("RangeIndicator")
+@onready var base_sprite: Sprite2D = $BaseSprite
+@onready var head_sprite: AnimatedSprite2D = $HeadSprite
+@onready var range_indicator: Line2D = $RangeIndicator
 
 var target_enemy: Enemy = null
 
@@ -29,7 +29,7 @@ var current_shot_index: int = 0
 var shot_start_frame: int = 0
 var is_attacking: bool = false
 
-func setup(p_coord: Vector2i, p_type: int, base_tex: Texture2D = null, head_frames: SpriteFrames = null) -> void:
+func setup(p_coord: Vector2i, p_type: int) -> void:
 	coord = p_coord
 	defense_type = p_type
 	position = HexMath.hex_to_pixel(coord)
@@ -54,49 +54,20 @@ func setup(p_coord: Vector2i, p_type: int, base_tex: Texture2D = null, head_fram
 			frames_per_shot = 10
 			total_shots_in_anim = 2
 
-	# Base sprite (ground mount)
-	if not base_sprite:
-		base_sprite = get_node_or_null("BaseSprite")
-	if not base_sprite and base_tex:
-		base_sprite = Sprite2D.new()
-		base_sprite.name = "BaseSprite"
-		base_sprite.z_as_relative = true
-		base_sprite.z_index = 0
-		add_child(base_sprite)
-	if base_sprite and base_tex:
-		base_sprite.texture = base_tex
-
-	# Head sprite (rotating turret)
-	if not head_sprite:
-		head_sprite = get_node_or_null("HeadSprite")
-	if not head_sprite and head_frames:
-		head_sprite = AnimatedSprite2D.new()
-		head_sprite.name = "HeadSprite"
-		head_sprite.z_as_relative = true
-		head_sprite.z_index = 1
-		add_child(head_sprite)
-	if head_sprite:
-		if head_frames:
-			head_sprite.sprite_frames = head_frames
-		if head_sprite.sprite_frames:
-			if head_sprite.sprite_frames.has_animation("idle"):
-				head_sprite.play("idle")
-			elif head_sprite.sprite_frames.has_animation("default"):
-				head_sprite.frame = 15
-				head_sprite.stop()
+	if head_sprite and head_sprite.sprite_frames:
+		if head_sprite.sprite_frames.has_animation("idle"):
+			head_sprite.play("idle")
+		elif head_sprite.sprite_frames.has_animation("default"):
+			head_sprite.frame = 15
+			head_sprite.stop()
 		if not head_sprite.animation_finished.is_connected(_on_head_animation_finished):
 			head_sprite.animation_finished.connect(_on_head_animation_finished)
 
-	# Pointy-topped hexagon range indicator
 	_setup_range_indicator()
 
 func _setup_range_indicator() -> void:
 	if not range_indicator:
-		range_indicator = get_node_or_null("RangeIndicator")
-	if not range_indicator:
-		range_indicator = Line2D.new()
-		range_indicator.name = "RangeIndicator"
-		add_child(range_indicator)
+		return
 
 	range_indicator.z_as_relative = false
 	range_indicator.z_index = 28
@@ -111,7 +82,6 @@ func _setup_range_indicator() -> void:
 		Type.PYLON:
 			range_indicator.default_color = Color(0.3, 0.8, 1.0, 0.9)
 
-	# Pointy-topped regular hexagon: 6 vertices around center closed with 7th point
 	for i in range(7):
 		var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
 		var pt = Vector2(cos(angle_rad), sin(angle_rad)) * range_px

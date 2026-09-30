@@ -8,13 +8,3 @@ script = ExtResource("1_script")
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=2075354157]
 frame = 13
 frame_progress = 0.74284935
-
-[node name="UI" type="Node2D" parent="." unique_id=887213119]
-
-[node name="HealthBar" type="ProgressBar" parent="UI" unique_id=190700564]
-offset_left = -15.0
-offset_top = -21.0
-offset_right = 15.0
-offset_bottom = -17.0
-value = 100.0
-show_percentage = false
