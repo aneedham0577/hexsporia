@@ -347,9 +347,8 @@ func _spawn_enemy_from_hive() -> void:
 	var types = ["slime_acid", "slime_magma", "slime_void"]
 	var type_name = types.pick_random()
 
-	# Enemy level scales smoothly with step count / progression up to arbitrary levels
-	# max_tier expands as the network grows: step 0-2 = lvl 1, step 5 = lvl ~2-3, step 15 = lvl ~5, step 50+ = lvl 15-20+
-	var max_tier = maxi(1, int(1.0 + pow(float(dag.step_count), 0.75)))
+	# Enemy level scales with step^(2/3), matching the spore expansion rate
+	var max_tier = maxi(1, int(round(pow(float(dag.step_count), 2.0 / 3.0))))
 	var min_tier = maxi(1, max_tier - 3)
 	var lvl = randi_range(min_tier, max_tier)
 

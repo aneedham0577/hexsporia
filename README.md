@@ -1,10 +1,12 @@
 # Hexsporia
 
-A hexagonal, procedurally generated slime-mold themed tower defense roguelite game.
+A slime-mold themed, procedurally generated, hexagonal, tower defense, roguelite game.
 
 ## Overview
 
 **Hexsporia** combines hexagonal grid tactics with the organic growth patterns of slime mold. The player defends an expanding network of frontier spores against waves of slimes emerging from a central hive spawner and traversing an outward-growing Directed Acyclic Graph (DAG) network across a hex grid.
+
+The name comes from a combination of the words "hexagon" and "spore" and the Greek word "poreia" ("πορεία") which means "journey", "march", or "path".
 
 ## Project Structure
 

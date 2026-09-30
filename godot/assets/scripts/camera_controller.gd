@@ -221,7 +221,7 @@ func _get_nearest_valid_tile(target: Vector2i) -> Vector2i:
 
 	# Find closest valid tile in Euclidean/hex distance
 	var target_px = HexMath.hex_to_pixel(target)
-	var nearest_coord: Vector2i = board_dag.core
+	var nearest_coord: Vector2i = board_dag.spawner
 	var min_dist_sq: float = INF
 
 	for coord in board_dag.nodes.keys():
