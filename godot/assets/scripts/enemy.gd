@@ -158,14 +158,17 @@ func advance(delta: float, dag: HexDAG) -> void:
 			queue_free()
 			break
 
-		var min_d = 999
+		var min_d: int = dag.dist_to_core.get(targets[0], 2147483647)
 		for t in targets:
-			min_d = mini(min_d, dag.dist_to_core.get(t, 999))
+			min_d = mini(min_d, dag.dist_to_core.get(t, 2147483647))
 		var best_cands: Array = []
 		for t in targets:
-			if dag.dist_to_core.get(t, 999) == min_d:
+			if dag.dist_to_core.get(t, 2147483647) == min_d:
 				best_cands.append(t)
 
-		target_node = best_cands.pick_random()
+		if best_cands.is_empty():
+			target_node = targets.pick_random()
+		else:
+			target_node = best_cands.pick_random()
 		progress -= 1.0
 		target_angle = HexMath.get_edge_angle(current_node, target_node) - 90.0
