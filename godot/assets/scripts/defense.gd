@@ -14,11 +14,13 @@ enum Type {
 @export var min_range_tiles: float = 0.0
 @export var damage: int = 25
 @export var fire_rate: float = 0.5 # Seconds between shots
+@export var targeting_time: float = 0.25 # Seconds locked onto target before firing first shot
 
 var range_px: float = 97.0
 var min_range_px: float = 0.0
 var coord: Vector2i
 var cooldown: float = 0.0
+var lock_on_timer: float = 0.0 # Time spent aiming at current target
 @onready var base_sprite: Sprite2D = $BaseSprite
 @onready var head_sprite: AnimatedSprite2D = $HeadSprite
 @onready var range_indicator: Line2D = $RangeIndicator
@@ -43,20 +45,23 @@ func setup(p_coord: Vector2i, p_type: int) -> void:
 			range_tiles = 3.5
 			damage = 25
 			fire_rate = 0.5  # 2 attacks per second (4 attacks over 2.0s)
+			targeting_time = 0.25 # 0.25s lock-on tracking time
 			frames_per_shot = 5
 			total_shots_in_anim = 4
 		Type.ARTILLERY:
 			min_range_tiles = 1.5
 			range_tiles = 3.5
-			damage = 110
+			damage = 100
 			fire_rate = 2.0  # 0.5 attack per second (1 attack over 2.0s)
+			targeting_time = 1.0  # 1.0s heavy lock-on calibration time
 			frames_per_shot = 20
 			total_shots_in_anim = 1
 		Type.PYLON:
 			min_range_tiles = 0.0
 			range_tiles = 2.5
-			damage = 50
+			damage = 25
 			fire_rate = 1.0  # 1 attack per second (2 attacks over 2.0s)
+			targeting_time = 0.5  # 0.5s beam charge/focus time
 			frames_per_shot = 10
 			total_shots_in_anim = 2
 
@@ -155,9 +160,11 @@ func update_combat(delta: float, enemies: Array) -> void:
 		or cur_d > range_px \
 		or cur_d < min_range_px:
 			target_enemy = null
+			lock_on_timer = 0.0
 
 	# If no current target (died or went out of range), acquire new closest target in range
 	if not target_enemy:
+		lock_on_timer = 0.0
 		var best_dist = range_px
 		for e in enemies:
 			if not is_instance_valid(e) \
@@ -171,15 +178,17 @@ func update_combat(delta: float, enemies: Array) -> void:
 				best_dist = d
 				target_enemy = e
 
-	# Aim turret: rotation is never reset when no target is present
+	# Aim turret: rotation tracks smoothly, and timer counts up to targeting_time before firing
 	if target_enemy and head_sprite:
 		var aim_angle = (target_enemy.global_position - global_position).angle()
 		# Add 90 deg because top-down turret sprites face north by default
 		head_sprite.rotation = lerp_angle(head_sprite.rotation, aim_angle + PI / 2.0, 18.0 * delta)
 
-		if cooldown <= 0.0:
+		lock_on_timer += delta
+		if lock_on_timer >= targeting_time and cooldown <= 0.0:
 			fire(target_enemy)
 	else:
+		lock_on_timer = 0.0
 		# If no enemy is targeted while attacking, smoothly return to idle
 		# after the current shot's visible firing burst has dissipated
 		if is_attacking and head_sprite:

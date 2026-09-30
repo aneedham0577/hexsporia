@@ -45,14 +45,14 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	var base_hp = 60
 	match slime_type:
 		"slime_acid":
-			speed = 1.35
-			base_hp = 60
+			speed = 1.0
+			base_hp = 100
 		"slime_magma":
-			speed = 0.85
-			base_hp = 140
+			speed = 0.5
+			base_hp = 200
 		"slime_void":
-			speed = 2.40
-			base_hp = 80
+			speed = 2.0
+			base_hp = 50
 
 	# Arbitrary level scaling (supports level 1 up to level 100+)
 	# Health scales steadily with level (e.g. lv 1 = base, lv 2 = 1.7x, lv 5 = 4.4x, lv 10 = 10x, lv 100 = ~200x)
