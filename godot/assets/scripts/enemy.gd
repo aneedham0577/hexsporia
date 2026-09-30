@@ -1,7 +1,7 @@
 class_name Enemy
 extends Node2D
 
-signal reached_core_target(enemy: Enemy)
+signal reached_spore_target(enemy: Enemy, spore_coord: Vector2i)
 signal died(enemy: Enemy)
 
 @export var slime_type: String = "slime_acid"
@@ -106,7 +106,7 @@ func start_core_shrink() -> void:
 	shrink_progress = 0.0
 
 func advance(delta: float, dag: HexDAG) -> void:
-	# 1. Core Shrinking Animation
+	# 1. Spore Infestation Shrinking Animation
 	if is_shrinking:
 		shrink_progress += delta / 0.55
 		var factor = max(0.0, 1.0 - pow(shrink_progress, 1.6))
@@ -125,8 +125,7 @@ func advance(delta: float, dag: HexDAG) -> void:
 
 	anim_sprite.modulate.a = 1.0
 
-	# 3. Stepped Surging Forward Movement:
-	# Each surge covers a natural constant STRIDE_DISTANCE, and faster slimes surge more often
+	# 3. Stepped Surging Forward Movement
 	walk_time += delta
 	var step_phase = fmod(walk_time * step_rate, 1.0)
 	var surge = pow((1.0 + sin(2.0 * PI * step_phase - PI / 2.0)) / 2.0, 1.8)
@@ -143,32 +142,38 @@ func advance(delta: float, dag: HexDAG) -> void:
 	var p2 = HexMath.hex_to_pixel(target_node)
 	position = p1.lerp(p2, progress)
 
-	# 6. Node Arrival & Routing
+	# 6. Node Arrival & Outward Routing
 	while progress >= 1.0:
 		current_node = target_node
 		is_emerging = false
-		if current_node == dag.core:
-			reached_core_target.emit(self)
-			queue_free()
-			break
 
+		# If we have reached a spore (or a leaf node with no outward branches)
 		var targets = dag.dag.get(current_node, [])
-		if targets.is_empty():
-			reached_core_target.emit(self)
+		if targets.is_empty() or dag.spores.has(current_node):
+			reached_spore_target.emit(self, current_node)
 			queue_free()
 			break
 
-		var min_d: int = dag.dist_to_core.get(targets[0], 2147483647)
+		# When choosing among outward targets, weight by reachable spores and outward distance
+		var weights: Array[float] = []
+		var total_w: float = 0.0
 		for t in targets:
-			min_d = mini(min_d, dag.dist_to_core.get(t, 2147483647))
-		var best_cands: Array = []
-		for t in targets:
-			if dag.dist_to_core.get(t, 2147483647) == min_d:
-				best_cands.append(t)
+			var leaf_cnt = dag.count_reachable_spores(t)
+			var out_dist = dag.dist_from_spawner.get(t, 1)
+			# Weight formula: each reachable leaf spore adds substantial weight; further outward tiles get a bonus
+			var w = maxf(1.0, float(leaf_cnt) * 3.0 + float(out_dist) * 0.5)
+			weights.append(w)
+			total_w += w
 
-		if best_cands.is_empty():
-			target_node = targets.pick_random()
-		else:
-			target_node = best_cands.pick_random()
+		var roll = randf() * total_w
+		var chosen = targets[0]
+		var acc = 0.0
+		for idx in range(targets.size()):
+			acc += weights[idx]
+			if roll <= acc:
+				chosen = targets[idx]
+				break
+
+		target_node = chosen
 		progress -= 1.0
 		target_angle = HexMath.get_edge_angle(current_node, target_node) - 90.0

@@ -19,15 +19,10 @@ var tex_selection: Texture2D = preload("res://assets/sprites/overlay_selection/s
 var hover_overlay: Sprite2D
 
 # Preloaded SpriteFrames Resources (.tres)
-const SF_CORE: SpriteFrames = preload("res://assets/animations/core_nucleus.tres")
+const SF_SPORE: SpriteFrames = preload("res://assets/animations/tile_spore.tres")
+const SF_SPAWNER_CORE: SpriteFrames = preload("res://assets/animations/spawner_core.tres")
 const SF_CONNECTOR: SpriteFrames = preload("res://assets/animations/path_connector.tres")
 const SF_CENTER: SpriteFrames = preload("res://assets/animations/path_seg_center.tres")
-
-const SF_SPAWNERS: Array[SpriteFrames] = [
-	preload("res://assets/animations/spawner_acid.tres"),
-	preload("res://assets/animations/spawner_magma.tres"),
-	preload("res://assets/animations/spawner_void.tres")
-]
 
 # Preloaded Entity Scenes
 const DEFENSE_SCENES: Array[PackedScene] = [
@@ -70,21 +65,21 @@ var hud: HUD = null
 var active_enemies: Array[Enemy] = []
 var active_defenses: Array[Defense] = []
 
-# Core Status & VFX
-var core_sprite: AnimatedSprite2D = null
-var core_health: int = 100
-var core_max_health: int = 100
+# Spore Integrity & Spawner Status
+var spawner_sprite: AnimatedSprite2D = null
+var spore_health: int = 100
+var spore_max_health: int = 100
 
-# Per-Spawner Spawning Timers (each spawner fires every 3 to 5 seconds)
-var spawner_timers: Dictionary = {}
-var spawner_delays: Dictionary = {}
+# Central Hive Spawning Timers
+var spawn_timer: float = 0.0
+var spawn_delay: float = 2.5
 
 # Board Visual Cache (enables O(1) incremental sync without teardown)
 var tile_sprites: Dictionary = {}        # Vector2i -> Sprite2D
 var fog_sprites: Dictionary = {}         # Vector2i -> Sprite2D
 var connector_sprites: Dictionary = {}   # Vector4i -> AnimatedSprite2D
 var center_sprites: Dictionary = {}      # Vector2i -> AnimatedSprite2D
-var spawner_sprites: Dictionary = {}     # Vector2i -> AnimatedSprite2D
+var spore_sprites: Dictionary = {}       # Vector2i -> AnimatedSprite2D
 
 func _ready() -> void:
 	# Enforce absolute global render layer hierarchy
@@ -137,9 +132,9 @@ func _ready() -> void:
 	hud.defense_selected.connect(_on_hud_defense_selected)
 	add_child(hud)
 	hud.update_selection(selected_defense_type)
-	hud.update_core_health(core_health, core_max_health)
+	hud.update_spore_health(spore_health, spore_max_health, 1)
 
-	# Initialize DAG
+	# Initialize DAG with central spawner and outward spores
 	dag = HexDAG.new(1)
 	if camera:
 		camera.board_dag = dag
@@ -157,8 +152,8 @@ func _clear_board_visuals() -> void:
 	fog_sprites.clear()
 	connector_sprites.clear()
 	center_sprites.clear()
-	spawner_sprites.clear()
-	core_sprite = null
+	spore_sprites.clear()
+	spawner_sprite = null
 
 func rebuild_board() -> void:
 	sync_board()
@@ -210,25 +205,25 @@ func sync_board() -> void:
 				connectors_node.add_child(conn)
 				connector_sprites[edge_key] = conn
 
-	# 4. Spawners, Centers, Core & Defenses
-	if core_sprite == null and dag.nodes.has(dag.core):
-		var core_spr = AnimatedSprite2D.new()
-		core_spr.sprite_frames = SF_CORE
-		core_spr.animation = "default"
-		core_spr.position = HexMath.hex_to_pixel(dag.core)
-		core_spr.z_as_relative = true
-		core_spr.z_index = 2 # Strictly above connectors
-		core_spr.play()
-		connectors_node.add_child(core_spr)
-		core_sprite = core_spr
+	# 4. Central Hive Spawner Core Tile at (0, 0)
+	if spawner_sprite == null and dag.nodes.has(dag.spawner):
+		var sp_spr = AnimatedSprite2D.new()
+		sp_spr.sprite_frames = SF_SPAWNER_CORE
+		sp_spr.animation = "default"
+		sp_spr.position = HexMath.hex_to_pixel(dag.spawner)
+		sp_spr.z_as_relative = true
+		sp_spr.z_index = 2 # Strictly above connectors
+		sp_spr.play()
+		connectors_node.add_child(sp_spr)
+		spawner_sprite = sp_spr
 
 	# 5. Centers (for PATH nodes)
 	for coord in dag.nodes.keys():
 		var node = dag.nodes[coord]
 		if node.type == HexDAG.NodeType.PATH:
-			if spawner_sprites.has(coord):
-				spawner_sprites[coord].queue_free()
-				spawner_sprites.erase(coord)
+			if spore_sprites.has(coord):
+				spore_sprites[coord].queue_free()
+				spore_sprites.erase(coord)
 			if not center_sprites.has(coord):
 				var center_spr = AnimatedSprite2D.new()
 				center_spr.sprite_frames = SF_CENTER
@@ -240,25 +235,23 @@ func sync_board() -> void:
 				connectors_node.add_child(center_spr)
 				center_sprites[coord] = center_spr
 
-	# 6. Spawners
-	for coord in dag.spawners:
-		var node = dag.get_node(coord)
-		var s_type = node.sub_type if node else 0
-		if not spawner_sprites.has(coord):
-			var sp_spr = AnimatedSprite2D.new()
-			sp_spr.sprite_frames = SF_SPAWNERS[s_type % SF_SPAWNERS.size()]
-			sp_spr.animation = "default"
-			sp_spr.position = HexMath.hex_to_pixel(coord)
-			sp_spr.z_as_relative = true
-			sp_spr.z_index = 2
-			sp_spr.play()
-			connectors_node.add_child(sp_spr)
-			spawner_sprites[coord] = sp_spr
+	# 6. Spore Leaf Tiles on Frontier
+	for coord in dag.spores:
+		if not spore_sprites.has(coord):
+			var spore_spr = AnimatedSprite2D.new()
+			spore_spr.sprite_frames = SF_SPORE
+			spore_spr.animation = "default"
+			spore_spr.position = HexMath.hex_to_pixel(coord)
+			spore_spr.z_as_relative = true
+			spore_spr.z_index = 2
+			spore_spr.play()
+			connectors_node.add_child(spore_spr)
+			spore_sprites[coord] = spore_spr
 
-	for coord in spawner_sprites.keys():
-		if not dag.spawners.has(coord):
-			spawner_sprites[coord].queue_free()
-			spawner_sprites.erase(coord)
+	for coord in spore_sprites.keys():
+		if not dag.spores.has(coord):
+			spore_sprites[coord].queue_free()
+			spore_sprites.erase(coord)
 
 	# 7. Defenses (only spawn if not already active)
 	var active_coords: Dictionary = {}
@@ -271,16 +264,10 @@ func sync_board() -> void:
 		if node.type == HexDAG.NodeType.DEFENSE and not active_coords.has(coord):
 			_spawn_defense_instance(coord, node.sub_type)
 
-	# 8. Spawner Timers for new spawners
-	for sp in dag.spawners:
-		if not spawner_timers.has(sp):
-			spawner_timers[sp] = randf_range(0.0, 2.0)
-			spawner_delays[sp] = randf_range(3.0, 5.0)
-
 	_refresh_hover_overlay()
 	_update_hud_display()
 
-func reset_board(num_spawners: int) -> void:
+func reset_board(num_branches: int) -> void:
 	for e in active_enemies:
 		if is_instance_valid(e):
 			e.queue_free()
@@ -291,14 +278,14 @@ func reset_board(num_spawners: int) -> void:
 	for child in effects_node.get_children():
 		child.queue_free()
 
-	core_health = core_max_health
-	_update_core_health_display()
+	spore_health = spore_max_health
+	_update_spore_health_display()
 
-	spawner_timers.clear()
-	spawner_delays.clear()
+	spawn_timer = 0.0
+	spawn_delay = 2.0
 
 	_clear_board_visuals()
-	dag.reset(num_spawners)
+	dag.reset(num_branches)
 	if camera:
 		camera.reset_camera(true)
 	rebuild_board()
@@ -327,16 +314,14 @@ func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 	active_defenses.append(def)
 
 func _process(delta: float) -> void:
-	# 1. Independent Spawner Timers (each spawner runs on its own 3.0 to 5.0 second interval)
-	for sp in dag.spawners:
-		var cur_t = spawner_timers.get(sp, 0.0) + delta
-		var delay = spawner_delays.get(sp, 4.0)
-		if cur_t >= delay:
-			spawner_timers[sp] = 0.0
-			spawner_delays[sp] = randf_range(3.0, 5.0)
-			_spawn_enemy_from_spawner(sp)
-		else:
-			spawner_timers[sp] = cur_t
+	# 1. Central Hive Spawning Timer (spawns waves of varied slimes outward from center)
+	spawn_timer += delta
+	if spawn_timer >= spawn_delay:
+		spawn_timer = 0.0
+		# Frequency scales slightly with expanded map steps
+		var base_delay = maxf(1.8, 3.2 - float(dag.step_count) * 0.08)
+		spawn_delay = randf_range(base_delay * 0.8, base_delay * 1.2)
+		_spawn_enemy_from_hive()
 
 	# 2. Advance Enemies
 	var surviving: Array[Enemy] = []
@@ -352,15 +337,15 @@ func _process(delta: float) -> void:
 		if is_instance_valid(d):
 			d.update_combat(delta, active_enemies)
 
-func _spawn_enemy_from_spawner(sp_coord: Vector2i) -> void:
-	var targets = dag.dag.get(sp_coord, [])
+func _spawn_enemy_from_hive() -> void:
+	var targets = dag.dag.get(dag.spawner, [])
 	if targets.is_empty():
 		return
 	var next_node = targets.pick_random()
 
+	# Variety rolled organically from the central spawner core
 	var types = ["slime_acid", "slime_magma", "slime_void"]
-	var sp_node = dag.get_node(sp_coord)
-	var type_name = types[sp_node.sub_type % types.size()]
+	var type_name = types.pick_random()
 
 	var enemy: Enemy = null
 	if ENEMY_SCENES.has(type_name):
@@ -369,12 +354,12 @@ func _spawn_enemy_from_spawner(sp_coord: Vector2i) -> void:
 		enemy = Enemy.new()
 
 	enemies_node.add_child(enemy)
-	enemy.setup(type_name, sp_coord, next_node)
+	enemy.setup(type_name, dag.spawner, next_node)
 	enemy.died.connect(_on_enemy_died)
-	enemy.reached_core_target.connect(_on_enemy_reached_core)
+	enemy.reached_spore_target.connect(_on_enemy_reached_spore)
 	active_enemies.append(enemy)
 
-func _on_enemy_reached_core(enemy: Enemy) -> void:
+func _on_enemy_reached_spore(enemy: Enemy, spore_coord: Vector2i) -> void:
 	if not is_instance_valid(enemy):
 		return
 
@@ -387,21 +372,21 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 		"slime_void":
 			dmg = 15
 
-	core_health = max(0, core_health - dmg)
-	_update_core_health_display()
+	spore_health = max(0, spore_health - dmg)
+	_update_spore_health_display()
 
-	var core_px = HexMath.hex_to_pixel(dag.core)
+	var spore_px = HexMath.hex_to_pixel(spore_coord)
 
 	# 1. Camera Impact Trauma Shake
 	if camera:
 		camera.shake(0.35 if enemy.slime_type != "slime_magma" else 0.55)
 
-	# 2. Corrosive Splat Burst at Core Hex edge
+	# 2. Splat Burst at Infested Spore Leaf
 	var pop_sf = SF_POPS.get(enemy.slime_type, SF_POPS["slime_pop"])
 	var pop = AnimatedSprite2D.new()
 	pop.sprite_frames = pop_sf
 	pop.animation = "default"
-	var impact_dir = (core_px - enemy.position).normalized()
+	var impact_dir = (spore_px - enemy.position).normalized()
 	pop.position = enemy.position + impact_dir * 6.0
 	pop.rotation_degrees = rad_to_deg(impact_dir.angle())
 	pop.scale = Vector2(1.35, 1.35)
@@ -409,11 +394,12 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 	pop.play()
 	pop.animation_finished.connect(pop.queue_free)
 
-	# 3. Core Nucleus Red Damage Flash
-	if core_sprite:
-		core_sprite.modulate = Color(2.5, 0.3, 0.3, 1.0)
-		var t_core = create_tween()
-		t_core.tween_property(core_sprite, "modulate", Color.WHITE, 0.30)
+	# 3. Flashing visual effect on the hit spore tile
+	if spore_sprites.has(spore_coord):
+		var target_spore_sprite = spore_sprites[spore_coord]
+		target_spore_sprite.modulate = Color(2.5, 0.3, 0.3, 1.0)
+		var t_spore = create_tween()
+		t_spore.tween_property(target_spore_sprite, "modulate", Color.WHITE, 0.30)
 
 func _on_enemy_died(enemy: Enemy) -> void:
 	# Spawn slime-specific pop burst effect
@@ -609,7 +595,7 @@ func _detonate_artillery_shell(impact_pos: Vector2, dmg: int) -> void:
 	exp_spr.play()
 	exp_spr.animation_finished.connect(exp_spr.queue_free)
 
-	# 3. Area of Effect (AoE) damage to all enemies within blast radius (1.15 tiles)
+	# 2. Area of Effect (AoE) damage to all enemies within blast radius (1.15 tiles)
 	var blast_radius: float = HexMath.tiles_to_pixel_dist(1.15)
 	for e in active_enemies:
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
@@ -633,15 +619,16 @@ func _on_hud_defense_selected(type_idx: int) -> void:
 	selected_defense_type = type_idx
 	_refresh_hover_overlay()
 
-func _update_core_health_display() -> void:
-	if hud:
-		hud.update_core_health(core_health, core_max_health)
+func _update_spore_health_display() -> void:
+	if hud and dag:
+		hud.update_spore_health(spore_health, spore_max_health, dag.spores.size())
 
 func _update_hud_display() -> void:
 	if hud:
 		hud.update_selection(selected_defense_type)
 		if dag:
 			hud.update_step_count(dag.step_count)
+			hud.update_spore_health(spore_health, spore_max_health, dag.spores.size())
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Advance DAG step forward (Space / Enter action with Shift/Ctrl multipliers)

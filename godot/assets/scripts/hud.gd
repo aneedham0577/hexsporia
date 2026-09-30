@@ -3,8 +3,8 @@ extends CanvasLayer
 
 signal defense_selected(type_index: int)
 
-@onready var core_health_label: Label = $TopBar/VBox/CoreHealthLabel
-@onready var core_health_bar: ProgressBar = $TopBar/VBox/CoreHealthBar
+@onready var spore_health_label: Label = $TopBar/VBox/CoreHealthLabel
+@onready var spore_health_bar: ProgressBar = $TopBar/VBox/CoreHealthBar
 @onready var step_label: Label = $TopBar/VBox/StepLabel
 @onready var btn_turret: Button = $BottomBar/HBox/BtnTurret
 @onready var btn_artillery: Button = $BottomBar/HBox/BtnArtillery
@@ -36,26 +36,30 @@ func update_selection(idx: int) -> void:
 		else:
 			buttons[i].modulate = Color(0.75, 0.75, 0.8, 0.8)
 
-func update_core_health(current: int, max_hp: int) -> void:
-	if not core_health_bar or not core_health_label:
+func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
+	if not spore_health_bar or not spore_health_label:
 		return
-	core_health_bar.max_value = max_hp
-	core_health_bar.value = current
+	spore_health_bar.max_value = max_hp
+	spore_health_bar.value = current
 	var pct = int((float(current) / float(max(1, max_hp))) * 100.0)
 	if current > 0:
-		core_health_label.text = "CORE INTEGRITY: %d%%" % pct
+		spore_health_label.text = "SPORES ACTIVE: %d | INTEGRITY: %d%%" % [spore_count, pct]
 	else:
-		core_health_label.text = "CORE COMPROMISED!"
+		spore_health_label.text = "ALL SPORES OVERRUN!"
 
 	if pct > 60:
-		core_health_bar.modulate = Color(0.2, 0.9, 1.0, 1.0)
-		core_health_label.modulate = Color(0.9, 1.0, 1.0, 1.0)
+		spore_health_bar.modulate = Color(0.2, 0.9, 1.0, 1.0)
+		spore_health_label.modulate = Color(0.9, 1.0, 1.0, 1.0)
 	elif pct > 25:
-		core_health_bar.modulate = Color(1.0, 0.8, 0.2, 1.0)
-		core_health_label.modulate = Color(1.0, 0.85, 0.4, 1.0)
+		spore_health_bar.modulate = Color(1.0, 0.8, 0.2, 1.0)
+		spore_health_label.modulate = Color(1.0, 0.85, 0.4, 1.0)
 	else:
-		core_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
-		core_health_label.modulate = Color(1.0, 0.3, 0.3, 1.0)
+		spore_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
+		spore_health_label.modulate = Color(1.0, 0.3, 0.3, 1.0)
+
+# Backward-compatibility alias
+func update_core_health(current: int, max_hp: int) -> void:
+	update_spore_health(current, max_hp, 1)
 
 func update_step_count(steps: int) -> void:
 	if step_label:

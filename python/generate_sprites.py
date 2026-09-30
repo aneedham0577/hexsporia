@@ -34,6 +34,8 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
 
     # Core & Spawners
     "core_nucleus": (32, 32),
+    "tile_spore": (32, 32),
+    "spawner_core": (32, 32),
     "spawner_acid": (32, 32),
     "spawner_magma": (32, 32),
     "spawner_void": (32, 32),
@@ -175,6 +177,103 @@ def eval_spawner_void(t: float, root: ET.Element) -> str:
     tendril2 = root.find(".//*[@id='tendril2']")
     if tendril2 is not None:
         tendril2.attrib["transform"] = f"rotate({rot2:.1f} 32 32)"
+
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_spawner_core(t: float, root: ET.Element) -> str:
+    dash_offset = int(t * 18)
+    core_pulse = 11.5 + 1.6 * math.sin(2 * math.pi * t)
+    eye_pulse = 4.2 + 0.8 * math.sin(2 * math.pi * 2.0 * t)
+    rot1 = t * 360.0
+    rot2 = 60.0 - t * 360.0
+    rot3 = 120.0 + t * 180.0
+
+    border_glow = 2.0 + 0.8 * math.sin(2 * math.pi * t)
+    base_hex = root.find(".//*[@id='base_hex']")
+    if base_hex is not None:
+        base_hex.attrib["stroke-width"] = f"{border_glow:.1f}"
+
+    ring = root.find(".//*[@id='ring']")
+    if ring is not None:
+        ring.attrib["stroke-dashoffset"] = str(dash_offset)
+
+    core = root.find(".//*[@id='core']")
+    if core is not None:
+        core.attrib["r"] = f"{core_pulse:.1f}"
+
+    tendril1 = root.find(".//*[@id='tendril1']")
+    if tendril1 is not None:
+        tendril1.attrib["transform"] = f"rotate({rot1:.1f} 32 32)"
+
+    tendril2 = root.find(".//*[@id='tendril2']")
+    if tendril2 is not None:
+        tendril2.attrib["transform"] = f"rotate({rot2:.1f} 32 32)"
+
+    tendril3 = root.find(".//*[@id='tendril3']")
+    if tendril3 is not None:
+        tendril3.attrib["transform"] = f"rotate({rot3:.1f} 32 32)"
+
+    eye = root.find(".//*[@id='eye']")
+    if eye is not None:
+        eye.attrib["r"] = f"{eye_pulse:.1f}"
+
+    pupil = root.find(".//*[@id='pupil']")
+    if pupil is not None:
+        pupil_x = 32 + 1.2 * math.cos(2 * math.pi * t)
+        pupil_y = 32 + 1.2 * math.sin(2 * math.pi * t)
+        pupil.attrib["cx"] = f"{pupil_x:.1f}"
+        pupil.attrib["cy"] = f"{pupil_y:.1f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_tile_spore(t: float, root: ET.Element) -> str:
+    pod_r = 10.8 + 1.6 * math.sin(2 * math.pi * t)
+    aura_r = 15.5 + 1.4 * math.cos(2 * math.pi * t)
+    aura_op = 0.55 + 0.35 * math.sin(2 * math.pi * t)
+    nodule1_x = 32 + 4.5 * math.cos(2 * math.pi * t)
+    nodule1_y = 32 + 4.5 * math.sin(2 * math.pi * t)
+    nodule2_x = 32 + 3.8 * math.cos(2 * math.pi * t + 2.1)
+    nodule2_y = 32 + 3.8 * math.sin(2 * math.pi * t + 2.1)
+    nodule3_x = 32 + 4.2 * math.cos(2 * math.pi * t + 4.2)
+    nodule3_y = 32 + 4.2 * math.sin(2 * math.pi * t + 4.2)
+    border_glow = 1.6 + 0.6 * math.sin(2 * math.pi * t)
+
+    base_hex = root.find(".//*[@id='base_hex']")
+    if base_hex is not None:
+        base_hex.attrib["stroke-width"] = f"{border_glow:.1f}"
+
+    aura = root.find(".//*[@id='aura']")
+    if aura is not None:
+        aura.attrib["r"] = f"{aura_r:.1f}"
+
+    pod = root.find(".//*[@id='pod']")
+    if pod is not None:
+        pod.attrib["r"] = f"{pod_r:.1f}"
+
+    aura_mid = root.find(".//*[@id='aura_mid']")
+    if aura_mid is not None:
+        aura_mid.attrib["stop-opacity"] = f"{aura_op * 0.6:.2f}"
+
+    aura_outer = root.find(".//*[@id='aura_outer']")
+    if aura_outer is not None:
+        aura_outer.attrib["stop-opacity"] = f"{aura_op:.2f}"
+
+    n1 = root.find(".//*[@id='nodule1']")
+    if n1 is not None:
+        n1.attrib["cx"] = f"{nodule1_x:.1f}"
+        n1.attrib["cy"] = f"{nodule1_y:.1f}"
+
+    n2 = root.find(".//*[@id='nodule2']")
+    if n2 is not None:
+        n2.attrib["cx"] = f"{nodule2_x:.1f}"
+        n2.attrib["cy"] = f"{nodule2_y:.1f}"
+
+    n3 = root.find(".//*[@id='nodule3']")
+    if n3 is not None:
+        n3.attrib["cx"] = f"{nodule3_x:.1f}"
+        n3.attrib["cy"] = f"{nodule3_y:.1f}"
 
     return ET.tostring(root, encoding="unicode")
 
@@ -1048,6 +1147,8 @@ def eval_slime_void_spawn(t: float, root: ET.Element) -> str:
 # Registry of Animated Assets -> Evaluator Function
 ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "core_nucleus": eval_core_nucleus,
+    "tile_spore": eval_tile_spore,
+    "spawner_core": eval_spawner_core,
     "spawner_acid": eval_spawner_acid,
     "spawner_magma": eval_spawner_magma,
     "spawner_void": eval_spawner_void,

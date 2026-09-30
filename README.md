@@ -4,7 +4,7 @@ A hexagonal, procedurally generated slime-mold themed tower defense roguelite ga
 
 ## Overview
 
-**Hexsporia** combines hexagonal grid tactics with the organic growth patterns of slime mold. The player defends a central core against waves of creeping slimes navigating a procedurally generated Directed Acyclic Graph (DAG) network across a hex grid.
+**Hexsporia** combines hexagonal grid tactics with the organic growth patterns of slime mold. The player defends an expanding network of frontier spores against waves of slimes emerging from a central hive spawner and traversing an outward-growing Directed Acyclic Graph (DAG) network across a hex grid.
 
 ## Project Structure
 
