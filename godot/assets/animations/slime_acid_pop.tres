@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bragcdatmu1tf"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/slime_acid_pop/sheet.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://qht8eed5hoik" path="res://assets/sprites/slime_acid_pop/sheet.png" id="1_tex"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_00"]
 atlas = ExtResource("1_tex")
@@ -44,8 +44,38 @@ region = Rect2(288, 0, 32, 32)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_00")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_01")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_02")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_03")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_04")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_05")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_06")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_07")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_08")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_09")}],
-"loop": false,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_00")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_04")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_09")
+}],
+"loop": 0,
 "name": &"default",
 "speed": 10.0
 }]

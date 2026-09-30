@@ -21,13 +21,22 @@ const DEFAULT_HEX_RADIUS: float = 16.0
 ## Center-to-center distance between adjacent hex tiles: sqrt(3) * radius (~27.7128px for radius=16.0)
 const HEX_STEP_DISTANCE: float = SQRT3 * DEFAULT_HEX_RADIUS
 
-## Converts distance in tiles to pixels
+## Inradius (perpendicular distance from center to each flat edge): sqrt(3)/2 * radius (~13.8564px)
+const HEX_INRADIUS: float = (SQRT3 / 2.0) * DEFAULT_HEX_RADIUS
+
+## Converts distance in tiles (where 1.0 tile = center-to-center step distance) to pixels
 static func tiles_to_pixel_dist(tiles: float, radius: float = DEFAULT_HEX_RADIUS) -> float:
 	return tiles * (SQRT3 * radius)
 
 ## Converts distance in pixels to tiles
 static func pixel_to_tiles_dist(pixels: float, radius: float = DEFAULT_HEX_RADIUS) -> float:
 	return pixels / (SQRT3 * radius)
+
+## Computes the corner vertex radius for a hexagonal Line2D indicator
+## so that its flat edges align flush with the tile boundaries at range_tiles distance.
+## (Formula: flat_edge_dist / cos(30 deg) = 2.0 * range_tiles * radius)
+static func range_to_indicator_radius(range_tiles: float, radius: float = DEFAULT_HEX_RADIUS) -> float:
+	return 2.0 * range_tiles * radius
 
 ## Axial distance between two hex coordinates (cube coordinate Manhattan metric / 2)
 static func hex_distance(a: Vector2i, b: Vector2i = Vector2i.ZERO) -> int:

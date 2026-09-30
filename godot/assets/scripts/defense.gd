@@ -85,9 +85,10 @@ func _setup_range_indicator() -> void:
 		Type.PYLON:
 			range_indicator.default_color = Color(0.3, 0.8, 1.0, 0.9)
 
+	var indicator_radius = HexMath.range_to_indicator_radius(range_tiles)
 	for i in range(7):
 		var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
-		var pt = Vector2(cos(angle_rad), sin(angle_rad)) * range_px
+		var pt = Vector2(cos(angle_rad), sin(angle_rad)) * indicator_radius
 		range_indicator.add_point(pt)
 
 	range_indicator.visible = false

@@ -606,22 +606,23 @@ func _update_preview_range(coord: Vector2i) -> void:
 	preview_range_line.position = HexMath.hex_to_pixel(coord)
 	preview_range_line.clear_points()
 
-	var radius: float = HexMath.tiles_to_pixel_dist(3.5)
+	var range_tiles: float = 3.5
 	var col = Color(1.0, 0.85, 0.2, 0.6)
 	match selected_defense_type:
 		Defense.Type.TURRET:
-			radius = HexMath.tiles_to_pixel_dist(3.5)
+			range_tiles = 3.5
 			col = Color(1.0, 0.85, 0.2, 0.6)
 		Defense.Type.ARTILLERY:
-			radius = HexMath.tiles_to_pixel_dist(2.5)
+			range_tiles = 2.5
 			col = Color(1.0, 0.4, 0.15, 0.6)
 		Defense.Type.PYLON:
-			radius = HexMath.tiles_to_pixel_dist(2.5)
+			range_tiles = 2.5
 			col = Color(0.3, 0.8, 1.0, 0.6)
 
+	var indicator_radius = HexMath.range_to_indicator_radius(range_tiles)
 	preview_range_line.default_color = col
 	for i in range(7):
 		var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
-		preview_range_line.add_point(Vector2(cos(angle_rad), sin(angle_rad)) * radius)
+		preview_range_line.add_point(Vector2(cos(angle_rad), sin(angle_rad)) * indicator_radius)
 
 	preview_range_line.visible = true
