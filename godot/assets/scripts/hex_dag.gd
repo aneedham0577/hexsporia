@@ -175,6 +175,11 @@ func reset(p_num_branches: int = 1) -> void:
 		revealed_list.append(c)
 	update_boundary(revealed_list)
 
+	# Initial setup: extend 5 steps outward without splitting or incrementing step_count
+	# to create longer, uniquely curved procedural paths from the start
+	for i in range(5):
+		step(false, false)
+
 func _get_explorer() -> Vector2i:
 	var eligible: Array[Vector2i] = []
 	for s in spores:
@@ -223,11 +228,12 @@ func _get_move_candidates(old_sp: Vector2i, is_explorer: bool) -> Array[Vector2i
 			isolated.append(c)
 	return isolated if not isolated.is_empty() else raw
 
-func step() -> bool:
+func step(count_step: bool = true, can_split: bool = true) -> bool:
 	if spores.is_empty():
 		return false
 
-	step_count += 1
+	if count_step:
+		step_count += 1
 	var max_allowed = maxi(num_branches, int(round(pow(float(step_count), 2.0 / 3.0))))
 	var new_paths_paved: Array[Vector2i] = []
 	var newly_revealed: Array[Vector2i] = []
@@ -255,7 +261,7 @@ func step() -> bool:
 
 		# Fork check for explorer
 		var fork_pair: Array = []
-		if is_explorer and allow_splits and (spore_snapshot.size() < max_allowed) and (randf() < split_chance):
+		if is_explorer and allow_splits and can_split and (spore_snapshot.size() < max_allowed) and (randf() < split_chance):
 			if valid_cands.size() >= 2:
 				for i in range(valid_cands.size()):
 					for j in range(i + 1, valid_cands.size()):

@@ -347,6 +347,15 @@ func _spawn_enemy_from_hive() -> void:
 	var types = ["slime_acid", "slime_magma", "slime_void"]
 	var type_name = types.pick_random()
 
+	# Enemy level scales smoothly with step count / progression up to arbitrary levels
+	# max_tier expands as the network grows: step 0-2 = lvl 1, step 5 = lvl ~2-3, step 15 = lvl ~5, step 50+ = lvl 15-20+
+	var max_tier = maxi(1, int(1.0 + pow(float(dag.step_count), 0.75)))
+	var min_tier = maxi(1, max_tier - 3)
+	var lvl = randi_range(min_tier, max_tier)
+
+	_spawn_enemy_instance(type_name, dag.spawner, next_node, lvl, 0.0, false)
+
+func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node: Vector2i, lvl: int, start_prog: float = 0.0, is_split: bool = false) -> Enemy:
 	var enemy: Enemy = null
 	if ENEMY_SCENES.has(type_name):
 		enemy = ENEMY_SCENES[type_name].instantiate()
@@ -354,10 +363,23 @@ func _spawn_enemy_from_hive() -> void:
 		enemy = Enemy.new()
 
 	enemies_node.add_child(enemy)
-	enemy.setup(type_name, dag.spawner, next_node)
+	enemy.setup(type_name, start_node, target_node, lvl, start_prog, is_split)
 	enemy.died.connect(_on_enemy_died)
+	enemy.split.connect(_on_enemy_split)
 	enemy.reached_spore_target.connect(_on_enemy_reached_spore)
 	active_enemies.append(enemy)
+	return enemy
+
+func _on_enemy_split(parent_enemy: Enemy, child_level: int, _spawn_pos: Vector2, cur_node: Vector2i, tgt_node: Vector2i, prog: float) -> void:
+	if not is_instance_valid(parent_enemy):
+		return
+
+	# Split into 2 sub-slimes of level - 1
+	# Stagger them slightly along the path to give them breathing room
+	var offsets = [-0.06, 0.06]
+	for off in offsets:
+		var child_prog = clampf(prog + off, 0.05, 0.95)
+		_spawn_enemy_instance(parent_enemy.slime_type, cur_node, tgt_node, child_level, child_prog, true)
 
 func _on_enemy_reached_spore(enemy: Enemy, spore_coord: Vector2i) -> void:
 	if not is_instance_valid(enemy):
