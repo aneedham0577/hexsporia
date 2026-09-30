@@ -43,8 +43,8 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i) -> void:
 			speed = 0.85
 			max_health = 140
 		"slime_void":
-			speed = 1.10
-			max_health = 90
+			speed = 2.40
+			max_health = 80
 
 	health = max_health
 

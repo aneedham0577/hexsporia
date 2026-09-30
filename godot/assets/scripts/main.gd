@@ -60,6 +60,7 @@ var camera: CameraController
 # Selection & Build State
 var selected_defense_type: int = Defense.Type.TURRET
 var preview_range_line: Line2D
+var preview_min_range_line: Line2D
 
 # Dedicated HUD UI Instance
 const HUD_SCENE: PackedScene = preload("res://assets/scenes/ui/hud.tscn")
@@ -123,6 +124,13 @@ func _ready() -> void:
 	preview_range_line.width = 1.5
 	preview_range_line.visible = false
 	add_child(preview_range_line)
+
+	preview_min_range_line = Line2D.new()
+	preview_min_range_line.z_as_relative = false
+	preview_min_range_line.z_index = 27
+	preview_min_range_line.width = 1.5
+	preview_min_range_line.visible = false
+	add_child(preview_min_range_line)
 
 	# Dedicated HUD UI
 	hud = HUD_SCENE.instantiate()
@@ -739,19 +747,27 @@ func _update_hover_overlay(coord: Vector2i) -> void:
 			hover_overlay.texture = tex_selection
 			if preview_range_line:
 				preview_range_line.visible = false
+			if preview_min_range_line:
+				preview_min_range_line.visible = false
 		else:
 			hover_overlay.texture = tex_hover_invalid
 			if preview_range_line:
 				preview_range_line.visible = false
+			if preview_min_range_line:
+				preview_min_range_line.visible = false
 	elif dag.cached_boundary.has(coord):
 		hover_overlay.visible = true
 		hover_overlay.texture = tex_hover_invalid
 		if preview_range_line:
 			preview_range_line.visible = false
+		if preview_min_range_line:
+			preview_min_range_line.visible = false
 	else:
 		hover_overlay.visible = false
 		if preview_range_line:
 			preview_range_line.visible = false
+		if preview_min_range_line:
+			preview_min_range_line.visible = false
 
 	# Show pointy-topped hexagon range indicator when hovering an existing defense
 	for d in active_defenses:
@@ -766,13 +782,15 @@ func _update_preview_range(coord: Vector2i) -> void:
 	preview_range_line.clear_points()
 
 	var range_tiles: float = 3.5
+	var min_range_tiles: float = 0.0
 	var col = Color(1.0, 0.85, 0.2, 0.6)
 	match selected_defense_type:
 		Defense.Type.TURRET:
 			range_tiles = 3.5
 			col = Color(1.0, 0.85, 0.2, 0.6)
 		Defense.Type.ARTILLERY:
-			range_tiles = 2.5
+			min_range_tiles = 1.5
+			range_tiles = 3.5
 			col = Color(1.0, 0.4, 0.15, 0.6)
 		Defense.Type.PYLON:
 			range_tiles = 2.5
@@ -785,3 +803,15 @@ func _update_preview_range(coord: Vector2i) -> void:
 		preview_range_line.add_point(Vector2(cos(angle_rad), sin(angle_rad)) * indicator_radius)
 
 	preview_range_line.visible = true
+
+	if min_range_tiles > 0.0 and preview_min_range_line:
+		preview_min_range_line.position = HexMath.hex_to_pixel(coord)
+		preview_min_range_line.clear_points()
+		var min_radius = HexMath.range_to_indicator_radius(min_range_tiles)
+		preview_min_range_line.default_color = Color(1.0, 0.25, 0.2, 0.7)
+		for i in range(7):
+			var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
+			preview_min_range_line.add_point(Vector2(cos(angle_rad), sin(angle_rad)) * min_radius)
+		preview_min_range_line.visible = true
+	elif preview_min_range_line:
+		preview_min_range_line.visible = false
