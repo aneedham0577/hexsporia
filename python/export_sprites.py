@@ -74,7 +74,9 @@ def export_asset_sheet(
                 root = ET.fromstring(svg_str)
                 children_str = "".join(ET.tostring(child, encoding="unicode") for child in root)
                 inner_elements.append(
-                    f'<g transform="translate({i * src_w}, 0)">\n{children_str}\n</g>'
+                    f'<g transform="translate({i * src_w}, 0)" clip-path="url(#frame_clip_{i})">\n'
+                    f'<clipPath id="frame_clip_{i}"><rect x="0" y="0" width="{src_w}" height="{src_h}" /></clipPath>\n'
+                    f'{children_str}\n</g>'
                 )
             except Exception:
                 inner_elements.append(

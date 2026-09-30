@@ -1,0 +1,135 @@
+"""
+Unified Asset Exporter for HexDefense
+
+One-stop command to:
+  1. Render all static and animated SVG templates to sprite sheets in `godot/assets/sprites/` (and `python/sprites/`).
+  2. Generate all Godot SpriteFrames (`.tres`) animation resources in `godot/assets/animations/`.
+
+Usage:
+  python python/export.py
+  python python/export.py --godot-only
+  python python/export.py --fps 10.0 --duration 2.0
+"""
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+# Add python directory to sys.path so sibling imports work smoothly
+CURRENT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = CURRENT_DIR.parent
+if str(CURRENT_DIR) not in sys.path:
+    sys.path.insert(0, str(CURRENT_DIR))
+
+from export_sprites import export_all, DEFAULT_FPS, DEFAULT_DURATION, DEFAULT_SIZE
+import generate_spriteframes
+
+
+def main():
+    parser = argparse.ArgumentParser(description="HexDefense Unified Asset Exporter")
+    parser.add_argument(
+        "--templates",
+        type=Path,
+        default=CURRENT_DIR / "assets" / "templates",
+        help="Directory containing source SVG templates (default: python/assets/templates)",
+    )
+    parser.add_argument(
+        "--godot-sprites",
+        type=Path,
+        default=PROJECT_ROOT / "godot" / "assets" / "sprites",
+        help="Target directory for Godot sprite sheets (default: godot/assets/sprites)",
+    )
+    parser.add_argument(
+        "--python-sprites",
+        type=Path,
+        default=CURRENT_DIR / "sprites",
+        help="Target directory for Python preview sprite sheets (default: python/sprites)",
+    )
+    parser.add_argument(
+        "--godot-animations",
+        type=Path,
+        default=PROJECT_ROOT / "godot" / "assets" / "animations",
+        help="Target directory for Godot .tres animations (default: godot/assets/animations)",
+    )
+    parser.add_argument(
+        "--size",
+        type=int,
+        default=DEFAULT_SIZE[0],
+        help=f"Tile resolution in px (default {DEFAULT_SIZE[0]})",
+    )
+    parser.add_argument(
+        "--duration",
+        type=float,
+        default=DEFAULT_DURATION,
+        help=f"Animation cycle duration in seconds (default {DEFAULT_DURATION}s)",
+    )
+    parser.add_argument(
+        "--fps",
+        type=float,
+        default=DEFAULT_FPS,
+        help=f"Frames per second (default {DEFAULT_FPS})",
+    )
+    parser.add_argument(
+        "--godot-only",
+        action="store_true",
+        help="Only export to Godot assets, skip python/sprites",
+    )
+
+    args = parser.parse_args()
+
+    start_time = time.perf_counter()
+    print("==================================================")
+    print("   HexDefense Unified Asset Exporter Pipeline     ")
+    print("==================================================")
+    print(f"Templates:     {args.templates.resolve()}")
+    print(f"Godot Sprites: {args.godot_sprites.resolve()}")
+    print(f"Settings:      {args.size}x{args.size}px | {args.duration:.1f}s cycle | {args.fps:.1f} FPS\n")
+
+    # Step 1: Export to Godot Sprites
+    print("[1/3] Rendering Sprites to Godot...")
+    code = export_all(
+        templates_dir=args.templates,
+        output_dir=args.godot_sprites,
+        size=(args.size, args.size),
+        duration=args.duration,
+        fps=args.fps,
+    )
+    if code != 0:
+        print("[ERROR] Failed to export sprites to Godot.")
+        return code
+
+    # Step 2: Export to Python Sprites (unless --godot-only)
+    if not args.godot_only:
+        print("\n[2/3] Rendering Sprites to Python directory...")
+        export_all(
+            templates_dir=args.templates,
+            output_dir=args.python_sprites,
+            size=(args.size, args.size),
+            duration=args.duration,
+            fps=args.fps,
+        )
+    else:
+        print("\n[2/3] Skipping python/sprites (--godot-only specified).")
+
+    # Step 3: Generate Godot SpriteFrames (.tres)
+    print("\n[3/3] Generating Godot SpriteFrames (.tres)...")
+    args.godot_animations.mkdir(parents=True, exist_ok=True)
+    
+    # 3a. Standard SpriteFrames
+    for item in sorted(args.godot_sprites.iterdir()):
+        if item.is_dir():
+            generate_spriteframes.generate_standard_spriteframes(str(item), str(args.godot_animations))
+
+    # 3b. Combined Tower SpriteFrames (attack + idle)
+    for tower in ["tower_turret", "tower_artillery", "tower_pylon"]:
+        generate_spriteframes.generate_tower_spriteframes(tower, str(args.godot_sprites), str(args.godot_animations))
+
+    elapsed = time.perf_counter() - start_time
+    print(f"\n[DONE] Full pipeline completed in {elapsed:.2f}s!")
+    print("All Godot sprites and animation resources are up to date.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

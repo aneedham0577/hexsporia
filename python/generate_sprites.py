@@ -671,23 +671,24 @@ def eval_slime_void(t: float, root: ET.Element) -> str:
 
 def eval_slime_pop(t: float, root: ET.Element) -> str:
     # 0.0 to 1.0 single-cycle explosion/pop
-    # Core rapidly expands then dissolves
-    pop_r = 6.0 + 26.0 * (t ** 0.6)
-    pop_op = max(0.0, 1.0 - (t / 0.75))
+    # Core rapidly expands then dissolves before reaching frame boundary (radius <= 24)
+    pop_r = 6.0 + 18.0 * (t ** 0.6)
+    pop_op = max(0.0, 1.0 - (t / 0.60)) ** 1.5
 
     core = root.find(".//*[@id='pop_core']")
     if core is not None:
         core.attrib["r"] = f"{pop_r:.1f}"
         core.attrib["opacity"] = f"{pop_op:.2f}"
 
+    # Shockwave ring expands from center (32, 32) and dissolves into vapor before reaching edge (r <= 26)
     ring = root.find(".//*[@id='pop_ring']")
     if ring is not None:
-        ring_r = 10.0 + 32.0 * t
-        ring_op = max(0.0, 1.0 - t)
+        ring_r = 8.0 + 18.0 * (t ** 0.7)
+        ring_op = max(0.0, 1.0 - (t / 0.75)) ** 1.4
         ring.attrib["r"] = f"{ring_r:.1f}"
         ring.attrib["opacity"] = f"{ring_op:.2f}"
 
-    # Radial droplets fly outwards and evaporate
+    # Radial droplets fly outwards and evaporate well within the 64x64 frame
     droplets = [
         ("drop1", 0.0, -1.0),
         ("drop2", 0.7, -0.7),
@@ -698,8 +699,8 @@ def eval_slime_pop(t: float, root: ET.Element) -> str:
         ("drop7", -1.0, 0.0),
         ("drop8", -0.7, -0.7),
     ]
-    drop_dist = 6.0 + 30.0 * (1.0 - (1.0 - t) ** 1.8)
-    drop_op = max(0.0, 1.0 - (t / 0.85))
+    drop_dist = 6.0 + 18.0 * (1.0 - (1.0 - t) ** 1.8)
+    drop_op = max(0.0, 1.0 - (t / 0.75))
     for did, dx, dy in droplets:
         drop = root.find(f".//*[@id='{did}']")
         if drop is not None:
