@@ -20,8 +20,14 @@ var cooldown: float = 0.0
 @onready var head_sprite: AnimatedSprite2D = get_node_or_null("HeadSprite")
 @onready var range_indicator: Line2D = get_node_or_null("RangeIndicator")
 
-var shoot_anim_time: float = 0.0
 var target_enemy: Enemy = null
+
+# Animation & Combat Sync State
+var frames_per_shot: int = 5
+var total_shots_in_anim: int = 4
+var current_shot_index: int = 0
+var shot_start_frame: int = 0
+var is_attacking: bool = false
 
 func setup(p_coord: Vector2i, p_type: int, base_tex: Texture2D = null, head_frames: SpriteFrames = null) -> void:
 	coord = p_coord
@@ -33,14 +39,20 @@ func setup(p_coord: Vector2i, p_type: int, base_tex: Texture2D = null, head_fram
 			range_px = 110.0
 			damage = 25
 			fire_rate = 0.5  # 2 attacks per second (4 attacks over 2.0s)
+			frames_per_shot = 5
+			total_shots_in_anim = 4
 		Type.ARTILLERY:
 			range_px = 160.0
 			damage = 110
 			fire_rate = 2.0  # 0.5 attack per second (1 attack over 2.0s)
+			frames_per_shot = 20
+			total_shots_in_anim = 1
 		Type.PYLON:
 			range_px = 100.0
 			damage = 50
 			fire_rate = 1.0  # 1 attack per second (2 attacks over 2.0s)
+			frames_per_shot = 10
+			total_shots_in_anim = 2
 
 	# Base sprite (ground mount)
 	if not base_sprite:
@@ -111,24 +123,49 @@ func set_highlight(active: bool) -> void:
 	if range_indicator:
 		range_indicator.visible = active
 
-func _on_head_animation_finished() -> void:
+func _transition_to_idle() -> void:
+	is_attacking = false
+	current_shot_index = 0
 	if head_sprite and head_sprite.sprite_frames and head_sprite.sprite_frames.has_animation("idle"):
-		head_sprite.play("idle")
+		if head_sprite.animation != "idle":
+			head_sprite.play("idle")
+
+func _on_head_animation_finished() -> void:
+	if not target_enemy:
+		_transition_to_idle()
+	else:
+		current_shot_index = 0
+		if cooldown <= 0.0:
+			fire(target_enemy)
+		else:
+			_transition_to_idle()
 
 func update_combat(delta: float, enemies: Array) -> void:
 	if cooldown > 0.0:
 		cooldown -= delta
 
-	# Find closest valid enemy in range
-	target_enemy = null
-	var best_dist = range_px
-	for e in enemies:
-		if not is_instance_valid(e) or e.is_shrinking:
-			continue
-		var d = global_position.distance_to(e.global_position)
-		if d <= best_dist:
-			best_dist = d
-			target_enemy = e
+	# Maintain lock-on: check if current locked target is still valid and in range
+	if target_enemy:
+		if not is_instance_valid(target_enemy) \
+		or target_enemy.is_queued_for_deletion() \
+		or target_enemy.is_shrinking \
+		or target_enemy.health <= 0 \
+		or global_position.distance_to(target_enemy.global_position) > range_px:
+			target_enemy = null
+
+	# If no current target (died or went out of range), acquire new closest target in range
+	if not target_enemy:
+		var best_dist = range_px
+		for e in enemies:
+			if not is_instance_valid(e) \
+			or e.is_queued_for_deletion() \
+			or e.is_shrinking \
+			or e.health <= 0:
+				continue
+			var d = global_position.distance_to(e.global_position)
+			if d <= best_dist:
+				best_dist = d
+				target_enemy = e
 
 	# Aim turret: rotation is never reset when no target is present
 	if target_enemy and head_sprite:
@@ -138,12 +175,25 @@ func update_combat(delta: float, enemies: Array) -> void:
 
 		if cooldown <= 0.0:
 			fire(target_enemy)
+	else:
+		# If no enemy is targeted while attacking, smoothly return to idle
+		# after the current shot's visible firing burst has dissipated
+		if is_attacking and head_sprite:
+			var cur_frame = head_sprite.frame
+			var frames_elapsed = (cur_frame - shot_start_frame + 20) % 20
+			var active_burst_frames = 3 if defense_type != Type.ARTILLERY else 8
+			if frames_elapsed >= active_burst_frames or cooldown <= 0.0:
+				_transition_to_idle()
 
 func fire(target: Enemy) -> void:
 	cooldown = fire_rate
+	is_attacking = true
+
 	if head_sprite and head_sprite.sprite_frames and head_sprite.sprite_frames.has_animation("attack"):
-		head_sprite.frame = 0
+		shot_start_frame = current_shot_index * frames_per_shot
 		head_sprite.play("attack")
+		head_sprite.frame = shot_start_frame
+		current_shot_index = (current_shot_index + 1) % total_shots_in_anim
 
 	target.take_damage(damage)
 	projectile_fired.emit(global_position, target.global_position, defense_type)
