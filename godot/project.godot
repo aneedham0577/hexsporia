@@ -82,3 +82,4 @@ next_defense={
 
 textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
+environment/defaults/default_clear_color=Color(0.03137255, 0.043137256, 0.03529412, 1)

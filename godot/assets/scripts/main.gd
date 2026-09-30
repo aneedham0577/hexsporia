@@ -219,10 +219,33 @@ func rebuild_board() -> void:
 		elif node.type == HexDAG.NodeType.DEFENSE:
 			_spawn_defense_instance(coord, node.sub_type)
 
-	if camera:
+	_refresh_hover_overlay()
+	_update_hud_display()
+
+func reset_board(num_spawners: int) -> void:
+	for e in active_enemies:
+		if is_instance_valid(e):
+			e.queue_free()
+	active_enemies.clear()
+	for child in enemies_node.get_children():
+		child.queue_free()
+
+	for child in effects_node.get_children():
+		child.queue_free()
+
+	dag.reset(num_spawners)
+	rebuild_board()
+
+func _refresh_hover_overlay() -> void:
+	if not camera:
+		_update_hover_overlay(Vector2i.ZERO)
+		return
+	if camera.is_gamepad_mode:
 		if camera.board_dag and not camera.board_dag.nodes.has(camera.selector_coord):
 			camera.selector_coord = camera._get_nearest_valid_tile(camera.selector_coord)
-		_update_hover_overlay(camera.selector_coord)
+	else:
+		camera.selector_coord = HexMath.pixel_to_hex(camera.get_global_mouse_position())
+	_update_hover_overlay(camera.selector_coord)
 
 func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 	var def: Defense = null
@@ -543,7 +566,7 @@ func _dist_point_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 
 func _on_hud_defense_selected(type_idx: int) -> void:
 	selected_defense_type = type_idx
-	_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+	_refresh_hover_overlay()
 
 func _update_core_health_display() -> void:
 	if hud:
@@ -552,11 +575,32 @@ func _update_core_health_display() -> void:
 func _update_hud_display() -> void:
 	if hud:
 		hud.update_selection(selected_defense_type)
+		if dag:
+			hud.update_step_count(dag.step_count)
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Advance DAG step forward (Space / Enter action)
-	if event.is_action_pressed("space"):
-		dag.step()
+	# Advance DAG step forward (Space / Enter action with Shift/Ctrl multipliers)
+	var is_step_action: bool = event.is_action_pressed("space")
+	if not is_step_action and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			is_step_action = true
+
+	if is_step_action:
+		var is_shift: bool = Input.is_key_pressed(KEY_SHIFT)
+		var is_ctrl: bool = Input.is_key_pressed(KEY_CTRL)
+		if event is InputEventWithModifiers:
+			is_shift = is_shift or event.shift_pressed
+			is_ctrl = is_ctrl or event.ctrl_pressed
+
+		var step_count: int = 1
+		if is_ctrl:
+			step_count *= 100
+		if is_shift:
+			step_count *= 10
+
+		for i in range(step_count):
+			if not dag.step():
+				break
 		rebuild_board()
 		get_viewport().set_input_as_handled()
 		return
@@ -565,13 +609,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("prev_defense"):
 		selected_defense_type = (selected_defense_type - 1 + 3) % 3
 		_update_hud_display()
-		_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+		_refresh_hover_overlay()
 		get_viewport().set_input_as_handled()
 		return
 	elif event.is_action_pressed("next_defense"):
 		selected_defense_type = (selected_defense_type + 1) % 3
 		_update_hud_display()
-		_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+		_refresh_hover_overlay()
 		get_viewport().set_input_as_handled()
 		return
 
@@ -579,32 +623,29 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode in [KEY_1, KEY_KP_1]:
 			if event.ctrl_pressed:
-				dag.reset(1)
-				rebuild_board()
+				reset_board(1)
 			else:
 				selected_defense_type = Defense.Type.TURRET
 				_update_hud_display()
-				_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+				_refresh_hover_overlay()
 			get_viewport().set_input_as_handled()
 			return
 		elif event.keycode in [KEY_2, KEY_KP_2]:
 			if event.ctrl_pressed:
-				dag.reset(2)
-				rebuild_board()
+				reset_board(2)
 			else:
 				selected_defense_type = Defense.Type.ARTILLERY
 				_update_hud_display()
-				_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+				_refresh_hover_overlay()
 			get_viewport().set_input_as_handled()
 			return
 		elif event.keycode in [KEY_3, KEY_KP_3]:
 			if event.ctrl_pressed:
-				dag.reset(3)
-				rebuild_board()
+				reset_board(3)
 			else:
 				selected_defense_type = Defense.Type.PYLON
 				_update_hud_display()
-				_update_hover_overlay(camera.selector_coord if camera else Vector2i.ZERO)
+				_refresh_hover_overlay()
 			get_viewport().set_input_as_handled()
 			return
 

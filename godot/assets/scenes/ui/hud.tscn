@@ -49,10 +49,17 @@ size_flags_horizontal = 4
 value = 100.0
 show_percentage = false
 
+[node name="StepLabel" type="Label" parent="TopBar/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.78, 0.9, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "STEP: 0"
+horizontal_alignment = 1
+
 [node name="ShortcutsPanel" type="PanelContainer" parent="."]
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 186.0
+offset_right = 260.0
 offset_bottom = 120.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
@@ -70,7 +77,7 @@ text = "CONTROLS"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "[Space] Step DAG"
+text = "[Space] Step (+Shift x10, +Ctrl x100)"
 
 [node name="L2" type="Label" parent="ShortcutsPanel/VBox"]
 layout_mode = 2

@@ -5,6 +5,7 @@ signal defense_selected(type_index: int)
 
 @onready var core_health_label: Label = $TopBar/VBox/CoreHealthLabel
 @onready var core_health_bar: ProgressBar = $TopBar/VBox/CoreHealthBar
+@onready var step_label: Label = $TopBar/VBox/StepLabel
 @onready var btn_turret: Button = $BottomBar/HBox/BtnTurret
 @onready var btn_artillery: Button = $BottomBar/HBox/BtnArtillery
 @onready var btn_pylon: Button = $BottomBar/HBox/BtnPylon
@@ -55,3 +56,8 @@ func update_core_health(current: int, max_hp: int) -> void:
 	else:
 		core_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
 		core_health_label.modulate = Color(1.0, 0.3, 0.3, 1.0)
+
+func update_step_count(steps: int) -> void:
+	if step_label:
+		step_label.text = "STEP: %d" % steps
+
