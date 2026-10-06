@@ -2,8 +2,8 @@ class_name TickManager
 extends RefCounted
 
 # Standard deterministic simulation tick rate
-const TICKS_PER_SECOND: int = 20
-const TICK_DURATION: float = 1.0 / float(TICKS_PER_SECOND) # 0.05s = 50ms
+const TICKS_PER_SECOND: int = GameBalance.TICKS_PER_SECOND
+const TICK_DURATION: float = GameBalance.TICK_DELTA # 0.05s = 50ms
 
 var current_tick: int = 0
 var accumulator: float = 0.0

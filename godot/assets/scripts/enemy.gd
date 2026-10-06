@@ -47,37 +47,30 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	walk_time = 0.0
 	routing_contract = p_contract
 
-	var base_hp = 60
-	match slime_type:
-		"slime_acid":
-			speed = 1.0
-			base_hp = 100
-		"slime_magma":
-			speed = 0.5
-			base_hp = 200
-		"slime_void":
-			speed = 2.0
-			base_hp = 50
+	var stats = GameBalance.SLIME_BASE_STATS.get(slime_type, {"speed": 1.0, "base_hp": 60})
+	speed = stats.get("speed", 1.0)
+	var base_hp = stats.get("base_hp", 60)
 
 	# Arbitrary continuous level scaling
-	max_health = int(round(base_hp * (1.0 + (level - 1) * 0.75 + pow(float(level - 1), 1.15) * 0.25)))
-	base_scale = clampf(0.75 + log(float(level)) * 0.32, 0.70, 2.25)
+	max_health = GameBalance.get_enemy_max_hp(base_hp, level)
+	base_scale = GameBalance.get_enemy_visual_scale(level)
 	health = max_health
 
 	# Faster slimes surge more frequently with constant stride distance
-	step_rate = speed / STRIDE_DISTANCE
+	step_rate = speed / GameBalance.STRIDE_DISTANCE
 	scale = Vector2(base_scale, base_scale)
 
 	if is_split_spawn:
 		is_emerging = false
-		invulnerability_timer = 0.40 # 8 ticks (400ms) protection window against splash/piercing wipes
+		invulnerability_timer = GameBalance.SPLIT_INVULNERABILITY_TIME
 		if anim_sprite:
 			anim_sprite.speed_scale = step_rate
 			if anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("default"):
 				anim_sprite.play("default")
-			var invul_tween = create_tween()
-			anim_sprite.modulate = Color(1.8, 1.8, 2.2, 0.75)
-			invul_tween.tween_property(anim_sprite, "modulate", Color.WHITE, 0.40)
+			if GameBalance.SPLIT_INVULNERABILITY_TIME > 0.0:
+				var invul_tween = create_tween()
+				anim_sprite.modulate = Color(1.8, 1.8, 2.2, 0.75)
+				invul_tween.tween_property(anim_sprite, "modulate", Color.WHITE, GameBalance.SPLIT_INVULNERABILITY_TIME)
 	else:
 		if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("spawn"):
 			is_emerging = true

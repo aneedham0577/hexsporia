@@ -418,14 +418,8 @@ func _on_enemy_reached_spore(enemy: Enemy, spore_coord: Vector2i) -> void:
 	if not is_instance_valid(enemy):
 		return
 
-	var dmg = 10
-	match enemy.slime_type:
-		"slime_acid":
-			dmg = 10
-		"slime_magma":
-			dmg = 25
-		"slime_void":
-			dmg = 15
+	var stats = GameBalance.SLIME_BASE_STATS.get(enemy.slime_type, {"spore_damage": 10})
+	var dmg: int = stats.get("spore_damage", 10)
 
 	spore_health = max(0, spore_health - dmg)
 	_update_spore_health_display()
@@ -650,8 +644,9 @@ func _detonate_artillery_shell(impact_pos: Vector2, dmg: int) -> void:
 	exp_spr.play()
 	exp_spr.animation_finished.connect(exp_spr.queue_free)
 
-	# 2. Area of Effect (AoE) damage to all enemies within blast radius (1.15 tiles)
-	var blast_radius: float = HexMath.tiles_to_pixel_dist(1.15)
+	# 2. Area of Effect (AoE) damage to all enemies within blast radius
+	var blast_radius_tiles: float = GameBalance.get_defense_stat(Defense.Type.ARTILLERY, "blast_radius_tiles", 1.15)
+	var blast_radius: float = HexMath.tiles_to_pixel_dist(blast_radius_tiles)
 	for e in active_enemies:
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
 			var d = e.global_position.distance_to(impact_pos)

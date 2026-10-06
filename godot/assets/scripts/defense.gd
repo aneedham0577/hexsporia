@@ -40,30 +40,13 @@ func setup(p_coord: Vector2i, p_type: int) -> void:
 	defense_type = p_type
 	position = HexMath.hex_to_pixel(coord)
 
-	match defense_type:
-		Type.TURRET:
-			range_tiles = 3.5
-			damage = 25
-			fire_rate = 0.5  # 2 attacks per second (4 attacks over 2.0s)
-			targeting_time = 0.25 # 0.25s lock-on tracking time
-			frames_per_shot = 5
-			total_shots_in_anim = 4
-		Type.ARTILLERY:
-			min_range_tiles = 1.5
-			range_tiles = 3.5
-			damage = 100
-			fire_rate = 2.0  # 0.5 attack per second (1 attack over 2.0s)
-			targeting_time = 1.0  # 1.0s heavy lock-on calibration time
-			frames_per_shot = 20
-			total_shots_in_anim = 1
-		Type.PYLON:
-			min_range_tiles = 0.0
-			range_tiles = 2.5
-			damage = 25
-			fire_rate = 1.0  # 1 attack per second (2 attacks over 2.0s)
-			targeting_time = 0.5  # 0.5s beam charge/focus time
-			frames_per_shot = 10
-			total_shots_in_anim = 2
+	range_tiles = GameBalance.get_defense_stat(defense_type, "range_tiles", 3.5)
+	min_range_tiles = GameBalance.get_defense_stat(defense_type, "min_range_tiles", 0.0)
+	damage = GameBalance.get_defense_stat(defense_type, "damage", 25)
+	fire_rate = GameBalance.get_defense_stat(defense_type, "fire_rate", 0.5)
+	targeting_time = GameBalance.get_defense_stat(defense_type, "targeting_time", 0.25)
+	frames_per_shot = GameBalance.get_defense_stat(defense_type, "frames_per_shot", 5)
+	total_shots_in_anim = GameBalance.get_defense_stat(defense_type, "total_shots_in_anim", 4)
 
 	min_range_px = HexMath.tiles_to_pixel_dist(min_range_tiles) if min_range_tiles > 0.0 else 0.0
 	range_px = HexMath.tiles_to_pixel_dist(range_tiles)

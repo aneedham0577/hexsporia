@@ -117,16 +117,15 @@ func synthesize_subwave_pulse(slime_type: String, pulse_threat_budget: int) -> S
 # Prepares and returns the queue of K subwave pulses for a given wave number
 func prepare_wave(wave_num: int) -> Array[SubwavePulse]:
 	current_wave = wave_num
-	var k_pulses = maxi(1, dag.spores.size())
+	var k_pulses = GameBalance.get_subwave_pulse_count(dag.spores.size())
 
 	# Total threat grows purely with step count (threat = 1 at step 1)
-	# Spores only dictate how this threat budget is partitioned and distributed across branches
-	var total_wave_threat = maxi(1, int(round(pow(float(wave_num), 1.25))))
+	var total_wave_threat = GameBalance.get_total_threat(wave_num)
 	var per_pulse_threat = maxi(1, int(round(float(total_wave_threat) / float(k_pulses))))
 
 	subwaves_queue.clear()
 	# Randomize sequence of distinct slime types across the pulses
-	var shuffled_types = SLIME_TYPES.duplicate()
+	var shuffled_types = GameBalance.SLIME_TYPES.duplicate()
 	shuffled_types.shuffle()
 
 	for p_idx in range(k_pulses):
@@ -134,7 +133,7 @@ func prepare_wave(wave_num: int) -> Array[SubwavePulse]:
 		var pulse = synthesize_subwave_pulse(type_name, per_pulse_threat)
 		subwaves_queue.append(pulse)
 
-	pulse_delay_ticks = TickManager.seconds_to_ticks(4.0) # 4 seconds between pulses
+	pulse_delay_ticks = TickManager.seconds_to_ticks(GameBalance.PULSE_DELAY_SECONDS)
 	next_pulse_timer_ticks = 0
 	is_wave_active = true
 	return subwaves_queue
@@ -144,4 +143,3 @@ func reset() -> void:
 	is_wave_active = false
 	subwaves_queue.clear()
 	next_pulse_timer_ticks = 0
-
