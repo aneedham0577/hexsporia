@@ -1,0 +1,27 @@
+class_name TickManager
+extends RefCounted
+
+# Standard deterministic simulation tick rate
+const TICKS_PER_SECOND: int = 20
+const TICK_DURATION: float = 1.0 / float(TICKS_PER_SECOND) # 0.05s = 50ms
+
+var current_tick: int = 0
+var accumulator: float = 0.0
+var time_scale: float = 1.0
+
+# Process delta, returns number of ticks that occurred in this frame
+func update(delta: float) -> int:
+	accumulator += delta * time_scale
+	var ticks_to_run: int = int(accumulator / TICK_DURATION)
+	# Clamp to prevent spiral of death during heavy lags
+	ticks_to_run = mini(ticks_to_run, 5)
+	accumulator -= float(ticks_to_run) * TICK_DURATION
+	current_tick += ticks_to_run
+	return ticks_to_run
+
+# Helper conversion utilities
+static func seconds_to_ticks(seconds: float) -> int:
+	return maxi(1, int(round(seconds * float(TICKS_PER_SECOND))))
+
+static func ticks_to_seconds(ticks: int) -> float:
+	return float(ticks) * TICK_DURATION

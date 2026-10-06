@@ -65,14 +65,16 @@ var hud: HUD = null
 var active_enemies: Array[Enemy] = []
 var active_defenses: Array[Defense] = []
 
-# Spore Integrity & Spawner Status
+# Discrete Tick Engine & Wave Manager
+var tick_manager: TickManager = TickManager.new()
+var wave_manager: WaveManager = null
+
+# Wave & Spore Status
+var current_wave: int = 1
+var is_wave_active: bool = false
 var spawner_sprite: AnimatedSprite2D = null
 var spore_health: int = 100
 var spore_max_health: int = 100
-
-# Central Hive Spawning Timers
-var spawn_timer: float = 0.0
-var spawn_delay: float = 2.5
 
 # Board Visual Cache (enables O(1) incremental sync without teardown)
 var tile_sprites: Dictionary = {}        # Vector2i -> Sprite2D
@@ -130,15 +132,18 @@ func _ready() -> void:
 	# Dedicated HUD UI
 	hud = HUD_SCENE.instantiate()
 	hud.defense_selected.connect(_on_hud_defense_selected)
+	hud.start_wave_requested.connect(_on_start_wave_requested)
 	add_child(hud)
 	hud.update_selection(selected_defense_type)
 	hud.update_spore_health(spore_health, spore_max_health, 1)
 
 	# Initialize DAG with central spawner and outward spores
 	dag = HexDAG.new(1)
+	wave_manager = WaveManager.new(dag)
 	if camera:
 		camera.board_dag = dag
 	rebuild_board()
+	_update_hud_display()
 
 func _clear_board_visuals() -> void:
 	for child in tiles_node.get_children():
@@ -281,8 +286,10 @@ func reset_board(num_branches: int) -> void:
 	spore_health = spore_max_health
 	_update_spore_health_display()
 
-	spawn_timer = 0.0
-	spawn_delay = 2.0
+	current_wave = 1
+	is_wave_active = false
+	if wave_manager:
+		wave_manager.reset()
 
 	_clear_board_visuals()
 	dag.reset(num_branches)
@@ -314,47 +321,75 @@ func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 	active_defenses.append(def)
 
 func _process(delta: float) -> void:
-	# 1. Central Hive Spawning Timer (spawns waves of varied slimes outward from center)
-	spawn_timer += delta
-	if spawn_timer >= spawn_delay:
-		spawn_timer = 0.0
-		# Frequency scales slightly with expanded map steps
-		var base_delay = maxf(1.8, 3.2 - float(dag.step_count) * 0.08)
-		spawn_delay = randf_range(base_delay * 0.8, base_delay * 1.2)
-		_spawn_enemy_from_hive()
+	# Run fixed 20 TPS deterministic simulation ticks
+	var ticks_to_run = tick_manager.update(delta)
+	for t in range(ticks_to_run):
+		_simulation_tick()
 
-	# 2. Advance Enemies
+func _simulation_tick() -> void:
+	var tick_dt = TickManager.TICK_DURATION
+
+	# 1. Wave Manager Subwave Spawner
+	if is_wave_active and wave_manager:
+		if not wave_manager.subwaves_queue.is_empty():
+			if wave_manager.next_pulse_timer_ticks <= 0:
+				var next_pulse = wave_manager.subwaves_queue.pop_front()
+				_spawn_subwave_pulse(next_pulse)
+				wave_manager.next_pulse_timer_ticks = wave_manager.pulse_delay_ticks
+			else:
+				wave_manager.next_pulse_timer_ticks -= 1
+		elif active_enemies.is_empty():
+			# All subwaves deployed and all enemies eliminated: wave cleared!
+			_on_wave_cleared()
+
+	# 2. Advance Enemies in discrete ticks
 	var surviving: Array[Enemy] = []
 	for e in active_enemies:
 		if is_instance_valid(e):
-			e.advance(delta, dag)
+			e.advance_tick(tick_dt, dag)
 			if is_instance_valid(e) and not e.is_queued_for_deletion():
 				surviving.append(e)
 	active_enemies = surviving
 
-	# 3. Update Defenses
+	# 3. Update Defenses in discrete ticks
 	for d in active_defenses:
 		if is_instance_valid(d):
-			d.update_combat(delta, active_enemies)
+			d.update_combat(tick_dt, active_enemies)
 
-func _spawn_enemy_from_hive() -> void:
-	var targets = dag.dag.get(dag.spawner, [])
-	if targets.is_empty():
+	if is_wave_active:
+		var subwaves_left = wave_manager.subwaves_queue.size() if wave_manager else 0
+		var display_wave = maxi(1, dag.step_count) if dag else 1
+		hud.update_wave_status(display_wave, true, subwaves_left, active_enemies.size())
+
+func _on_start_wave_requested() -> void:
+	if is_wave_active:
 		return
-	var next_node = targets.pick_random()
+	is_wave_active = true
+	var wave_num = maxi(1, dag.step_count) if dag else 1
+	if wave_manager:
+		wave_manager.prepare_wave(wave_num)
+	hud.update_wave_status(wave_num, true, wave_manager.subwaves_queue.size() if wave_manager else 0, 0)
 
-	# Variety rolled organically from the central spawner core
-	var types = ["slime_acid", "slime_magma", "slime_void"]
-	var type_name = types.pick_random()
+func _on_wave_cleared() -> void:
+	is_wave_active = false
+	_update_hud_display()
 
-	# Enemy level scales with step^(2/3), matching the spore expansion rate
-	var max_tier = maxi(1, int(round(pow(float(dag.step_count), 2.0 / 3.0))))
-	var min_tier = maxi(1, max_tier - 3)
-	var lvl = randi_range(min_tier, max_tier)
+func _spawn_subwave_pulse(pulse: WaveManager.SubwavePulse) -> void:
+	# From hive (0,0), determine outward contracted branches
+	var branch_demands: Dictionary = pulse.routing_tree.get(dag.spawner, {})
+	if branch_demands.is_empty():
+		# Fallback if no specific branches
+		var targets = dag.dag.get(dag.spawner, [])
+		if not targets.is_empty():
+			_spawn_enemy_instance(pulse.slime_type, dag.spawner, targets.pick_random(), pulse.root_level, 0.0, false, pulse.routing_tree)
+		return
 
-	_spawn_enemy_instance(type_name, dag.spawner, next_node, lvl, 0.0, false)
+	# If the hive branches immediately into multiple paths, spawn root slime along each branch
+	for next_coord in branch_demands.keys():
+		var branch_level = branch_demands[next_coord]
+		_spawn_enemy_instance(pulse.slime_type, dag.spawner, next_coord, branch_level, 0.0, false, pulse.routing_tree)
 
-func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node: Vector2i, lvl: int, start_prog: float = 0.0, is_split: bool = false) -> Enemy:
+func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node: Vector2i, lvl: int, start_prog: float = 0.0, is_split: bool = false, contract: Dictionary = {}) -> Enemy:
 	var enemy: Enemy = null
 	if ENEMY_SCENES.has(type_name):
 		enemy = ENEMY_SCENES[type_name].instantiate()
@@ -362,23 +397,22 @@ func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node:
 		enemy = Enemy.new()
 
 	enemies_node.add_child(enemy)
-	enemy.setup(type_name, start_node, target_node, lvl, start_prog, is_split)
+	enemy.setup(type_name, start_node, target_node, lvl, start_prog, is_split, contract)
 	enemy.died.connect(_on_enemy_died)
-	enemy.split.connect(_on_enemy_split)
+	enemy.mitosis_at_junction.connect(_on_enemy_mitosis_at_junction)
 	enemy.reached_spore_target.connect(_on_enemy_reached_spore)
 	active_enemies.append(enemy)
 	return enemy
 
-func _on_enemy_split(parent_enemy: Enemy, child_level: int, _spawn_pos: Vector2, cur_node: Vector2i, tgt_node: Vector2i, prog: float) -> void:
+# Mitosis Split at Topological Junctions
+func _on_enemy_mitosis_at_junction(parent_enemy: Enemy, children_demands: Dictionary, junction_coord: Vector2i) -> void:
 	if not is_instance_valid(parent_enemy):
 		return
 
-	# Split into 2 sub-slimes of level - 1
-	# Stagger them slightly along the path to give them breathing room
-	var offsets = [-0.06, 0.06]
-	for off in offsets:
-		var child_prog = clampf(prog + off, 0.05, 0.95)
-		_spawn_enemy_instance(parent_enemy.slime_type, cur_node, tgt_node, child_level, child_prog, true)
+	# Spawn child for each outward branch according to the synthesized wave contract
+	for child_target in children_demands.keys():
+		var child_level = children_demands[child_target]
+		_spawn_enemy_instance(parent_enemy.slime_type, junction_coord, child_target, child_level, 0.05, true, parent_enemy.routing_contract)
 
 func _on_enemy_reached_spore(enemy: Enemy, spore_coord: Vector2i) -> void:
 	if not is_instance_valid(enemy):
@@ -650,6 +684,8 @@ func _update_hud_display() -> void:
 		if dag:
 			hud.update_step_count(dag.step_count)
 			hud.update_spore_health(spore_health, spore_max_health, dag.spores.size())
+			var display_wave = maxi(1, dag.step_count)
+			hud.update_wave_status(display_wave, is_wave_active, wave_manager.subwaves_queue.size() if wave_manager else 0, active_enemies.size())
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Advance DAG step forward (Space / Enter action with Shift/Ctrl multipliers)
@@ -719,6 +755,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				selected_defense_type = Defense.Type.PYLON
 				_update_hud_display()
 				_refresh_hover_overlay()
+			get_viewport().set_input_as_handled()
+			return
+		elif event.keycode == KEY_F or event.physical_keycode == KEY_F:
+			_on_start_wave_requested()
 			get_viewport().set_input_as_handled()
 			return
 

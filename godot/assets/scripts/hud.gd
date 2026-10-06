@@ -2,10 +2,13 @@ class_name HUD
 extends CanvasLayer
 
 signal defense_selected(type_index: int)
+signal start_wave_requested()
 
 @onready var spore_health_label: Label = $TopBar/VBox/CoreHealthLabel
 @onready var spore_health_bar: ProgressBar = $TopBar/VBox/CoreHealthBar
+@onready var wave_label: Label = $TopBar/VBox/WaveLabel
 @onready var step_label: Label = $TopBar/VBox/StepLabel
+@onready var btn_start_wave: Button = $BottomBar/HBox/BtnStartWave
 @onready var btn_turret: Button = $BottomBar/HBox/BtnTurret
 @onready var btn_artillery: Button = $BottomBar/HBox/BtnArtillery
 @onready var btn_pylon: Button = $BottomBar/HBox/BtnPylon
@@ -20,6 +23,10 @@ func _ready() -> void:
 		var idx = i
 		buttons[i].pressed.connect(func():
 			select_defense(idx)
+		)
+	if btn_start_wave:
+		btn_start_wave.pressed.connect(func():
+			start_wave_requested.emit()
 		)
 	update_selection(0)
 
@@ -56,6 +63,20 @@ func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 	else:
 		spore_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
 		spore_health_label.modulate = Color(1.0, 0.3, 0.3, 1.0)
+
+func update_wave_status(wave_num: int, is_active: bool, subwaves_left: int = 0, enemies_active: int = 0) -> void:
+	if not wave_label or not btn_start_wave:
+		return
+	if is_active:
+		wave_label.text = "WAVE %d ACTIVE | REMAINING SUBWAVES: %d | FOES: %d" % [wave_num, subwaves_left, enemies_active]
+		wave_label.modulate = Color(1.0, 0.35, 0.35, 1.0)
+		btn_start_wave.disabled = true
+		btn_start_wave.text = "WAVE %d IN PROGRESS" % wave_num
+	else:
+		wave_label.text = "BUILD PHASE - PREPARE DEFENSES FOR WAVE %d" % wave_num
+		wave_label.modulate = Color(0.4, 1.0, 0.6, 1.0)
+		btn_start_wave.disabled = false
+		btn_start_wave.text = "[F] START WAVE %d" % wave_num
 
 # Backward-compatibility alias
 func update_core_health(current: int, max_hp: int) -> void:
