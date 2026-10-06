@@ -71,7 +71,7 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 
 	if is_split_spawn:
 		is_emerging = false
-		invulnerability_timer = 0.45 # Grace period against lasers/piercing and splash wipes
+		invulnerability_timer = 0.1 # Grace period against lasers/piercing and splash wipes
 		if anim_sprite:
 			anim_sprite.speed_scale = step_rate
 			if anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("default"):
