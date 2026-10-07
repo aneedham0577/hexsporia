@@ -19,8 +19,12 @@ var tex_selection: Texture2D = preload("res://assets/sprites/overlay_selection/s
 var hover_overlay: Sprite2D
 
 # Preloaded SpriteFrames Resources (.tres)
-const SF_SPORE: SpriteFrames = preload("res://assets/animations/tile_spore.tres")
-const SF_SPAWNER_CORE: SpriteFrames = preload("res://assets/animations/spawner_core.tres")
+const SF_CORE: SpriteFrames = preload("res://assets/animations/core_nucleus.tres")
+const SF_SPAWNERS: Dictionary = {
+	GameBalance.SpawnerType.ACID: preload("res://assets/animations/spawner_acid.tres"),
+	GameBalance.SpawnerType.MAGMA: preload("res://assets/animations/spawner_magma.tres"),
+	GameBalance.SpawnerType.VOID: preload("res://assets/animations/spawner_void.tres"),
+}
 const SF_CONNECTOR: SpriteFrames = preload("res://assets/animations/path_connector.tres")
 const SF_CENTER: SpriteFrames = preload("res://assets/animations/path_seg_center.tres")
 
@@ -69,19 +73,20 @@ var active_defenses: Array[Defense] = []
 var tick_manager: TickManager = TickManager.new()
 var wave_manager: WaveManager = null
 
-# Wave & Spore Status
+# Wave & Core Status
 var current_wave: int = 1
 var is_wave_active: bool = false
-var spawner_sprite: AnimatedSprite2D = null
-var spore_health: int = 100
-var spore_max_health: int = 100
+var core_sprite: AnimatedSprite2D = null
+var core_health: int = 100
+var core_max_health: int = 100
+var biomass: int = 100 # Starting resource currency
 
 # Board Visual Cache (enables O(1) incremental sync without teardown)
 var tile_sprites: Dictionary = {}        # Vector2i -> Sprite2D
 var fog_sprites: Dictionary = {}         # Vector2i -> Sprite2D
 var connector_sprites: Dictionary = {}   # Vector4i -> AnimatedSprite2D
 var center_sprites: Dictionary = {}      # Vector2i -> AnimatedSprite2D
-var spore_sprites: Dictionary = {}       # Vector2i -> AnimatedSprite2D
+var spawner_sprites: Dictionary = {}     # Vector2i -> AnimatedSprite2D
 
 func _ready() -> void:
 	# Enforce absolute global render layer hierarchy
@@ -135,7 +140,7 @@ func _ready() -> void:
 	hud.start_wave_requested.connect(_on_start_wave_requested)
 	add_child(hud)
 	hud.update_selection(selected_defense_type)
-	hud.update_spore_health(spore_health, spore_max_health, 1)
+	hud.update_spore_health(core_health, core_max_health, 1)
 
 	# Initialize DAG with central spawner and outward spores
 	dag = HexDAG.new(1)
@@ -157,8 +162,8 @@ func _clear_board_visuals() -> void:
 	fog_sprites.clear()
 	connector_sprites.clear()
 	center_sprites.clear()
-	spore_sprites.clear()
-	spawner_sprite = null
+	spawner_sprites.clear()
+	core_sprite = null
 
 func rebuild_board() -> void:
 	sync_board()
@@ -181,7 +186,7 @@ func sync_board() -> void:
 	# 2. Base Ground & Path Tiles
 	for coord in dag.nodes.keys():
 		var node = dag.nodes[coord]
-		var desired_tex = tex_path if (node.type == HexDAG.NodeType.PATH or node.type == HexDAG.NodeType.SPAWNER) else tex_ground
+		var desired_tex = tex_path if (node.type == HexDAG.NodeType.PATH or node.type == HexDAG.NodeType.CORE) else tex_ground
 		if not tile_sprites.has(coord):
 			var tile = Sprite2D.new()
 			tile.texture = desired_tex
@@ -191,7 +196,7 @@ func sync_board() -> void:
 		elif tile_sprites[coord].texture != desired_tex:
 			tile_sprites[coord].texture = desired_tex
 
-	# 3. Path Connectors between nodes
+	# 3. Path Connectors between nodes (oriented along edge direction inward)
 	for u in dag.dag.keys():
 		for v in dag.dag[u]:
 			var edge_key = Vector4i(u.x, u.y, v.x, v.y)
@@ -210,25 +215,25 @@ func sync_board() -> void:
 				connectors_node.add_child(conn)
 				connector_sprites[edge_key] = conn
 
-	# 4. Central Hive Spawner Core Tile at (0, 0)
-	if spawner_sprite == null and dag.nodes.has(dag.spawner):
-		var sp_spr = AnimatedSprite2D.new()
-		sp_spr.sprite_frames = SF_SPAWNER_CORE
-		sp_spr.animation = "default"
-		sp_spr.position = HexMath.hex_to_pixel(dag.spawner)
-		sp_spr.z_as_relative = true
-		sp_spr.z_index = 2 # Strictly above connectors
-		sp_spr.play()
-		connectors_node.add_child(sp_spr)
-		spawner_sprite = sp_spr
+	# 4. Central Core Heart Tile at (0, 0)
+	if core_sprite == null and dag.nodes.has(dag.core):
+		var c_spr = AnimatedSprite2D.new()
+		c_spr.sprite_frames = SF_CORE
+		c_spr.animation = "default"
+		c_spr.position = HexMath.hex_to_pixel(dag.core)
+		c_spr.z_as_relative = true
+		c_spr.z_index = 2 # Strictly above connectors
+		c_spr.play()
+		connectors_node.add_child(c_spr)
+		core_sprite = c_spr
 
 	# 5. Centers (for PATH nodes)
 	for coord in dag.nodes.keys():
 		var node = dag.nodes[coord]
 		if node.type == HexDAG.NodeType.PATH:
-			if spore_sprites.has(coord):
-				spore_sprites[coord].queue_free()
-				spore_sprites.erase(coord)
+			if spawner_sprites.has(coord):
+				spawner_sprites[coord].queue_free()
+				spawner_sprites.erase(coord)
 			if not center_sprites.has(coord):
 				var center_spr = AnimatedSprite2D.new()
 				center_spr.sprite_frames = SF_CENTER
@@ -240,23 +245,29 @@ func sync_board() -> void:
 				connectors_node.add_child(center_spr)
 				center_sprites[coord] = center_spr
 
-	# 6. Spore Leaf Tiles on Frontier
-	for coord in dag.spores:
-		if not spore_sprites.has(coord):
-			var spore_spr = AnimatedSprite2D.new()
-			spore_spr.sprite_frames = SF_SPORE
-			spore_spr.animation = "default"
-			spore_spr.position = HexMath.hex_to_pixel(coord)
-			spore_spr.z_as_relative = true
-			spore_spr.z_index = 2
-			spore_spr.play()
-			connectors_node.add_child(spore_spr)
-			spore_sprites[coord] = spore_spr
+	# 6. Frontier Spawner Tiles
+	for coord in dag.spawners:
+		var sp_type = dag.spawner_types.get(coord, GameBalance.SpawnerType.ACID)
+		var sf = SF_SPAWNERS.get(sp_type, SF_SPAWNERS[GameBalance.SpawnerType.ACID])
 
-	for coord in spore_sprites.keys():
-		if not dag.spores.has(coord):
-			spore_sprites[coord].queue_free()
-			spore_sprites.erase(coord)
+		if not spawner_sprites.has(coord):
+			var sp_spr = AnimatedSprite2D.new()
+			sp_spr.sprite_frames = sf
+			sp_spr.animation = "default"
+			sp_spr.position = HexMath.hex_to_pixel(coord)
+			sp_spr.z_as_relative = true
+			sp_spr.z_index = 2
+			sp_spr.play()
+			connectors_node.add_child(sp_spr)
+			spawner_sprites[coord] = sp_spr
+		elif spawner_sprites[coord].sprite_frames != sf:
+			spawner_sprites[coord].sprite_frames = sf
+			spawner_sprites[coord].play()
+
+	for coord in spawner_sprites.keys():
+		if not dag.spawners.has(coord):
+			spawner_sprites[coord].queue_free()
+			spawner_sprites.erase(coord)
 
 	# 7. Defenses (only spawn if not already active)
 	var active_coords: Dictionary = {}
@@ -277,13 +288,14 @@ func reset_board(num_branches: int) -> void:
 		if is_instance_valid(e):
 			e.queue_free()
 	active_enemies.clear()
+
 	for child in enemies_node.get_children():
 		child.queue_free()
 
 	for child in effects_node.get_children():
 		child.queue_free()
 
-	spore_health = spore_max_health
+	core_health = core_max_health
 	_update_spore_health_display()
 
 	current_wave = 1
@@ -329,17 +341,13 @@ func _process(delta: float) -> void:
 func _simulation_tick() -> void:
 	var tick_dt = TickManager.TICK_DURATION
 
-	# 1. Wave Manager Subwave Spawner
+	# 1. Wave Manager Convergent Spawning
 	if is_wave_active and wave_manager:
-		if not wave_manager.subwaves_queue.is_empty():
-			if wave_manager.next_pulse_timer_ticks <= 0:
-				var next_pulse = wave_manager.subwaves_queue.pop_front()
-				_spawn_subwave_pulse(next_pulse)
-				wave_manager.next_pulse_timer_ticks = wave_manager.pulse_delay_ticks
-			else:
-				wave_manager.next_pulse_timer_ticks -= 1
-		elif active_enemies.is_empty():
-			# All subwaves deployed and all enemies eliminated: wave cleared!
+		var due_events = wave_manager.advance_tick()
+		for ev in due_events:
+			_spawn_enemy_from_frontier(ev)
+
+		if wave_manager.is_spawning_complete() and active_enemies.is_empty():
 			_on_wave_cleared()
 
 	# 2. Advance Enemies in discrete ticks
@@ -357,9 +365,9 @@ func _simulation_tick() -> void:
 			d.update_combat(tick_dt, active_enemies)
 
 	if is_wave_active:
-		var subwaves_left = wave_manager.subwaves_queue.size() if wave_manager else 0
+		var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
 		var display_wave = maxi(1, dag.step_count) if dag else 1
-		hud.update_wave_status(display_wave, true, subwaves_left, active_enemies.size())
+		hud.update_wave_status(display_wave, true, remaining_spawns, active_enemies.size())
 
 func _on_start_wave_requested() -> void:
 	if is_wave_active:
@@ -368,28 +376,22 @@ func _on_start_wave_requested() -> void:
 	var wave_num = maxi(1, dag.step_count) if dag else 1
 	if wave_manager:
 		wave_manager.prepare_wave(wave_num)
-	hud.update_wave_status(wave_num, true, wave_manager.subwaves_queue.size() if wave_manager else 0, 0)
+	hud.update_wave_status(wave_num, true, wave_manager.get_remaining_spawns_count() if wave_manager else 0, 0)
 
 func _on_wave_cleared() -> void:
 	is_wave_active = false
 	_update_hud_display()
 
-func _spawn_subwave_pulse(pulse: WaveManager.SubwavePulse) -> void:
-	# From hive (0,0), determine outward contracted branches
-	var branch_demands: Dictionary = pulse.routing_tree.get(dag.spawner, {})
-	if branch_demands.is_empty():
-		# Fallback if no specific branches
-		var targets = dag.dag.get(dag.spawner, [])
-		if not targets.is_empty():
-			_spawn_enemy_instance(pulse.slime_type, dag.spawner, targets.pick_random(), pulse.root_level, 0.0, false, pulse.routing_tree)
-		return
+func _spawn_enemy_from_frontier(ev: WaveManager.SpawnEvent) -> void:
+	var sp = ev.spawner_coord
+	var targets = dag.dag.get(sp, [])
+	var tgt = dag.core
+	if not targets.is_empty():
+		tgt = targets[0]
+	var spawn_dist = float(maxi(1, dag.dist_from_core.get(sp, HexMath.hex_distance(sp, dag.core))))
+	_spawn_enemy_instance(ev.slime_type, sp, tgt, ev.level, 0.0, false, spawn_dist)
 
-	# If the hive branches immediately into multiple paths, spawn root slime along each branch
-	for next_coord in branch_demands.keys():
-		var branch_level = branch_demands[next_coord]
-		_spawn_enemy_instance(pulse.slime_type, dag.spawner, next_coord, branch_level, 0.0, false, pulse.routing_tree)
-
-func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node: Vector2i, lvl: int, start_prog: float = 0.0, is_split: bool = false, contract: Dictionary = {}) -> Enemy:
+func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node: Vector2i, lvl: int, start_prog: float = 0.0, is_merged: bool = false, spawn_dist: float = 1.0) -> Enemy:
 	var enemy: Enemy = null
 	if ENEMY_SCENES.has(type_name):
 		enemy = ENEMY_SCENES[type_name].instantiate()
@@ -397,60 +399,55 @@ func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node:
 		enemy = Enemy.new()
 
 	enemies_node.add_child(enemy)
-	enemy.setup(type_name, start_node, target_node, lvl, start_prog, is_split, contract)
+	enemy.setup(type_name, start_node, target_node, lvl, start_prog, is_merged, spawn_dist)
 	enemy.died.connect(_on_enemy_died)
-	enemy.mitosis_at_junction.connect(_on_enemy_mitosis_at_junction)
-	enemy.reached_spore_target.connect(_on_enemy_reached_spore)
+	enemy.reached_core.connect(_on_enemy_reached_core)
 	active_enemies.append(enemy)
 	return enemy
 
-# Mitosis Split at Topological Junctions
-func _on_enemy_mitosis_at_junction(parent_enemy: Enemy, children_demands: Dictionary, junction_coord: Vector2i) -> void:
-	if not is_instance_valid(parent_enemy):
-		return
-
-	# Spawn child for each outward branch according to the synthesized wave contract
-	for child_target in children_demands.keys():
-		var child_level = children_demands[child_target]
-		_spawn_enemy_instance(parent_enemy.slime_type, junction_coord, child_target, child_level, 0.05, true, parent_enemy.routing_contract)
-
-func _on_enemy_reached_spore(enemy: Enemy, spore_coord: Vector2i) -> void:
+func _on_enemy_reached_core(enemy: Enemy) -> void:
 	if not is_instance_valid(enemy):
 		return
 
-	var stats = GameBalance.SLIME_BASE_STATS.get(enemy.slime_type, {"spore_damage": 10})
-	var dmg: int = stats.get("spore_damage", 10)
+	var stats = GameBalance.SLIME_BASE_STATS.get(enemy.slime_type, {"core_damage": 10})
+	var dmg: int = stats.get("core_damage", 10) * enemy.level
 
-	spore_health = max(0, spore_health - dmg)
+	core_health = max(0, core_health - dmg)
 	_update_spore_health_display()
 
-	var spore_px = HexMath.hex_to_pixel(spore_coord)
+	var core_px = HexMath.hex_to_pixel(dag.core)
 
 	# 1. Camera Impact Trauma Shake
 	if camera:
 		camera.shake(0.35 if enemy.slime_type != "slime_magma" else 0.55)
 
-	# 2. Splat Burst at Infested Spore Leaf
+	# 2. Splat Burst at Core Heart
 	var pop_sf = SF_POPS.get(enemy.slime_type, SF_POPS["slime_pop"])
 	var pop = AnimatedSprite2D.new()
 	pop.sprite_frames = pop_sf
 	pop.animation = "default"
-	var impact_dir = (spore_px - enemy.position).normalized()
+	var impact_dir = (core_px - enemy.position).normalized()
 	pop.position = enemy.position + impact_dir * 6.0
 	pop.rotation_degrees = rad_to_deg(impact_dir.angle())
 	pop.scale = Vector2(1.35, 1.35)
+	pop.z_as_relative = false
+	pop.z_index = 35
 	effects_node.add_child(pop)
 	pop.play()
 	pop.animation_finished.connect(pop.queue_free)
 
-	# 3. Flashing visual effect on the hit spore tile
-	if spore_sprites.has(spore_coord):
-		var target_spore_sprite = spore_sprites[spore_coord]
-		target_spore_sprite.modulate = Color(2.5, 0.3, 0.3, 1.0)
-		var t_spore = create_tween()
-		t_spore.tween_property(target_spore_sprite, "modulate", Color.WHITE, 0.30)
+	# 3. Flashing visual effect on the hit core
+	if core_sprite != null:
+		core_sprite.modulate = Color(2.5, 0.3, 0.3, 1.0)
+		var t_core = create_tween()
+		t_core.tween_property(core_sprite, "modulate", Color.WHITE, 0.30)
 
 func _on_enemy_died(enemy: Enemy) -> void:
+	# Award decaying biomass bounty based on distance from core at moment of death
+	var bounty = GameBalance.get_enemy_current_bounty(enemy.level, enemy.current_distance, enemy.spawn_distance)
+	biomass += bounty
+	_update_hud_display()
+
 	# Spawn slime-specific pop burst effect
 	var pop_sf = SF_POPS.get(enemy.slime_type, SF_POPS["slime_pop"])
 	var pop = AnimatedSprite2D.new()
@@ -671,16 +668,17 @@ func _on_hud_defense_selected(type_idx: int) -> void:
 
 func _update_spore_health_display() -> void:
 	if hud and dag:
-		hud.update_spore_health(spore_health, spore_max_health, dag.spores.size())
+		hud.update_spore_health(core_health, core_max_health, dag.spawners.size())
 
 func _update_hud_display() -> void:
 	if hud:
 		hud.update_selection(selected_defense_type)
 		if dag:
-			hud.update_step_count(dag.step_count)
-			hud.update_spore_health(spore_health, spore_max_health, dag.spores.size())
+			hud.update_step_count(dag.step_count, biomass)
+			hud.update_spore_health(core_health, core_max_health, dag.spawners.size())
 			var display_wave = maxi(1, dag.step_count)
-			hud.update_wave_status(display_wave, is_wave_active, wave_manager.subwaves_queue.size() if wave_manager else 0, active_enemies.size())
+			var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
+			hud.update_wave_status(display_wave, is_wave_active, remaining_spawns, active_enemies.size())
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Advance DAG step forward (Space / Enter action with Shift/Ctrl multipliers)

@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://c3h5tujdcaxbu"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://po8srvmepk4v"]
 
 [ext_resource type="Texture2D" uid="uid://bdj8uwnfd28cd" path="res://assets/sprites/slime_void/sheet.png" id="1_walk"]
 [ext_resource type="Texture2D" uid="uid://bgkk8gys0u2h1" path="res://assets/sprites/slime_void_spawn/sheet.png" id="2_spawn"]

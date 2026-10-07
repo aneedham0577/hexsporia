@@ -50,9 +50,9 @@ func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 	spore_health_bar.value = current
 	var pct = int((float(current) / float(max(1, max_hp))) * 100.0)
 	if current > 0:
-		spore_health_label.text = "SPORES ACTIVE: %d | INTEGRITY: %d%%" % [spore_count, pct]
+		spore_health_label.text = "CORE INTEGRITY: %d%% | ACTIVE SPAWNERS: %d" % [pct, spore_count]
 	else:
-		spore_health_label.text = "ALL SPORES OVERRUN!"
+		spore_health_label.text = "CORE DESTROYED!"
 
 	if pct > 60:
 		spore_health_bar.modulate = Color(0.2, 0.9, 1.0, 1.0)
@@ -64,11 +64,11 @@ func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 		spore_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
 		spore_health_label.modulate = Color(1.0, 0.3, 0.3, 1.0)
 
-func update_wave_status(wave_num: int, is_active: bool, subwaves_left: int = 0, enemies_active: int = 0) -> void:
+func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 0, enemies_active: int = 0) -> void:
 	if not wave_label or not btn_start_wave:
 		return
 	if is_active:
-		wave_label.text = "WAVE %d ACTIVE | REMAINING SUBWAVES: %d | FOES: %d" % [wave_num, subwaves_left, enemies_active]
+		wave_label.text = "WAVE %d ACTIVE | INCOMING: %d | FOES: %d" % [wave_num, remaining_spawns, enemies_active]
 		wave_label.modulate = Color(1.0, 0.35, 0.35, 1.0)
 		btn_start_wave.disabled = true
 		btn_start_wave.text = "WAVE %d IN PROGRESS" % wave_num
@@ -82,6 +82,6 @@ func update_wave_status(wave_num: int, is_active: bool, subwaves_left: int = 0, 
 func update_core_health(current: int, max_hp: int) -> void:
 	update_spore_health(current, max_hp, 1)
 
-func update_step_count(steps: int) -> void:
+func update_step_count(steps: int, biomass_amount: int = 100) -> void:
 	if step_label:
-		step_label.text = "STEP: %d" % steps
+		step_label.text = "STEP: %d  |  BIOMATTER: %d" % [steps, biomass_amount]

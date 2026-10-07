@@ -21,56 +21,107 @@ static func get_max_spores(step_count: int, num_branches: int) -> int:
 	return maxi(num_branches, int(round(pow(float(step_count), 2.0 / 3.0))))
 
 # ==============================================================================
-# 3. WAVE & THREAT SYNTHESIS
+# 3. WAVE & THREAT CONFIGURATION
 # ==============================================================================
-const PULSE_DELAY_SECONDS: float = 4.0
+## Total number of Level 1 slimes to spawn in the wave across all spawners: O(step^1.25)
+static func get_total_threat(step_count: int, num_spawners: int) -> int:
+	var base = int(round(pow(float(maxi(1, step_count)), 1.25)))
+	# Ensure each spawner gets at least 1 slime
+	return maxi(num_spawners, base)
 
-## Total threat budget for a given wave/step count:
-## Step 1 = Threat 1, growing purely with step count.
-static func get_total_threat(step_count: int) -> int:
-	return maxi(1, int(round(pow(float(step_count), 1.25))))
+## Distributes total threat (number of level 1 slimes) across spawners
+## proportionally to their distance from the core.
+static func distribute_spawner_threat(spawners: Array[Vector2i], dist_map: Dictionary, core: Vector2i, total_threat: int) -> Dictionary:
+	var result: Dictionary = {} # Vector2i -> int
+	if spawners.is_empty():
+		return result
 
-## Number of subwave pulses per wave equals active spore count.
-static func get_subwave_pulse_count(active_spores: int) -> int:
-	return maxi(1, active_spores)
+	var total_dist: float = 0.0
+	var sp_dists: Array[float] = []
+	for sp in spawners:
+		var d = float(maxi(1, dist_map.get(sp, HexMath.hex_distance(sp, core))))
+		sp_dists.append(d)
+		total_dist += d
 
-# ==============================================================================
-# 4. SLIME ENEMIES (TYPES, STATS & LEVEL SCALING)
-# ==============================================================================
+	var remainders: Array[Dictionary] = []
+	var allocated_sum: int = 0
+
+	for i in range(spawners.size()):
+		var sp = spawners[i]
+		var exact_share = (sp_dists[i] / total_dist) * float(total_threat)
+		var int_part = maxi(1, int(floor(exact_share)))
+		var rem = exact_share - float(int_part)
+		result[sp] = int_part
+		allocated_sum += int_part
+		remainders.append({"spawner": sp, "rem": rem})
+
+	if allocated_sum < total_threat:
+		remainders.sort_custom(func(a, b): return a["rem"] > b["rem"])
+		var diff = total_threat - allocated_sum
+		for i in range(mini(diff, remainders.size())):
+			var sp = remainders[i]["spawner"]
+			result[sp] += 1
+
+	return result
+
+## Pulse cadence between consecutive slime spawns from the same spawner (seconds)
+## Spacing pulses by ~4.5 seconds guarantees slimes are well-separated across conduits.
+const SPAWN_PULSE_INTERVAL_SECONDS: float = 4.5
+const SPAWN_PULSE_JITTER_SECONDS: float = 0.6
+
+## Base Biomatter bounty awarded per level when killed at 100% distance from core
+const BASE_BOUNTY_PER_LEVEL: int = 15
+
+## Calculate decaying biomass / bounty based on current progress towards core
+static func get_enemy_current_bounty(level: int, current_dist: float, spawn_dist: float) -> int:
+	if spawn_dist <= 0.0:
+		return maxi(2, level * 2)
+	var max_bounty = float(level * BASE_BOUNTY_PER_LEVEL)
+	var ratio = clampf(current_dist / spawn_dist, 0.15, 1.0)
+	return maxi(2, int(round(max_bounty * ratio)))
+
 const SLIME_TYPES: Array[String] = ["slime_acid", "slime_magma", "slime_void"]
+
+enum SpawnerType {
+	ACID = 0,
+	MAGMA = 1,
+	VOID = 2
+}
+
+const SPAWNER_TYPE_NAMES: Dictionary = {
+	SpawnerType.ACID: "slime_acid",
+	SpawnerType.MAGMA: "slime_magma",
+	SpawnerType.VOID: "slime_void"
+}
 
 const SLIME_BASE_STATS: Dictionary = {
 	"slime_acid": {
 		"speed": 1.0,
-		"base_hp": 100,
-		"spore_damage": 10
+		"base_hp": 80,
+		"core_damage": 10
 	},
 	"slime_magma": {
-		"speed": 0.5,
-		"base_hp": 200,
-		"spore_damage": 25
+		"speed": 0.75,
+		"base_hp": 160,
+		"core_damage": 25
 	},
 	"slime_void": {
-		"speed": 2.0,
+		"speed": 1.25,
 		"base_hp": 50,
-		"spore_damage": 15
+		"core_damage": 15
 	}
 }
 
 const STRIDE_DISTANCE: float = 0.85 # Constant tile distance per visual surge
-const SPLIT_INVULNERABILITY_TIME: float = 0.0 # Protection window after mitosis split
+const SPLIT_INVULNERABILITY_TIME: float = 0.0
 
-## Continuous HP scaling across arbitrary levels:
-## HP = base_hp * (1 + 0.75*(L-1) + 0.25*(L-1)^1.15)
+## Linear HP scaling with level: Level 1 = base_hp, Level 2 = 2x, Level 5 = 5x
 static func get_enemy_max_hp(base_hp: int, level: int) -> int:
-	if level <= 1:
-		return base_hp
-	var diff = float(level - 1)
-	return int(round(float(base_hp) * (1.0 + diff * 0.75 + pow(diff, 1.15) * 0.25)))
+	return base_hp * maxi(1, level)
 
 ## Continuous visual sprite scale based on level:
 static func get_enemy_visual_scale(level: int) -> float:
-	return clampf(0.75 + log(float(level)) * 0.32, 0.70, 2.25)
+	return clampf(0.80 + log(float(maxi(1, level))) * 0.30, 0.75, 2.10)
 
 # ==============================================================================
 # 5. DEFENSES & WEAPONS

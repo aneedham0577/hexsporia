@@ -2,9 +2,9 @@ class_name HexDAG
 extends RefCounted
 
 enum NodeType {
-	SPAWNER,
+	CORE,
 	PATH,
-	SPORE,
+	SPAWNER,
 	GROUND,
 	DEFENSE
 }
@@ -21,16 +21,18 @@ class HexNode extends RefCounted:
 		type = p_type
 		sub_type = p_sub_type
 
-var spawner: Vector2i = Vector2i.ZERO      # Central Spawner Core Hive at (0, 0)
-var nodes: Dictionary = {}                 # Vector2i -> HexNode
-var dag: Dictionary = {}                   # Vector2i -> Array[Vector2i] (outward directed edges parent -> children)
-var dist_from_spawner: Dictionary = {}     # Vector2i -> int
-var spores: Array[Vector2i] = []           # Frontier active spore leaf nodes
-var stuck_spores: Dictionary = {}          # Vector2i -> bool
-var cached_boundary: Dictionary = {}       # Vector2i -> bool (frontier fog hexes)
+var core: Vector2i = Vector2i.ZERO          # Central Core Heart at (0, 0)
+var nodes: Dictionary = {}                  # Vector2i -> HexNode
+var dag: Dictionary = {}                    # Vector2i -> Array[Vector2i] (inward directed edges: parent -> children toward core)
+var outward_dag: Dictionary = {}            # Vector2i -> Array[Vector2i] (outward directed edges: core -> outward toward spawners)
+var dist_from_core: Dictionary = {}         # Vector2i -> int
+var spawners: Array[Vector2i] = []          # Frontier active spawner leaf nodes
+var spawner_types: Dictionary = {}          # Vector2i -> int (GameBalance.SpawnerType)
+var stuck_spawners: Dictionary = {}         # Vector2i -> bool
+var cached_boundary: Dictionary = {}        # Vector2i -> bool (frontier fog hexes)
 var cached_bounds: Rect2 = Rect2(0, 0, 0, 0)
 var step_count: int = 0
-var max_spores_cap: int = 1
+var max_spawners_cap: int = 1
 
 # Generation settings
 var num_branches: int = 1
@@ -45,25 +47,27 @@ func _init(p_num_branches: int = 1):
 func clear() -> void:
 	nodes.clear()
 	dag.clear()
-	dist_from_spawner.clear()
-	spores.clear()
-	stuck_spores.clear()
+	outward_dag.clear()
+	dist_from_core.clear()
+	spawners.clear()
+	spawner_types.clear()
+	stuck_spawners.clear()
 	cached_boundary.clear()
 	step_count = 0
 
 func set_node(coord: Vector2i, node: HexNode) -> HexNode:
 	if nodes.has(coord):
 		var prev: HexNode = nodes[coord]
-		if prev.type == NodeType.SPORE:
-			spores.erase(coord)
-			stuck_spores.erase(coord)
+		if prev.type == NodeType.SPAWNER:
+			spawners.erase(coord)
+			stuck_spawners.erase(coord)
 
 	nodes[coord] = node
-	if node.type == NodeType.SPORE:
-		if not spores.has(coord):
-			spores.append(coord)
+	if node.type == NodeType.SPAWNER:
+		if not spawners.has(coord):
+			spawners.append(coord)
 		if node.is_stuck:
-			stuck_spores[coord] = true
+			stuck_spawners[coord] = true
 	return node
 
 func get_node(coord: Vector2i) -> HexNode:
@@ -73,11 +77,19 @@ func pave_path(coord: Vector2i) -> HexNode:
 	return set_node(coord, HexNode.new(coord, NodeType.PATH))
 
 func add_edge(from_coord: Vector2i, to_coord: Vector2i) -> void:
+	# Inward DAG
 	if not dag.has(from_coord):
 		dag[from_coord] = []
 	var targets: Array = dag[from_coord]
 	if not targets.has(to_coord):
 		targets.append(to_coord)
+
+	# Outward DAG (reverse lookup for friendly seeker navigation)
+	if not outward_dag.has(to_coord):
+		outward_dag[to_coord] = []
+	var out_targets: Array = outward_dag[to_coord]
+	if not out_targets.has(from_coord):
+		out_targets.append(from_coord)
 
 func update_boundary(new_hexes: Array) -> void:
 	for t in new_hexes:
@@ -124,10 +136,9 @@ func place_defense(coord: Vector2i, sub_type: int = 0) -> bool:
 func reset(p_num_branches: int = 1) -> void:
 	num_branches = p_num_branches
 	clear()
-	spawner = Vector2i.ZERO
-	dag[spawner] = []
-	dist_from_spawner[spawner] = 0
-	set_node(spawner, HexNode.new(spawner, NodeType.SPAWNER))
+	core = Vector2i.ZERO
+	dist_from_core[core] = 0
+	set_node(core, HexNode.new(core, NodeType.CORE))
 
 	var start_dirs: Array[Vector2i] = []
 	var base_offset = randi() % 6
@@ -152,17 +163,19 @@ func reset(p_num_branches: int = 1) -> void:
 		var p1 = dir
 		var p2 = dir * 2
 		pave_path(p1)
-		set_node(p2, HexNode.new(p2, NodeType.SPORE))
-		# Outward edges: Spawner -> p1 -> p2 (Spore)
-		add_edge(spawner, p1)
-		add_edge(p1, p2)
-		dist_from_spawner[p1] = 1
-		dist_from_spawner[p2] = 2
+		var sp_type = idx % 3 # Cycle through ACID, MAGMA, VOID
+		spawner_types[p2] = sp_type
+		set_node(p2, HexNode.new(p2, NodeType.SPAWNER, sp_type))
+		# Inward edges: Spawner (p2) -> Path (p1) -> Core
+		add_edge(p2, p1)
+		add_edge(p1, core)
+		dist_from_core[p1] = 1
+		dist_from_core[p2] = 2
 
-	# Initial ground adjacent to paths & spawner
+	# Initial ground adjacent to paths & core
 	var initial_paths: Array = []
 	for c in nodes.keys():
-		if nodes[c].type == NodeType.PATH or nodes[c].type == NodeType.SPAWNER:
+		if nodes[c].type == NodeType.PATH or nodes[c].type == NodeType.CORE:
 			initial_paths.append(c)
 
 	for p in initial_paths:
@@ -182,22 +195,22 @@ func reset(p_num_branches: int = 1) -> void:
 
 func _get_explorer() -> Vector2i:
 	var eligible: Array[Vector2i] = []
-	for s in spores:
-		if not stuck_spores.has(s):
+	for s in spawners:
+		if not stuck_spawners.has(s):
 			eligible.append(s)
 	if eligible.is_empty():
-		eligible = spores
+		eligible = spawners
 	var best = eligible[0]
 	var best_score = -1
 	for s in eligible:
-		var score = HexMath.hex_distance(s, spawner) * 100 + abs(s.x) + abs(s.y)
+		var score = HexMath.hex_distance(s, core) * 100 + abs(s.x) + abs(s.y)
 		if score > best_score:
 			best_score = score
 			best = s
 	return best
 
 func _score_candidate(c: Vector2i, cur_r: int, is_explorer: bool) -> float:
-	var r = HexMath.hex_distance(c, spawner)
+	var r = HexMath.hex_distance(c, core)
 	var base: float
 	if is_explorer:
 		if r < cur_r: return 0.0
@@ -209,11 +222,11 @@ func _score_candidate(c: Vector2i, cur_r: int, is_explorer: bool) -> float:
 	return base
 
 func _get_move_candidates(old_sp: Vector2i, is_explorer: bool) -> Array[Vector2i]:
-	var cur_r = HexMath.hex_distance(old_sp, spawner)
+	var cur_r = HexMath.hex_distance(old_sp, core)
 	var min_r = cur_r if is_explorer else 2
 	var raw: Array[Vector2i] = []
 	for n in HexMath.get_neighbors(old_sp):
-		if not nodes.has(n) and n != spawner and HexMath.hex_distance(n, spawner) >= min_r:
+		if not nodes.has(n) and n != core and HexMath.hex_distance(n, core) >= min_r:
 			raw.append(n)
 
 	# Prioritize isolated candidates not touching other existing path conduits
@@ -221,7 +234,7 @@ func _get_move_candidates(old_sp: Vector2i, is_explorer: bool) -> Array[Vector2i
 	for c in raw:
 		var has_adj = false
 		for nbr in HexMath.get_neighbors(c):
-			if nodes.has(nbr) and (nodes[nbr].type == NodeType.PATH or nodes[nbr].type == NodeType.SPORE) and nbr != old_sp:
+			if nodes.has(nbr) and (nodes[nbr].type == NodeType.PATH or nodes[nbr].type == NodeType.SPAWNER) and nbr != old_sp:
 				has_adj = true
 				break
 		if not has_adj:
@@ -229,7 +242,7 @@ func _get_move_candidates(old_sp: Vector2i, is_explorer: bool) -> Array[Vector2i
 	return isolated if not isolated.is_empty() else raw
 
 func step(count_step: bool = true, can_split: bool = true) -> bool:
-	if spores.is_empty():
+	if spawners.is_empty():
 		return false
 
 	if count_step:
@@ -240,28 +253,29 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 	var newly_stuck: Dictionary = {}
 	var explorer = _get_explorer()
 
-	var spore_snapshot = spores.duplicate()
-	var new_spore_candidates: Array[Dictionary] = [] # list of {coord, parents}
+	var spawner_snapshot = spawners.duplicate()
+	var new_spawner_candidates: Array[Dictionary] = [] # list of {coord, parents, spawner_type}
 
-	for old_sp in spore_snapshot:
-		var old_dist = dist_from_spawner.get(old_sp, 1)
-		var cur_r = HexMath.hex_distance(old_sp, spawner)
+	for old_sp in spawner_snapshot:
+		var old_dist = dist_from_core.get(old_sp, 1)
+		var cur_r = HexMath.hex_distance(old_sp, core)
 		var is_explorer = (old_sp == explorer)
+		var cur_type = spawner_types.get(old_sp, randi() % 3)
 
-		if stuck_spores.has(old_sp):
-			new_spore_candidates.append({"coord": old_sp, "parents": [old_sp]})
+		if stuck_spawners.has(old_sp):
+			new_spawner_candidates.append({"coord": old_sp, "parents": [old_sp], "spawner_type": cur_type})
 			newly_stuck[old_sp] = true
 			continue
 
 		var valid_cands = _get_move_candidates(old_sp, is_explorer)
 		if valid_cands.is_empty():
 			newly_stuck[old_sp] = true
-			new_spore_candidates.append({"coord": old_sp, "parents": [old_sp]})
+			new_spawner_candidates.append({"coord": old_sp, "parents": [old_sp], "spawner_type": cur_type})
 			continue
 
 		# Fork check for explorer
 		var fork_pair: Array = []
-		if is_explorer and allow_splits and can_split and (spore_snapshot.size() < max_allowed) and (randf() < split_chance):
+		if is_explorer and allow_splits and can_split and (spawner_snapshot.size() < max_allowed) and (randf() < split_chance):
 			if valid_cands.size() >= 2:
 				for i in range(valid_cands.size()):
 					for j in range(i + 1, valid_cands.size()):
@@ -272,9 +286,10 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 					if not fork_pair.is_empty():
 						break
 
-		# Pave former spore tile into path
+		# Pave former spawner tile into path
 		pave_path(old_sp)
 		new_paths_paved.append(old_sp)
+		spawner_types.erase(old_sp)
 
 		var targets: Array[Vector2i] = []
 		if not fork_pair.is_empty():
@@ -298,32 +313,41 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 					break
 			targets.append(chosen)
 
-		for next_sp in targets:
-			new_spore_candidates.append({"coord": next_sp, "parents": [old_sp]})
+		for t_idx in range(targets.size()):
+			var next_sp = targets[t_idx]
+			var child_type = cur_type
+			# When splitting into multiple branches, one branch keeps cur_type while the other child rolls a new type
+			if targets.size() > 1 and t_idx > 0:
+				var other_types = [0, 1, 2]
+				other_types.erase(cur_type)
+				child_type = other_types.pick_random()
+			new_spawner_candidates.append({"coord": next_sp, "parents": [old_sp], "spawner_type": child_type})
 			newly_revealed.append(next_sp)
-			dist_from_spawner[next_sp] = mini(dist_from_spawner.get(next_sp, old_dist + 1), old_dist + 1)
-			# Outward edge from old_sp (now PATH) to next_sp (now SPORE)
-			add_edge(old_sp, next_sp)
+			dist_from_core[next_sp] = maxi(dist_from_core.get(next_sp, old_dist + 1), old_dist + 1)
+			# INWARD EDGE: from frontier spawner next_sp inward to old_sp (now PATH)
+			add_edge(next_sp, old_sp)
 
 	# Confluence resolution
-	var consolidated: Dictionary = {} # coord -> true
-	for cand in new_spore_candidates:
+	var consolidated: Dictionary = {} # coord -> int (spawner_type)
+	for cand in new_spawner_candidates:
 		var c = cand["coord"]
-		consolidated[c] = true
+		consolidated[c] = cand["spawner_type"]
 		for p in cand["parents"]:
 			if p != c:
-				add_edge(p, c)
+				add_edge(c, p)
 
-	# Update Spore nodes
+	# Update Spawner frontier nodes
 	for s in consolidated.keys():
-		var sp_node = HexNode.new(s, NodeType.SPORE)
+		var st = consolidated[s]
+		spawner_types[s] = st
+		var sp_node = HexNode.new(s, NodeType.SPAWNER, st)
 		sp_node.is_stuck = newly_stuck.has(s)
 		set_node(s, sp_node)
 
 	# Reveal ground tiles adjacent to newly paved path tiles
 	for p in new_paths_paved:
 		for n in HexMath.get_neighbors(p):
-			if not nodes.has(n) and not consolidated.has(n) and n != spawner:
+			if not nodes.has(n) and not consolidated.has(n) and n != core:
 				set_node(n, HexNode.new(n, NodeType.GROUND))
 				newly_revealed.append(n)
 
@@ -331,19 +355,3 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 		update_boundary(newly_revealed)
 
 	return true
-
-# Leaf count helper to help enemies navigate outward branches proportionally
-func count_reachable_spores(start_node: Vector2i) -> int:
-	var visited: Dictionary = {start_node: true}
-	var queue: Array[Vector2i] = [start_node]
-	var leaf_count: int = 0
-
-	while not queue.is_empty():
-		var curr = queue.pop_front()
-		if spores.has(curr):
-			leaf_count += 1
-		for nxt in dag.get(curr, []):
-			if not visited.has(nxt):
-				visited[nxt] = true
-				queue.append(nxt)
-	return leaf_count

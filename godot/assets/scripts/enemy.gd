@@ -1,9 +1,8 @@
 class_name Enemy
 extends Node2D
 
-signal reached_spore_target(enemy: Enemy, spore_coord: Vector2i)
+signal reached_core(enemy: Enemy)
 signal died(enemy: Enemy)
-signal mitosis_at_junction(parent_enemy: Enemy, children_demands: Dictionary, junction_coord: Vector2i)
 
 @export var slime_type: String = "slime_acid"
 @export var speed: float = 1.2
@@ -31,21 +30,21 @@ var shrink_progress: float = 0.0
 var invulnerability_timer: float = 0.0
 var base_scale: float = 1.0
 
-# Topological Wave Routing Tree payload:
-# Maps node_coord -> Dictionary of { child_coord: child_level }
-var routing_contract: Dictionary = {}
+var spawn_distance: float = 1.0
+var current_distance: float = 1.0
 
 @onready var anim_sprite: AnimatedSprite2D = $Sprite
 var hit_tween: Tween = null
 
-func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int = 1, start_progress: float = 0.0, is_split_spawn: bool = false, p_contract: Dictionary = {}) -> void:
+func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int = 1, start_progress: float = 0.0, is_merged_spawn: bool = false, p_spawn_dist: float = 1.0) -> void:
 	slime_type = p_type
 	current_node = p_start
 	target_node = p_target
 	level = p_level
 	progress = start_progress
 	walk_time = 0.0
-	routing_contract = p_contract
+	spawn_distance = maxf(1.0, p_spawn_dist)
+	current_distance = spawn_distance
 
 	var stats = GameBalance.SLIME_BASE_STATS.get(slime_type, {"speed": 1.0, "base_hp": 60})
 	speed = stats.get("speed", 1.0)
@@ -60,7 +59,7 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	step_rate = speed / GameBalance.STRIDE_DISTANCE
 	scale = Vector2(base_scale, base_scale)
 
-	if is_split_spawn:
+	if is_merged_spawn:
 		is_emerging = false
 		invulnerability_timer = GameBalance.SPLIT_INVULNERABILITY_TIME
 		if anim_sprite:
@@ -92,6 +91,37 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	target_angle = current_angle
 	if anim_sprite:
 		anim_sprite.rotation_degrees = current_angle
+
+func merge_with(other: Enemy) -> void:
+	# Calculate new level and dominant type
+	var new_lvl = level + other.level
+	var dominant_type = slime_type
+	if other.level > level:
+		dominant_type = other.slime_type
+
+	# Health proportion preservation:
+	var prop_self = float(health) / float(maxi(1, max_health))
+	var prop_other = float(other.health) / float(maxi(1, other.max_health))
+	var avg_prop = (prop_self + prop_other) / 2.0
+
+	# Re-apply stats
+	slime_type = dominant_type
+	level = new_lvl
+	var stats = GameBalance.SLIME_BASE_STATS.get(slime_type, {"speed": 1.0, "base_hp": 60})
+	speed = stats.get("speed", 1.0)
+	var base_hp = stats.get("base_hp", 60)
+
+	max_health = GameBalance.get_enemy_max_hp(base_hp, level)
+	base_scale = GameBalance.get_enemy_visual_scale(level)
+	health = maxi(1, int(round(avg_prop * float(max_health))))
+	step_rate = speed / GameBalance.STRIDE_DISTANCE
+
+	# Fusion visual burst: pop squash & stretch and flash
+	if anim_sprite:
+		var t = create_tween().set_parallel(true)
+		anim_sprite.modulate = Color(2.5, 2.5, 1.2, 1.0)
+		t.tween_property(anim_sprite, "modulate", Color.WHITE, 0.22)
+		t.tween_property(self, "scale", Vector2(base_scale, base_scale), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _on_animation_finished() -> void:
 	if anim_sprite and anim_sprite.animation == "spawn":
@@ -169,64 +199,39 @@ func advance_tick(tick_delta: float, dag: HexDAG) -> void:
 	var p2 = HexMath.hex_to_pixel(target_node)
 	position = p1.lerp(p2, progress)
 
-	# Node Arrival & Mitosis/Routing Logic
+	# Update continuous distance to core:
+	var d1 = float(dag.dist_from_core.get(current_node, HexMath.hex_distance(current_node, dag.core)))
+	var d2 = float(dag.dist_from_core.get(target_node, HexMath.hex_distance(target_node, dag.core)))
+	current_distance = lerpf(d1, d2, progress)
+
+	# Desaturate sprite as it gets closer to the core to reflect lost biomass
+	if anim_sprite and invulnerability_timer <= 0.0 and not (hit_tween and hit_tween.is_valid()):
+		var sat_ratio = clampf(current_distance / spawn_distance, 0.25, 1.0)
+		# Blend between full vibrant color (sat=1.0) and pale washed-out grey/desaturated tint (sat=0.25)
+		var grey = 0.65 + 0.35 * sat_ratio
+		anim_sprite.modulate = Color(grey, grey, grey + (1.0 - sat_ratio) * 0.15, 1.0)
+
+	# Inward Arrival Logic
 	while progress >= 1.0:
 		current_node = target_node
 		is_emerging = false
 
-		# Check if reached spore
-		if dag.spores.has(current_node):
-			reached_spore_target.emit(self, current_node)
+		# Reached central core
+		if current_node == dag.core:
+			reached_core.emit(self)
 			queue_free()
 			break
 
 		var targets = dag.dag.get(current_node, [])
 		if targets.is_empty():
-			reached_spore_target.emit(self, current_node)
-			queue_free()
-			break
-
-		# MITOSIS AT JUNCTION:
-		# If this node has a routing contract specifying multiple child branches, split!
-		var branch_demands: Dictionary = routing_contract.get(current_node, {})
-		if branch_demands.size() > 1:
-			mitosis_at_junction.emit(self, branch_demands, current_node)
-			queue_free()
-			break
-		elif branch_demands.size() == 1:
-			# Single contracted branch path
-			target_node = branch_demands.keys()[0]
-		else:
-			# Fallback if no specific contract: choose branch or split proportionally if level > 1 and multiple targets
-			if targets.size() > 1 and level > 1:
-				var weights: Array[float] = []
-				var total_w: float = 0.0
-				for t in targets:
-					var leaf_cnt = dag.count_reachable_spores(t)
-					var out_dist = dag.dist_from_spawner.get(t, 1)
-					var w = maxf(1.0, float(leaf_cnt) * 3.0 + float(out_dist) * 0.5)
-					weights.append(w)
-					total_w += w
-
-				var synth_demands: Dictionary = {}
-				var allocated: int = 0
-				for i in range(targets.size()):
-					var share = int(round((weights[i] / total_w) * float(level)))
-					if i == targets.size() - 1:
-						share = maxi(1, level - allocated)
-					else:
-						share = maxi(1, share)
-					synth_demands[targets[i]] = share
-					allocated += share
-
-				mitosis_at_junction.emit(self, synth_demands, current_node)
+			if current_node != dag.core:
+				target_node = dag.core
+			else:
+				reached_core.emit(self)
 				queue_free()
 				break
-			else:
-				var chosen = targets[0]
-				if targets.size() > 1:
-					chosen = targets.pick_random()
-				target_node = chosen
+		else:
+			target_node = targets[0]
 
 		progress -= 1.0
 		target_angle = HexMath.get_edge_angle(current_node, target_node) - 90.0

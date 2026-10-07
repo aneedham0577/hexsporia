@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://b8khnxssm5jyw"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bpy4qusew1ta4"]
 
 [ext_resource type="Texture2D" uid="uid://cfbbq8fkgk2ec" path="res://assets/sprites/tower_turret_attack/sheet.png" id="1_attack"]
 [ext_resource type="Texture2D" uid="uid://cf1omi0cjr1cl" path="res://assets/sprites/tower_turret_idle/sheet.png" id="2_idle"]
