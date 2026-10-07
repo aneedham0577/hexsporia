@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """
 generate_sfx.py
-Generates sound effects for Hexsporia using Stability AI's Stable Audio Open 1.0 via diffusers.
+Generates cohesive sound effects for Hexsporia using Stability AI's Stable Audio Open 1.0 via diffusers.
 Outputs 44.1 kHz stereo audio directly into godot/assets/audio/sfx/
+
+Cohesive Audio Aesthetic:
+Subterranean fungal mycology, tactile chitin snaps, viscous slime physics,
+bio-pneumatic spore discharges, and bioluminescent resonances.
 """
 
 import sys
@@ -13,8 +17,39 @@ from pathlib import Path
 try:
     from diffusers import StableAudioPipeline
 except ImportError:
-    print("Error: 'diffusers' is not installed. Please run: pip install diffusers accelerate transformers torch torchaudio")
+    print("Error: 'diffusers' is not installed. Please run: pip install diffusers accelerate transformers torch torchaudio torchsde soundfile")
     sys.exit(1)
+
+def save_audio(target_path: Path, audio_tensor: torch.Tensor, sample_rate: int):
+    """Saves audio tensor [channels, samples] to WAV using soundfile, scipy, or torchaudio."""
+    if audio_tensor.dim() == 1:
+        audio_tensor = audio_tensor.unsqueeze(0)
+    audio_np = audio_tensor.cpu().float().numpy()
+    if audio_np.ndim == 2:
+        audio_np = audio_np.T # shape to [samples, channels]
+
+    try:
+        import soundfile as sf
+        sf.write(str(target_path), audio_np, sample_rate)
+        return
+    except ImportError:
+        pass
+
+    try:
+        from scipy.io import wavfile
+        wavfile.write(str(target_path), sample_rate, audio_np)
+        return
+    except ImportError:
+        pass
+
+    torchaudio.save(str(target_path), audio_tensor.cpu().float(), sample_rate)
+
+def normalize_peak(audio_tensor: torch.Tensor, target_peak: float = 0.90) -> torch.Tensor:
+    """Normalizes peak amplitude for consistent game audio levels across all SFX."""
+    peak = torch.max(torch.abs(audio_tensor))
+    if peak > 1e-4:
+        return audio_tensor * (target_peak / peak)
+    return audio_tensor
 
 def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -36,69 +71,75 @@ def main():
     pipe = StableAudioPipeline.from_pretrained(model_id, torch_dtype=torch_dtype)
     pipe = pipe.to(device)
 
-    # Manifest of sound effects to generate
+    # Cohesive Sonic World for Hexsporia:
+    # Everything shares a subterranean, organic fungal, bio-pneumatic, and chitinous language.
     # Format: filename: (prompt, duration_seconds)
     sfx_manifest = {
-        # 1. Weapons & Combat
+        # 1. Weapons & Combat (Bio-engineered Fungal Constructs)
         "sfx_turret_fire.wav": (
-            "Short punchy suppressed kinetic railgun shot, snappy mechanical click, clean sci-fi rifle bullet release, transient punch",
-            1.0
+            "Crisp tactile spore dart launch, snapping chitin pod trigger, punchy organic needle release, pneumatic bio-compression puff and sharp chitin click, tactile game sound effect, close mic, punchy transient, no background noise",
+            0.8
         ),
         "sfx_artillery_launch.wav": (
-            "Heavy pneumatic mortar thump, subterranean cannon launch, deep muffled bass thud, blast valve release",
-            1.5
+            "Deep subterranean fungal bulb launch, heavy organic spore mortar burst, visceral hollow thud, wet air compression release, bio-pod launch thump, punchy low-end impact, tactile game sound effect, no background noise",
+            1.2
         ),
         "sfx_artillery_impact.wav": (
-            "Massive subterranean shockwave explosion, heavy bass rumble, concussive visceral blast, debris scattering",
-            2.0
+            "Heavy biological spore cluster detonation, visceral slime splatter explosion, dense wet subterranean shockwave, concussive organic burst, deep low-end rumble, impactful game sound effect, no background noise",
+            1.8
         ),
         "sfx_pylon_beam.wav": (
-            "High-energy electric arc hum, sharp plasma zap, crackling Tesla coil pulse, resonant beam discharge",
+            "Resonant bioluminescent beam pulse, warm bio-electric plasma hum, crystalline fungal resonance zap, vibrating organic energy conduit discharge, clean sci-fi game sound effect, no background noise",
             1.2
         ),
 
-        # 2. Slime Bio-Audio & Impacts
+        # 2. Slime Bio-Audio & Impacts (Viscous Slime Biology)
         "sfx_slime_pop_acid.wav": (
-            "Squishy slime burst, wet liquid splatter, fizzing acid pop, bubbly chemical release, bio pop",
-            1.0
+            "Sharp acidic slime pop, caustic chemical bubble burst, wet corrosive sizzle splatter, squishy dissolving pop, crisp fluid transient, punchy creature death sound effect, no background noise",
+            0.9
         ),
         "sfx_slime_pop_magma.wav": (
-            "Sizzling molten pop, hot rock fissure cracking, boiling heavy lava burst, steaming volcanic squelch",
-            1.2
+            "Thick boiling magma slime pop, molten visceral squelch, sizzling hot rock pop, dense muddy burble burst, deep organic heat sizzle, punchy creature death sound effect, no background noise",
+            1.1
         ),
         "sfx_slime_pop_void.wav": (
-            "Hollow ethereal implosion, glass-like resonant shatter, spatial phase dispersion, cosmic chime dissolving",
+            "Ethereal void slime pop, hollow glass-like membrane implosion, spatial resonant phase pop, deep subterranean vacuum suck, crystalline chime dissolve, punchy creature death sound effect, no background noise",
             1.0
         ),
         "sfx_core_hit.wav": (
-            "Heavy biological core distress thud, resonant alarm chime, visceral biomechanical heart damage thump",
-            1.5
+            "Visceral subterranean heart damage thud, deep organic organism distress pulse, heavy wet core impact, low-frequency biological heartbeat alarm, concussive fleshy strike, high impact game sound effect, no background noise",
+            1.4
         ),
 
-        # 3. UI, Building & Economy
+        # 3. UI, Building & Economy (Tactile Chitin & Bioluminescence)
         "sfx_defense_place.wav": (
-            "Snappy futuristic mechanical deployment, magnetic clamp lock, pneumatic latch click, clean tech click",
-            0.8
+            "Crisp tactile chitin pod snap, organic root locking into place, snappy biological latch click, satisfying moist wooden tap, clean tactile UI confirm sound effect, no background noise",
+            0.6
         ),
         "sfx_defense_sell.wav": (
-            "Reverse pneumatic deconstruct, mechanical unlock whirr, energy reclamation chime, clean sci-fi click",
-            0.8
+            "Soft organic resorption whoosh, fungal spore dissolution whisper, gentle squishy retract, subtle bioluminescent reverse chime, clean tactile UI sound effect, no background noise",
+            0.7
         ),
         "sfx_wave_start.wav": (
-            "Low resonant war gong, ominous subterranean horn, wave warning surge, dark electronic alert",
-            2.5
+            "Ominous subterranean hive awakening surge, deep pulsing organism alarm hum, visceral bio-acoustic crescendo, subterranean hive alert, resonant biological warning drone, impactful game sound effect, no background noise",
+            2.2
         ),
         "sfx_wave_clear.wav": (
-            "Lush melodic ascending synth chime, bioluminescent revitalization pulse, positive victory sweep",
+            "Harmonic bioluminescent spore bloom, lush organic glass chime resonance, warm subterranean victory swell, shimmering fungal revival chime, uplifting positive bio pulse, clean game sound effect, no background noise",
             2.0
         ),
         "sfx_error_deny.wav": (
-            "Dull metallic error thud, low negative buzz, locked mechanical refusal click",
+            "Dull organic refusal thud, low hollow cartilage knock, soft rubbery reject tap, muted biological deny click, clean tactile UI error sound effect, no background noise",
             0.5
         ),
     }
 
-    negative_prompt = "low quality, noisy, distorted, speech, human voice, talking, vocal, watermark, clipping"
+    # Strict negative prompt to block mechanical sci-fi, metallic clanks, human voices, and orchestras
+    negative_prompt = (
+        "mechanical, metallic, robotic, metal clanking, metal clash, industrial machinery, engine, "
+        "gunpowder, brass instruments, orchestra, orchestral horns, human voice, speech, talking, "
+        "vocal, singing, low quality, noisy, distorted, clipping, silence"
+    )
 
     total = len(sfx_manifest)
     for idx, (filename, (prompt, duration)) in enumerate(sfx_manifest.items(), 1):
@@ -120,11 +161,14 @@ def main():
         audio_waveform = result.audios[0] # Tensor [channels, samples]
         sample_rate = pipe.vae.sampling_rate
 
-        # Ensure correct shape [channels, samples] for torchaudio
+        # Ensure correct shape [channels, samples]
         if audio_waveform.dim() == 1:
             audio_waveform = audio_waveform.unsqueeze(0)
 
-        torchaudio.save(str(target_path), audio_waveform.cpu().float(), sample_rate)
+        # Normalize peak amplitude to ensure uniform punchy mix across all game SFX
+        audio_waveform = normalize_peak(audio_waveform, target_peak=0.90)
+
+        save_audio(target_path, audio_waveform, sample_rate)
         print(f"  Saved -> {target_path}")
 
     print("\nAll SFX generation complete!")
