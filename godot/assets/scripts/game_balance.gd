@@ -23,16 +23,15 @@ static func get_max_spores(step_count: int, num_branches: int) -> int:
 # ==============================================================================
 # 3. WAVE & THREAT CONFIGURATION
 # ==============================================================================
-## Total number of Level 1 slimes to spawn in the wave across all spawners: O(step^1.25)
+## Total wave threat budget (total levels across all spawners): scales with step/wave
 static func get_total_threat(step_count: int, num_spawners: int) -> int:
-	var base = int(round(pow(float(maxi(1, step_count)), 1.25)))
-	# Ensure each spawner gets at least 1 slime
-	return maxi(num_spawners, base)
+	var base = int(round(pow(float(maxi(1, step_count)), 1.35) * 3.5))
+	# Ensure each spawner gets at least 3 levels
+	return maxi(num_spawners * 3, base)
 
-## Distributes total threat (number of level 1 slimes) across spawners
-## proportionally to their distance from the core.
+## Distributes total threat (levels) across spawners proportionally to distance from core
 static func distribute_spawner_threat(spawners: Array[Vector2i], dist_map: Dictionary, core: Vector2i, total_threat: int) -> Dictionary:
-	var result: Dictionary = {} # Vector2i -> int
+	var result: Dictionary = {}
 	if spawners.is_empty():
 		return result
 
@@ -49,7 +48,7 @@ static func distribute_spawner_threat(spawners: Array[Vector2i], dist_map: Dicti
 	for i in range(spawners.size()):
 		var sp = spawners[i]
 		var exact_share = (sp_dists[i] / total_dist) * float(total_threat)
-		var int_part = maxi(1, int(floor(exact_share)))
+		var int_part = maxi(2, int(floor(exact_share)))
 		var rem = exact_share - float(int_part)
 		result[sp] = int_part
 		allocated_sum += int_part
@@ -64,10 +63,36 @@ static func distribute_spawner_threat(spawners: Array[Vector2i], dist_map: Dicti
 
 	return result
 
-## Pulse cadence between consecutive slime spawns from the same spawner (seconds)
-## Spacing pulses by ~4.5 seconds guarantees slimes are well-separated across conduits.
-const SPAWN_PULSE_INTERVAL_SECONDS: float = 4.5
-const SPAWN_PULSE_JITTER_SECONDS: float = 0.6
+## Archetype swarm count bounds: Magma splits into few heavyweights; Void splits into larger swarms
+const ARCHETYPE_COUNT_RANGES: Dictionary = {
+	SpawnerType.MAGMA: Vector2i(1, 3),   # Few, tanky juggernauts
+	SpawnerType.ACID: Vector2i(3, 7),    # Balanced escort pack
+	SpawnerType.VOID: Vector2i(6, 11)    # Fast, agile swarm
+}
+
+## Partitions a spawner's total level budget into N slimes of uniform level
+## Returns an Array of ints, each representing a slime's level (sum of levels = total_budget)
+static func partition_spawner_threat(sp_type: int, total_budget: int) -> Array[int]:
+	var r = ARCHETYPE_COUNT_RANGES.get(sp_type, Vector2i(3, 6))
+	# Clamped by total_budget (each slime must be at least Level 1)
+	var max_possible = mini(r.y, total_budget)
+	var min_possible = mini(r.x, max_possible)
+	var count = randi_range(min_possible, max_possible)
+	count = maxi(1, count)
+
+	# Distribute levels evenly among the count
+	var base_lvl = int(floor(float(total_budget) / float(count)))
+	var rem = total_budget - (base_lvl * count)
+
+	var levels: Array[int] = []
+	for i in range(count):
+		var lvl = base_lvl + (1 if i < rem else 0)
+		levels.append(maxi(1, lvl))
+	return levels
+
+## Wave spawn duration over which all slimes from a spawner emerge
+const WAVE_SPAWN_DURATION_SECONDS: float = 22.0
+const MIN_SPAWN_INTERVAL_SECONDS: float = 1.50
 
 ## Base Biomatter bounty awarded per level when killed at 100% distance from core
 const BASE_BOUNTY_PER_LEVEL: int = 15
@@ -101,12 +126,12 @@ const SLIME_BASE_STATS: Dictionary = {
 		"core_damage": 10
 	},
 	"slime_magma": {
-		"speed": 0.75,
+		"speed": 0.90,
 		"base_hp": 160,
 		"core_damage": 25
 	},
 	"slime_void": {
-		"speed": 1.25,
+		"speed": 1.10,
 		"base_hp": 50,
 		"core_damage": 15
 	}
@@ -126,6 +151,9 @@ static func get_enemy_visual_scale(level: int) -> float:
 # ==============================================================================
 # 5. DEFENSES & WEAPONS
 # ==============================================================================
+const DEFENSE_COST: int = 100
+const STARTING_BIOMATTER: int = 150
+
 const DEFENSE_STATS: Dictionary = {
 	0: { # Defense.Type.TURRET
 		"range_tiles": 3.5,

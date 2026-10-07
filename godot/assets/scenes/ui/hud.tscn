@@ -102,7 +102,7 @@ text = "[F / Enter] Start Next Wave"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "[Space] Grow Step (+Shift x10)"
+text = "Step expands after Wave"
 
 [node name="L2" type="Label" parent="ShortcutsPanel/VBox"]
 layout_mode = 2
@@ -163,16 +163,16 @@ text = "[F] START WAVE 1"
 custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 focus_mode = 0
-text = "[1] Turret"
+text = "[1] Turret (100)"
 
 [node name="BtnArtillery" type="Button" parent="BottomBar/HBox"]
 custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 focus_mode = 0
-text = "[2] Artillery"
+text = "[2] Artillery (100)"
 
 [node name="BtnPylon" type="Button" parent="BottomBar/HBox"]
 custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 focus_mode = 0
-text = "[3] Pylon"
+text = "[3] Pylon (100)"

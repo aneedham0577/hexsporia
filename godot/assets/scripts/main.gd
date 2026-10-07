@@ -79,7 +79,7 @@ var is_wave_active: bool = false
 var core_sprite: AnimatedSprite2D = null
 var core_health: int = 100
 var core_max_health: int = 100
-var biomass: int = 100 # Starting resource currency
+var biomass: int = GameBalance.STARTING_BIOMATTER # Starting resource currency
 
 # Board Visual Cache (enables O(1) incremental sync without teardown)
 var tile_sprites: Dictionary = {}        # Vector2i -> Sprite2D
@@ -296,6 +296,7 @@ func reset_board(num_branches: int) -> void:
 		child.queue_free()
 
 	core_health = core_max_health
+	biomass = GameBalance.STARTING_BIOMATTER
 	_update_spore_health_display()
 
 	current_wave = 1
@@ -380,6 +381,16 @@ func _on_start_wave_requested() -> void:
 
 func _on_wave_cleared() -> void:
 	is_wave_active = false
+
+	# 1. Regenerate Core health after each wave
+	core_health = core_max_health
+	_update_spore_health_display()
+
+	# 2. Advance DAG frontier outward by exactly 1 step after each wave
+	if dag:
+		dag.step()
+		rebuild_board()
+
 	_update_hud_display()
 
 func _spawn_enemy_from_frontier(ev: WaveManager.SpawnEvent) -> void:
@@ -681,32 +692,6 @@ func _update_hud_display() -> void:
 			hud.update_wave_status(display_wave, is_wave_active, remaining_spawns, active_enemies.size())
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Advance DAG step forward (Space / Enter action with Shift/Ctrl multipliers)
-	var is_step_action: bool = event.is_action_pressed("space")
-	if not is_step_action and event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
-			is_step_action = true
-
-	if is_step_action:
-		var is_shift: bool = Input.is_key_pressed(KEY_SHIFT)
-		var is_ctrl: bool = Input.is_key_pressed(KEY_CTRL)
-		if event is InputEventWithModifiers:
-			is_shift = is_shift or event.shift_pressed
-			is_ctrl = is_ctrl or event.ctrl_pressed
-
-		var step_count: int = 1
-		if is_ctrl:
-			step_count *= 100
-		if is_shift:
-			step_count *= 10
-
-		for i in range(step_count):
-			if not dag.step():
-				break
-		rebuild_board()
-		get_viewport().set_input_as_handled()
-		return
-
 	# Defense selection cycling (LB / RB, Q / E)
 	if event.is_action_pressed("prev_defense"):
 		selected_defense_type = (selected_defense_type - 1 + 3) % 3
@@ -756,18 +741,42 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 func _on_hex_clicked(clicked_hex: Vector2i) -> void:
-	# Place currently selected defense on valid open hex
-	if dag.place_defense(clicked_hex, selected_defense_type):
-		var node = dag.get_node(clicked_hex)
-		if node and node.type == HexDAG.NodeType.DEFENSE:
-			_spawn_defense_instance(clicked_hex, node.sub_type)
-		else:
+	# Placing and selling are locked during active waves
+	if is_wave_active:
+		if camera:
+			camera.shake(0.10)
+		return
+
+	var node = dag.get_node(clicked_hex)
+	if node == null:
+		return
+
+	# If clicking an existing defense: recall/remove and refund cost
+	if node.type == HexDAG.NodeType.DEFENSE:
+		if dag.place_defense(clicked_hex, selected_defense_type):
 			for i in range(active_defenses.size() - 1, -1, -1):
 				var d = active_defenses[i]
 				if is_instance_valid(d) and d.coord == clicked_hex:
 					active_defenses.remove_at(i)
 					d.queue_free()
-		_refresh_hover_overlay()
+			biomass += GameBalance.DEFENSE_COST
+			_update_hud_display()
+			_refresh_hover_overlay()
+		return
+
+	# If clicking ground: check if player can afford defense cost
+	if node.type == HexDAG.NodeType.GROUND:
+		if biomass < GameBalance.DEFENSE_COST:
+			# Not enough Biomatter - flash hover overlay or play invalid feedback
+			if camera:
+				camera.shake(0.12)
+			return
+
+		if dag.place_defense(clicked_hex, selected_defense_type):
+			biomass -= GameBalance.DEFENSE_COST
+			_spawn_defense_instance(clicked_hex, selected_defense_type)
+			_update_hud_display()
+			_refresh_hover_overlay()
 
 func _on_hex_hovered(hover_hex: Vector2i) -> void:
 	_update_hover_overlay(hover_hex)
@@ -779,11 +788,31 @@ func _update_hover_overlay(coord: Vector2i) -> void:
 	hover_overlay.position = HexMath.hex_to_pixel(coord)
 	var node = dag.get_node(coord)
 
+	# During active waves, building and selling are locked
+	if is_wave_active:
+		if node != null or dag.cached_boundary.has(coord):
+			hover_overlay.visible = true
+			hover_overlay.texture = tex_hover_invalid
+			if preview_range_line:
+				preview_range_line.visible = false
+			if preview_min_range_line:
+				preview_min_range_line.visible = false
+		else:
+			hover_overlay.visible = false
+		return
+
 	if node != null:
 		hover_overlay.visible = true
 		if node.type == HexDAG.NodeType.GROUND:
-			hover_overlay.texture = tex_hover_valid
-			_update_preview_range(coord)
+			if biomass >= GameBalance.DEFENSE_COST:
+				hover_overlay.texture = tex_hover_valid
+				_update_preview_range(coord)
+			else:
+				hover_overlay.texture = tex_hover_invalid
+				if preview_range_line:
+					preview_range_line.visible = false
+				if preview_min_range_line:
+					preview_min_range_line.visible = false
 		elif node.type == HexDAG.NodeType.DEFENSE:
 			hover_overlay.texture = tex_selection
 			if preview_range_line:
