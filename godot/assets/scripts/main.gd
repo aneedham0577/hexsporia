@@ -149,7 +149,7 @@ func _ready() -> void:
 		camera.board_dag = dag
 	rebuild_board()
 	_update_hud_display()
-	AudioManager.play_music("bgm_build_phase.wav", true)
+	AudioManager.play_music.call_deferred("bgm_build_phase.wav", true)
 
 func _clear_board_visuals() -> void:
 	for child in tiles_node.get_children():

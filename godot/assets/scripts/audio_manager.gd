@@ -32,16 +32,23 @@ var _sfx_pool: Array[AudioStreamPlayer] = []
 var _pool_index: int = 0
 const POOL_SIZE: int = 12
 
-var _music_player: AudioStreamPlayer
+var _music_players: Array[AudioStreamPlayer] = []
+var _active_player_idx: int = 0
 var _current_music_track: String = ""
 var _is_looping_music: bool = true
+var _music_tween: Tween = null
 
 func _ready() -> void:
-	# Initialize BGM player on Music bus
-	_music_player = AudioStreamPlayer.new()
-	_music_player.bus = &"Music"
-	_music_player.finished.connect(_on_music_finished)
-	add_child(_music_player)
+	# Initialize two BGM players for smooth crossfades on Music bus
+	for i in range(2):
+		var p := AudioStreamPlayer.new()
+		p.bus = &"Music"
+		p.volume_db = -80.0
+		add_child(p)
+		_music_players.append(p)
+
+	_music_players[0].finished.connect(func(): _on_player_finished(0))
+	_music_players[1].finished.connect(func(): _on_player_finished(1))
 
 	# Initialize polyphonic SFX pool
 	for i in range(POOL_SIZE):
@@ -52,9 +59,12 @@ func _ready() -> void:
 
 	_preload_audio()
 
-func _on_music_finished() -> void:
-	if _is_looping_music and _music_player.stream != null:
-		_music_player.play()
+func _on_player_finished(player_idx: int) -> void:
+	# Only restart if this player is currently the active music channel and looping is desired
+	if player_idx == _active_player_idx and _is_looping_music:
+		var p = _music_players[player_idx]
+		if p.stream != null:
+			p.play()
 
 func _preload_audio() -> void:
 	for key in SFX_FILES:
@@ -87,8 +97,8 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0)
 	player.pitch_scale = randf_range(1.0 - pitch_variance, 1.0 + pitch_variance)
 	player.play()
 
-func play_music(track_name: String, loop: bool = true) -> void:
-	if _current_music_track == track_name and _music_player.playing:
+func play_music(track_name: String, loop: bool = true, fade_time: float = 0.8) -> void:
+	if _current_music_track == track_name and _music_players[_active_player_idx].playing:
 		return
 
 	var path: String = MUSIC_DIR + track_name
@@ -102,12 +112,33 @@ func play_music(track_name: String, loop: bool = true) -> void:
 	_current_music_track = track_name
 	_is_looping_music = loop
 
+	# Configure AudioStreamWAV properly: do NOT set LOOP_FORWARD when we handle looping via finished callback
+	# This avoids Godot's zero-length loop rapid-fire finished recursion
 	if stream is AudioStreamWAV:
-		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD if loop else AudioStreamWAV.LOOP_DISABLED
+		stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
 
-	_music_player.stream = stream
-	_music_player.play()
+	var incoming_idx = 1 - _active_player_idx
+	var outgoing_player = _music_players[_active_player_idx]
+	var incoming_player = _music_players[incoming_idx]
+	_active_player_idx = incoming_idx
+
+	incoming_player.stream = stream
+	incoming_player.volume_db = -80.0
+	incoming_player.play()
+
+	if _music_tween and _music_tween.is_valid():
+		_music_tween.kill()
+
+	_music_tween = create_tween().set_parallel(true)
+	# Fade in incoming track
+	_music_tween.tween_property(incoming_player, "volume_db", 0.0, fade_time)
+	# Fade out outgoing track if it was playing
+	if outgoing_player.playing:
+		_music_tween.tween_property(outgoing_player, "volume_db", -80.0, fade_time)
+		_music_tween.chain().tween_callback(outgoing_player.stop)
 
 func play_defeat() -> void:
-	_music_player.stop()
-	play_music("bgm_defeat.wav", false)
+	_is_looping_music = false
+	for p in _music_players:
+		p.stop()
+	play_music("bgm_defeat.wav", false, 0.2)

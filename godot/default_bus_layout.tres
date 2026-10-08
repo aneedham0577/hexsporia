@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" load_steps=2 format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://yfameru17gcx"]
 
 [sub_resource type="AudioEffectReverb" id="AudioEffectReverb_subterranean"]
 resource_name = "SubterraneanReverb"
