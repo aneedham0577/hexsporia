@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b5hdin2hdvuxv" path="res://assets/scenes/entities/base_defense.tscn" id="1_base"]
 [ext_resource type="Texture2D" uid="uid://c10wmgt2ibd23" path="res://assets/sprites/tower_artillery_base/sheet.png" id="2_cqhni"]
-[ext_resource type="SpriteFrames" uid="uid://42efuoip6i8b" path="res://assets/animations/tower_artillery.tres" id="3_mvjwq"]
+[ext_resource type="SpriteFrames" uid="uid://dup86v0tqh2ms" path="res://assets/animations/tower_artillery.tres" id="3_mvjwq"]
 
 [node name="BaseDefense" unique_id=36817247 instance=ExtResource("1_base")]
 

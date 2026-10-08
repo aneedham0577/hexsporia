@@ -49,6 +49,7 @@ const SF_POPS: Dictionary = {
 }
 
 const SF_EXPLOSION: SpriteFrames = preload("res://assets/animations/explosion.tres")
+const SF_SPORE: SpriteFrames = preload("res://assets/animations/tile_spore.tres")
 const TEX_BULLET: Texture2D = preload("res://assets/sprites/projectile_bullet/sheet.png")
 const TEX_SHELL: Texture2D = preload("res://assets/sprites/projectile_shell/sheet.png")
 const TEX_SHADOW: Texture2D = preload("res://assets/sprites/shadow_ellipse/sheet.png")
@@ -68,6 +69,7 @@ var hud: HUD = null
 # Active Entities
 var active_enemies: Array[Enemy] = []
 var active_defenses: Array[Defense] = []
+var active_resource_blobs: Array[ResourceBlob] = []
 
 # Discrete Tick Engine & Wave Manager
 var tick_manager: TickManager = TickManager.new()
@@ -76,6 +78,8 @@ var wave_manager: WaveManager = null
 # Wave & Core Status
 var current_wave: int = 1
 var is_wave_active: bool = false
+var harvest_cleanup_timer: float = 0.0
+const MAX_HARVEST_CLEANUP_SECONDS: float = 6.0 # Max time towers have to finish harvest after slimes are dead
 var core_sprite: AnimatedSprite2D = null
 var core_health: int = 100
 var core_max_health: int = 100
@@ -351,7 +355,18 @@ func _simulation_tick() -> void:
 			_spawn_enemy_from_frontier(ev)
 
 		if wave_manager.is_spawning_complete() and active_enemies.is_empty():
-			_on_wave_cleared()
+			# Check if any remaining resource blobs can be harvested by nearby defenses
+			var any_blob_harvestable: bool = false
+			if not active_resource_blobs.is_empty():
+				for d in active_defenses:
+					if is_instance_valid(d) and (d.is_targeting_blob() or d.can_reach_any_blob(active_resource_blobs)):
+						any_blob_harvestable = true
+						break
+
+			if any_blob_harvestable and harvest_cleanup_timer < MAX_HARVEST_CLEANUP_SECONDS:
+				harvest_cleanup_timer += tick_dt
+			else:
+				_on_wave_cleared()
 
 	# 2. Advance Enemies in discrete ticks
 	var surviving: Array[Enemy] = []
@@ -365,7 +380,7 @@ func _simulation_tick() -> void:
 	# 3. Update Defenses in discrete ticks
 	for d in active_defenses:
 		if is_instance_valid(d):
-			d.update_combat(tick_dt, active_enemies)
+			d.update_combat(tick_dt, active_enemies, active_resource_blobs)
 
 	if is_wave_active:
 		var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
@@ -376,23 +391,65 @@ func _on_start_wave_requested() -> void:
 	if is_wave_active:
 		return
 	is_wave_active = true
+	harvest_cleanup_timer = 0.0
 	AudioManager.play_sfx("wave_start")
 	AudioManager.play_music("bgm_wave_combat.wav", true)
 	var wave_num = maxi(1, dag.step_count) if dag else 1
 	if wave_manager:
 		wave_manager.prepare_wave(wave_num)
+
+	# Spawn harvestable resource blobs on all active frontier spawner tiles
+	_spawn_wave_resource_blobs(wave_num)
+
 	hud.update_wave_status(wave_num, true, wave_manager.get_remaining_spawns_count() if wave_manager else 0, 0)
+
+func _spawn_wave_resource_blobs(wave_num: int) -> void:
+	# Clean up any leftover blobs
+	for b in active_resource_blobs:
+		if is_instance_valid(b):
+			b.queue_free()
+	active_resource_blobs.clear()
+
+	if dag == null:
+		return
+
+	# Blob HP scales gently with wave number: 150 base + 25 per wave
+	var blob_hp = 150 + (wave_num - 1) * 25
+	# Each destroyed blob provides Biomatter (e.g. 75 per spawner node harvested)
+	var bounty_per_blob = 75
+
+	for sp in dag.spawners:
+		var blob = ResourceBlob.new()
+		effects_node.add_child(blob)
+		blob.setup(sp, blob_hp, bounty_per_blob, SF_SPORE)
+		blob.harvested.connect(_on_resource_blob_harvested)
+		active_resource_blobs.append(blob)
+
+func _on_resource_blob_harvested(blob: ResourceBlob, amount: int) -> void:
+	active_resource_blobs.erase(blob)
+	biomass += amount
+	AudioManager.play_sfx("slime_pop_acid", 0.12, 2.0, blob.global_position)
+	_update_hud_display()
 
 func _on_wave_cleared() -> void:
 	is_wave_active = false
 	AudioManager.play_sfx("wave_clear")
 	AudioManager.play_music("bgm_build_phase.wav", true)
 
+	# Expire all unharvested resource blobs (shrink away without granting resources)
+	for b in active_resource_blobs:
+		if is_instance_valid(b):
+			b.expire()
+	active_resource_blobs.clear()
+
 	# 1. Regenerate Core health after each wave
 	core_health = core_max_health
 	_update_spore_health_display()
 
-	# 2. Advance DAG frontier outward by exactly 1 step after each wave
+	# 2. Guaranteed base wave clear stipend
+	biomass += GameBalance.WAVE_CLEAR_BONUS
+
+	# 3. Advance DAG frontier outward by exactly 1 step after each wave
 	if dag:
 		dag.step()
 		rebuild_board()
@@ -462,10 +519,7 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 		t_core.tween_property(core_sprite, "modulate", Color.WHITE, 0.30)
 
 func _on_enemy_died(enemy: Enemy) -> void:
-	# Award decaying biomass bounty based on distance from core at moment of death
-	var bounty = GameBalance.get_enemy_current_bounty(enemy.level, enemy.current_distance, enemy.spawn_distance)
-	biomass += bounty
-	_update_hud_display()
+	# Slimes no longer give bounty on death; all income comes from harvesting frontier resource blobs
 
 	# Play elemental slime pop audio (passing world position for frustum culling and zoom volume)
 	var e_pos = enemy.global_position
@@ -490,7 +544,7 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	pop.play()
 	pop.animation_finished.connect(pop.queue_free)
 
-func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Enemy) -> void:
+func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D) -> void:
 	match def_type:
 		Defense.Type.TURRET:
 			AudioManager.play_sfx("turret_fire", 0.08, 0.0, origin)
@@ -502,7 +556,7 @@ func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: in
 			AudioManager.play_sfx("artillery_launch", 0.06, 0.0, origin)
 			_spawn_artillery_shell(origin, target, dmg)
 
-func _spawn_turret_bullet(origin: Vector2, target: Vector2, dmg: int, target_ref: Enemy) -> void:
+func _spawn_turret_bullet(origin: Vector2, target: Vector2, dmg: int, target_ref: Node2D) -> void:
 	var bullet = Sprite2D.new()
 	bullet.texture = TEX_BULLET
 	bullet.position = origin
@@ -522,19 +576,26 @@ func _spawn_turret_bullet(origin: Vector2, target: Vector2, dmg: int, target_ref
 	tween.tween_callback(func():
 		if is_instance_valid(bullet):
 			bullet.queue_free()
-		# If target is still valid, damage it, otherwise check if any enemy is right at the target spot
-		var enemy_obj = instance_from_id(target_id) if target_id != 0 else null
-		if is_instance_valid(enemy_obj) and not enemy_obj.is_queued_for_deletion() and enemy_obj is Enemy:
-			enemy_obj.take_damage(dmg)
-		else:
-			for e in active_enemies:
-				if is_instance_valid(e) and not e.is_queued_for_deletion() and e.global_position.distance_to(target) < 14.0:
-					e.take_damage(dmg)
-					break
+		# If target entity is still valid, damage it
+		var tgt_obj = instance_from_id(target_id) if target_id != 0 else null
+		if is_instance_valid(tgt_obj) and not tgt_obj.is_queued_for_deletion():
+			if tgt_obj.has_method("take_damage"):
+				tgt_obj.take_damage(dmg)
+				return
+
+		# Otherwise check enemies or resource blobs right at impact location
+		for e in active_enemies:
+			if is_instance_valid(e) and not e.is_queued_for_deletion() and e.global_position.distance_to(target) < 14.0:
+				e.take_damage(dmg)
+				return
+		for b in active_resource_blobs:
+			if is_instance_valid(b) and not b.is_queued_for_deletion() and b.global_position.distance_to(target) < 16.0:
+				b.take_damage(dmg)
+				return
 	)
 
 func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int) -> void:
-	# Piercing Laser: Fires a beam piercing through enemies extending to 4.5 tiles
+	# Piercing Laser: Fires a beam piercing through enemies and resource blobs extending to 6.5 tiles
 	var dir = (target - origin).normalized()
 	if dir.length_squared() < 0.001:
 		dir = Vector2.UP
@@ -590,13 +651,18 @@ func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int) -> void:
 	beam_inner.add_point(end_pt)
 	effects_node.add_child(beam_inner)
 
-	# Hit detection: Damage all enemies along the piercing beam
+	# Hit detection: Damage all enemies and resource blobs along the piercing beam
 	var hit_radius: float = HexMath.tiles_to_pixel_dist(0.4)
 	for e in active_enemies:
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
 			var dist = _dist_point_to_segment(e.global_position, origin, end_pt)
 			if dist <= hit_radius:
 				e.take_damage(dmg)
+	for b in active_resource_blobs:
+		if is_instance_valid(b) and not b.is_queued_for_deletion():
+			var dist = _dist_point_to_segment(b.global_position, origin, end_pt)
+			if dist <= hit_radius:
+				b.take_damage(dmg)
 
 	# Fade out lasers
 	var tween = create_tween().bind_node(beam_outer).set_parallel(true)
@@ -676,7 +742,7 @@ func _detonate_artillery_shell(impact_pos: Vector2, dmg: int) -> void:
 	exp_spr.play()
 	exp_spr.animation_finished.connect(exp_spr.queue_free)
 
-	# 2. Area of Effect (AoE) damage to all enemies within blast radius
+	# 2. Area of Effect (AoE) damage to all enemies and resource blobs within blast radius
 	var blast_radius_tiles: float = GameBalance.get_defense_stat(Defense.Type.ARTILLERY, "blast_radius_tiles", 1.15)
 	var blast_radius: float = HexMath.tiles_to_pixel_dist(blast_radius_tiles)
 	for e in active_enemies:
@@ -687,6 +753,13 @@ func _detonate_artillery_shell(impact_pos: Vector2, dmg: int) -> void:
 				var factor = 1.0 - (d / blast_radius) * 0.4
 				var actual_dmg = int(dmg * factor)
 				e.take_damage(actual_dmg)
+	for b in active_resource_blobs:
+		if is_instance_valid(b) and not b.is_queued_for_deletion():
+			var d = b.global_position.distance_to(impact_pos)
+			if d <= blast_radius:
+				var factor = 1.0 - (d / blast_radius) * 0.4
+				var actual_dmg = int(dmg * factor)
+				b.take_damage(actual_dmg)
 
 func _dist_point_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var ab = b - a

@@ -52,8 +52,8 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 
 	# Arbitrary continuous level scaling
 	max_health = GameBalance.get_enemy_max_hp(base_hp, level)
-	base_scale = GameBalance.get_enemy_visual_scale(level)
 	health = max_health
+	base_scale = GameBalance.get_enemy_visual_scale(health)
 
 	# Faster slimes surge more frequently with constant stride distance
 	step_rate = speed / GameBalance.STRIDE_DISTANCE
@@ -112,8 +112,8 @@ func merge_with(other: Enemy) -> void:
 	var base_hp = stats.get("base_hp", 60)
 
 	max_health = GameBalance.get_enemy_max_hp(base_hp, level)
-	base_scale = GameBalance.get_enemy_visual_scale(level)
 	health = maxi(1, int(round(avg_prop * float(max_health))))
+	base_scale = GameBalance.get_enemy_visual_scale(health)
 	step_rate = speed / GameBalance.STRIDE_DISTANCE
 
 	# Fusion visual burst: pop squash & stretch and flash
@@ -144,7 +144,10 @@ func take_damage(amount: int) -> void:
 		queue_free()
 		return
 
-	# Damage flash & squash/stretch
+	# Dynamically update base_scale based on remaining HP (visual shrink as HP is lost)
+	base_scale = GameBalance.get_enemy_visual_scale(health)
+
+	# Damage flash & squash/stretch that resolves to the new shrunken size
 	if anim_sprite:
 		if hit_tween and hit_tween.is_valid():
 			hit_tween.kill()
@@ -154,6 +157,7 @@ func take_damage(amount: int) -> void:
 		hit_tween.tween_property(anim_sprite, "modulate", Color.WHITE, 0.08)
 		anim_sprite.scale = Vector2(1.22, 0.82)
 		hit_tween.tween_property(anim_sprite, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		hit_tween.tween_property(self, "scale", Vector2(base_scale, base_scale), 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func start_core_shrink() -> void:
 	is_shrinking = true
@@ -203,13 +207,6 @@ func advance_tick(tick_delta: float, dag: HexDAG) -> void:
 	var d1 = float(dag.dist_from_core.get(current_node, HexMath.hex_distance(current_node, dag.core)))
 	var d2 = float(dag.dist_from_core.get(target_node, HexMath.hex_distance(target_node, dag.core)))
 	current_distance = lerpf(d1, d2, progress)
-
-	# Desaturate sprite as it gets closer to the core to reflect lost biomass
-	if anim_sprite and invulnerability_timer <= 0.0 and not (hit_tween and hit_tween.is_valid()):
-		var sat_ratio = clampf(current_distance / spawn_distance, 0.25, 1.0)
-		# Blend between full vibrant color (sat=1.0) and pale washed-out grey/desaturated tint (sat=0.25)
-		var grey = 0.65 + 0.35 * sat_ratio
-		anim_sprite.modulate = Color(grey, grey, grey + (1.0 - sat_ratio) * 0.15, 1.0)
 
 	# Inward Arrival Logic
 	while progress >= 1.0:

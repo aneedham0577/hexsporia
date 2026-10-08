@@ -1,7 +1,7 @@
 class_name Defense
 extends Node2D
 
-signal projectile_fired(origin: Vector2, target: Vector2, defense_type: int, damage_amount: int, target_ref: Enemy)
+signal projectile_fired(origin: Vector2, target: Vector2, defense_type: int, damage_amount: int, target_ref: Node2D)
 
 enum Type {
 	TURRET = 0,
@@ -26,7 +26,7 @@ var lock_on_timer: float = 0.0 # Time spent aiming at current target
 @onready var range_indicator: Line2D = $RangeIndicator
 var min_range_indicator: Line2D = null
 
-var target_enemy: Enemy = null
+var target_entity: Node2D = null
 
 # Animation & Combat Sync State
 var frames_per_shot: int = 5
@@ -119,57 +119,82 @@ func _transition_to_idle() -> void:
 			head_sprite.play("idle")
 
 func _on_head_animation_finished() -> void:
-	if not target_enemy:
+	if not target_entity:
 		_transition_to_idle()
 	else:
 		current_shot_index = 0
 		if cooldown <= 0.0:
-			fire(target_enemy)
+			fire(target_entity)
 		else:
 			_transition_to_idle()
 
-func update_combat(delta: float, enemies: Array) -> void:
+func is_targeting_blob() -> bool:
+	return is_instance_valid(target_entity) and target_entity is ResourceBlob and target_entity.health > 0
+
+func can_reach_any_blob(blobs: Array) -> bool:
+	for b in blobs:
+		if is_instance_valid(b) and not b.is_queued_for_deletion() and b.health > 0:
+			var d = global_position.distance_to(b.global_position)
+			if d >= min_range_px and d <= range_px:
+				return true
+	return false
+
+func _is_target_valid(tgt: Node2D) -> bool:
+	if not is_instance_valid(tgt) or tgt.is_queued_for_deletion():
+		return false
+	if tgt is Enemy:
+		return not (tgt.is_shrinking or tgt.is_emerging or tgt.health <= 0)
+	if tgt is ResourceBlob:
+		return tgt.health > 0 and not tgt.is_harvesting
+	return false
+
+func update_combat(delta: float, enemies: Array, blobs: Array = []) -> void:
 	if cooldown > 0.0:
 		cooldown -= delta
 
 	# Maintain lock-on: check if current locked target is still valid and in range
-	if target_enemy:
-		var cur_d = global_position.distance_to(target_enemy.global_position)
-		if not is_instance_valid(target_enemy) \
-		or target_enemy.is_queued_for_deletion() \
-		or target_enemy.is_shrinking \
-		or target_enemy.is_emerging \
-		or target_enemy.health <= 0 \
+	if target_entity:
+		var cur_d = global_position.distance_to(target_entity.global_position)
+		if not _is_target_valid(target_entity) \
 		or cur_d > range_px \
 		or cur_d < min_range_px:
-			target_enemy = null
+			target_entity = null
 			lock_on_timer = 0.0
 
-	# If no current target (died or went out of range), acquire new closest target in range
-	if not target_enemy:
+	# Acquire target: Enemies have priority over resource blobs
+	if not target_entity:
 		lock_on_timer = 0.0
 		var best_dist = range_px
+
+		# 1. First priority: Enemies
 		for e in enemies:
-			if not is_instance_valid(e) \
-			or e.is_queued_for_deletion() \
-			or e.is_shrinking \
-			or e.is_emerging \
-			or e.health <= 0:
+			if not _is_target_valid(e):
 				continue
 			var d = global_position.distance_to(e.global_position)
 			if d >= min_range_px and d <= best_dist:
 				best_dist = d
-				target_enemy = e
+				target_entity = e
+
+		# 2. Second priority: Resource blobs (if no enemy in range)
+		if not target_entity and not blobs.is_empty():
+			best_dist = range_px
+			for b in blobs:
+				if not _is_target_valid(b):
+					continue
+				var d = global_position.distance_to(b.global_position)
+				if d >= min_range_px and d <= best_dist:
+					best_dist = d
+					target_entity = b
 
 	# Aim turret: rotation tracks smoothly, and timer counts up to targeting_time before firing
-	if target_enemy and head_sprite:
-		var aim_angle = (target_enemy.global_position - global_position).angle()
+	if target_entity and head_sprite:
+		var aim_angle = (target_entity.global_position - global_position).angle()
 		# Add 90 deg because top-down turret sprites face north by default
 		head_sprite.rotation = lerp_angle(head_sprite.rotation, aim_angle + PI / 2.0, 18.0 * delta)
 
 		lock_on_timer += delta
 		if lock_on_timer >= targeting_time and cooldown <= 0.0:
-			fire(target_enemy)
+			fire(target_entity)
 	else:
 		lock_on_timer = 0.0
 		# If no enemy is targeted while attacking, smoothly return to idle
@@ -181,7 +206,7 @@ func update_combat(delta: float, enemies: Array) -> void:
 			if frames_elapsed >= active_burst_frames or cooldown <= 0.0:
 				_transition_to_idle()
 
-func fire(target: Enemy) -> void:
+func fire(target: Node2D) -> void:
 	cooldown = fire_rate
 	is_attacking = true
 

@@ -144,15 +144,19 @@ const SPLIT_INVULNERABILITY_TIME: float = 0.0
 static func get_enemy_max_hp(base_hp: int, level: int) -> int:
 	return base_hp * maxi(1, level)
 
-## Continuous visual sprite scale based on level:
-static func get_enemy_visual_scale(level: int) -> float:
-	return clampf(0.80 + log(float(maxi(1, level))) * 0.30, 0.75, 2.10)
+## Asymptotic visual scale based on HP: starts at 0.75 (at low HP) and smoothly approaches 2.50
+## Half-saturation constant (K = 350.0): at ~350 HP scale is 1.625 (midway), approaching 2.5 for massive bosses
+static func get_enemy_visual_scale(hp: int) -> float:
+	var h = float(maxi(0, hp))
+	const K: float = 10000.0
+	return 0.75 + 1.75 * (h / (h + K))
 
 # ==============================================================================
 # 5. DEFENSES & WEAPONS
 # ==============================================================================
 const DEFENSE_COST: int = 100
 const STARTING_BIOMATTER: int = 150
+const WAVE_CLEAR_BONUS: int = 25
 
 const DEFENSE_STATS: Dictionary = {
 	0: { # Defense.Type.TURRET
