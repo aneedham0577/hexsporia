@@ -147,17 +147,27 @@ func take_damage(amount: int) -> void:
 	# Dynamically update base_scale based on remaining HP (visual shrink as HP is lost)
 	base_scale = GameBalance.get_enemy_visual_scale(health)
 
-	# Damage flash & squash/stretch that resolves to the new shrunken size
+	# Damage flash & organic gelatinous squash/stretch:
+	# Immediately bulges horizontally on impact (1.35x, 0.72x), rebounds vertically, then settles
 	if anim_sprite:
 		if hit_tween and hit_tween.is_valid():
 			hit_tween.kill()
 		hit_tween = create_tween()
-		hit_tween.set_parallel(true)
-		anim_sprite.modulate = Color(2.5, 0.4, 0.4, 1.0)
-		hit_tween.tween_property(anim_sprite, "modulate", Color.WHITE, 0.08)
-		anim_sprite.scale = Vector2(1.22, 0.82)
-		hit_tween.tween_property(anim_sprite, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		hit_tween.tween_property(self, "scale", Vector2(base_scale, base_scale), 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		
+		# Flash bright red on impact
+		anim_sprite.modulate = Color(2.6, 0.4, 0.4, 1.0)
+		hit_tween.tween_property(anim_sprite, "modulate", Color.WHITE, 0.12)
+
+		# Multi-phase gelatinous ripple / wobble
+		anim_sprite.scale = Vector2(1.36, 0.70)
+		var t_squash = create_tween()
+		t_squash.tween_property(anim_sprite, "scale", Vector2(0.85, 1.18), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t_squash.tween_property(anim_sprite, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+		# Scale the entire node towards its new base_scale with an overshoot punch
+		var t_node = create_tween()
+		t_node.tween_property(self, "scale", Vector2(base_scale * 1.15, base_scale * 0.85), 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t_node.tween_property(self, "scale", Vector2(base_scale, base_scale), 0.16).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 func start_core_shrink() -> void:
 	is_shrinking = true
