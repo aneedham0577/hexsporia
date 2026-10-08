@@ -37,6 +37,9 @@ var _active_player_idx: int = 0
 var _current_music_track: String = ""
 var _is_looping_music: bool = true
 var _music_tween: Tween = null
+var _current_loop_track: String = ""
+var _current_phase: String = "" # "build", "combat", "defeat", or ""
+var _current_variation: int = 1
 
 func _ready() -> void:
 	# Initialize two BGM players for smooth crossfades on Music bus
@@ -59,9 +62,35 @@ func _ready() -> void:
 
 	_preload_audio()
 
+const INTRO_LOOP_CROSSFADE_SEC: float = 2.0
+var _is_transitioning_to_loop: bool = false
+
+func _process(_delta: float) -> void:
+	# If an intro track is currently playing and waiting to transition to its loop version:
+	if _current_loop_track != "" and not _is_transitioning_to_loop:
+		var active_player = _music_players[_active_player_idx]
+		if active_player.playing and active_player.stream != null:
+			var stream_len = active_player.stream.get_length()
+			var playback_pos = active_player.get_playback_position()
+			# Trigger the crossfade into the loop track 2.0s before the intro file ends,
+			# perfectly overlapping the intro's tail with the loop's crossfaded head!
+			if playback_pos >= (stream_len - INTRO_LOOP_CROSSFADE_SEC):
+				_is_transitioning_to_loop = true
+				var next_track = _current_loop_track
+				_current_loop_track = ""
+				play_music(next_track, true, INTRO_LOOP_CROSSFADE_SEC)
+
 func _on_player_finished(player_idx: int) -> void:
-	# Only restart if this player is currently the active music channel and looping is desired
-	if player_idx == _active_player_idx and _is_looping_music:
+	if player_idx != _active_player_idx:
+		return
+
+	# Fallback if _process didn't catch the transition before the file ended
+	if _current_loop_track != "":
+		var next_track = _current_loop_track
+		_current_loop_track = ""
+		play_music(next_track, true, 0.0)
+	elif _is_looping_music:
+		# Restart looping track
 		var p = _music_players[player_idx]
 		if p.stream != null:
 			p.play()
@@ -72,7 +101,17 @@ func _preload_audio() -> void:
 		if ResourceLoader.exists(path):
 			_sfx_cache[key] = load(path)
 
-	var bgm_tracks := ["bgm_build_phase.wav", "bgm_wave_combat.wav", "bgm_defeat.wav"]
+	var bgm_tracks := [
+		"bgm_defeat.wav",
+		"bgm_build_phase_intro_v1.wav", "bgm_build_phase_loop_v1.wav",
+		"bgm_build_phase_intro_v2.wav", "bgm_build_phase_loop_v2.wav",
+		"bgm_build_phase_intro_v3.wav", "bgm_build_phase_loop_v3.wav",
+		"bgm_wave_combat_intro_v1.wav", "bgm_wave_combat_loop_v1.wav",
+		"bgm_wave_combat_intro_v2.wav", "bgm_wave_combat_loop_v2.wav",
+		"bgm_wave_combat_intro_v3.wav", "bgm_wave_combat_loop_v3.wav",
+		# Fallbacks if referenced
+		"bgm_build_phase.wav", "bgm_wave_combat.wav"
+	]
 	for track in bgm_tracks:
 		var path: String = MUSIC_DIR + track
 		if ResourceLoader.exists(path):
@@ -151,6 +190,44 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 	player.pitch_scale = randf_range(1.0 - pitch_variance, 1.0 + pitch_variance)
 	player.play()
 
+func start_build_phase_music(fade_time: float = 2.0) -> void:
+	start_phase_music("build", fade_time)
+
+func start_combat_phase_music(fade_time: float = 2.0) -> void:
+	start_phase_music("combat", fade_time)
+
+func start_phase_music(phase_name: String, fade_time: float = 2.0) -> void:
+	# Avoid restarting if already in this phase and playing
+	if _current_phase == phase_name and (_music_players[0].playing or _music_players[1].playing):
+		return
+
+	_current_phase = phase_name
+
+	# Pick a random variation (1, 2, or 3). If same phase restarted, try to pick another
+	var variation = randi_range(1, 3)
+	if variation == _current_variation:
+		variation = ((variation % 3) + 1)
+	_current_variation = variation
+
+	var prefix = "bgm_build_phase" if phase_name == "build" else "bgm_wave_combat"
+	var intro_track = "%s_intro_v%d.wav" % [prefix, variation]
+	var loop_track = "%s_loop_v%d.wav" % [prefix, variation]
+
+	# Fallbacks if specific variation files are not found
+	if not ResourceLoader.exists(MUSIC_DIR + intro_track):
+		intro_track = "%s_intro.wav" % prefix
+	if not ResourceLoader.exists(MUSIC_DIR + loop_track):
+		loop_track = "%s_loop.wav" % prefix
+	if not ResourceLoader.exists(MUSIC_DIR + loop_track):
+		loop_track = "%s.wav" % prefix
+
+	# Set the designated loop track to play once the intro finishes
+	_current_loop_track = loop_track
+	_is_transitioning_to_loop = false
+
+	# Play the intro once (loop = false). When it reaches its crossfade window, _process will crossfade into _current_loop_track
+	play_music(intro_track, false, fade_time)
+
 func play_music(track_name: String, loop: bool = true, fade_time: float = 2.0) -> void:
 	if _current_music_track == track_name and _music_players[_active_player_idx].playing:
 		return
@@ -192,6 +269,8 @@ func play_music(track_name: String, loop: bool = true, fade_time: float = 2.0) -
 		_music_tween.chain().tween_callback(outgoing_player.stop)
 
 func play_defeat() -> void:
+	_current_phase = "defeat"
+	_current_loop_track = ""
 	_is_looping_music = false
 	for p in _music_players:
 		p.stop()

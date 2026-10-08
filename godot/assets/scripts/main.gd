@@ -154,7 +154,7 @@ func _ready() -> void:
 		camera.board_dag = dag
 	rebuild_board()
 	_update_hud_display()
-	AudioManager.play_music.call_deferred("bgm_build_phase.wav", true)
+	AudioManager.start_build_phase_music.call_deferred(2.0)
 
 func _clear_board_visuals() -> void:
 	for child in tiles_node.get_children():
@@ -393,7 +393,7 @@ func _on_start_wave_requested() -> void:
 	is_wave_active = true
 	harvest_cleanup_timer = 0.0
 	AudioManager.play_sfx("wave_start")
-	AudioManager.play_music("bgm_wave_combat.wav", true)
+	AudioManager.start_combat_phase_music(2.0)
 	var wave_num = maxi(1, dag.step_count) if dag else 1
 	if wave_manager:
 		wave_manager.prepare_wave(wave_num)
@@ -434,7 +434,7 @@ func _on_resource_blob_harvested(blob: ResourceBlob, amount: int) -> void:
 func _on_wave_cleared() -> void:
 	is_wave_active = false
 	AudioManager.play_sfx("wave_clear")
-	AudioManager.play_music("bgm_build_phase.wav", true)
+	AudioManager.start_build_phase_music(2.0)
 
 	# Expire all unharvested resource blobs (shrink away without granting resources)
 	for b in active_resource_blobs:
