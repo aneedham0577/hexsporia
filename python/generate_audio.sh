@@ -20,26 +20,5 @@ echo "Using Python: $(which python)"
 echo "Working Dir:  $(pwd)"
 echo "=========================================="
 
-python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()} | Device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"None\"}')"
-
-TARGET="${1:-all}"
-
-if [ "$TARGET" = "all" ]; then
-    echo "--> Generating Sound Effects..."
-    srun python python/generate_sfx.py
-    echo "--> Generating Background Music..."
-    srun python python/generate_bgm.py
-elif [ "$TARGET" = "sfx" ]; then
-    echo "--> Generating Sound Effects..."
-    srun python python/generate_sfx.py
-elif [ "$TARGET" = "bgm" ]; then
-    echo "--> Generating Background Music..."
-    srun python python/generate_bgm.py
-else
-    echo "--> Generating specific sound effect matching: '$TARGET'..."
-    srun python python/generate_sfx.py "$TARGET"
-fi
-
-echo "=========================================="
-echo "Audio generation complete!"
-echo "=========================================="
+# Run the unified Python orchestrator with all passed arguments
+srun python python/generate_audio.py "$@"

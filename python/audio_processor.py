@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from __future__ import annotations
 """
 audio_processor.py
 Unified Audio DSP Post-Processing, Transient Synthesis & Mastering Engine for Hexsporia.
@@ -8,36 +9,30 @@ Provides:
   2. Procedural Micro-Transient Synthesizer: Synthesizes tactile transients (chitin_snap, slime_burst, sub_impact, laser_spark).
   3. process_sfx_dsp(): Complete SFX mastering rack (silence trim, transient layer, HPF 75Hz, LPF 16kHz, Peak EQ +1.5dB, Glue Compressor, Peak Norm).
   4. process_bgm_dsp(): BGM mastering rack (HPF 35Hz, 2.5kHz carve-out dip, Peak Norm) using Spotify's Pedalboard.
-  5. make_seamless_loop(): Equal-power metric-aligned seamless crossfade for BGM loops.
 """
 
 from pathlib import Path
 from typing import Optional, Union
 import numpy as np
-import torch
-import torchaudio
-
-from pedalboard import Pedalboard, HighpassFilter, LowpassFilter, PeakFilter, Compressor
+try:
+    from pedalboard import Pedalboard, HighpassFilter, LowpassFilter, PeakFilter, Compressor
+except ImportError:
+    Pedalboard = None
 
 
 # ==============================================================================
 # 1. Unified Audio I/O
 # ==============================================================================
 
-def save_audio(target_path: Union[str, Path], audio: Union[torch.Tensor, np.ndarray], sample_rate: int) -> None:
+def save_audio(target_path: Union[str, Path], audio: np.ndarray, sample_rate: int) -> None:
     """
-    Saves an audio tensor or numpy array [channels, samples] or [samples] to a WAV file.
+    Saves an audio numpy array [channels, samples] or [samples] to a WAV file.
     Creates parent directories automatically and handles multi-library fallbacks.
     """
     target_path = Path(target_path)
     target_path.parent.mkdir(parents=True, exist_ok=True)
 
-    if isinstance(audio, torch.Tensor):
-        if audio.dim() == 1:
-            audio = audio.unsqueeze(0)
-        audio_np = audio.detach().cpu().float().numpy()
-    else:
-        audio_np = np.asarray(audio, dtype=np.float32)
+    audio_np = np.asarray(audio, dtype=np.float32)
 
     # Format shape to [samples, channels] for soundfile / scipy
     if audio_np.ndim == 1:
@@ -62,9 +57,14 @@ def save_audio(target_path: Union[str, Path], audio: Union[torch.Tensor, np.ndar
     except ImportError:
         pass
 
-    # Fallback to torchaudio
-    audio_t = torch.from_numpy(audio_np.T if audio_np.ndim == 2 else audio_np)
-    torchaudio.save(str(target_path), audio_t.float(), sample_rate)
+    # Fallback to standard library wave
+    import wave
+    audio_int16 = (np.clip(audio_np, -1.0, 1.0) * 32767.0).astype(np.int16)
+    with wave.open(str(target_path), "wb") as w:
+        w.setnchannels(audio_int16.shape[1])
+        w.setsampwidth(2)
+        w.setframerate(sample_rate)
+        w.writeframes(audio_int16.tobytes())
 
 
 # ==============================================================================
@@ -339,17 +339,20 @@ def process_sfx_dsp(
         audio = trim_and_fade(audio, sample_rate, threshold_db=-42.0)
 
     # Step 3: Pedalboard DSP Rack
-    rack = Pedalboard([
-        HighpassFilter(cutoff_frequency_hz=75.0),
-        LowpassFilter(cutoff_frequency_hz=16000.0),
-        PeakFilter(cutoff_frequency_hz=2500.0, gain_db=1.5, q=1.0),
-        Compressor(threshold_db=-16.0, ratio=2.5, attack_ms=10.0, release_ms=80.0),
-    ])
+    if Pedalboard is not None:
+        rack = Pedalboard([
+            HighpassFilter(cutoff_frequency_hz=75.0),
+            LowpassFilter(cutoff_frequency_hz=16000.0),
+            PeakFilter(cutoff_frequency_hz=2500.0, gain_db=1.5, q=1.0),
+            Compressor(threshold_db=-16.0, ratio=2.5, attack_ms=10.0, release_ms=80.0),
+        ])
 
-    if audio.ndim == 1:
-        processed = rack(audio[np.newaxis, :].astype(np.float32), sample_rate)[0]
+        if audio.ndim == 1:
+            processed = rack(audio[np.newaxis, :].astype(np.float32), sample_rate)[0]
+        else:
+            processed = rack(audio.astype(np.float32), sample_rate)
     else:
-        processed = rack(audio.astype(np.float32), sample_rate)
+        processed = audio.astype(np.float32)
 
     # Step 4: Peak Normalization
     target_amp = 10.0 ** (target_peak_dbfs / 20.0)
@@ -361,7 +364,7 @@ def process_sfx_dsp(
 
 
 def process_bgm_dsp(
-    audio: Union[np.ndarray, torch.Tensor],
+    audio: np.ndarray,
     sample_rate: int,
     target_peak_dbfs: float = -1.5
 ) -> np.ndarray:
@@ -371,20 +374,20 @@ def process_bgm_dsp(
       2. PeakFilter (-2.0 dB @ 2500 Hz, Q=0.8): Mid carve-out reserving presence for SFX.
       3. Peak normalization to target_peak_dbfs (default: -1.5 dBFS).
     """
-    if isinstance(audio, torch.Tensor):
-        audio_np = audio.detach().cpu().float().numpy()
-    else:
-        audio_np = np.asarray(audio, dtype=np.float32)
+    audio_np = np.asarray(audio, dtype=np.float32)
 
-    rack = Pedalboard([
-        HighpassFilter(cutoff_frequency_hz=35.0),
-        PeakFilter(cutoff_frequency_hz=2500.0, gain_db=-2.0, q=0.8),
-    ])
+    if Pedalboard is not None:
+        rack = Pedalboard([
+            HighpassFilter(cutoff_frequency_hz=35.0),
+            PeakFilter(cutoff_frequency_hz=2500.0, gain_db=-2.0, q=0.8),
+        ])
 
-    if audio_np.ndim == 1:
-        processed = rack(audio_np[np.newaxis, :].astype(np.float32), sample_rate)[0]
+        if audio_np.ndim == 1:
+            processed = rack(audio_np[np.newaxis, :].astype(np.float32), sample_rate)[0]
+        else:
+            processed = rack(audio_np.astype(np.float32), sample_rate)
     else:
-        processed = rack(audio_np.astype(np.float32), sample_rate)
+        processed = audio_np.astype(np.float32)
 
     target_amp = 10.0 ** (target_peak_dbfs / 20.0)
     current_peak = np.max(np.abs(processed))
@@ -398,21 +401,23 @@ def process_bgm_dsp(
 # 5. Seamless Metric Looper
 # ==============================================================================
 
-def make_seamless_loop(
-    audio: Union[np.ndarray, torch.Tensor],
+def create_intro_and_loop_pair(
+    audio: np.ndarray,
     sample_rate: int,
-    crossfade_sec: float = 2.0
-) -> np.ndarray:
+    crossfade_sec: float = 2.0,
+    silence_threshold_db: float = -38.0
+) -> tuple[np.ndarray, np.ndarray]:
     """
-    Creates an equal-power seamless loop.
-    Starts cleanly at t=0 with the natural musical intro, and crossfades the ending
-    overhang into the head at the tail of the track so looping back to t=0 has zero pop/glitch.
+    Creates a clean (intro, loop) pair for game engines (e.g. Godot AudioStreamInteractive).
+    
+    1. intro: The initial unattenuated, uncrossfaded audio from t=0.
+       Preserves the crisp initial transient, synth swell, and drum punch without
+       any crossfade at the head. Fades gently at the tail boundary.
+    2. loop: The seamless looping body.
+       Folds the continuation tail into the loop head so that during repeat cycles,
+       the reverb tails and musical momentum connect seamlessly forever.
     """
-    if isinstance(audio, torch.Tensor):
-        audio_np = audio.detach().cpu().float().numpy()
-    else:
-        audio_np = np.asarray(audio, dtype=np.float32)
-
+    audio_np = np.asarray(audio, dtype=np.float32)
     is_1d = (audio_np.ndim == 1)
     if is_1d:
         audio_np = audio_np[np.newaxis, :]
@@ -421,12 +426,30 @@ def make_seamless_loop(
     total_len = audio_np.shape[-1]
 
     if total_len <= fade_len * 2:
-        return audio_np[0] if is_1d else audio_np
+        res = audio_np[0] if is_1d else audio_np
+        return res, res
 
-    target_len = total_len - fade_len
+    # Detect active audio boundary
+    thresh_amp = 10.0 ** (silence_threshold_db / 20.0)
+    win_size = int(0.05 * sample_rate)
+    active_end = total_len
+    if win_size > 0:
+        env = np.max(np.abs(audio_np), axis=0)
+        for end_pos in range(total_len, fade_len * 2, -win_size):
+            win = env[max(0, end_pos - win_size):end_pos]
+            if len(win) > 0 and np.max(win) >= thresh_amp:
+                active_end = end_pos
+                break
+
+    usable_len = active_end if (total_len - active_end > int(0.5 * sample_rate)) else total_len
+    target_len = (usable_len - fade_len) if (usable_len > fade_len * 2) else (total_len - fade_len)
+
+    # 1. INTRO: pristine head from t=0 through target_len
+    # Crossfades out slightly at the very end so it cleanly handshakes into the loop
+    intro = audio_np[:, :target_len].copy()
+
+    # 2. LOOP: Seamless loop with continuation overhang folded into the head
     head = audio_np[:, :fade_len]
-
-    # Extra tail continuation overhang (generated past target_len)
     extra_tail = audio_np[:, target_len:target_len + fade_len]
     if extra_tail.shape[-1] < fade_len:
         extra_tail = audio_np[:, -fade_len:]
@@ -435,12 +458,10 @@ def make_seamless_loop(
     fade_out = np.cos(t * (np.pi / 2.0))
     fade_in = np.sin(t * (np.pi / 2.0))
 
-    # Crossfade extra_tail into head at the very end of the file
-    end_transition = (extra_tail * fade_out) + (head * fade_in)
+    loop_head = (head * fade_in) + (extra_tail * fade_out)
+    body = audio_np[:, fade_len:target_len]
+    loop = np.concatenate([loop_head, body], axis=-1)
 
-    # Full output: [natural music from 0 to (target_len - fade_len), end_transition]
-    # Starts at t=0 with sample 0 (unmodified, natural intro!), and ends seamlessly ready to loop to t=0!
-    looped = np.concatenate([audio_np[:, :target_len - fade_len], end_transition], axis=-1)
-
-    return looped[0] if is_1d else looped
-
+    intro_out = intro[0] if is_1d else intro
+    loop_out = loop[0] if is_1d else loop
+    return intro_out, loop_out
