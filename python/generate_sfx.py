@@ -49,43 +49,50 @@ def main():
     pipe = StableAudioPipeline.from_pretrained(model_id, torch_dtype=torch_dtype)
     pipe = pipe.to(device)
 
-    # Common theme scaffolding
-    SFX_THEME = "Hexsporia game audio, subterranean bio-organic slime-mold soundscape, tactile chitin and viscous fluid textures, clean punchy sound effect, completely dry, zero reverb"
+    # Contextual theme scaffolding per category
+    THEME_DEFENSES = "Hexsporia defense weapon audio, tactile kinetic and energy combat sound effect, direct close mic, punchy transient, completely dry, zero reverb"
+    THEME_SLIMES = "Hexsporia creature audio, subterranean bio-organic slime-mold entity, viscous fluid textures, clean punchy sound effect, completely dry, zero reverb"
+    THEME_UI = "Hexsporia interface audio, clean tactile game sound effect, crisp immediate response, dry, centered"
+    THEME_JINGLE = "Hexsporia roguelite musical stinger, clean melodic game audio, completely dry"
 
     # Cohesive Sonic World Manifest with Layering and Target Peak Levels
     sfx_manifest = {
-        # 1. Weapons & Combat (Bio-engineered Fungal Constructs)
+        # 1. Defenses & Combat (Tactical kinetic, mortar, and laser weapons)
         "sfx_turret_fire.wav": {
-            "prompt": "Crisp tactile spore dart launch, snapping chitin pod trigger, punchy organic needle release, pneumatic bio-compression puff, sharp chitin click, tactile game sound effect, close mic, punchy transient, no background noise",
-            "duration": 0.8,
-            "transient": "chitin_snap",
-            "transient_gain_db": -2.0,
+            "theme": THEME_DEFENSES,
+            "prompt": "Punchy rapid-fire kinetic turret shot, crisp military rifle bullet gunshot, sharp supersonic bullet crack, mechanical bolt action cycle, clean dry turret gunfire sound effect, close mic, snappy attack transient, no background noise",
+            "duration": 0.5,
+            "transient": "bullet_crack",
+            "transient_gain_db": -1.5,
             "target_peak_dbfs": -1.0,
         },
         "sfx_artillery_launch.wav": {
-            "prompt": "Deep subterranean fungal bulb launch, heavy organic spore mortar burst, visceral hollow thud, wet air compression release, bio-pod launch thump, punchy low-end impact, tactile game sound effect, no background noise",
-            "duration": 1.2,
+            "theme": THEME_DEFENSES,
+            "prompt": "Heavy artillery mortar cannon launch, deep mechanical propellant thump, powerful resonant mortar tube firing blast, hollow concussive launch kick, impactful military weapon firing sound effect, completely dry, close mic",
+            "duration": 1.0,
             "transient": "sub_impact",
             "transient_gain_db": -3.0,
             "target_peak_dbfs": -1.0,
         },
         "sfx_artillery_impact.wav": {
-            "prompt": "Heavy biological spore cluster detonation, visceral slime splatter explosion, dense wet subterranean shockwave, concussive organic burst, deep low-end rumble, impactful game sound effect, no background noise",
-            "duration": 1.8,
-            "transient": "sub_impact",
-            "transient_gain_db": 0.0,
+            "theme": THEME_DEFENSES,
+            "prompt": "Heavy explosive artillery shell detonation, concussive ground impact shockwave, powerful dirt and shrapnel blast, deep concussive explosion thump, debris splatter, high impact explosion sound effect, dry, no background noise",
+            "duration": 1.6,
+            "transient": None, # Natural explosive body with no synthetic transient
             "target_peak_dbfs": -0.5,
         },
         "sfx_pylon_beam.wav": {
+            "theme": THEME_DEFENSES,
             "prompt": "High-pitched focused energy laser beam zap, bright piercing plasma laser shot, snappy futuristic laser discharge, clean high frequency laser pew, crisp sharp attack transient, arcade sci-fi laser sound effect, isolated laser beam, no low bass rumble, high pitched",
             "duration": 0.7,
             "transient": "laser_spark",
-            "transient_gain_db": -2.0,
+            "transient_gain_db": -1.0,
             "target_peak_dbfs": -1.0,
         },
 
         # 2. Slime Bio-Audio & Impacts (Viscous Slime Biology)
         "sfx_slime_pop_acid.wav": {
+            "theme": THEME_SLIMES,
             "prompt": "Sharp acidic slime pop, caustic chemical bubble burst, wet corrosive sizzle splatter, squishy dissolving pop, crisp fluid transient, punchy creature death sound effect, no background noise",
             "duration": 0.9,
             "transient": "slime_burst",
@@ -93,6 +100,7 @@ def main():
             "target_peak_dbfs": -1.0,
         },
         "sfx_slime_pop_magma.wav": {
+            "theme": THEME_SLIMES,
             "prompt": "Thick boiling magma slime pop, molten visceral squelch, sizzling hot rock pop, dense muddy burble burst, deep organic heat sizzle, punchy creature death sound effect, no background noise",
             "duration": 1.1,
             "transient": "slime_burst",
@@ -100,6 +108,7 @@ def main():
             "target_peak_dbfs": -1.0,
         },
         "sfx_slime_pop_void.wav": {
+            "theme": THEME_SLIMES,
             "prompt": "Viscous void slime bursting, wet squishy dark bubble pop with hollow phase flange, gooey subterranean bio splatter, eerie cosmic slime pop, punchy wet transient, satisfying creature pop sound effect, no background noise",
             "duration": 0.9,
             "transient": "slime_burst",
@@ -107,6 +116,7 @@ def main():
             "target_peak_dbfs": -1.0,
         },
         "sfx_core_hit.wav": {
+            "theme": THEME_SLIMES,
             "prompt": "Visceral subterranean heart damage thud, deep organic organism distress pulse, heavy wet core impact, low-frequency biological heartbeat alarm, concussive fleshy strike, high impact game sound effect, no background noise",
             "duration": 1.4,
             "transient": "sub_impact",
@@ -114,49 +124,62 @@ def main():
             "target_peak_dbfs": -0.5,
         },
 
-        # 3. UI, Building & Economy (Tactile Chitin & Bioluminescence)
+        # 3. UI, Building & Economy (Tactile clicks)
         "sfx_defense_place.wav": {
-            "prompt": "Crisp tactile chitin pod snap, organic root locking into place, snappy biological latch click, satisfying moist wooden tap, clean tactile UI confirm sound effect, no background noise",
-            "duration": 0.6,
+            "theme": THEME_UI,
+            "prompt": "Tactile defense placement snap, firm industrial lock into place, crisp metallic mounting click, clean tactical UI confirm sound effect, dry, no background noise",
+            "duration": 0.5,
             "transient": "chitin_snap",
             "transient_gain_db": -2.0,
             "target_peak_dbfs": -1.5,
         },
         "sfx_defense_sell.wav": {
-            "prompt": "Soft organic resorption whoosh, fungal spore dissolution whisper, gentle squishy retract, subtle bioluminescent reverse chime, clean tactile UI sound effect, no background noise",
-            "duration": 0.7,
+            "theme": THEME_UI,
+            "prompt": "Clean tactical interface deconstruct whoosh, smooth mechanical recall chime, subtle reverse click, clean UI sound effect, dry, no background noise",
+            "duration": 0.6,
             "transient": "chitin_snap",
-            "transient_gain_db": -3.0,
+            "transient_gain_db": -4.0,
             "target_peak_dbfs": -2.0,
         },
         "sfx_wave_start.wav": {
+            "theme": THEME_UI,
             "prompt": "Ominous subterranean hive awakening surge, deep pulsing organism alarm hum, visceral bio-acoustic crescendo, subterranean hive alert, resonant biological warning drone, impactful game sound effect, no background noise",
             "duration": 2.2,
             "transient": None,
             "target_peak_dbfs": -1.0,
         },
         "sfx_wave_clear.wav": {
+            "theme": THEME_UI,
             "prompt": "Harmonic bioluminescent spore bloom, lush organic glass chime resonance, warm subterranean victory swell, shimmering fungal revival chime, uplifting positive bio pulse, clean game sound effect, no background noise",
             "duration": 2.0,
             "transient": None,
             "target_peak_dbfs": -1.0,
         },
         "sfx_error_deny.wav": {
-            "prompt": "Dull organic refusal thud, low hollow cartilage knock, soft rubbery reject tap, muted biological deny click, clean tactile UI error sound effect, no background noise",
-            "duration": 0.5,
+            "theme": THEME_UI,
+            "prompt": "Dull mechanical refusal click, low rejection tap, error buzzer click, clean tactile UI error sound effect, dry, no background noise",
+            "duration": 0.4,
             "transient": "chitin_snap",
             "transient_gain_db": -3.0,
             "target_peak_dbfs": -2.0,
         },
+
+        # 4. Roguelite Game Over Stinger (Natural decay stinger, no cutoff)
+        "sfx_defeat.wav": {
+            "theme": THEME_JINGLE,
+            "prompt": "Classic roguelite game over jingle, melancholic descending 16-bit synth melody, sad arcade defeat stinger, poignant musical cadence resolving into soft silence, clean tragic game over fanfare, gentle natural decay tail, no abrupt cut off, completely dry",
+            "duration": 5.0,
+            "transient": None,
+            "target_peak_dbfs": -1.0,
+            "extra_output": "music/bgm_defeat.wav",
+        },
     }
 
-    # Global Negative Prompt: Ban reverb tails, room echo, sub-rumble, and voice artifacts
+    # Clean negative prompt: ban production defects, NOT mechanical weapons
     negative_prompt = (
-        "reverb tail, wet reverb, room echo, delay, cavern reverberation, "
-        "muffled, muddy low-end, sub rumble, harsh digital clipping, "
-        "mechanical, metallic, robotic, metal clanking, industrial machinery, engine, "
-        "gunpowder, brass instruments, orchestra, human voice, speech, talking, "
-        "vocal, singing, background hiss, noisy, silence"
+        "reverb tail, wet reverb, room echo, delay, cavern echo, "
+        "muffled, muddy low-end, sub rumble, harsh digital distortion, clipping, "
+        "human voice, speech, talking, vocal, singing, background hiss, noisy, hum, silence"
     )
 
     total = len(sfx_manifest)
@@ -164,7 +187,8 @@ def main():
         target_path = output_dir / filename
         prompt = sound_info["prompt"]
         duration = sound_info["duration"]
-        full_prompt = f"{SFX_THEME}: {prompt}"
+        theme = sound_info.get("theme", THEME_DEFENSES)
+        full_prompt = f"{theme}: {prompt}"
 
         print(f"\n[{idx}/{total}] Generating: {filename} ({duration}s)")
         print(f"  Prompt: '{full_prompt}'")
@@ -201,6 +225,12 @@ def main():
 
         save_audio(target_path, mastered, sample_rate)
         print(f"  Saved -> {target_path}")
+
+        extra_out = sound_info.get("extra_output")
+        if extra_out:
+            extra_path = repo_root / "godot" / "assets" / "audio" / extra_out
+            save_audio(extra_path, mastered, sample_rate)
+            print(f"  Also saved -> {extra_path}")
 
     print("\nAll SFX generation, layering, and DSP mastering complete!")
 

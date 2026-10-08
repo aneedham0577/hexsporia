@@ -214,12 +214,39 @@ def synthesize_laser_spark(sample_rate: int = 44100, duration: float = 0.016) ->
     return spark / (peak + 1e-6)
 
 
+def synthesize_bullet_crack(sample_rate: int = 44100, duration: float = 0.018) -> np.ndarray:
+    """
+    Synthesizes a sharp supersonic bullet crack / kinetic firearm snap.
+    Initial supersonic shockwave spike + mechanical hammer snap.
+    """
+    n_samples = int(duration * sample_rate)
+    t = np.linspace(0, duration, n_samples, endpoint=False)
+
+    # Supersonic shockwave spike (fast 3.2 kHz decay)
+    spike = np.sin(2.0 * np.pi * 3200.0 * t) * np.exp(-t / 0.0022)
+
+    # Mechanical hammer snap (1200 Hz -> 350 Hz)
+    freq = 350.0 + (1200.0 - 350.0) * np.exp(-t / 0.005)
+    phase = 2.0 * np.pi * np.cumsum(freq) / sample_rate
+    hammer = np.sin(phase) * np.exp(-t / 0.004) * 0.7
+
+    # Kinetic noise transient
+    noise = np.random.uniform(-1.0, 1.0, n_samples)
+    noise_burst = np.diff(noise, prepend=0) * np.exp(-t / 0.0025) * 0.5
+
+    crack = spike + hammer + noise_burst
+    peak = np.max(np.abs(crack))
+    return crack / (peak + 1e-6)
+
+
 TRANSIENT_BUILDERS = {
     "chitin_snap": synthesize_chitin_snap,
     "slime_burst": synthesize_slime_burst,
     "sub_impact": synthesize_sub_impact,
     "laser_spark": synthesize_laser_spark,
+    "bullet_crack": synthesize_bullet_crack,
 }
+
 
 
 def layer_transient_onto_body(
@@ -354,11 +381,12 @@ def process_bgm_dsp(
 def make_seamless_loop(
     audio: Union[np.ndarray, torch.Tensor],
     sample_rate: int,
-    crossfade_sec: float = 3.0
+    crossfade_sec: float = 2.0
 ) -> np.ndarray:
     """
-    Creates an equal-power seamless loop by blending the tail into the head.
-    The resulting audio seamlessly connects its end back into its beginning with zero pop/seam.
+    Creates an equal-power seamless loop.
+    Starts cleanly at t=0 with the natural musical intro, and crossfades the ending
+    overhang into the head at the tail of the track so looping back to t=0 has zero pop/glitch.
     """
     if isinstance(audio, torch.Tensor):
         audio_np = audio.detach().cpu().float().numpy()
@@ -375,15 +403,24 @@ def make_seamless_loop(
     if total_len <= fade_len * 2:
         return audio_np[0] if is_1d else audio_np
 
+    target_len = total_len - fade_len
     head = audio_np[:, :fade_len]
-    body = audio_np[:, fade_len:total_len - fade_len]
-    tail = audio_np[:, total_len - fade_len:]
+
+    # Extra tail continuation overhang (generated past target_len)
+    extra_tail = audio_np[:, target_len:target_len + fade_len]
+    if extra_tail.shape[-1] < fade_len:
+        extra_tail = audio_np[:, -fade_len:]
 
     t = np.linspace(0.0, 1.0, fade_len)
-    fade_in = np.sin(t * (np.pi / 2.0))
     fade_out = np.cos(t * (np.pi / 2.0))
+    fade_in = np.sin(t * (np.pi / 2.0))
 
-    blended_transition = (tail * fade_out) + (head * fade_in)
-    looped = np.concatenate([blended_transition, body], axis=-1)
+    # Crossfade extra_tail into head at the very end of the file
+    end_transition = (extra_tail * fade_out) + (head * fade_in)
+
+    # Full output: [natural music from 0 to (target_len - fade_len), end_transition]
+    # Starts at t=0 with sample 0 (unmodified, natural intro!), and ends seamlessly ready to loop to t=0!
+    looped = np.concatenate([audio_np[:, :target_len - fade_len], end_transition], axis=-1)
 
     return looped[0] if is_1d else looped
+
