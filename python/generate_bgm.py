@@ -10,6 +10,7 @@ import sys
 import torch
 import torchaudio
 from pathlib import Path
+import numpy as np
 
 try:
     from transformers import AutoProcessor, MusicgenForConditionalGeneration
@@ -17,66 +18,13 @@ except ImportError:
     print("Error: 'transformers' is not installed. Please run: pip install transformers accelerate torch torchaudio soundfile")
     sys.exit(1)
 
-def save_audio(target_path: Path, audio_tensor: torch.Tensor, sample_rate: int):
-    """Saves audio tensor [channels, samples] to WAV using soundfile, scipy, or torchaudio."""
-    if audio_tensor.dim() == 1:
-        audio_tensor = audio_tensor.unsqueeze(0)
-    audio_np = audio_tensor.cpu().float().numpy()
-    if audio_np.ndim == 2:
-        audio_np = audio_np.T # shape to [samples, channels]
+# Import unified audio processor & exporter
+try:
+    from audio_processor import make_seamless_loop, process_bgm_dsp, save_audio
+except ImportError:
+    sys.path.append(str(Path(__file__).resolve().parent))
+    from audio_processor import make_seamless_loop, process_bgm_dsp, save_audio
 
-    try:
-        import soundfile as sf
-        sf.write(str(target_path), audio_np, sample_rate)
-        return
-    except ImportError:
-        pass
-
-    try:
-        from scipy.io import wavfile
-        wavfile.write(str(target_path), sample_rate, audio_np)
-        return
-    except ImportError:
-        pass
-
-    torchaudio.save(str(target_path), audio_tensor.cpu().float(), sample_rate)
-
-def make_seamless_loop(audio_tensor: torch.Tensor, sample_rate: int, crossfade_sec: float = 3.0) -> torch.Tensor:
-    """
-    Creates an equal-power seamless loop by blending the tail into the head.
-    The resulting audio seamlessly connects its end back into its beginning with zero pop/seam.
-    """
-    if audio_tensor.dim() == 1:
-        audio_tensor = audio_tensor.unsqueeze(0)
-
-    fade_len = int(crossfade_sec * sample_rate)
-    total_len = audio_tensor.shape[-1]
-
-    if total_len <= fade_len * 2:
-        return audio_tensor
-
-    head = audio_tensor[:, :fade_len]
-    body = audio_tensor[:, fade_len:total_len - fade_len]
-    tail = audio_tensor[:, total_len - fade_len:]
-
-    # Equal-power sine/cosine curve for smooth psychoacoustic crossfade
-    t = torch.linspace(0.0, 1.0, fade_len, device=audio_tensor.device)
-    fade_in = torch.sin(t * (torch.pi / 2.0))
-    fade_out = torch.cos(t * (torch.pi / 2.0))
-
-    blended_transition = (tail * fade_out) + (head * fade_in)
-
-    # Reassemble: [blended_transition, body]
-    # End of body connects to start of blended_transition (which equals original tail).
-    # End of blended_transition (which equals original head) connects to start of body.
-    return torch.cat([blended_transition, body], dim=-1)
-
-def normalize_peak(audio_tensor: torch.Tensor, target_peak: float = 0.89) -> torch.Tensor:
-    """Normalizes peak amplitude to prevent clipping and ensure consistent mastering."""
-    peak = torch.max(torch.abs(audio_tensor))
-    if peak > 1e-4:
-        return audio_tensor * (target_peak / peak)
-    return audio_tensor
 
 def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -101,25 +49,29 @@ def main():
     ).to(device)
 
     sample_rate = model.config.audio_encoder.sampling_rate # 32000 Hz
-    crossfade_duration = 3.0 # seconds of seamless crossfade overlap
+    # Common theme string prepended to all BGM prompts to anchor the sonic landscape
+    BGM_THEME = "Hexsporia video game soundtrack, subterranean slime-mold bio-organic soundscape, warm modular analog synth with rhythmic chitin percussion"
 
     # Unified Hexsporia BGM Manifest:
-    # Bio-organic subterranean world: chitin percussion, warm modular synth drones,
-    # biological pulses, bioluminescent arpeggios, mycelial texture.
+    # Bar-aligned loops: 80 BPM has 3.0s bars; 120 BPM has 2.0s bars.
+    # Crossfading by exactly 1 bar preserves the musical meter with 0 rhythm stumble.
     bgm_manifest = {
         "bgm_build_phase.wav": {
-            "prompt": "Hypnotic bio-organic ambient groove 80 bpm, seamless loop, continuous subterranean fungal pulse, tactile chitin clicks, deep modular synth sub-bass, subtle bioluminescent marimba arpeggio, peaceful strategic slime mold exploration, steady cyclic rhythm, unbroken loop, no intro, no outro, constant tempo",
+            "prompt": "Hypnotic bio-organic ambient groove, 80 bpm, 4/4 time signature, steady metronome timing, seamless loop, continuous subterranean fungal pulse, tactile chitin clicks, deep modular synth sub-bass, subtle bioluminescent marimba arpeggio, peaceful strategic slime mold exploration, steady cyclic rhythm, unbroken loop, no intro, no outro, constant tempo, cyclic progression",
             "target_duration": 30.0,
+            "crossfade_sec": 3.0,  # Exactly 1 measure at 80 BPM
             "is_loop": True,
         },
         "bgm_wave_combat.wav": {
-            "prompt": "Driving bio-organic modular techno 120 bpm, seamless loop, continuous rolling subterranean bassline, urgent biological tribal percussion, snappy chitin percussion drums, dark pulsating bioluminescent synth, tense slime mold defense battle, unbroken hypnotic groove, no intro, no outro, constant tempo",
-            "target_duration": 32.0,
+            "prompt": "Driving bio-organic modular techno, 120 bpm, 4/4 time signature, steady metronome timing, seamless loop, continuous rolling subterranean bassline, urgent biological tribal percussion, snappy chitin percussion drums, dark pulsating bioluminescent synth, tense slime mold defense battle, unbroken hypnotic groove, no intro, no outro, constant tempo, cyclic rhythm",
+            "target_duration": 30.0,
+            "crossfade_sec": 2.0,  # Exactly 1 measure at 120 BPM
             "is_loop": True,
         },
         "bgm_defeat.wav": {
-            "prompt": "Dark subterranean organism power-down stinger, descending biological drone, fading bioluminescent heart pulse, dark melancholic sub bass dissolution, sorrowful slime mold defeat, dying bio-circuit resonance",
-            "target_duration": 8.0,
+            "prompt": "Dramatic game over jingle, tragic descending minor melody, sad roguelite defeat stinger, somber acoustic and synth chords, poignant final musical phrase resolving into sadness, arcade game over musical cue, clean melodic resolution, no drone",
+            "target_duration": 5.0,
+            "crossfade_sec": 0.0,
             "is_loop": False,
         }
     }
@@ -130,18 +82,20 @@ def main():
         prompt = track_info["prompt"]
         target_dur = track_info["target_duration"]
         is_loop = track_info["is_loop"]
+        crossfade_duration = track_info.get("crossfade_sec", 0.0)
 
         # Generate extra duration if looping, so resulting post-crossfade length matches target_duration exactly
         gen_duration = (target_dur + crossfade_duration) if is_loop else target_dur
+        full_prompt = f"{BGM_THEME}, {prompt}"
 
         print(f"\n[{idx}/{total}] Generating BGM: {filename} (Target: {target_dur}s, Loop: {is_loop})")
-        print(f"  Prompt: '{prompt}'")
+        print(f"  Prompt: '{full_prompt}'")
 
         # MusicGen generates 50 tokens per second of EnCodec audio (50 Hz frame rate)
         max_tokens = int(gen_duration * 50)
 
         inputs = processor(
-            text=[prompt],
+            text=[full_prompt],
             padding=True,
             return_tensors="pt"
         ).to(device)
@@ -155,20 +109,21 @@ def main():
             )
 
         # audio_values shape: [batch, channels, samples]
-        audio_tensor = audio_values[0].cpu().float()
+        audio_np = audio_values[0].cpu().float().numpy()
 
         # Apply seamless loop algorithm if applicable
         if is_loop:
             print(f"  Applying {crossfade_duration}s seamless equal-power crossfade loop...")
-            audio_tensor = make_seamless_loop(audio_tensor, sample_rate, crossfade_sec=crossfade_duration)
+            audio_np = make_seamless_loop(audio_np, sample_rate, crossfade_sec=crossfade_duration)
 
-        # Master & peak normalize
-        audio_tensor = normalize_peak(audio_tensor, target_peak=0.89)
+        # Master track via Pedalboard (35Hz HPF, 2.5kHz carve-out, -1.5 dBFS peak)
+        print("  Running Pedalboard BGM mastering rack (HPF 35Hz, 2.5kHz dip, Peak -1.5 dBFS)...")
+        mastered = process_bgm_dsp(audio_np, sample_rate, target_peak_dbfs=-1.5)
 
-        actual_sec = audio_tensor.shape[-1] / sample_rate
+        actual_sec = mastered.shape[-1] / sample_rate
         print(f"  Final duration: {actual_sec:.2f}s")
 
-        save_audio(target_path, audio_tensor, sample_rate)
+        save_audio(target_path, mastered, sample_rate)
         print(f"  Saved -> {target_path}")
 
     print("\nAll BGM generation complete!")

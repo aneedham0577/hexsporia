@@ -31,6 +31,8 @@ func _ready() -> void:
 	update_selection(0)
 
 func select_defense(idx: int) -> void:
+	if selected_type != idx:
+		AudioManager.play_sfx("defense_place", 0.04, -3.0)
 	selected_type = idx
 	update_selection(selected_type)
 	defense_selected.emit(selected_type)

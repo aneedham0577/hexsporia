@@ -149,6 +149,7 @@ func _ready() -> void:
 		camera.board_dag = dag
 	rebuild_board()
 	_update_hud_display()
+	AudioManager.play_music("bgm_build_phase.wav", true)
 
 func _clear_board_visuals() -> void:
 	for child in tiles_node.get_children():
@@ -374,6 +375,8 @@ func _on_start_wave_requested() -> void:
 	if is_wave_active:
 		return
 	is_wave_active = true
+	AudioManager.play_sfx("wave_start")
+	AudioManager.play_music("bgm_wave_combat.wav", true)
 	var wave_num = maxi(1, dag.step_count) if dag else 1
 	if wave_manager:
 		wave_manager.prepare_wave(wave_num)
@@ -381,6 +384,8 @@ func _on_start_wave_requested() -> void:
 
 func _on_wave_cleared() -> void:
 	is_wave_active = false
+	AudioManager.play_sfx("wave_clear")
+	AudioManager.play_music("bgm_build_phase.wav", true)
 
 	# 1. Regenerate Core health after each wave
 	core_health = core_max_health
@@ -425,6 +430,9 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 
 	core_health = max(0, core_health - dmg)
 	_update_spore_health_display()
+	AudioManager.play_sfx("core_hit")
+	if core_health <= 0:
+		AudioManager.play_defeat()
 
 	var core_px = HexMath.hex_to_pixel(dag.core)
 
@@ -459,6 +467,17 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	biomass += bounty
 	_update_hud_display()
 
+	# Play elemental slime pop audio
+	match enemy.slime_type:
+		"slime_acid":
+			AudioManager.play_sfx("slime_pop_acid")
+		"slime_magma":
+			AudioManager.play_sfx("slime_pop_magma")
+		"slime_void":
+			AudioManager.play_sfx("slime_pop_void")
+		_:
+			AudioManager.play_sfx("slime_pop_acid")
+
 	# Spawn slime-specific pop burst effect
 	var pop_sf = SF_POPS.get(enemy.slime_type, SF_POPS["slime_pop"])
 	var pop = AnimatedSprite2D.new()
@@ -473,10 +492,13 @@ func _on_enemy_died(enemy: Enemy) -> void:
 func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Enemy) -> void:
 	match def_type:
 		Defense.Type.TURRET:
+			AudioManager.play_sfx("turret_fire", 0.08)
 			_spawn_turret_bullet(origin, target, dmg, target_ref)
 		Defense.Type.PYLON:
+			AudioManager.play_sfx("pylon_beam", 0.05)
 			_spawn_pylon_laser(origin, target, dmg)
 		Defense.Type.ARTILLERY:
+			AudioManager.play_sfx("artillery_launch", 0.06)
 			_spawn_artillery_shell(origin, target, dmg)
 
 func _spawn_turret_bullet(origin: Vector2, target: Vector2, dmg: int, target_ref: Enemy) -> void:
@@ -640,6 +662,7 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, dmg: int) -> void:
 	)
 
 func _detonate_artillery_shell(impact_pos: Vector2, dmg: int) -> void:
+	AudioManager.play_sfx("artillery_impact")
 	# 1. Spawn explosion animated sprite
 	var exp_spr = AnimatedSprite2D.new()
 	exp_spr.sprite_frames = SF_EXPLOSION
@@ -743,6 +766,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_hex_clicked(clicked_hex: Vector2i) -> void:
 	# Placing and selling are locked during active waves
 	if is_wave_active:
+		AudioManager.play_sfx("error_deny")
 		if camera:
 			camera.shake(0.10)
 		return
@@ -759,6 +783,7 @@ func _on_hex_clicked(clicked_hex: Vector2i) -> void:
 				if is_instance_valid(d) and d.coord == clicked_hex:
 					active_defenses.remove_at(i)
 					d.queue_free()
+			AudioManager.play_sfx("defense_sell")
 			biomass += GameBalance.DEFENSE_COST
 			_update_hud_display()
 			_refresh_hover_overlay()
@@ -768,12 +793,14 @@ func _on_hex_clicked(clicked_hex: Vector2i) -> void:
 	if node.type == HexDAG.NodeType.GROUND:
 		if biomass < GameBalance.DEFENSE_COST:
 			# Not enough Biomatter - flash hover overlay or play invalid feedback
+			AudioManager.play_sfx("error_deny")
 			if camera:
 				camera.shake(0.12)
 			return
 
 		if dag.place_defense(clicked_hex, selected_defense_type):
 			biomass -= GameBalance.DEFENSE_COST
+			AudioManager.play_sfx("defense_place")
 			_spawn_defense_instance(clicked_hex, selected_defense_type)
 			_update_hud_display()
 			_refresh_hover_overlay()
