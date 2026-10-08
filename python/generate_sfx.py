@@ -30,11 +30,18 @@ except ImportError:
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Generate Hexsporia SFX.")
+    parser.add_argument("filter", nargs="?", default=None, help="Optional substring or filename to generate only specific SFX (e.g. 'wave_start', 'defeat')")
+    args = parser.parse_args()
+
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
 
     print(f"=== Stable Audio Open SFX Generator ===")
     print(f"Target Device: {device} ({torch_dtype})")
+    if args.filter:
+        print(f"Filtering to:  '{args.filter}'")
 
     # Output path
     script_dir = Path(__file__).resolve().parent
@@ -43,17 +50,20 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=True)
     print(f"Saving SFX to: {output_dir}")
 
+
     # Load Pipeline
     model_id = "stabilityai/stable-audio-open-1.0"
     print(f"Loading pipeline from '{model_id}'...")
     pipe = StableAudioPipeline.from_pretrained(model_id, torch_dtype=torch_dtype)
     pipe = pipe.to(device)
 
-    # Contextual theme scaffolding per category
+    # Contextual theme scaffolding per category (No musical chimes or bells)
     THEME_DEFENSES = "Hexsporia defense weapon audio, tactile kinetic and energy combat sound effect, direct close mic, punchy transient, completely dry, zero reverb"
     THEME_SLIMES = "Hexsporia creature audio, subterranean bio-organic slime-mold entity, viscous fluid textures, clean punchy sound effect, completely dry, zero reverb"
     THEME_UI = "Hexsporia interface audio, clean tactile game sound effect, crisp immediate response, dry, centered"
-    THEME_JINGLE = "Hexsporia roguelite musical stinger, clean melodic game audio, completely dry"
+    THEME_ALERT = "Hexsporia tactical combat alert, heavy incoming threat warning, direct clean game sound effect, completely dry, zero reverb"
+    THEME_SYSTEM = "Hexsporia tactical system confirmation, sector secured interface audio, clean sci-fi tech sound effect, dry"
+    THEME_FAILURE = "Hexsporia catastrophic core failure, heavy power grid collapse, dark atmospheric game over sound effect, completely dry"
 
     # Cohesive Sonic World Manifest with Layering and Target Peak Levels
     sfx_manifest = {
@@ -135,24 +145,26 @@ def main():
         },
         "sfx_defense_sell.wav": {
             "theme": THEME_UI,
-            "prompt": "Clean tactical interface deconstruct whoosh, smooth mechanical recall chime, subtle reverse click, clean UI sound effect, dry, no background noise",
+            "prompt": "Clean tactical interface deconstruct whoosh, smooth mechanical recall tone, subtle reverse click, clean UI sound effect, dry, no background noise",
             "duration": 0.6,
             "transient": "chitin_snap",
             "transient_gain_db": -4.0,
             "target_peak_dbfs": -2.0,
         },
         "sfx_wave_start.wav": {
-            "theme": THEME_UI,
-            "prompt": "Ominous subterranean hive awakening surge, deep pulsing organism alarm hum, visceral bio-acoustic crescendo, subterranean hive alert, resonant biological warning drone, impactful game sound effect, no background noise",
-            "duration": 2.2,
-            "transient": None,
+            "theme": THEME_ALERT,
+            "prompt": "Heavy tactical combat alert, deep concussive hazard alarm pulse, sharp electronic threat warning klaxon, aggressive sci-fi battle siren pulse, powerful low-end sub drop, urgent hostile breach alert, punchy immediate attack transient, completely dry, no chimes, no bells",
+            "duration": 1.5,
+            "transient": "sub_impact",
+            "transient_gain_db": -2.0,
             "target_peak_dbfs": -1.0,
         },
         "sfx_wave_clear.wav": {
-            "theme": THEME_UI,
-            "prompt": "Harmonic bioluminescent spore bloom, lush organic glass chime resonance, warm subterranean victory swell, shimmering fungal revival chime, uplifting positive bio pulse, clean game sound effect, no background noise",
-            "duration": 2.0,
-            "transient": None,
+            "theme": THEME_SYSTEM,
+            "prompt": "Satisfying tactical sector clear confirmation, clean electronic system power surge, crisp sci-fi tech notification swipe, deep resonant sigh of relief, pneumatic pressure release puff, energetic interface confirmation whoosh, rewarding tactical completion audio, completely dry, no chimes, no bells, no music",
+            "duration": 1.6,
+            "transient": "chitin_snap",
+            "transient_gain_db": -3.0,
             "target_peak_dbfs": -1.0,
         },
         "sfx_error_deny.wav": {
@@ -164,23 +176,37 @@ def main():
             "target_peak_dbfs": -2.0,
         },
 
-        # 4. Roguelite Game Over Stinger (Natural decay stinger, no cutoff)
+        # 4. Catastrophic Core Failure & System Power-Down (No chimes/jingles)
         "sfx_defeat.wav": {
-            "theme": THEME_JINGLE,
-            "prompt": "Classic roguelite game over jingle, melancholic descending 16-bit synth melody, sad arcade defeat stinger, poignant musical cadence resolving into soft silence, clean tragic game over fanfare, gentle natural decay tail, no abrupt cut off, completely dry",
-            "duration": 5.0,
-            "transient": None,
-            "target_peak_dbfs": -1.0,
+            "theme": THEME_FAILURE,
+            "prompt": "Catastrophic core shutdown, heavy concussive implosion thud, pitch-falling electrical power grid collapse, deep generator power down whine descending into silence, vital core flatline pulse, dark solemn mechanical failure, visceral destructive shutdown, atmospheric final breath fading into dead silence, no music, no chimes, no melody",
+            "duration": 4.5,
+            "transient": "sub_impact",
+            "transient_gain_db": -1.0,
+            "target_peak_dbfs": -0.5,
             "extra_output": "music/bgm_defeat.wav",
         },
     }
 
-    # Clean negative prompt: ban production defects, NOT mechanical weapons
+    # Filter to specific sound(s) if requested (supports single names or comma-separated lists)
+    if args.filter:
+        terms = [t.strip().lower() for t in args.filter.split(",") if t.strip()]
+        sfx_manifest = {
+            k: v for k, v in sfx_manifest.items() 
+            if any(term in k.lower() for term in terms)
+        }
+        if not sfx_manifest:
+            print(f"No SFX matched filter '{args.filter}'.")
+            return
+
+    # Clean negative prompt: ban production defects, AND ban musical chimes/bells
     negative_prompt = (
         "reverb tail, wet reverb, room echo, delay, cavern echo, "
+        "chimes, chime, bells, bell, church bell, glockenspiel, xylophone, music box, harp, orchestral fanfare, cheerful chime, jingle, brass melody, "
         "muffled, muddy low-end, sub rumble, harsh digital distortion, clipping, "
         "human voice, speech, talking, vocal, singing, background hiss, noisy, hum, silence"
     )
+
 
     total = len(sfx_manifest)
     for idx, (filename, sound_info) in enumerate(sfx_manifest.items(), 1):
