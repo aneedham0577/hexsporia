@@ -238,7 +238,7 @@ func advance_tick(tick_delta: float, dag: HexDAG) -> void:
 				queue_free()
 				break
 		else:
-			target_node = targets[0]
+			target_node = targets.pick_random()
 
 		progress -= 1.0
 		target_angle = HexMath.get_edge_angle(current_node, target_node) - 90.0

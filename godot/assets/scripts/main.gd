@@ -413,10 +413,9 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	if dag == null:
 		return
 
-	# Blob HP scales gently with wave number: 150 base + 25 per wave
-	var blob_hp = 150 + (wave_num - 1) * 25
-	# Each destroyed blob provides Biomatter (e.g. 75 per spawner node harvested)
-	var bounty_per_blob = 75
+	# Blob HP scales gently with wave number
+	var blob_hp = GameBalance.RESOURCE_BLOB_BASE_HP + (wave_num - 1) * GameBalance.RESOURCE_BLOB_HP_PER_WAVE
+	var bounty_per_blob = GameBalance.RESOURCE_BLOB_BOUNTY
 
 	for sp in dag.spawners:
 		var blob = ResourceBlob.new()
@@ -461,7 +460,7 @@ func _spawn_enemy_from_frontier(ev: WaveManager.SpawnEvent) -> void:
 	var targets = dag.dag.get(sp, [])
 	var tgt = dag.core
 	if not targets.is_empty():
-		tgt = targets[0]
+		tgt = targets.pick_random()
 	var spawn_dist = float(maxi(1, dag.dist_from_core.get(sp, HexMath.hex_distance(sp, dag.core))))
 	_spawn_enemy_instance(ev.slime_type, sp, tgt, ev.level, 0.0, false, spawn_dist)
 

@@ -127,12 +127,12 @@ const SLIME_BASE_STATS: Dictionary = {
 	},
 	"slime_magma": {
 		"speed": 0.90,
-		"base_hp": 160,
+		"base_hp": 100,
 		"core_damage": 25
 	},
 	"slime_void": {
 		"speed": 1.10,
-		"base_hp": 50,
+		"base_hp": 60,
 		"core_damage": 15
 	}
 }
@@ -158,13 +158,19 @@ const DEFENSE_COST: int = 100
 const STARTING_BIOMATTER: int = 150
 const WAVE_CLEAR_BONUS: int = 25
 
+# Resource Blobs (Frontier Harvest Spores)
+const RESOURCE_BLOB_BOUNTY: int = 50
+const RESOURCE_BLOB_BASE_HP: int = 150
+const RESOURCE_BLOB_HP_PER_WAVE: int = 25
+
 const DEFENSE_STATS: Dictionary = {
 	0: { # Defense.Type.TURRET
 		"range_tiles": 3.5,
 		"min_range_tiles": 0.0,
 		"damage": 25,
-		"fire_rate": 0.5,       # 2 shots per second
-		"targeting_time": 0.25, # Quick lock-on calibration
+		"cooldown_ticks": 10,       # 10 ticks = 0.5s (2 shots per second)
+		"targeting_ticks": 5,       # 5 ticks = 0.25s lock-on calibration
+		"rotation_speed": 12.0,     # rad/s visual tracking speed
 		"frames_per_shot": 5,
 		"total_shots_in_anim": 4
 	},
@@ -172,8 +178,9 @@ const DEFENSE_STATS: Dictionary = {
 		"range_tiles": 3.5,
 		"min_range_tiles": 1.5,
 		"damage": 100,
-		"fire_rate": 2.0,       # 1 shot every 2 seconds
-		"targeting_time": 1.0,  # Heavy lock-on calibration
+		"cooldown_ticks": 40,       # 40 ticks = 2.0s (1 shot every 2 seconds)
+		"targeting_ticks": 20,      # 20 ticks = 1.0s lock-on calibration
+		"rotation_speed": 6.0,      # rad/s heavier, slower traverse
 		"blast_radius_tiles": 1.15,
 		"flight_duration": 0.75,
 		"arc_elevation": 24.0,
@@ -184,8 +191,9 @@ const DEFENSE_STATS: Dictionary = {
 		"range_tiles": 2.5,
 		"min_range_tiles": 0.0,
 		"damage": 15,
-		"fire_rate": 1.0,       # 1 pulse per second
-		"targeting_time": 0.5,  # Medium beam focus time
+		"cooldown_ticks": 20,       # 20 ticks = 1.0s (1 pulse per second)
+		"targeting_ticks": 10,      # 10 ticks = 0.5s focus calibration
+		"rotation_speed": 9.0,      # rad/s tracking speed
 		"beam_width_px": 28.0,
 		"frames_per_shot": 20,
 		"total_shots_in_anim": 1

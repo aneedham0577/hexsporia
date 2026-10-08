@@ -13,20 +13,22 @@ enum Type {
 @export var range_tiles: float = 3.5
 @export var min_range_tiles: float = 0.0
 @export var damage: int = 25
-@export var fire_rate: float = 0.5 # Seconds between shots
-@export var targeting_time: float = 0.25 # Seconds locked onto target before firing first shot
+@export var cooldown_ticks: int = 10 # Ticks between shots (at 20 TPS)
+@export var targeting_ticks: int = 5 # Ticks locked onto target before firing
+@export var rotation_speed: float = 12.0 # Angular lerp speed (rad/sec)
 
 var range_px: float = 97.0
 var min_range_px: float = 0.0
 var coord: Vector2i
-var cooldown: float = 0.0
-var lock_on_timer: float = 0.0 # Time spent aiming at current target
+var current_cooldown_ticks: int = 0
+var current_lock_on_ticks: int = 0 # Discrete ticks locked on and aligned
 @onready var base_sprite: Sprite2D = $BaseSprite
 @onready var head_sprite: AnimatedSprite2D = $HeadSprite
 @onready var range_indicator: Line2D = $RangeIndicator
 var min_range_indicator: Line2D = null
 
 var target_entity: Node2D = null
+var target_angle_rad: float = 0.0
 
 # Animation & Combat Sync State
 var frames_per_shot: int = 5
@@ -34,6 +36,11 @@ var total_shots_in_anim: int = 4
 var current_shot_index: int = 0
 var shot_start_frame: int = 0
 var is_attacking: bool = false
+
+func _process(delta: float) -> void:
+	if is_instance_valid(target_entity) and head_sprite:
+		# Smoothly lerp turret angle towards target on every frame (no stepping/snapping)
+		head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, rotation_speed * delta)
 
 func setup(p_coord: Vector2i, p_type: int) -> void:
 	coord = p_coord
@@ -43,13 +50,17 @@ func setup(p_coord: Vector2i, p_type: int) -> void:
 	range_tiles = GameBalance.get_defense_stat(defense_type, "range_tiles", 3.5)
 	min_range_tiles = GameBalance.get_defense_stat(defense_type, "min_range_tiles", 0.0)
 	damage = GameBalance.get_defense_stat(defense_type, "damage", 25)
-	fire_rate = GameBalance.get_defense_stat(defense_type, "fire_rate", 0.5)
-	targeting_time = GameBalance.get_defense_stat(defense_type, "targeting_time", 0.25)
+	cooldown_ticks = GameBalance.get_defense_stat(defense_type, "cooldown_ticks", 10)
+	targeting_ticks = GameBalance.get_defense_stat(defense_type, "targeting_ticks", 5)
+	rotation_speed = GameBalance.get_defense_stat(defense_type, "rotation_speed", 12.0)
 	frames_per_shot = GameBalance.get_defense_stat(defense_type, "frames_per_shot", 5)
 	total_shots_in_anim = GameBalance.get_defense_stat(defense_type, "total_shots_in_anim", 4)
 
 	min_range_px = HexMath.tiles_to_pixel_dist(min_range_tiles) if min_range_tiles > 0.0 else 0.0
 	range_px = HexMath.tiles_to_pixel_dist(range_tiles)
+
+	if head_sprite:
+		target_angle_rad = head_sprite.rotation
 
 	if head_sprite and head_sprite.sprite_frames:
 		if head_sprite.sprite_frames.has_animation("idle"):
@@ -123,7 +134,7 @@ func _on_head_animation_finished() -> void:
 		_transition_to_idle()
 	else:
 		current_shot_index = 0
-		if cooldown <= 0.0:
+		if current_cooldown_ticks <= 0:
 			fire(target_entity)
 		else:
 			_transition_to_idle()
@@ -148,9 +159,9 @@ func _is_target_valid(tgt: Node2D) -> bool:
 		return tgt.health > 0 and not tgt.is_harvesting
 	return false
 
-func update_combat(delta: float, enemies: Array, blobs: Array = []) -> void:
-	if cooldown > 0.0:
-		cooldown -= delta
+func update_combat(_delta: float, enemies: Array, blobs: Array = []) -> void:
+	if current_cooldown_ticks > 0:
+		current_cooldown_ticks -= 1
 
 	# Maintain lock-on: check if current locked target is still valid and in range
 	if target_entity:
@@ -159,11 +170,11 @@ func update_combat(delta: float, enemies: Array, blobs: Array = []) -> void:
 		or cur_d > range_px \
 		or cur_d < min_range_px:
 			target_entity = null
-			lock_on_timer = 0.0
+			current_lock_on_ticks = 0
 
 	# Acquire target: Enemies have priority over resource blobs
 	if not target_entity:
-		lock_on_timer = 0.0
+		current_lock_on_ticks = 0
 		var best_dist = range_px
 
 		# 1. First priority: Enemies
@@ -186,28 +197,37 @@ func update_combat(delta: float, enemies: Array, blobs: Array = []) -> void:
 					best_dist = d
 					target_entity = b
 
-	# Aim turret: rotation tracks smoothly, and timer counts up to targeting_time before firing
+	# Aim turret: calculate target angle for smooth _process() rotation
 	if target_entity and head_sprite:
 		var aim_angle = (target_entity.global_position - global_position).angle()
-		# Add 90 deg because top-down turret sprites face north by default
-		head_sprite.rotation = lerp_angle(head_sprite.rotation, aim_angle + PI / 2.0, 18.0 * delta)
+		# Add 90 deg (PI/2) because top-down turret sprites face north by default
+		target_angle_rad = aim_angle + PI / 2.0
 
-		lock_on_timer += delta
-		if lock_on_timer >= targeting_time and cooldown <= 0.0:
+		# Check if the turret is facing the target (within ~14 degrees) before charging lock-on
+		var angle_diff = absf(angle_difference(head_sprite.rotation, target_angle_rad))
+		var is_aligned = angle_diff <= deg_to_rad(14.0)
+
+		if is_aligned:
+			current_lock_on_ticks += 1
+		else:
+			# Not yet aligned: clamp or pause lock-on ticks so it doesn't fire prematurely while pivoting
+			current_lock_on_ticks = maxi(0, current_lock_on_ticks - 1)
+
+		if current_lock_on_ticks >= targeting_ticks and current_cooldown_ticks <= 0:
 			fire(target_entity)
 	else:
-		lock_on_timer = 0.0
+		current_lock_on_ticks = 0
 		# If no enemy is targeted while attacking, smoothly return to idle
 		# after the current shot's visible firing burst has dissipated
 		if is_attacking and head_sprite:
 			var cur_frame = head_sprite.frame
 			var frames_elapsed = (cur_frame - shot_start_frame + 20) % 20
 			var active_burst_frames = 3 if defense_type != Type.ARTILLERY else 8
-			if frames_elapsed >= active_burst_frames or cooldown <= 0.0:
+			if frames_elapsed >= active_burst_frames or current_cooldown_ticks <= 0:
 				_transition_to_idle()
 
 func fire(target: Node2D) -> void:
-	cooldown = fire_rate
+	current_cooldown_ticks = cooldown_ticks
 	is_attacking = true
 
 	var firing_shot = current_shot_index
