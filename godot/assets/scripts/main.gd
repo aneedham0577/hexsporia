@@ -110,6 +110,7 @@ func _ready() -> void:
 	camera.hex_clicked.connect(_on_hex_clicked)
 	camera.hex_hovered.connect(_on_hex_hovered)
 	add_child(camera)
+	AudioManager.register_camera(camera)
 
 	# Hover & Selection Overlay Sprite
 	hover_overlay = Sprite2D.new()
@@ -430,11 +431,10 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 
 	core_health = max(0, core_health - dmg)
 	_update_spore_health_display()
-	AudioManager.play_sfx("core_hit")
+	var core_px = HexMath.hex_to_pixel(dag.core) if dag else Vector2.ZERO
+	AudioManager.play_sfx("core_hit", 0.08, 0.0, core_px)
 	if core_health <= 0:
 		AudioManager.play_defeat()
-
-	var core_px = HexMath.hex_to_pixel(dag.core)
 
 	# 1. Camera Impact Trauma Shake
 	if camera:
@@ -467,16 +467,17 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	biomass += bounty
 	_update_hud_display()
 
-	# Play elemental slime pop audio
+	# Play elemental slime pop audio (passing world position for frustum culling and zoom volume)
+	var e_pos = enemy.global_position
 	match enemy.slime_type:
 		"slime_acid":
-			AudioManager.play_sfx("slime_pop_acid")
+			AudioManager.play_sfx("slime_pop_acid", 0.08, 0.0, e_pos)
 		"slime_magma":
-			AudioManager.play_sfx("slime_pop_magma")
+			AudioManager.play_sfx("slime_pop_magma", 0.08, 0.0, e_pos)
 		"slime_void":
-			AudioManager.play_sfx("slime_pop_void")
+			AudioManager.play_sfx("slime_pop_void", 0.08, 0.0, e_pos)
 		_:
-			AudioManager.play_sfx("slime_pop_acid")
+			AudioManager.play_sfx("slime_pop_acid", 0.08, 0.0, e_pos)
 
 	# Spawn slime-specific pop burst effect
 	var pop_sf = SF_POPS.get(enemy.slime_type, SF_POPS["slime_pop"])
@@ -492,13 +493,13 @@ func _on_enemy_died(enemy: Enemy) -> void:
 func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Enemy) -> void:
 	match def_type:
 		Defense.Type.TURRET:
-			AudioManager.play_sfx("turret_fire", 0.08)
+			AudioManager.play_sfx("turret_fire", 0.08, 0.0, origin)
 			_spawn_turret_bullet(origin, target, dmg, target_ref)
 		Defense.Type.PYLON:
-			AudioManager.play_sfx("pylon_beam", 0.05)
+			AudioManager.play_sfx("pylon_beam", 0.05, 0.0, origin)
 			_spawn_pylon_laser(origin, target, dmg)
 		Defense.Type.ARTILLERY:
-			AudioManager.play_sfx("artillery_launch", 0.06)
+			AudioManager.play_sfx("artillery_launch", 0.06, 0.0, origin)
 			_spawn_artillery_shell(origin, target, dmg)
 
 func _spawn_turret_bullet(origin: Vector2, target: Vector2, dmg: int, target_ref: Enemy) -> void:
@@ -662,7 +663,7 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, dmg: int) -> void:
 	)
 
 func _detonate_artillery_shell(impact_pos: Vector2, dmg: int) -> void:
-	AudioManager.play_sfx("artillery_impact")
+	AudioManager.play_sfx("artillery_impact", 0.08, 0.0, impact_pos)
 	# 1. Spawn explosion animated sprite
 	var exp_spr = AnimatedSprite2D.new()
 	exp_spr.sprite_frames = SF_EXPLOSION
@@ -715,6 +716,32 @@ func _update_hud_display() -> void:
 			hud.update_wave_status(display_wave, is_wave_active, remaining_spawns, active_enemies.size())
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Advance DAG step / skip waves for testing (Space / Enter action with Shift/Ctrl multipliers)
+	var is_step_action: bool = event.is_action_pressed("space")
+	if not is_step_action and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			is_step_action = true
+
+	if is_step_action:
+		var is_shift: bool = Input.is_key_pressed(KEY_SHIFT)
+		var is_ctrl: bool = Input.is_key_pressed(KEY_CTRL)
+		if event is InputEventWithModifiers:
+			is_shift = is_shift or event.shift_pressed
+			is_ctrl = is_ctrl or event.ctrl_pressed
+
+		var step_count: int = 1
+		if is_ctrl:
+			step_count *= 100
+		if is_shift:
+			step_count *= 10
+
+		for i in range(step_count):
+			if not dag.step():
+				break
+		rebuild_board()
+		get_viewport().set_input_as_handled()
+		return
+
 	# Defense selection cycling (LB / RB, Q / E)
 	if event.is_action_pressed("prev_defense"):
 		selected_defense_type = (selected_defense_type - 1 + 3) % 3
@@ -764,13 +791,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 func _on_hex_clicked(clicked_hex: Vector2i) -> void:
-	# Placing and selling are locked during active waves
-	if is_wave_active:
-		AudioManager.play_sfx("error_deny")
-		if camera:
-			camera.shake(0.10)
-		return
-
 	var node = dag.get_node(clicked_hex)
 	if node == null:
 		return
@@ -789,15 +809,8 @@ func _on_hex_clicked(clicked_hex: Vector2i) -> void:
 			_refresh_hover_overlay()
 		return
 
-	# If clicking ground: check if player can afford defense cost
+	# If clicking ground: place defense (allows negative biomass during testing)
 	if node.type == HexDAG.NodeType.GROUND:
-		if biomass < GameBalance.DEFENSE_COST:
-			# Not enough Biomatter - flash hover overlay or play invalid feedback
-			AudioManager.play_sfx("error_deny")
-			if camera:
-				camera.shake(0.12)
-			return
-
 		if dag.place_defense(clicked_hex, selected_defense_type):
 			biomass -= GameBalance.DEFENSE_COST
 			AudioManager.play_sfx("defense_place")
@@ -815,31 +828,11 @@ func _update_hover_overlay(coord: Vector2i) -> void:
 	hover_overlay.position = HexMath.hex_to_pixel(coord)
 	var node = dag.get_node(coord)
 
-	# During active waves, building and selling are locked
-	if is_wave_active:
-		if node != null or dag.cached_boundary.has(coord):
-			hover_overlay.visible = true
-			hover_overlay.texture = tex_hover_invalid
-			if preview_range_line:
-				preview_range_line.visible = false
-			if preview_min_range_line:
-				preview_min_range_line.visible = false
-		else:
-			hover_overlay.visible = false
-		return
-
 	if node != null:
 		hover_overlay.visible = true
 		if node.type == HexDAG.NodeType.GROUND:
-			if biomass >= GameBalance.DEFENSE_COST:
-				hover_overlay.texture = tex_hover_valid
-				_update_preview_range(coord)
-			else:
-				hover_overlay.texture = tex_hover_invalid
-				if preview_range_line:
-					preview_range_line.visible = false
-				if preview_min_range_line:
-					preview_min_range_line.visible = false
+			hover_overlay.texture = tex_hover_valid
+			_update_preview_range(coord)
 		elif node.type == HexDAG.NodeType.DEFENSE:
 			hover_overlay.texture = tex_selection
 			if preview_range_line:
