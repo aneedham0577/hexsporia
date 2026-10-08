@@ -24,14 +24,20 @@ python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()} | D
 
 TARGET="${1:-all}"
 
-if [ "$TARGET" = "sfx" ] || [ "$TARGET" = "all" ]; then
+if [ "$TARGET" = "all" ]; then
     echo "--> Generating Sound Effects..."
     srun python python/generate_sfx.py
-fi
-
-if [ "$TARGET" = "bgm" ] || [ "$TARGET" = "all" ]; then
     echo "--> Generating Background Music..."
     srun python python/generate_bgm.py
+elif [ "$TARGET" = "sfx" ]; then
+    echo "--> Generating Sound Effects..."
+    srun python python/generate_sfx.py
+elif [ "$TARGET" = "bgm" ]; then
+    echo "--> Generating Background Music..."
+    srun python python/generate_bgm.py
+else
+    echo "--> Generating specific sound effect matching: '$TARGET'..."
+    srun python python/generate_sfx.py "$TARGET"
 fi
 
 echo "=========================================="

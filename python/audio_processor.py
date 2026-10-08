@@ -239,13 +239,33 @@ def synthesize_bullet_crack(sample_rate: int = 44100, duration: float = 0.018) -
     return crack / (peak + 1e-6)
 
 
+def synthesize_crystal_ping(sample_rate: int = 44100, duration: float = 0.025) -> np.ndarray:
+    """
+    Synthesizes a sparkling crystalline chime ping / positive reward transient.
+    Pure bright harmonic bell strike at 2.4 kHz & 4.8 kHz with exponential ring.
+    """
+    n_samples = int(duration * sample_rate)
+    t = np.linspace(0, duration, n_samples, endpoint=False)
+
+    f1 = 2400.0
+    f2 = 4800.0
+    ping = (np.sin(2.0 * np.pi * f1 * t) * 0.7 + np.sin(2.0 * np.pi * f2 * t) * 0.3) * np.exp(-t / 0.006)
+    shimmer = np.sin(2.0 * np.pi * 7200.0 * t) * np.exp(-t / 0.0018) * 0.25
+
+    bell = ping + shimmer
+    peak = np.max(np.abs(bell))
+    return bell / (peak + 1e-6)
+
+
 TRANSIENT_BUILDERS = {
     "chitin_snap": synthesize_chitin_snap,
     "slime_burst": synthesize_slime_burst,
     "sub_impact": synthesize_sub_impact,
     "laser_spark": synthesize_laser_spark,
     "bullet_crack": synthesize_bullet_crack,
+    "crystal_ping": synthesize_crystal_ping,
 }
+
 
 
 
