@@ -94,9 +94,9 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 		# Hash spawn_seed to compute deterministic variation
 		var hash_val = absi(enemy.spawn_seed)
 		warp_interval_ticks = BASE_WARP_INTERVAL - 4 + (hash_val % 9) # 32 to 40 ticks
-		var jitter_percent = -15 + ((hash_val >> 4) % 31)             # -15% to +15% distance
-		var total_leap = (enemy.subunits_per_tick * warp_interval_ticks * (100 + jitter_percent)) / 100
-		leap_slice_subunits = maxi(1, total_leap / WARP_DASH_TICKS)
+		var jitter_factor: float = 1.0 + float(-15 + ((hash_val >> 4) % 31)) / 100.0 # 0.85 to 1.15
+		var total_leap: float = float(enemy.subunits_per_tick * warp_interval_ticks) * jitter_factor
+		leap_slice_subunits = maxi(1, int(round(total_leap / float(WARP_DASH_TICKS))))
 		# Phase stagger so cluster members don't jump on the exact same tick
 		tick_counter = hash_val % (warp_interval_ticks / 2)
 
