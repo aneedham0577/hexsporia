@@ -169,8 +169,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_hud_display()
 		return
 
-	# Fast-forward expansion debug shortcut
-	if event.is_action_pressed("step_dag"):
+	# Fast-forward expansion debug shortcut (Space key / gamepad action)
+	var is_step_action = event.is_action_pressed("space")
+	if not is_step_action and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			is_step_action = true
+
+	if is_step_action:
 		var is_shift = Input.is_key_pressed(KEY_SHIFT)
 		var is_ctrl = Input.is_key_pressed(KEY_CTRL)
 		var step_count: int = 100 if is_ctrl else (10 if is_shift else 1)
