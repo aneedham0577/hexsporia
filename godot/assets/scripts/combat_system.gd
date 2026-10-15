@@ -5,10 +5,6 @@ extends Node2D
 ## Manages all in-flight projectiles, damage resolution, piercing laser beams,
 ## splash AoE detonations, and cosmetic projectile rendering.
 
-signal enemy_died(enemy: Enemy)
-signal enemy_reached_core(enemy: Enemy)
-signal blob_harvested(blob: ResourceBlob, amount: int)
-
 class SimProjectile extends RefCounted:
 	var def_type: int
 	var ticks_remaining: int
@@ -289,3 +285,4 @@ func _dist_point_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var t = clampf((p - a).dot(ab) / ab_len_sq, 0.0, 1.0)
 	var proj = a + ab * t
 	return p.distance_to(proj)
+

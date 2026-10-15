@@ -5,8 +5,6 @@ extends Node
 ## Manages user selection, placement, and selling/removal of defenses.
 ## Interacts with the HexDAG domain model and notifies visual/combat systems.
 
-signal defense_placed(coord: Vector2i, defense_type: int)
-signal defense_sold(coord: Vector2i, defense_type: int)
 signal selection_changed(defense_type: int)
 signal start_wave_requested()
 signal reset_board_requested(branches: int)
@@ -70,7 +68,6 @@ func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999) -> Dict
 	if node.type == HexDAG.NodeType.DEFENSE:
 		if dag.place_defense(clicked_hex, selected_defense_type):
 			AudioManager.play_sfx("defense_sell")
-			defense_sold.emit(clicked_hex, selected_defense_type)
 			return {
 				"action": "sell",
 				"coord": clicked_hex,
@@ -83,7 +80,6 @@ func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999) -> Dict
 			return {"action": "none"}
 		if dag.place_defense(clicked_hex, selected_defense_type):
 			AudioManager.play_sfx("defense_place")
-			defense_placed.emit(clicked_hex, selected_defense_type)
 			return {
 				"action": "place",
 				"coord": clicked_hex,

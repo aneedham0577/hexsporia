@@ -88,8 +88,6 @@ func _init_subsystems() -> void:
 
 	# 4. Build Controller
 	build_controller = BuildController.new()
-	build_controller.defense_placed.connect(_on_defense_placed)
-	build_controller.defense_sold.connect(_on_defense_sold)
 	build_controller.selection_changed.connect(_on_selection_changed)
 	build_controller.start_wave_requested.connect(_on_start_wave_requested)
 	build_controller.reset_board_requested.connect(reset_board)
@@ -194,30 +192,20 @@ func _on_hex_clicked(clicked_hex: Vector2i) -> void:
 	_refresh_hover_overlay()
 
 func _on_hex_hovered(hover_hex: Vector2i) -> void:
-	_update_hover_overlay(hover_hex)
-
-func _update_hover_overlay(coord: Vector2i) -> void:
 	if board_view:
-		board_view.update_hover(coord, build_controller.selected_defense_type, active_defenses)
+		board_view.update_hover(hover_hex, build_controller.selected_defense_type, active_defenses)
 
 func _refresh_hover_overlay() -> void:
-	if not camera:
-		_update_hover_overlay(Vector2i.ZERO)
-		return
-	if camera.is_gamepad_mode:
-		if camera.board_dag and not camera.board_dag.nodes.has(camera.selector_coord):
+	var hover_coord = Vector2i.ZERO
+	if camera:
+		if camera.is_gamepad_mode and camera.board_dag and not camera.board_dag.nodes.has(camera.selector_coord):
 			camera.selector_coord = camera._get_nearest_valid_tile(camera.selector_coord)
-	else:
-		camera.selector_coord = HexMath.pixel_to_hex(camera.get_global_mouse_position())
-	_update_hover_overlay(camera.selector_coord)
+		elif not camera.is_gamepad_mode:
+			camera.selector_coord = HexMath.pixel_to_hex(camera.get_global_mouse_position())
+		hover_coord = camera.selector_coord
+	_on_hex_hovered(hover_coord)
 
-func _on_defense_placed(coord: Vector2i, def_type: int) -> void:
-	pass
-
-func _on_defense_sold(coord: Vector2i, _def_type: int) -> void:
-	pass
-
-func _on_selection_changed(def_type: int) -> void:
+func _on_selection_changed(_def_type: int) -> void:
 	_update_hud_display()
 	_refresh_hover_overlay()
 
@@ -280,7 +268,7 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 
 	core_health = maxi(0, core_health - scaled_dmg)
 	AudioManager.play_sfx("core_hit")
-	_update_spore_health_display()
+	_update_hud_display()
 
 	if board_view:
 		board_view.flash_core_damage()
@@ -343,7 +331,6 @@ func _on_wave_cleared() -> void:
 	active_resource_blobs.clear()
 
 	core_health = core_max_health
-	_update_spore_health_display()
 	biomass += GameBalance.WAVE_CLEAR_BONUS
 
 	if dag:
@@ -390,7 +377,6 @@ func reset_board(num_branches: int) -> void:
 
 	core_health = core_max_health
 	biomass = GameBalance.STARTING_BIOMATTER
-	_update_spore_health_display()
 
 	current_wave = 1
 	is_wave_active = false
@@ -407,10 +393,6 @@ func reset_board(num_branches: int) -> void:
 	if camera:
 		camera.reset_camera(true)
 	rebuild_board()
-
-func _update_spore_health_display() -> void:
-	if hud and dag:
-		hud.update_spore_health(core_health, core_max_health, dag.spawners.size())
 
 func _update_hud_display() -> void:
 	if hud:

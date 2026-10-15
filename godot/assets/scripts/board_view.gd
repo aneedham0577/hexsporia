@@ -263,3 +263,4 @@ func flash_core_damage() -> void:
 		core_sprite.modulate = Color(2.5, 0.3, 0.3, 1.0)
 		var t_core = create_tween()
 		t_core.tween_property(core_sprite, "modulate", Color.WHITE, 0.30)
+
