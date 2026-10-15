@@ -134,7 +134,7 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 			enemy.anim_sprite.modulate = Color(2.5, 0.5, 3.5, 0.75)
 		else:
 			# Charging idle: subtle spectral breathing / shimmer
-			var charge_progress = float(tick_counter) / float(WARP_INTERVAL_TICKS)
+			var charge_progress = float(tick_counter) / float(warp_interval_ticks)
 			var pulse = sin(charge_progress * 16.0) * 0.08 * charge_progress
 			enemy.anim_sprite.scale = Vector2(1.0 - pulse, 1.0 + pulse)
 			if charge_progress > 0.75:
