@@ -175,15 +175,10 @@ func start_phase_music(phase_name: String, fade_time: float = 2.0) -> void:
 		return
 
 	_current_phase = phase_name
-
-	# Pick a random variation (1, 2, or 3). If same phase restarted, try to pick another
-	var variation = randi_range(1, 3)
-	if variation == _current_variation:
-		variation = ((variation % 3) + 1)
-	_current_variation = variation
+	_current_variation = 1
 
 	var prefix = "bgm_build_phase" if phase_name == "build" else "bgm_wave_combat"
-	var loop_track = "%s_loop_v%d.wav" % [prefix, variation]
+	var loop_track = "%s_loop_v1.wav" % prefix
 
 	# Fallbacks if specific variation files are not found
 	if not ResourceLoader.exists(MUSIC_DIR + loop_track):
