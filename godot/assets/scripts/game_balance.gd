@@ -8,6 +8,7 @@ extends RefCounted
 # ==============================================================================
 const TICKS_PER_SECOND: int = 20
 const TICK_DELTA: float = 1.0 / float(TICKS_PER_SECOND)
+const MILLITILES_PER_TILE: int = 1000 # 1000 discrete millitiles per hex tile edge
 
 # ==============================================================================
 # 2. MAP & PROCEDURAL FRONTIER GROWTH
@@ -63,21 +64,21 @@ static func distribute_spawner_threat(spawners: Array[Vector2i], dist_map: Dicti
 
 	return result
 
-## Archetype swarm count bounds: Magma splits into few heavyweights; Void splits into larger swarms
+## Archetype swarm count bounds: Magma splits into heavyweights; Void splits into dense swarms
 const ARCHETYPE_COUNT_RANGES: Dictionary = {
-	SpawnerType.MAGMA: Vector2i(1, 3),   # Few, tanky juggernauts
-	SpawnerType.ACID: Vector2i(3, 7),    # Balanced escort pack
-	SpawnerType.VOID: Vector2i(6, 11)    # Fast, agile swarm
+	SpawnerType.MAGMA: Vector2i(2, 5),   # Heavy hitters with escorts
+	SpawnerType.ACID: Vector2i(6, 12),   # Solid escort squads
+	SpawnerType.VOID: Vector2i(10, 20)   # High-density fast swarms
 }
 
 ## Partitions a spawner's total level budget into N slimes of uniform level
 ## Returns an Array of ints, each representing a slime's level (sum of levels = total_budget)
-static func partition_spawner_threat(sp_type: int, total_budget: int) -> Array[int]:
-	var r = ARCHETYPE_COUNT_RANGES.get(sp_type, Vector2i(3, 6))
+static func partition_spawner_threat(sp_type: int, total_budget: int, rng: RandomNumberGenerator = null) -> Array[int]:
+	var r = ARCHETYPE_COUNT_RANGES.get(sp_type, Vector2i(6, 12))
 	# Clamped by total_budget (each slime must be at least Level 1)
 	var max_possible = mini(r.y, total_budget)
 	var min_possible = mini(r.x, max_possible)
-	var count = randi_range(min_possible, max_possible)
+	var count = rng.randi_range(min_possible, max_possible) if rng else randi_range(min_possible, max_possible)
 	count = maxi(1, count)
 
 	# Distribute levels evenly among the count
@@ -92,7 +93,13 @@ static func partition_spawner_threat(sp_type: int, total_budget: int) -> Array[i
 
 ## Wave spawn duration over which all slimes from a spawner emerge
 const WAVE_SPAWN_DURATION_SECONDS: float = 22.0
-const MIN_SPAWN_INTERVAL_SECONDS: float = 1.50
+const MIN_CLUSTER_INTERVAL_SECONDS: float = 2.0
+const IN_CLUSTER_SPACING_SECONDS: float = 0.35 # Rapid succession spacing within a group
+const CLUSTER_SIZE_RANGE: Dictionary = {
+	SpawnerType.MAGMA: Vector2i(1, 2),
+	SpawnerType.ACID: Vector2i(2, 3),
+	SpawnerType.VOID: Vector2i(3, 5)
+}
 
 ## Base Biomatter bounty awarded per level when killed at 100% distance from core
 const BASE_BOUNTY_PER_LEVEL: int = 15
@@ -122,17 +129,17 @@ const SPAWNER_TYPE_NAMES: Dictionary = {
 const SLIME_BASE_STATS: Dictionary = {
 	"slime_acid": {
 		"speed": 1.0,
-		"base_hp": 80,
+		"base_hp": 95,          # Slightly increased from 80
 		"core_damage": 10
 	},
 	"slime_magma": {
 		"speed": 0.90,
-		"base_hp": 100,
+		"base_hp": 125,         # Slightly increased from 100
 		"core_damage": 25
 	},
 	"slime_void": {
 		"speed": 1.10,
-		"base_hp": 60,
+		"base_hp": 75,          # Slightly increased from 60
 		"core_damage": 15
 	}
 }
@@ -158,8 +165,53 @@ const DEFENSE_COST: int = 100
 const STARTING_BIOMATTER: int = 150
 const WAVE_CLEAR_BONUS: int = 25
 
-# Resource Blobs (Frontier Harvest Spores)
-const RESOURCE_BLOB_BOUNTY: int = 50
+# ==============================================================================
+# 6. RESOURCE BUDGETING & FRONTIER HARVEST
+# ==============================================================================
+## Total resource budget scales at the same rate as wave threat O(step^1.35)
+## Ensures total available currency matches threat growth, requiring outward expansion
+static func get_total_resource_budget(step_count: int, num_spawners: int) -> int:
+	# Base threat multiplier is 3.5, resource economy is scaled to yield ~50-80 Biomatter per spawner on early waves
+	var base = int(round(pow(float(maxi(1, step_count)), 1.35) * 22.0))
+	return maxi(num_spawners * 35, base)
+
+## Distributes total resource budget across spawners proportionally to distance from core
+## Distant frontier spawners yield dramatically more Biomatter than stuck inner spawners
+static func distribute_spawner_resources(spawners: Array[Vector2i], dist_map: Dictionary, core: Vector2i, total_budget: int) -> Dictionary:
+	var result: Dictionary = {}
+	if spawners.is_empty():
+		return result
+
+	var total_dist: float = 0.0
+	var sp_dists: Array[float] = []
+	for sp in spawners:
+		var d = float(maxi(1, dist_map.get(sp, HexMath.hex_distance(sp, core))))
+		sp_dists.append(d)
+		total_dist += d
+
+	var remainders: Array[Dictionary] = []
+	var allocated_sum: int = 0
+
+	for i in range(spawners.size()):
+		var sp = spawners[i]
+		var exact_share = (sp_dists[i] / total_dist) * float(total_budget)
+		# Guarantee at least 15 Biomatter per spawner so even close ones grant a small token
+		var int_part = maxi(15, int(floor(exact_share)))
+		var rem = exact_share - float(int_part)
+		result[sp] = int_part
+		allocated_sum += int_part
+		remainders.append({"spawner": sp, "rem": rem})
+
+	if allocated_sum < total_budget:
+		remainders.sort_custom(func(a, b): return a["rem"] > b["rem"])
+		var diff = total_budget - allocated_sum
+		for i in range(mini(diff, remainders.size())):
+			var sp = remainders[i]["spawner"]
+			result[sp] += 1
+
+	return result
+
+# Resource Blobs HP scaling
 const RESOURCE_BLOB_BASE_HP: int = 150
 const RESOURCE_BLOB_HP_PER_WAVE: int = 25
 
@@ -171,18 +223,19 @@ const DEFENSE_STATS: Dictionary = {
 		"cooldown_ticks": 10,       # 10 ticks = 0.5s (2 shots per second)
 		"targeting_ticks": 5,       # 5 ticks = 0.25s lock-on calibration
 		"rotation_speed": 12.0,     # rad/s visual tracking speed
+		"flight_ticks": 2,          # 2 ticks = 0.1s discrete projectile travel
 		"frames_per_shot": 5,
 		"total_shots_in_anim": 4
 	},
 	1: { # Defense.Type.ARTILLERY
 		"range_tiles": 3.5,
 		"min_range_tiles": 1.5,
-		"damage": 100,
-		"cooldown_ticks": 40,       # 40 ticks = 2.0s (1 shot every 2 seconds)
-		"targeting_ticks": 20,      # 20 ticks = 1.0s lock-on calibration
-		"rotation_speed": 6.0,      # rad/s heavier, slower traverse
-		"blast_radius_tiles": 1.15,
-		"flight_duration": 0.75,
+		"damage": 140,              # Increased from 100 for heavy explosive punch
+		"cooldown_ticks": 35,       # 35 ticks = 1.75s (slightly faster cadence)
+		"targeting_ticks": 16,      # 16 ticks = 0.8s lock-on calibration
+		"rotation_speed": 6.5,      # rad/s traverse speed
+		"blast_radius_tiles": 1.40, # Increased from 1.15 for wider AOE coverage
+		"flight_ticks": 15,         # 15 ticks = 0.75s discrete lobbed shell travel
 		"arc_elevation": 24.0,
 		"frames_per_shot": 20,
 		"total_shots_in_anim": 1
@@ -190,11 +243,12 @@ const DEFENSE_STATS: Dictionary = {
 	2: { # Defense.Type.PYLON
 		"range_tiles": 2.5,
 		"min_range_tiles": 0.0,
-		"damage": 15,
-		"cooldown_ticks": 20,       # 20 ticks = 1.0s (1 pulse per second)
-		"targeting_ticks": 10,      # 10 ticks = 0.5s focus calibration
-		"rotation_speed": 9.0,      # rad/s tracking speed
-		"beam_width_px": 28.0,
+		"damage": 22,               # Increased from 15 to make piercing beam carve harder
+		"cooldown_ticks": 18,       # 18 ticks = 0.9s cadence
+		"targeting_ticks": 8,       # 8 ticks = 0.4s focus calibration
+		"rotation_speed": 9.5,      # rad/s tracking speed
+		"beam_width_px": 30.0,
+		"flight_ticks": 0,          # Instantaneous piercing beam
 		"frames_per_shot": 20,
 		"total_shots_in_anim": 1
 	}

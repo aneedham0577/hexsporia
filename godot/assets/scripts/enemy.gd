@@ -11,15 +11,14 @@ signal died(enemy: Enemy)
 
 var current_node: Vector2i
 var target_node: Vector2i
-var progress: float = 0.0
+var progress_subunits: int = 0 # Discrete integer millitiles (0 to 1000)
+var progress: float = 0.0      # Float representation (0.0 to 1.0) for visual interpolation
 
 var current_angle: float = 0.0
 var target_angle: float = 0.0
 var health: int = 100
-const STRIDE_DISTANCE: float = 0.85 # Constant natural distance (in hex tiles) moved per surge
-
-var walk_time: float = 0.0
-var step_rate: float = 1.0
+var subunits_per_tick: int = 50 # Computed from speed: (speed * 1000) / TICKS_PER_SECOND
+var step_rate: float = 1.0      # Animation playback rate based on speed
 
 var is_emerging: bool = true
 var emerge_progress: float = 0.0
@@ -36,13 +35,13 @@ var current_distance: float = 1.0
 @onready var anim_sprite: AnimatedSprite2D = $Sprite
 var hit_tween: Tween = null
 
-func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int = 1, start_progress: float = 0.0, is_merged_spawn: bool = false, p_spawn_dist: float = 1.0) -> void:
+func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int = 1, start_subunits: int = 0, is_merged_spawn: bool = false, p_spawn_dist: float = 1.0) -> void:
 	slime_type = p_type
 	current_node = p_start
 	target_node = p_target
 	level = p_level
-	progress = start_progress
-	walk_time = 0.0
+	progress_subunits = start_subunits
+	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 	spawn_distance = maxf(1.0, p_spawn_dist)
 	current_distance = spawn_distance
 
@@ -50,13 +49,14 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	speed = stats.get("speed", 1.0)
 	var base_hp = stats.get("base_hp", 60)
 
+	# Discrete integer millitiles traveled per tick: e.g. speed 1.0 * 1000 / 20 = 50 mTiles/tick
+	subunits_per_tick = maxi(1, int(round((speed * float(GameBalance.MILLITILES_PER_TILE)) / float(GameBalance.TICKS_PER_SECOND))))
+	step_rate = speed / GameBalance.STRIDE_DISTANCE
+
 	# Arbitrary continuous level scaling
 	max_health = GameBalance.get_enemy_max_hp(base_hp, level)
 	health = max_health
 	base_scale = GameBalance.get_enemy_visual_scale(health)
-
-	# Faster slimes surge more frequently with constant stride distance
-	step_rate = speed / GameBalance.STRIDE_DISTANCE
 	scale = Vector2(base_scale, base_scale)
 
 	if is_merged_spawn:
@@ -126,7 +126,6 @@ func merge_with(other: Enemy) -> void:
 func _on_animation_finished() -> void:
 	if anim_sprite and anim_sprite.animation == "spawn":
 		is_emerging = false
-		walk_time = 0.0
 		anim_sprite.speed_scale = step_rate
 		anim_sprite.play("default")
 		anim_sprite.frame = 0
@@ -174,7 +173,7 @@ func start_core_shrink() -> void:
 	shrink_progress = 0.0
 
 # Deterministic tick update (called by TickManager at 20 ticks/sec)
-func advance_tick(tick_delta: float, dag: HexDAG) -> void:
+func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator = null) -> void:
 	if invulnerability_timer > 0.0:
 		invulnerability_timer -= tick_delta
 
@@ -188,38 +187,37 @@ func advance_tick(tick_delta: float, dag: HexDAG) -> void:
 		return
 
 	if is_emerging:
+		progress_subunits = 0
 		progress = 0.0
-		walk_time = 0.0
 		position = HexMath.hex_to_pixel(current_node)
 		return
 
-	if invulnerability_timer <= 0.0 and not (hit_tween and hit_tween.is_valid()):
+	if invulnerability_timer > 0.0:
+		invulnerability_timer -= tick_delta
+	elif not (hit_tween and hit_tween.is_valid()):
 		anim_sprite.modulate.a = 1.0
 
-	# Stepped Surging Forward Movement
-	walk_time += tick_delta
-	var step_phase = fmod(walk_time * step_rate, 1.0)
-	var surge = pow((1.0 + sin(2.0 * PI * step_phase - PI / 2.0)) / 2.0, 1.8)
-	var step_factor = 2.55 * surge
-	progress += tick_delta * (STRIDE_DISTANCE * step_rate) * step_factor
+	# Discrete millitile movement: 1000 millitiles per hex edge
+	progress_subunits += subunits_per_tick
+	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 
-	# Turn Banking Lerp
+	# Turn Banking Lerp (visual angle follows edge direction)
 	var diff = fposmod(target_angle - current_angle + 180.0, 360.0) - 180.0
-	current_angle = fposmod(current_angle + diff * (1.0 - exp(-12.0 * tick_delta)), 360.0)
+	current_angle = fposmod(current_angle + diff * 0.45, 360.0)
 	anim_sprite.rotation_degrees = current_angle
 
 	# Position Interpolation
 	var p1 = HexMath.hex_to_pixel(current_node)
 	var p2 = HexMath.hex_to_pixel(target_node)
-	position = p1.lerp(p2, progress)
+	position = p1.lerp(p2, clampf(progress, 0.0, 1.0))
 
 	# Update continuous distance to core:
 	var d1 = float(dag.dist_from_core.get(current_node, HexMath.hex_distance(current_node, dag.core)))
 	var d2 = float(dag.dist_from_core.get(target_node, HexMath.hex_distance(target_node, dag.core)))
-	current_distance = lerpf(d1, d2, progress)
+	current_distance = lerpf(d1, d2, clampf(progress, 0.0, 1.0))
 
 	# Inward Arrival Logic
-	while progress >= 1.0:
+	while progress_subunits >= GameBalance.MILLITILES_PER_TILE:
 		current_node = target_node
 		is_emerging = false
 
@@ -238,11 +236,16 @@ func advance_tick(tick_delta: float, dag: HexDAG) -> void:
 				queue_free()
 				break
 		else:
-			target_node = targets.pick_random()
+			if sim_rng:
+				var chosen_idx = sim_rng.randi_range(0, targets.size() - 1)
+				target_node = targets[chosen_idx]
+			else:
+				target_node = targets[0]
 
-		progress -= 1.0
+		progress_subunits -= GameBalance.MILLITILES_PER_TILE
+		progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 		target_angle = HexMath.get_edge_angle(current_node, target_node) - 90.0
 
 # Legacy compatibility wrapper
 func advance(delta: float, dag: HexDAG) -> void:
-	advance_tick(delta, dag)
+	advance_tick(delta, dag, null)

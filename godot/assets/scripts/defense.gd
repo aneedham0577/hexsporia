@@ -39,8 +39,8 @@ var is_attacking: bool = false
 
 func _process(delta: float) -> void:
 	if is_instance_valid(target_entity) and head_sprite:
-		# Smoothly lerp turret angle towards target on every frame (no stepping/snapping)
-		head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, rotation_speed * delta)
+		# Smooth visual interpolation towards target angle for sub-tick frame rendering
+		head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, 18.0 * delta)
 
 func setup(p_coord: Vector2i, p_type: int) -> void:
 	coord = p_coord
@@ -197,21 +197,13 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = []) -> void:
 					best_dist = d
 					target_entity = b
 
-	# Aim turret: calculate target angle for smooth _process() rotation
+	# Aim turret: calculate target angle and advance lock-on strictly in simulation ticks
 	if target_entity and head_sprite:
 		var aim_angle = (target_entity.global_position - global_position).angle()
 		# Add 90 deg (PI/2) because top-down turret sprites face north by default
 		target_angle_rad = aim_angle + PI / 2.0
 
-		# Check if the turret is facing the target (within ~14 degrees) before charging lock-on
-		var angle_diff = absf(angle_difference(head_sprite.rotation, target_angle_rad))
-		var is_aligned = angle_diff <= deg_to_rad(14.0)
-
-		if is_aligned:
-			current_lock_on_ticks += 1
-		else:
-			# Not yet aligned: clamp or pause lock-on ticks so it doesn't fire prematurely while pivoting
-			current_lock_on_ticks = maxi(0, current_lock_on_ticks - 1)
+		current_lock_on_ticks += 1
 
 		if current_lock_on_ticks >= targeting_ticks and current_cooldown_ticks <= 0:
 			fire(target_entity)

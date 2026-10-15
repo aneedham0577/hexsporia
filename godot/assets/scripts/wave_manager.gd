@@ -27,7 +27,7 @@ func _init(p_dag: HexDAG):
 ## Prepares wave threat: apportion total level budget across spawners based on distance.
 ## Each spawner partitions its allocated budget into archetype-appropriate swarm counts
 ## (Magma = 1-4 heavyweights, Acid = 4-9 troopers, Void = 8-16 swarmers) scheduled periodically.
-func prepare_wave(wave_num: int) -> void:
+func prepare_wave(wave_num: int, sim_rng: RandomNumberGenerator = null) -> void:
 	current_wave = wave_num
 	is_wave_active = true
 	wave_tick_timer = 0
@@ -43,28 +43,48 @@ func prepare_wave(wave_num: int) -> void:
 		var sp_type_idx = dag.spawner_types.get(sp, 0)
 		var slime_type_name = GameBalance.SPAWNER_TYPE_NAMES.get(sp_type_idx, "slime_acid")
 		var budget = spawner_budgets.get(sp, 3)
-		var slime_levels = GameBalance.partition_spawner_threat(sp_type_idx, budget)
-		var count = slime_levels.size()
+		var slime_levels = GameBalance.partition_spawner_threat(sp_type_idx, budget, sim_rng)
 
-		var last_spawn_time: float = -GameBalance.MIN_SPAWN_INTERVAL_SECONDS
-		for s_idx in range(count):
-			var frac = float(s_idx) / float(maxi(1, count))
-			var spawn_time = frac * GameBalance.WAVE_SPAWN_DURATION_SECONDS
-			if s_idx > 0 and count > 1:
-				var jitter = (GameBalance.WAVE_SPAWN_DURATION_SECONDS / float(count)) * 0.20
-				spawn_time += randf_range(-jitter, jitter)
-			# Enforce minimum spacing between spawns from this same spawner
-			spawn_time = maxf(spawn_time, last_spawn_time + GameBalance.MIN_SPAWN_INTERVAL_SECONDS)
-			last_spawn_time = spawn_time
+		# Group slimes into clusters for natural pack emergence
+		var cluster_range = GameBalance.CLUSTER_SIZE_RANGE.get(sp_type_idx, Vector2i(2, 3))
+		var cluster_groups: Array[Array] = []
+		var cur_group: Array[int] = []
+		var group_target_size = sim_rng.randi_range(cluster_range.x, cluster_range.y) if sim_rng else randi_range(cluster_range.x, cluster_range.y)
 
-			var launch_tick = TickManager.seconds_to_ticks(maxf(0.0, spawn_time))
+		for lvl in slime_levels:
+			cur_group.append(lvl)
+			if cur_group.size() >= group_target_size:
+				cluster_groups.append(cur_group)
+				cur_group = []
+				group_target_size = sim_rng.randi_range(cluster_range.x, cluster_range.y) if sim_rng else randi_range(cluster_range.x, cluster_range.y)
+		if not cur_group.is_empty():
+			cluster_groups.append(cur_group)
 
-			var event = SpawnEvent.new()
-			event.spawner_coord = sp
-			event.slime_type = slime_type_name
-			event.launch_tick = launch_tick
-			event.level = slime_levels[s_idx]
-			scheduled_spawns.append(event)
+		var num_clusters = cluster_groups.size()
+		var last_cluster_base_time: float = -GameBalance.MIN_CLUSTER_INTERVAL_SECONDS
+
+		for c_idx in range(num_clusters):
+			var frac = float(c_idx) / float(maxi(1, num_clusters))
+			var cluster_base_time = frac * GameBalance.WAVE_SPAWN_DURATION_SECONDS
+			if c_idx > 0 and num_clusters > 1:
+				var jitter = (GameBalance.WAVE_SPAWN_DURATION_SECONDS / float(num_clusters)) * 0.25
+				var jitter_offset = sim_rng.randf_range(-jitter, jitter) if sim_rng else randf_range(-jitter, jitter)
+				cluster_base_time += jitter_offset
+
+			cluster_base_time = maxf(cluster_base_time, last_cluster_base_time + GameBalance.MIN_CLUSTER_INTERVAL_SECONDS)
+			last_cluster_base_time = cluster_base_time
+
+			var group = cluster_groups[c_idx]
+			for member_idx in range(group.size()):
+				var spawn_time = cluster_base_time + float(member_idx) * GameBalance.IN_CLUSTER_SPACING_SECONDS
+				var launch_tick = TickManager.seconds_to_ticks(maxf(0.0, spawn_time))
+
+				var event = SpawnEvent.new()
+				event.spawner_coord = sp
+				event.slime_type = slime_type_name
+				event.launch_tick = launch_tick
+				event.level = group[member_idx]
+				scheduled_spawns.append(event)
 
 	# Sort by launch tick ascending
 	scheduled_spawns.sort_custom(func(a, b): return a.launch_tick < b.launch_tick)

@@ -13,8 +13,9 @@ var time_scale: float = 1.0
 func update(delta: float) -> int:
 	accumulator += delta * time_scale
 	var ticks_to_run: int = int(accumulator / TICK_DURATION)
-	# Clamp to prevent spiral of death during heavy lags
-	ticks_to_run = mini(ticks_to_run, 5)
+	# Clamp to prevent spiral of death during heavy lags, scaling with time_scale
+	var max_ticks = maxi(5, int(ceil(5.0 * time_scale)))
+	ticks_to_run = mini(ticks_to_run, max_ticks)
 	accumulator -= float(ticks_to_run) * TICK_DURATION
 	current_tick += ticks_to_run
 	return ticks_to_run

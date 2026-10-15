@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal defense_selected(type_index: int)
 signal start_wave_requested()
+signal time_scale_changed(new_scale: float)
 
 @onready var spore_health_label: Label = $TopBar/VBox/CoreHealthLabel
 @onready var spore_health_bar: ProgressBar = $TopBar/VBox/CoreHealthBar
@@ -13,6 +14,8 @@ signal start_wave_requested()
 @onready var btn_artillery: Button = $BottomBar/HBox/BtnArtillery
 @onready var btn_pylon: Button = $BottomBar/HBox/BtnPylon
 @onready var shortcuts_panel: PanelContainer = $ShortcutsPanel
+@onready var tick_rate_label: Label = $ShortcutsPanel/VBox/TickRateLabel
+@onready var tick_rate_slider: HSlider = $ShortcutsPanel/VBox/TickRateSlider
 
 var buttons: Array[Button] = []
 var selected_type: int = 0
@@ -28,7 +31,17 @@ func _ready() -> void:
 		btn_start_wave.pressed.connect(func():
 			start_wave_requested.emit()
 		)
+
+	if tick_rate_slider:
+		tick_rate_slider.value_changed.connect(_on_tick_rate_slider_changed)
+
 	update_selection(0)
+
+func _on_tick_rate_slider_changed(val: float) -> void:
+	if tick_rate_label:
+		var tps = int(round(val * float(GameBalance.TICKS_PER_SECOND)))
+		tick_rate_label.text = "SPEED: %.1fx (%d TPS)" % [val, tps]
+	time_scale_changed.emit(val)
 
 func select_defense(idx: int) -> void:
 	if selected_type != idx:
