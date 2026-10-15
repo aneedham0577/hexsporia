@@ -197,19 +197,36 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	elif not (hit_tween and hit_tween.is_valid()):
 		anim_sprite.modulate.a = 1.0
 
-	# Discrete millitile movement: 1000 millitiles per hex edge
-	progress_subunits += subunits_per_tick
-	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
-
 	# Turn Banking Lerp (visual angle follows edge direction)
 	var diff = fposmod(target_angle - current_angle + 180.0, 360.0) - 180.0
 	current_angle = fposmod(current_angle + diff * 0.45, 360.0)
 	anim_sprite.rotation_degrees = current_angle
 
-	# Position Interpolation
+	# Advance discrete simulation progress
+	if slime_type == "slime_void":
+		# Void Slimes: discrete dimensional phase-skipping (short pause -> quantum micro-blink)
+		var cycle_ticks = 10 # 0.5s blink cycle (20 ticks/sec)
+		var phase = (progress_subunits / subunits_per_tick) % cycle_ticks
+		if phase == cycle_ticks - 1:
+			# Quantum surge: teleport forward by accumulated cycle distance
+			progress_subunits += subunits_per_tick * cycle_ticks
+			_play_void_blink_fx()
+	else:
+		# Standard Slimes: discrete millitiles per tick
+		progress_subunits += subunits_per_tick
+
+	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
+
+	# Visual Interpolation: Inchworm / Caterpillar organic surge
+	# Transforms linear progression into cyclic contraction/expansion pulses
+	var surge_progress = _calculate_inchworm_progress(progress)
+
 	var p1 = HexMath.hex_to_pixel(current_node)
 	var p2 = HexMath.hex_to_pixel(target_node)
-	position = p1.lerp(p2, clampf(progress, 0.0, 1.0))
+	position = p1.lerp(p2, clampf(surge_progress, 0.0, 1.0))
+
+	# Dynamic squash-and-stretch matching the surge phase
+	_apply_inchworm_squash_and_stretch()
 
 	# Update continuous distance to core:
 	var d1 = float(dag.dist_from_core.get(current_node, HexMath.hex_distance(current_node, dag.core)))
@@ -245,6 +262,41 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 		progress_subunits -= GameBalance.MILLITILES_PER_TILE
 		progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 		target_angle = HexMath.get_edge_angle(current_node, target_node) - 90.0
+
+## Transforms uniform edge progress into rhythmic inchworm surges
+func _calculate_inchworm_progress(linear_p: float) -> float:
+	if slime_type == "slime_void":
+		return linear_p # Void slimes phase and blink instantaneously
+	var tile_ratio = 1.0 / maxf(0.01, GameBalance.STRIDE_DISTANCE)
+	var total_cycles = linear_p * tile_ratio
+	var cycle_idx = floorf(total_cycles)
+	var cycle_phase = total_cycles - cycle_idx
+
+	# Surge curve: linger/contract during the first half, explosive surge during the second
+	var surge_curve = pow((1.0 + sin(2.0 * PI * cycle_phase - PI / 2.0)) / 2.0, 2.2)
+	var warped_cycles = cycle_idx + surge_curve
+	return warped_cycles / tile_ratio
+
+## Applies subtle squash & stretch during the inchworm expansion/contraction cycle
+func _apply_inchworm_squash_and_stretch() -> void:
+	if not anim_sprite or (hit_tween and hit_tween.is_valid()) or is_shrinking or is_emerging:
+		return
+	if slime_type == "slime_void":
+		return
+	var tile_ratio = 1.0 / maxf(0.01, GameBalance.STRIDE_DISTANCE)
+	var cycle_phase = fposmod(progress * tile_ratio, 1.0)
+	# When contracting (preparing to surge): squashes wider
+	# When lunging forward: stretches along the movement vector
+	var stretch = sin(2.0 * PI * cycle_phase) * 0.18
+	anim_sprite.scale = Vector2(1.0 + stretch, 1.0 - stretch)
+
+## Subtle cosmetic glitch/blink effect for void slimes
+func _play_void_blink_fx() -> void:
+	if not anim_sprite or is_shrinking:
+		return
+	anim_sprite.modulate = Color(2.5, 0.4, 3.0, 0.3)
+	var t = create_tween().bind_node(anim_sprite)
+	t.tween_property(anim_sprite, "modulate", Color.WHITE, 0.12)
 
 # Legacy compatibility wrapper
 func advance(delta: float, dag: HexDAG) -> void:
