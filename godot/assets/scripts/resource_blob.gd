@@ -6,6 +6,7 @@ extends Node2D
 ## Shrinks dynamically as it takes damage, granting currency on death (or per chunk).
 
 signal harvested(blob: ResourceBlob, amount: int)
+signal harvest_chunk(blob: ResourceBlob, amount: int)
 signal expired(blob: ResourceBlob)
 
 @export var coord: Vector2i
@@ -16,12 +17,14 @@ signal expired(blob: ResourceBlob)
 var anim_sprite: AnimatedSprite2D
 var hit_tween: Tween = null
 var base_scale: float = 1.0
+var harvested_amount: int = 0
 
 func setup(p_coord: Vector2i, p_max_hp: int = 200, p_bounty: int = 100, frames: SpriteFrames = null) -> void:
 	coord = p_coord
 	max_health = p_max_hp
 	health = max_health
 	bounty_value = p_bounty
+	harvested_amount = 0
 	position = HexMath.hex_to_pixel(coord)
 	z_as_relative = false
 	z_index = 22 # Above spawners/tiles, below projectiles
@@ -57,11 +60,23 @@ func _start_ambient_pulse() -> void:
 func take_damage(amount: int) -> void:
 	if health <= 0 or is_harvesting:
 		return
-	health -= amount
+	var actual_damage = mini(amount, health)
+	health -= actual_damage
+
+	# Incremental Biomatter yield proportional to damage dealt
+	var total_earned = int(floor(float(max_health - health) / float(maxi(1, max_health)) * float(bounty_value)))
+	var payout = total_earned - harvested_amount
+	if payout > 0:
+		harvested_amount += payout
+		harvest_chunk.emit(self, payout)
 
 	if health <= 0:
 		is_harvesting = true
 		health = 0
+		var remaining_bounty = bounty_value - harvested_amount
+		if remaining_bounty > 0:
+			harvested_amount += remaining_bounty
+			harvest_chunk.emit(self, remaining_bounty)
 		harvested.emit(self, bounty_value)
 		_play_harvest_shrink()
 		return

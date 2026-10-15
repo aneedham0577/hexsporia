@@ -154,7 +154,7 @@ func _is_target_valid(tgt: Node2D) -> bool:
 	if not is_instance_valid(tgt) or tgt.is_queued_for_deletion():
 		return false
 	if tgt is Enemy:
-		return not (tgt.is_shrinking or tgt.is_emerging or tgt.health <= 0)
+		return tgt.is_damageable() and tgt.health > 0
 	if tgt is ResourceBlob:
 		return tgt.health > 0 and not tgt.is_harvesting
 	return false
@@ -171,6 +171,15 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = []) -> void:
 		or cur_d < min_range_px:
 			target_entity = null
 			current_lock_on_ticks = 0
+		elif target_entity is ResourceBlob:
+			# Preempt blob targeting immediately if any enemy has entered range
+			for e in enemies:
+				if _is_target_valid(e):
+					var ed = global_position.distance_to(e.global_position)
+					if ed >= min_range_px and ed <= range_px:
+						target_entity = null
+						current_lock_on_ticks = 0
+						break
 
 	# Acquire target: Enemies have priority over resource blobs
 	if not target_entity:

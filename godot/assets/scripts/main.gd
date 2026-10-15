@@ -311,17 +311,23 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	var spawner_bounties = GameBalance.distribute_spawner_resources(dag.spawners, dag.dist_from_core, dag.core, total_resource_budget)
 
 	for sp in dag.spawners:
-		var sp_bounty = spawner_bounties.get(sp, 35)
+		var sp_bounty = spawner_bounties.get(sp, 0)
+		if sp_bounty < GameBalance.MIN_BLOB_BOUNTY_THRESHOLD:
+			continue
 		var blob_hp = GameBalance.get_resource_blob_hp(sp_bounty)
 		var blob = ResourceBlob.new()
 		effects_node.add_child(blob)
 		blob.setup(sp, blob_hp, sp_bounty, SF_SPORE)
+		blob.harvest_chunk.connect(_on_resource_blob_chunk_harvested)
 		blob.harvested.connect(_on_resource_blob_harvested)
 		active_resource_blobs.append(blob)
 
-func _on_resource_blob_harvested(blob: ResourceBlob, amount: int) -> void:
-	active_resource_blobs.erase(blob)
+func _on_resource_blob_chunk_harvested(_blob: ResourceBlob, amount: int) -> void:
 	biomass += amount
+	_update_hud_display()
+
+func _on_resource_blob_harvested(blob: ResourceBlob, _total_bounty: int) -> void:
+	active_resource_blobs.erase(blob)
 	AudioManager.play_sfx("slime_pop_acid", 0.12, 2.0, blob.global_position)
 	_update_hud_display()
 

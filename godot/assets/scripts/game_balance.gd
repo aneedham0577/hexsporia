@@ -160,6 +160,8 @@ const SLIME_BASE_STATS: Dictionary = {
 
 const STRIDE_DISTANCE: float = 0.85 # Constant tile distance per visual surge
 const SPLIT_INVULNERABILITY_TIME: float = 0.0
+## Post-spawn grace period during which newly spawned enemies cannot be damaged or targeted
+const ENEMY_SPAWN_INVULNERABILITY_TIME: float = 0.50 # 0.5s grace period upon emerging
 
 ## Linear HP scaling with level: Level 1 = base_hp, Level 2 = 2x, Level 5 = 5x
 static func get_enemy_max_hp(base_hp: int, level: int) -> int:
@@ -185,21 +187,29 @@ const WAVE_CLEAR_BONUS: int = 25
 const BASE_BOUNTY_PER_SPAWNER: int = 50
 
 ## Total resource budget per wave:
-## Scales with O(w^INCOME_EXPONENT). Since cumulative defenses scale as the integral
+## Scales strictly with O(w^INCOME_EXPONENT). Since cumulative defenses scale as the integral
 ## O(w^(INCOME_EXPONENT + 1)) = O(w^1.5), threat scaling at O(w^1.6) creates an escalating
 ## tactical demand where single-target DPS alone will fall behind without AOE/pierce.
-static func get_total_resource_budget(step_count: int, num_spawners: int) -> int:
+static func get_total_resource_budget(step_count: int, _num_spawners: int = 0) -> int:
 	var w = float(maxi(1, step_count))
-	var wave_budget = int(round(50.0 + 26.0 * pow(w, INCOME_EXPONENT)))
-	return maxi(num_spawners * 25, wave_budget)
+	return int(round(50.0 + 26.0 * pow(w, INCOME_EXPONENT)))
 
-## Distributes total resource budget across spawners proportionally to distance from core
-## Distant frontier spawners yield dramatically more Biomatter than stuck inner spawners
+## Minimum Biomatter bounty required for a spawner to cultivate a resource blob.
+## Spawners whose share falls below this threshold will not spawn blobs, focusing blooms on the frontier.
+const MIN_BLOB_BOUNTY_THRESHOLD: int = 15
+
+## Distributes total resource budget across spawners proportionally to distance from core.
+## Spawners that do not qualify for MIN_BLOB_BOUNTY_THRESHOLD receive 0 (no blob), and their
+## budget is consolidated into the qualifying frontier spawners, preserving 100% of the wave budget.
 static func distribute_spawner_resources(spawners: Array[Vector2i], dist_map: Dictionary, core: Vector2i, total_budget: int) -> Dictionary:
 	var result: Dictionary = {}
-	if spawners.is_empty():
+	if spawners.is_empty() or total_budget <= 0:
 		return result
 
+	for sp in spawners:
+		result[sp] = 0
+
+	# First pass: compute distance-based weights for all spawners
 	var total_dist: float = 0.0
 	var sp_dists: Array[float] = []
 	for sp in spawners:
@@ -207,19 +217,44 @@ static func distribute_spawner_resources(spawners: Array[Vector2i], dist_map: Di
 		sp_dists.append(d)
 		total_dist += d
 
+	# Identify qualifying spawners (share >= MIN_BLOB_BOUNTY_THRESHOLD)
+	var qualifying: Array[Vector2i] = []
+	var qual_dists: Array[float] = []
+	var qual_total_dist: float = 0.0
+
+	for i in range(spawners.size()):
+		var exact_share = (sp_dists[i] / total_dist) * float(total_budget)
+		if exact_share >= float(MIN_BLOB_BOUNTY_THRESHOLD):
+			qualifying.append(spawners[i])
+			qual_dists.append(sp_dists[i])
+			qual_total_dist += sp_dists[i]
+
+	# Fallback: if no spawner reached threshold (e.g. very early wave or many spawners),
+	# select the single furthest spawner from core to receive the entire budget.
+	if qualifying.is_empty():
+		var furthest_sp = spawners[0]
+		var max_d = sp_dists[0]
+		for i in range(1, spawners.size()):
+			if sp_dists[i] > max_d:
+				max_d = sp_dists[i]
+				furthest_sp = spawners[i]
+		result[furthest_sp] = total_budget
+		return result
+
+	# Second pass: distribute the full total_budget among qualifying spawners
 	var remainders: Array[Dictionary] = []
 	var allocated_sum: int = 0
 
-	for i in range(spawners.size()):
-		var sp = spawners[i]
-		var exact_share = (sp_dists[i] / total_dist) * float(total_budget)
-		# Guarantee at least 15 Biomatter per spawner so even close ones grant a small token
-		var int_part = maxi(15, int(floor(exact_share)))
+	for i in range(qualifying.size()):
+		var sp = qualifying[i]
+		var exact_share = (qual_dists[i] / qual_total_dist) * float(total_budget)
+		var int_part = int(floor(exact_share))
 		var rem = exact_share - float(int_part)
 		result[sp] = int_part
 		allocated_sum += int_part
 		remainders.append({"spawner": sp, "rem": rem})
 
+	# Distribute integer remainder to highest fractional shares
 	if allocated_sum < total_budget:
 		remainders.sort_custom(func(a, b): return a["rem"] > b["rem"])
 		var diff = total_budget - allocated_sum
@@ -253,13 +288,13 @@ const DEFENSE_STATS: Dictionary = {
 	1: { # Defense.Type.ARTILLERY
 		"range_tiles": 3.5,
 		"min_range_tiles": 1.5,
-		"damage": 140,              # Increased from 100 for heavy explosive punch
-		"cooldown_ticks": 35,       # 35 ticks = 1.75s (slightly faster cadence)
+		"damage": 140,              # Heavy explosive punch
+		"cooldown_ticks": 35,       # 35 ticks = 1.75s cadence
 		"targeting_ticks": 16,      # 16 ticks = 0.8s lock-on calibration
 		"rotation_speed": 6.5,      # rad/s traverse speed
-		"blast_radius_tiles": 1.40, # Increased from 1.15 for wider AOE coverage
-		"flight_ticks": 15,         # 15 ticks = 0.75s discrete lobbed shell travel
-		"arc_elevation": 24.0,
+		"blast_radius_tiles": 1.40, # Wide AOE coverage
+		"flight_ticks": 20,         # 20 ticks = 1.0s deliberate lobbed shell travel
+		"arc_elevation": 30.0,
 		"frames_per_shot": 20,
 		"total_shots_in_anim": 1
 	},

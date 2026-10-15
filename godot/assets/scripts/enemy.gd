@@ -45,6 +45,9 @@ class MovementStrategy extends RefCounted:
 	func update_visual_fx(_enemy: Enemy) -> void:
 		pass
 
+	func is_phased() -> bool:
+		return false
+
 ## Natural stepped inchworm surge strategy:
 ## Simulation advances deterministically using the stepped surge factor.
 ## Synchronizes with sprite frames: contractions coil up, surges lunge forward.
@@ -76,15 +79,15 @@ class InchwormMovementStrategy extends MovementStrategy:
 		enemy.anim_sprite.scale = Vector2(1.0 + stretch, 1.0 - stretch)
 
 ## Void slime strategy:
-## Infrequent long-distance dimensional warps (e.g. ~1.8s between warps).
-## Animates over a 4-tick (0.2s) phase transition: charging squash -> hyperspace leap smear -> arrival burst.
-## Uses enemy.spawn_seed for deterministic variation so enemies don't overlap,
-## with zero dependency on runtime kills or combat state.
+## Frequent long-distance dimensional warps (~0.9s between warps).
+## Animates over a 3-tick (0.15s) hyperspace leap phase.
+## Completely phased out / intangible during the warp dash to dodge incoming artillery shells.
+## Uses enemy.spawn_seed for deterministic variation so enemies don't overlap.
 class VoidBlinkMovementStrategy extends MovementStrategy:
-	const BASE_WARP_INTERVAL: int = 36 # ~1.8s
-	const WARP_DASH_TICKS: int = 4     # 4 ticks (0.2s) dash animation
+	const BASE_WARP_INTERVAL: int = 18 # ~0.9s (fast cadence to outmaneuver artillery)
+	const WARP_DASH_TICKS: int = 3     # 3 ticks (0.15s) rapid hyperspace leap
 
-	var warp_interval_ticks: int = 36
+	var warp_interval_ticks: int = 18
 	var leap_slice_subunits: int = 0
 	var tick_counter: int = 0
 	var is_warping: bool = false
@@ -93,12 +96,17 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 	func _init(enemy: Enemy) -> void:
 		# Hash spawn_seed to compute deterministic variation
 		var hash_val = absi(enemy.spawn_seed)
-		warp_interval_ticks = BASE_WARP_INTERVAL - 4 + (hash_val % 9) # 32 to 40 ticks
+		warp_interval_ticks = BASE_WARP_INTERVAL - 2 + (hash_val % 5) # 16 to 20 ticks (0.8s - 1.0s)
 		var jitter_factor: float = 1.0 + float(-15 + ((hash_val >> 4) % 31)) / 100.0 # 0.85 to 1.15
-		var total_leap: float = float(enemy.subunits_per_tick * warp_interval_ticks) * jitter_factor
+		# Big forward warp distance (~2.2 to 2.8 tiles)
+		var total_leap: float = float(enemy.subunits_per_tick * warp_interval_ticks) * jitter_factor * 1.35
 		leap_slice_subunits = maxi(1, int(round(total_leap / float(WARP_DASH_TICKS))))
-		# Phase stagger so cluster members don't jump on the exact same tick
-		tick_counter = hash_val % maxi(1, warp_interval_ticks >> 1)
+		# Short initial delay (3 to 6 ticks = 0.15s - 0.3s) before first warp so slime leaps away immediately
+		var initial_lead_ticks = 3 + (hash_val % 4)
+		tick_counter = maxi(0, warp_interval_ticks - initial_lead_ticks)
+
+	func is_phased() -> bool:
+		return is_warping
 
 	func advance_subunits(enemy: Enemy) -> int:
 		tick_counter += 1
@@ -262,9 +270,18 @@ func _on_animation_finished() -> void:
 		anim_sprite.speed_scale = step_rate
 		anim_sprite.play("default")
 		anim_sprite.frame = 0
+		if GameBalance.ENEMY_SPAWN_INVULNERABILITY_TIME > 0.0:
+			invulnerability_timer = GameBalance.ENEMY_SPAWN_INVULNERABILITY_TIME
+			var invul_tween = create_tween()
+			anim_sprite.modulate = Color(1.6, 1.6, 2.0, 0.75)
+			invul_tween.tween_property(anim_sprite, "modulate", Color.WHITE, GameBalance.ENEMY_SPAWN_INVULNERABILITY_TIME)
 
 func is_damageable() -> bool:
-	return not (is_shrinking or is_emerging or invulnerability_timer > 0.0)
+	if is_shrinking or is_emerging or invulnerability_timer > 0.0:
+		return false
+	if movement_strategy and movement_strategy.is_phased():
+		return false
+	return true
 
 func take_damage(amount: int) -> void:
 	if not is_damageable():
@@ -307,9 +324,6 @@ func start_core_shrink() -> void:
 
 # Deterministic tick update (called by TickManager at 20 ticks/sec)
 func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator = null) -> void:
-	if invulnerability_timer > 0.0:
-		invulnerability_timer -= tick_delta
-
 	if is_shrinking:
 		shrink_progress += tick_delta / 0.55
 		var factor = max(0.0, 1.0 - pow(shrink_progress, 1.6))
@@ -328,7 +342,7 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	if invulnerability_timer > 0.0:
 		invulnerability_timer -= tick_delta
 	elif not (hit_tween and hit_tween.is_valid()):
-		anim_sprite.modulate.a = 1.0
+		anim_sprite.modulate = Color.WHITE
 
 	# Turn Banking Lerp (visual angle follows edge direction)
 	var diff = fposmod(target_angle - current_angle + 180.0, 360.0) - 180.0

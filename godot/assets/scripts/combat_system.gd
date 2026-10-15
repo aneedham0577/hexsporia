@@ -152,7 +152,7 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, flight_ticks: int)
 	var flight_duration: float = float(flight_ticks) * GameBalance.TICK_DELTA
 	if time_scale > 0.0:
 		flight_duration /= time_scale
-	var arc_elevation: float = 24.0
+	var arc_elevation: float = GameBalance.get_defense_stat(Defense.Type.ARTILLERY, "arc_elevation", 30.0)
 
 	var tween = create_tween().bind_node(shell)
 	tween.tween_method(func(t: float):
