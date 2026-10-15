@@ -98,7 +98,7 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 		var total_leap: float = float(enemy.subunits_per_tick * warp_interval_ticks) * jitter_factor
 		leap_slice_subunits = maxi(1, int(round(total_leap / float(WARP_DASH_TICKS))))
 		# Phase stagger so cluster members don't jump on the exact same tick
-		tick_counter = hash_val % (warp_interval_ticks / 2)
+		tick_counter = hash_val % maxi(1, warp_interval_ticks >> 1)
 
 	func advance_subunits(enemy: Enemy) -> int:
 		tick_counter += 1
