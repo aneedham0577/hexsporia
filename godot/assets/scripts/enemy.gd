@@ -75,10 +75,12 @@ class InchwormMovementStrategy extends MovementStrategy:
 ## Void slime strategy: discrete phase pauses followed by quantum micro-blinks
 class VoidBlinkMovementStrategy extends MovementStrategy:
 	const BLINK_CYCLE_TICKS: int = 10 # 0.5s blink cycle (20 ticks/sec)
+	var tick_counter: int = 0
 
 	func advance_subunits(enemy: Enemy) -> int:
-		var phase = (enemy.progress_subunits / enemy.subunits_per_tick) % BLINK_CYCLE_TICKS
-		if phase == BLINK_CYCLE_TICKS - 1:
+		tick_counter += 1
+		if tick_counter >= BLINK_CYCLE_TICKS:
+			tick_counter = 0
 			_play_void_blink_fx(enemy)
 			return enemy.subunits_per_tick * BLINK_CYCLE_TICKS
 		return 0
