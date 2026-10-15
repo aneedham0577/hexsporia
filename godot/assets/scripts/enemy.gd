@@ -31,6 +31,7 @@ var base_scale: float = 1.0
 
 var spawn_distance: float = 1.0
 var current_distance: float = 1.0
+var spawn_seed: int = 0
 
 # ==============================================================================
 # MOVEMENT STRATEGY PATTERN
@@ -75,38 +76,47 @@ class InchwormMovementStrategy extends MovementStrategy:
 		enemy.anim_sprite.scale = Vector2(1.0 + stretch, 1.0 - stretch)
 
 ## Void slime strategy:
-## Infrequent long-distance dimensional warps (e.g. every 1.8s / 36 ticks).
+## Infrequent long-distance dimensional warps (e.g. ~1.8s between warps).
 ## Animates over a 4-tick (0.2s) phase transition: charging squash -> hyperspace leap smear -> arrival burst.
+## Uses enemy.spawn_seed for deterministic variation so enemies don't overlap,
+## with zero dependency on runtime kills or combat state.
 class VoidBlinkMovementStrategy extends MovementStrategy:
-	const WARP_INTERVAL_TICKS: int = 36 # 1.8s between warps
-	const WARP_DASH_TICKS: int = 4      # 4 ticks (0.2s) dash animation
-	# 36 / 4 = 9x normal tick speed during dash
-	const WARP_SPEED_MULTIPLIER: int = 9
+	const BASE_WARP_INTERVAL: int = 36 # ~1.8s
+	const WARP_DASH_TICKS: int = 4     # 4 ticks (0.2s) dash animation
 
+	var warp_interval_ticks: int = 36
+	var leap_slice_subunits: int = 0
 	var tick_counter: int = 0
 	var is_warping: bool = false
 	var warp_phase: int = 0
+
+	func _init(enemy: Enemy) -> void:
+		# Hash spawn_seed to compute deterministic variation
+		var hash_val = absi(enemy.spawn_seed)
+		warp_interval_ticks = BASE_WARP_INTERVAL - 4 + (hash_val % 9) # 32 to 40 ticks
+		var jitter_percent = -15 + ((hash_val >> 4) % 31)             # -15% to +15% distance
+		var total_leap = (enemy.subunits_per_tick * warp_interval_ticks * (100 + jitter_percent)) / 100
+		leap_slice_subunits = maxi(1, total_leap / WARP_DASH_TICKS)
+		# Phase stagger so cluster members don't jump on the exact same tick
+		tick_counter = hash_val % (warp_interval_ticks / 2)
 
 	func advance_subunits(enemy: Enemy) -> int:
 		tick_counter += 1
 
 		if is_warping:
 			warp_phase += 1
-			# Advance slice of warp leap
-			var leap_slice = enemy.subunits_per_tick * WARP_SPEED_MULTIPLIER
 			if warp_phase >= WARP_DASH_TICKS:
 				is_warping = false
 				warp_phase = 0
 				_on_warp_arrive(enemy)
-			return leap_slice
+			return leap_slice_subunits
 
-		if tick_counter >= WARP_INTERVAL_TICKS:
+		if tick_counter >= warp_interval_ticks:
 			tick_counter = 0
 			is_warping = true
 			warp_phase = 0
 			_on_warp_start(enemy)
-			var leap_slice = enemy.subunits_per_tick * WARP_SPEED_MULTIPLIER
-			return leap_slice
+			return leap_slice_subunits
 
 		# Holds stationary while dimensional energy builds up
 		return 0
@@ -148,14 +158,14 @@ var movement_strategy: MovementStrategy
 func _init_movement_strategy() -> void:
 	match slime_type:
 		"slime_void":
-			movement_strategy = VoidBlinkMovementStrategy.new()
+			movement_strategy = VoidBlinkMovementStrategy.new(self)
 		_:
 			movement_strategy = InchwormMovementStrategy.new()
 
 @onready var anim_sprite: AnimatedSprite2D = $Sprite
 var hit_tween: Tween = null
 
-func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int = 1, start_subunits: int = 0, is_merged_spawn: bool = false, p_spawn_dist: float = 1.0) -> void:
+func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int = 1, start_subunits: int = 0, is_merged_spawn: bool = false, p_spawn_dist: float = 1.0, p_spawn_seed: int = 0) -> void:
 	slime_type = p_type
 	current_node = p_start
 	target_node = p_target
@@ -164,6 +174,7 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 	spawn_distance = maxf(1.0, p_spawn_dist)
 	current_distance = spawn_distance
+	spawn_seed = p_spawn_seed
 
 	var stats = GameBalance.SLIME_BASE_STATS.get(slime_type, {"speed": 1.0, "base_hp": 60})
 	speed = stats.get("speed", 1.0)

@@ -14,6 +14,7 @@ class SpawnEvent extends RefCounted:
 	var slime_type: String
 	var launch_tick: int
 	var level: int = 1
+	var spawn_seed: int = 0
 
 var dag: HexDAG
 var current_wave: int = 1
@@ -84,6 +85,7 @@ func prepare_wave(wave_num: int, sim_rng: RandomNumberGenerator = null) -> void:
 				event.slime_type = slime_type_name
 				event.launch_tick = launch_tick
 				event.level = group[member_idx]
+				event.spawn_seed = sim_rng.randi() if sim_rng else (c_idx * 1000 + member_idx)
 				scheduled_spawns.append(event)
 
 	# Sort by launch tick ascending

@@ -250,9 +250,9 @@ func _spawn_enemy_from_frontier(ev: WaveManager.SpawnEvent) -> void:
 		var idx = sim_rng.randi_range(0, targets.size() - 1) if sim_rng else 0
 		tgt = targets[idx]
 	var spawn_dist = float(maxi(1, dag.dist_from_core.get(sp, HexMath.hex_distance(sp, dag.core))))
-	_spawn_enemy_instance(ev.slime_type, sp, tgt, ev.level, 0, false, spawn_dist)
+	_spawn_enemy_instance(ev.slime_type, sp, tgt, ev.level, 0, false, spawn_dist, ev.spawn_seed)
 
-func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node: Vector2i, lvl: int, start_prog_subunits: int = 0, is_merged: bool = false, spawn_dist: float = 1.0) -> Enemy:
+func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node: Vector2i, lvl: int, start_prog_subunits: int = 0, is_merged: bool = false, spawn_dist: float = 1.0, spawn_seed: int = 0) -> Enemy:
 	var enemy: Enemy = null
 	if ENEMY_SCENES.has(type_name):
 		enemy = ENEMY_SCENES[type_name].instantiate()
@@ -260,7 +260,7 @@ func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node:
 		enemy = Enemy.new()
 
 	enemies_node.add_child(enemy)
-	enemy.setup(type_name, start_node, target_node, lvl, start_prog_subunits, is_merged, spawn_dist)
+	enemy.setup(type_name, start_node, target_node, lvl, start_prog_subunits, is_merged, spawn_dist, spawn_seed)
 	enemy.died.connect(_on_enemy_died)
 	enemy.reached_core.connect(_on_enemy_reached_core)
 	active_enemies.append(enemy)
