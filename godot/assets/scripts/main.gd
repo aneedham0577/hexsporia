@@ -307,14 +307,14 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	if dag == null:
 		return
 
-	var blob_hp = GameBalance.RESOURCE_BLOB_BASE_HP + (wave_num - 1) * GameBalance.RESOURCE_BLOB_HP_PER_WAVE
 	var total_resource_budget = GameBalance.get_total_resource_budget(wave_num, dag.spawners.size())
 	var spawner_bounties = GameBalance.distribute_spawner_resources(dag.spawners, dag.dist_from_core, dag.core, total_resource_budget)
 
 	for sp in dag.spawners:
+		var sp_bounty = spawner_bounties.get(sp, 35)
+		var blob_hp = GameBalance.get_resource_blob_hp(sp_bounty)
 		var blob = ResourceBlob.new()
 		effects_node.add_child(blob)
-		var sp_bounty = spawner_bounties.get(sp, 35)
 		blob.setup(sp, blob_hp, sp_bounty, SF_SPORE)
 		blob.harvested.connect(_on_resource_blob_harvested)
 		active_resource_blobs.append(blob)

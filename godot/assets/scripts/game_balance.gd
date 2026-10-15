@@ -162,18 +162,20 @@ static func get_enemy_visual_scale(hp: int) -> float:
 # 5. DEFENSES & WEAPONS
 # ==============================================================================
 const DEFENSE_COST: int = 100
-const STARTING_BIOMATTER: int = 150
+const STARTING_BIOMATTER: int = 250
 const WAVE_CLEAR_BONUS: int = 25
 
 # ==============================================================================
 # 6. RESOURCE BUDGETING & FRONTIER HARVEST
 # ==============================================================================
-## Total resource budget scales at the same rate as wave threat O(step^1.35)
-## Ensures total available currency matches threat growth, requiring outward expansion
-static func get_total_resource_budget(step_count: int, num_spawners: int) -> int:
-	# Base threat multiplier is 3.5, resource economy is scaled to yield ~50-80 Biomatter per spawner on early waves
-	var base = int(round(pow(float(maxi(1, step_count)), 1.35) * 22.0))
-	return maxi(num_spawners * 35, base)
+const BASE_BOUNTY_PER_SPAWNER: int = 50
+
+## Total resource budget per wave:
+## Kept consistent across waves so that accumulated defense firepower matches
+## the wave threat pacing rather than hyper-inflating through series summation.
+## Scales with map expansion (number of spawners) rather than wave number.
+static func get_total_resource_budget(_step_count: int, num_spawners: int) -> int:
+	return maxi(35, num_spawners * BASE_BOUNTY_PER_SPAWNER)
 
 ## Distributes total resource budget across spawners proportionally to distance from core
 ## Distant frontier spawners yield dramatically more Biomatter than stuck inner spawners
@@ -211,9 +213,14 @@ static func distribute_spawner_resources(spawners: Array[Vector2i], dist_map: Di
 
 	return result
 
-# Resource Blobs HP scaling
-const RESOURCE_BLOB_BASE_HP: int = 150
-const RESOURCE_BLOB_HP_PER_WAVE: int = 25
+## Resource Blobs HP scaling:
+## Scales directly with the Biomatter bounty contained within the blob.
+## Rich frontier blooms are thick and durable, while small inner blooms are harvested quickly.
+const RESOURCE_BLOB_BASE_HP: int = 60
+const RESOURCE_BLOB_HP_PER_BOUNTY: float = 2.0
+
+static func get_resource_blob_hp(bounty: int) -> int:
+	return RESOURCE_BLOB_BASE_HP + int(round(float(bounty) * RESOURCE_BLOB_HP_PER_BOUNTY))
 
 const DEFENSE_STATS: Dictionary = {
 	0: { # Defense.Type.TURRET
