@@ -17,16 +17,28 @@ const INITIAL_SETUP_STEPS: int = 5
 const BASE_SPLIT_CHANCE: float = 0.30
 const BASE_MERGE_CHANCE: float = 0.25
 
-## Maximum number of spores allowed as map expands with step count: O(step^(2/3))
+## Master pacing exponent: dictates the growth rate of combat demand and income.
+## - Wave threat scales as O(w^PACING_EXPONENT)
+## - Per-wave harvest bounty scales as the derivative: O(w^(PACING_EXPONENT - 1.0))
+## Guarantees cumulative player defenses scale in exact lockstep with wave threat!
+const PACING_EXPONENT: float = 1.5
+
+## Spawner expansion exponent: controls the maximum frontier spores allowed.
+## Kept separate from PACING_EXPONENT because the explorer spawner drives linear
+## directional expansion on the 2D hex grid.
+const SPAWNER_EXPONENT: float = 0.67 # O(step^0.67) ~ O(step^(2/3))
+
+## Maximum number of spores allowed as map expands with step count
 static func get_max_spores(step_count: int, num_branches: int) -> int:
-	return maxi(num_branches, int(round(pow(float(step_count), 2.0 / 3.0))))
+	return maxi(num_branches, int(round(pow(float(step_count), SPAWNER_EXPONENT))))
 
 # ==============================================================================
 # 3. WAVE & THREAT CONFIGURATION
 # ==============================================================================
-## Total wave threat budget (total levels across all spawners): scales with step/wave
+## Total wave threat budget (total levels across all spawners): scales as O(w^p)
 static func get_total_threat(step_count: int, num_spawners: int) -> int:
-	var base = int(round(pow(float(maxi(1, step_count)), 1.35) * 3.5))
+	var w = float(maxi(1, step_count))
+	var base = int(round(pow(w, PACING_EXPONENT) * 3.2))
 	# Ensure each spawner gets at least 3 levels
 	return maxi(num_spawners * 3, base)
 
@@ -171,11 +183,13 @@ const WAVE_CLEAR_BONUS: int = 25
 const BASE_BOUNTY_PER_SPAWNER: int = 50
 
 ## Total resource budget per wave:
-## Kept consistent across waves so that accumulated defense firepower matches
-## the wave threat pacing rather than hyper-inflating through series summation.
-## Scales with map expansion (number of spawners) rather than wave number.
-static func get_total_resource_budget(_step_count: int, num_spawners: int) -> int:
-	return maxi(35, num_spawners * BASE_BOUNTY_PER_SPAWNER)
+## Scales with O(w^(PACING_EXPONENT - 1.0)) so cumulative defense capacity
+## (the integral of income) scales in direct proportion to wave threat O(w^PACING_EXPONENT).
+static func get_total_resource_budget(step_count: int, num_spawners: int) -> int:
+	var w = float(maxi(1, step_count))
+	var income_exp = PACING_EXPONENT - 1.0 # 0.5 when PACING_EXPONENT is 1.5
+	var wave_budget = int(round(50.0 + 26.0 * pow(w, income_exp)))
+	return maxi(num_spawners * 25, wave_budget)
 
 ## Distributes total resource budget across spawners proportionally to distance from core
 ## Distant frontier spawners yield dramatically more Biomatter than stuck inner spawners
