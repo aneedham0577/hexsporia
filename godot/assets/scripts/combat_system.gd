@@ -285,4 +285,3 @@ func _dist_point_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var t = clampf((p - a).dot(ab) / ab_len_sq, 0.0, 1.0)
 	var proj = a + ab * t
 	return p.distance_to(proj)
-
