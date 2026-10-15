@@ -17,14 +17,16 @@ const INITIAL_SETUP_STEPS: int = 5
 const BASE_SPLIT_CHANCE: float = 0.30
 const BASE_MERGE_CHANCE: float = 0.25
 
-## Master pacing exponent: dictates the growth rate of combat demand and income.
-## - Wave threat scales as O(w^PACING_EXPONENT)
-## - Per-wave harvest bounty scales as the derivative: O(w^(PACING_EXPONENT - 1.0))
-## Guarantees cumulative player defenses scale in exact lockstep with wave threat!
-const PACING_EXPONENT: float = 1.5
+## Pacing exponents:
+## - THREAT_EXPONENT: dictates the growth rate of enemy threat/HP (O(w^1.6)).
+## - INCOME_EXPONENT: dictates the growth rate of per-wave resource bounty (O(w^0.5)).
+## Cumulative defenses grow as the integral of income O(w^1.5), so threat O(w^1.6)
+## gradually tightens the pressure, making AOE, pierce, and tactical placement essential!
+const THREAT_EXPONENT: float = 1.6
+const INCOME_EXPONENT: float = 0.5
 
 ## Spawner expansion exponent: controls the maximum frontier spores allowed.
-## Kept separate from PACING_EXPONENT because the explorer spawner drives linear
+## Kept separate from combat pacing because the explorer spawner drives linear
 ## directional expansion on the 2D hex grid.
 const SPAWNER_EXPONENT: float = 0.67 # O(step^0.67) ~ O(step^(2/3))
 
@@ -35,10 +37,10 @@ static func get_max_spores(step_count: int, num_branches: int) -> int:
 # ==============================================================================
 # 3. WAVE & THREAT CONFIGURATION
 # ==============================================================================
-## Total wave threat budget (total levels across all spawners): scales as O(w^p)
+## Total wave threat budget (total levels across all spawners): scales as O(w^THREAT_EXPONENT)
 static func get_total_threat(step_count: int, num_spawners: int) -> int:
 	var w = float(maxi(1, step_count))
-	var base = int(round(pow(w, PACING_EXPONENT) * 3.2))
+	var base = int(round(pow(w, THREAT_EXPONENT) * 3.2))
 	# Ensure each spawner gets at least 3 levels
 	return maxi(num_spawners * 3, base)
 
@@ -183,12 +185,12 @@ const WAVE_CLEAR_BONUS: int = 25
 const BASE_BOUNTY_PER_SPAWNER: int = 50
 
 ## Total resource budget per wave:
-## Scales with O(w^(PACING_EXPONENT - 1.0)) so cumulative defense capacity
-## (the integral of income) scales in direct proportion to wave threat O(w^PACING_EXPONENT).
+## Scales with O(w^INCOME_EXPONENT). Since cumulative defenses scale as the integral
+## O(w^(INCOME_EXPONENT + 1)) = O(w^1.5), threat scaling at O(w^1.6) creates an escalating
+## tactical demand where single-target DPS alone will fall behind without AOE/pierce.
 static func get_total_resource_budget(step_count: int, num_spawners: int) -> int:
 	var w = float(maxi(1, step_count))
-	var income_exp = PACING_EXPONENT - 1.0 # 0.5 when PACING_EXPONENT is 1.5
-	var wave_budget = int(round(50.0 + 26.0 * pow(w, income_exp)))
+	var wave_budget = int(round(50.0 + 26.0 * pow(w, INCOME_EXPONENT)))
 	return maxi(num_spawners * 25, wave_budget)
 
 ## Distributes total resource budget across spawners proportionally to distance from core
