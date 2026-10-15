@@ -75,11 +75,14 @@ class InchwormMovementStrategy extends MovementStrategy:
 		enemy.anim_sprite.scale = Vector2(1.0 + stretch, 1.0 - stretch)
 
 ## Void slime strategy:
-## Infrequent long-distance dimensional warps (e.g. every 2.0s / 40 ticks).
+## Infrequent long-distance dimensional warps (e.g. every 1.8s / 36 ticks).
 ## Animates over a 4-tick (0.2s) phase transition: charging squash -> hyperspace leap smear -> arrival burst.
 class VoidBlinkMovementStrategy extends MovementStrategy:
 	const WARP_INTERVAL_TICKS: int = 36 # 1.8s between warps
 	const WARP_DASH_TICKS: int = 4      # 4 ticks (0.2s) dash animation
+	# 36 / 4 = 9x normal tick speed during dash
+	const WARP_SPEED_MULTIPLIER: int = 9
+
 	var tick_counter: int = 0
 	var is_warping: bool = false
 	var warp_phase: int = 0
@@ -89,8 +92,8 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 
 		if is_warping:
 			warp_phase += 1
-			# Distribute the long leap across the dash ticks smoothly
-			var leap_slice = (enemy.subunits_per_tick * WARP_INTERVAL_TICKS) / WARP_DASH_TICKS
+			# Advance slice of warp leap
+			var leap_slice = enemy.subunits_per_tick * WARP_SPEED_MULTIPLIER
 			if warp_phase >= WARP_DASH_TICKS:
 				is_warping = false
 				warp_phase = 0
@@ -102,7 +105,7 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 			is_warping = true
 			warp_phase = 0
 			_on_warp_start(enemy)
-			var leap_slice = (enemy.subunits_per_tick * WARP_INTERVAL_TICKS) / WARP_DASH_TICKS
+			var leap_slice = enemy.subunits_per_tick * WARP_SPEED_MULTIPLIER
 			return leap_slice
 
 		# Holds stationary while dimensional energy builds up
