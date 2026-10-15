@@ -41,62 +41,104 @@ class MovementStrategy extends RefCounted:
 	func advance_subunits(enemy: Enemy) -> int:
 		return enemy.subunits_per_tick
 
-	func calculate_visual_progress(_enemy: Enemy, linear_p: float) -> float:
-		return linear_p
-
 	func update_visual_fx(_enemy: Enemy) -> void:
 		pass
 
-## Default organic inchworm surge strategy with rhythmic contraction & lunging
+## Natural stepped inchworm surge strategy:
+## Simulation advances deterministically using the stepped surge factor.
+## Synchronizes with sprite frames: contractions coil up, surges lunge forward.
 class InchwormMovementStrategy extends MovementStrategy:
+	var walk_ticks: int = 0
+
 	func advance_subunits(enemy: Enemy) -> int:
-		return enemy.subunits_per_tick
+		walk_ticks += 1
+		# 20 ticks per second: each step phase is tied to step_rate
+		var cycle_period_ticks = maxi(1, int(round(float(GameBalance.TICKS_PER_SECOND) / maxf(0.1, enemy.step_rate))))
+		var step_phase = float(walk_ticks % cycle_period_ticks) / float(cycle_period_ticks)
 
-	func calculate_visual_progress(_enemy: Enemy, linear_p: float) -> float:
-		var tile_ratio = 1.0 / maxf(0.01, GameBalance.STRIDE_DISTANCE)
-		var total_cycles = linear_p * tile_ratio
-		var cycle_idx = floorf(total_cycles)
-		var cycle_phase = total_cycles - cycle_idx
+		# Stepped surge factor: low/lingering during coiling, bursting during expansion
+		var surge = pow((1.0 + sin(2.0 * PI * step_phase - PI / 2.0)) / 2.0, 1.8)
+		var step_factor = 2.55 * surge
 
-		# Surge curve: linger/contract during the first half, explosive surge during the second
-		var surge_curve = pow((1.0 + sin(2.0 * PI * cycle_phase - PI / 2.0)) / 2.0, 2.2)
-		var warped_cycles = cycle_idx + surge_curve
-		return warped_cycles / tile_ratio
+		# Dynamic integer millitiles advanced this tick
+		var delta_mTiles = int(round(float(enemy.subunits_per_tick) * step_factor))
+		return delta_mTiles
 
 	func update_visual_fx(enemy: Enemy) -> void:
 		if not enemy.anim_sprite or (enemy.hit_tween and enemy.hit_tween.is_valid()) or enemy.is_shrinking or enemy.is_emerging:
 			return
-		var tile_ratio = 1.0 / maxf(0.01, GameBalance.STRIDE_DISTANCE)
-		var cycle_phase = fposmod(enemy.progress * tile_ratio, 1.0)
-		# Squash during contraction, stretch along motion axis during surge
-		var stretch = sin(2.0 * PI * cycle_phase) * 0.18
+		var cycle_period_ticks = maxi(1, int(round(float(GameBalance.TICKS_PER_SECOND) / maxf(0.1, enemy.step_rate))))
+		var step_phase = float(walk_ticks % cycle_period_ticks) / float(cycle_period_ticks)
+
+		# Coiling squash (preparing to surge) vs elongated stretch along motion vector
+		var stretch = sin(2.0 * PI * step_phase) * 0.22
 		enemy.anim_sprite.scale = Vector2(1.0 + stretch, 1.0 - stretch)
 
-## Void slime strategy: discrete phase pauses followed by quantum micro-blinks
+## Void slime strategy:
+## Infrequent long-distance dimensional warps (e.g. every 2.0s / 40 ticks).
+## Animates over a 4-tick (0.2s) phase transition: charging squash -> hyperspace leap smear -> arrival burst.
 class VoidBlinkMovementStrategy extends MovementStrategy:
-	const BLINK_CYCLE_TICKS: int = 10 # 0.5s blink cycle (20 ticks/sec)
+	const WARP_INTERVAL_TICKS: int = 36 # 1.8s between warps
+	const WARP_DASH_TICKS: int = 4      # 4 ticks (0.2s) dash animation
 	var tick_counter: int = 0
+	var is_warping: bool = false
+	var warp_phase: int = 0
 
 	func advance_subunits(enemy: Enemy) -> int:
 		tick_counter += 1
-		if tick_counter >= BLINK_CYCLE_TICKS:
+
+		if is_warping:
+			warp_phase += 1
+			# Distribute the long leap across the dash ticks smoothly
+			var leap_slice = (enemy.subunits_per_tick * WARP_INTERVAL_TICKS) / WARP_DASH_TICKS
+			if warp_phase >= WARP_DASH_TICKS:
+				is_warping = false
+				warp_phase = 0
+				_on_warp_arrive(enemy)
+			return leap_slice
+
+		if tick_counter >= WARP_INTERVAL_TICKS:
 			tick_counter = 0
-			_play_void_blink_fx(enemy)
-			return enemy.subunits_per_tick * BLINK_CYCLE_TICKS
+			is_warping = true
+			warp_phase = 0
+			_on_warp_start(enemy)
+			var leap_slice = (enemy.subunits_per_tick * WARP_INTERVAL_TICKS) / WARP_DASH_TICKS
+			return leap_slice
+
+		# Holds stationary while dimensional energy builds up
 		return 0
 
-	func calculate_visual_progress(_enemy: Enemy, linear_p: float) -> float:
-		return linear_p
-
-	func update_visual_fx(_enemy: Enemy) -> void:
-		pass
-
-	func _play_void_blink_fx(enemy: Enemy) -> void:
-		if not enemy.anim_sprite or enemy.is_shrinking:
+	func update_visual_fx(enemy: Enemy) -> void:
+		if not enemy.anim_sprite or enemy.is_shrinking or enemy.is_emerging:
 			return
-		enemy.anim_sprite.modulate = Color(2.5, 0.4, 3.0, 0.3)
+
+		if is_warping:
+			# Hyperspace smear: elongated along direction of travel with violet spectral trail
+			var smear_t = float(warp_phase) / float(WARP_DASH_TICKS)
+			var stretch_x = lerpf(0.6, 1.8, sin(PI * smear_t))
+			var stretch_y = lerpf(1.3, 0.5, sin(PI * smear_t))
+			enemy.anim_sprite.scale = Vector2(stretch_y, stretch_x)
+			enemy.anim_sprite.modulate = Color(2.5, 0.5, 3.5, 0.75)
+		else:
+			# Charging idle: subtle spectral breathing / shimmer
+			var charge_progress = float(tick_counter) / float(WARP_INTERVAL_TICKS)
+			var pulse = sin(charge_progress * 16.0) * 0.08 * charge_progress
+			enemy.anim_sprite.scale = Vector2(1.0 - pulse, 1.0 + pulse)
+			if charge_progress > 0.75:
+				enemy.anim_sprite.modulate = Color(1.5, 0.8, 2.0, 1.0)
+			else:
+				enemy.anim_sprite.modulate = Color.WHITE
+
+	func _on_warp_start(enemy: Enemy) -> void:
+		AudioManager.play_sfx("pylon_beam", 0.04, 3.0, enemy.global_position)
+
+	func _on_warp_arrive(enemy: Enemy) -> void:
+		if not enemy.anim_sprite:
+			return
+		enemy.anim_sprite.modulate = Color(3.0, 1.5, 4.0, 1.0)
 		var t = enemy.create_tween().bind_node(enemy.anim_sprite)
-		t.tween_property(enemy.anim_sprite, "modulate", Color.WHITE, 0.12)
+		t.tween_property(enemy.anim_sprite, "modulate", Color.WHITE, 0.15)
+		t.tween_property(enemy.anim_sprite, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 var movement_strategy: MovementStrategy
 
@@ -284,12 +326,10 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	progress_subunits += delta_subunits
 	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 
-	# Visual Interpolation: Strategy-driven progress calculation (inchworm surge or direct)
-	var visual_p = movement_strategy.calculate_visual_progress(self, progress) if movement_strategy else progress
-
+	# Position Interpolation
 	var p1 = HexMath.hex_to_pixel(current_node)
 	var p2 = HexMath.hex_to_pixel(target_node)
-	position = p1.lerp(p2, clampf(visual_p, 0.0, 1.0))
+	position = p1.lerp(p2, clampf(progress, 0.0, 1.0))
 
 	# Dynamic squash-and-stretch / visual accents via MovementStrategy
 	if movement_strategy:
