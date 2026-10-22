@@ -8,9 +8,14 @@ extends Node2D
 class SimProjectile extends RefCounted:
 	var def_type: int
 	var ticks_remaining: int
+	var origin_pos: Vector2
 	var target_pos: Vector2
 	var target_ref: Node2D
 	var damage: int
+	var attr: DefenseAttributes
+	var pierce_remaining: int = 1
+	var ground_hazard_ticks: int = 0
+	var already_hit: Dictionary = {} # Entity instance_id -> bool to prevent double-hitting with pierce
 
 const SF_POPS: Dictionary = {
 	"slime_acid": preload("res://assets/animations/slime_acid_pop.tres"),
@@ -36,82 +41,160 @@ func clear() -> void:
 func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	var remaining: Array[SimProjectile] = []
 	for p in active_projectiles:
-		p.ticks_remaining -= 1
-		if p.ticks_remaining <= 0:
-			_resolve_projectile_impact(p, active_enemies, active_resource_blobs)
-		else:
-			remaining.append(p)
+		if p.ticks_remaining > 0:
+			p.ticks_remaining -= 1
+			if p.ticks_remaining <= 0:
+				_resolve_projectile_impact(p, active_enemies, active_resource_blobs)
+				# Check if projectile transitions into a lingering ground hazard
+				if p.ground_hazard_ticks > 0 and (p.pierce_remaining > 0 or p.def_type == Defense.Type.ARTILLERY):
+					remaining.append(p)
+			else:
+				remaining.append(p)
+		elif p.ground_hazard_ticks > 0:
+			# Processing lingering ground hazard / spikes
+			p.ground_hazard_ticks -= 1
+			_resolve_ground_hazard_tick(p, active_enemies)
+			if p.ground_hazard_ticks > 0 and p.pierce_remaining > 0:
+				remaining.append(p)
 	active_projectiles = remaining
 
-func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
+func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob], attr: DefenseAttributes = null) -> void:
+	var effective_attr: DefenseAttributes = attr
+	if effective_attr == null:
+		effective_attr = DefenseAttributes.create_default(def_type)
+
+	var flight_ticks = effective_attr.projectile_ticks
+
 	match def_type:
 		Defense.Type.TURRET:
 			AudioManager.play_sfx("turret_fire", 0.08, 0.0, origin)
-			var flight_ticks = GameBalance.get_defense_stat(Defense.Type.TURRET, "flight_ticks", 2)
 			var sim_p = SimProjectile.new()
 			sim_p.def_type = def_type
 			sim_p.ticks_remaining = flight_ticks
+			sim_p.origin_pos = origin
 			sim_p.target_pos = target
 			sim_p.target_ref = target_ref
 			sim_p.damage = dmg
+			sim_p.attr = effective_attr
+			sim_p.pierce_remaining = effective_attr.pierce_count
+			sim_p.ground_hazard_ticks = effective_attr.lifetime_after_landing_ticks
 			active_projectiles.append(sim_p)
 
-			_spawn_turret_bullet(origin, target, flight_ticks)
+			_spawn_turret_bullet(origin, target, flight_ticks, effective_attr)
 
 		Defense.Type.PYLON:
 			AudioManager.play_sfx("pylon_beam", 0.05, 0.0, origin)
-			_spawn_pylon_laser(origin, target, dmg, active_enemies, active_resource_blobs)
+			_spawn_pylon_laser(origin, target, dmg, active_enemies, active_resource_blobs, effective_attr)
 
 		Defense.Type.ARTILLERY:
 			AudioManager.play_sfx("artillery_launch", 0.06, 0.0, origin)
-			var flight_ticks = GameBalance.get_defense_stat(Defense.Type.ARTILLERY, "flight_ticks", 15)
 			var sim_p = SimProjectile.new()
 			sim_p.def_type = def_type
 			sim_p.ticks_remaining = flight_ticks
+			sim_p.origin_pos = origin
 			sim_p.target_pos = target
 			sim_p.target_ref = target_ref
 			sim_p.damage = dmg
+			sim_p.attr = effective_attr
+			sim_p.pierce_remaining = effective_attr.pierce_count
+			sim_p.ground_hazard_ticks = effective_attr.lifetime_after_landing_ticks
 			active_projectiles.append(sim_p)
 
-			_spawn_artillery_shell(origin, target, flight_ticks)
+			_spawn_artillery_shell(origin, target, flight_ticks, effective_attr)
 
 func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	match p.def_type:
 		Defense.Type.TURRET:
+			# Piercing kinetic or single-target hit
+			var hit_any = false
+			# 1. Check primary locked target
 			if is_instance_valid(p.target_ref) and not p.target_ref.is_queued_for_deletion():
-				if p.target_ref.has_method("take_damage"):
-					p.target_ref.take_damage(p.damage)
-					return
+				if not p.already_hit.has(p.target_ref.get_instance_id()):
+					p.already_hit[p.target_ref.get_instance_id()] = true
+					_apply_damage_and_status(p.target_ref, p.damage, p.attr)
+					p.pierce_remaining -= 1
+					hit_any = true
 
-			for e in active_enemies:
-				if is_instance_valid(e) and not e.is_queued_for_deletion() and e.global_position.distance_to(p.target_pos) < 14.0:
-					e.take_damage(p.damage)
-					return
-			for b in active_resource_blobs:
-				if is_instance_valid(b) and not b.is_queued_for_deletion() and b.global_position.distance_to(p.target_pos) < 16.0:
-					b.take_damage(p.damage)
-					return
+			# 2. Check enemies near impact point
+			if p.pierce_remaining > 0:
+				for e in active_enemies:
+					if is_instance_valid(e) and not e.is_queued_for_deletion() and not p.already_hit.has(e.get_instance_id()):
+						if e.global_position.distance_to(p.target_pos) < 14.0:
+							p.already_hit[e.get_instance_id()] = true
+							_apply_damage_and_status(e, p.damage, p.attr)
+							p.pierce_remaining -= 1
+							hit_any = true
+							if p.pierce_remaining <= 0:
+								break
+
+			# 3. Check resource blobs if no enemy hit
+			if not hit_any and p.pierce_remaining > 0:
+				for b in active_resource_blobs:
+					if is_instance_valid(b) and not b.is_queued_for_deletion() and not p.already_hit.has(b.get_instance_id()):
+						if b.global_position.distance_to(p.target_pos) < 16.0:
+							p.already_hit[b.get_instance_id()] = true
+							b.take_damage(p.damage)
+							p.pierce_remaining -= 1
+							break
+
+			# AoE secondary explosion if merged with Artillery traits
+			if p.attr and p.attr.aoe_radius_tiles > 0.0:
+				_resolve_aoe_blast(p.target_pos, p.attr, active_enemies, active_resource_blobs)
 
 		Defense.Type.ARTILLERY:
 			AudioManager.play_sfx("artillery_impact", 0.08, 0.0, p.target_pos)
 			_spawn_explosion(p.target_pos)
 
-			var blast_radius_tiles: float = GameBalance.get_defense_stat(Defense.Type.ARTILLERY, "blast_radius_tiles", 1.40)
+			var blast_radius_tiles: float = p.attr.aoe_radius_tiles if (p.attr and p.attr.aoe_radius_tiles > 0.0) else 1.40
 			var blast_radius: float = HexMath.tiles_to_pixel_dist(blast_radius_tiles)
+			var aoe_dmg = p.attr.aoe_damage if (p.attr and p.attr.aoe_damage > 0) else p.damage
+
 			for e in active_enemies:
 				if is_instance_valid(e) and not e.is_queued_for_deletion():
 					var d = e.global_position.distance_to(p.target_pos)
 					if d <= blast_radius:
 						var factor = 1.0 - (d / blast_radius) * 0.4
-						e.take_damage(int(p.damage * factor))
+						_apply_damage_and_status(e, int(aoe_dmg * factor), p.attr)
+
 			for b in active_resource_blobs:
 				if is_instance_valid(b) and not b.is_queued_for_deletion():
 					var d = b.global_position.distance_to(p.target_pos)
 					if d <= blast_radius:
 						var factor = 1.0 - (d / blast_radius) * 0.4
-						b.take_damage(int(p.damage * factor))
+						b.take_damage(int(aoe_dmg * factor))
 
-func _spawn_turret_bullet(origin: Vector2, target: Vector2, flight_ticks: int) -> void:
+func _resolve_aoe_blast(pos: Vector2, attr: DefenseAttributes, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
+	_spawn_explosion(pos)
+	var blast_radius = HexMath.tiles_to_pixel_dist(attr.aoe_radius_tiles)
+	for e in active_enemies:
+		if is_instance_valid(e) and not e.is_queued_for_deletion():
+			var d = e.global_position.distance_to(pos)
+			if d <= blast_radius:
+				_apply_damage_and_status(e, attr.aoe_damage, attr)
+	for b in active_resource_blobs:
+		if is_instance_valid(b) and not b.is_queued_for_deletion():
+			if b.global_position.distance_to(pos) <= blast_radius:
+				b.take_damage(attr.aoe_damage)
+
+func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy]) -> void:
+	var hazard_radius: float = HexMath.tiles_to_pixel_dist(0.55)
+	for e in active_enemies:
+		if is_instance_valid(e) and not e.is_queued_for_deletion():
+			if e.global_position.distance_to(p.target_pos) <= hazard_radius:
+				_apply_damage_and_status(e, maxi(1, int(round(float(p.damage) * 0.25))), p.attr)
+
+func _apply_damage_and_status(target: Node2D, dmg: int, attr: DefenseAttributes) -> void:
+	if not is_instance_valid(target) or target.is_queued_for_deletion():
+		return
+	if target.has_method("take_damage"):
+		target.take_damage(dmg)
+	if target is Enemy and attr != null:
+		if attr.slowdown_percent > 0.0:
+			target.apply_slowdown(attr.slowdown_percent, attr.slowdown_duration_ticks)
+		if attr.poison_damage_per_tick > 0:
+			target.apply_poison(attr.poison_damage_per_tick, attr.poison_duration_ticks)
+
+func _spawn_turret_bullet(origin: Vector2, target: Vector2, flight_ticks: int, attr: DefenseAttributes = null) -> void:
 	var bullet = Sprite2D.new()
 	bullet.texture = TEX_BULLET
 	bullet.position = origin
@@ -119,6 +202,16 @@ func _spawn_turret_bullet(origin: Vector2, target: Vector2, flight_ticks: int) -
 	bullet.rotation = flight_dir.angle() + PI / 2.0
 	bullet.z_as_relative = false
 	bullet.z_index = 25
+
+	# Dynamic projectile tint based on active attributes
+	if attr != null:
+		if attr.poison_damage_per_tick > 0:
+			bullet.modulate = Color(0.3, 2.2, 0.4, 1.0) # Toxic green bullet
+		elif attr.slowdown_percent > 0.0:
+			bullet.modulate = Color(0.4, 1.2, 2.5, 1.0) # Cryo blue bullet
+		elif attr.merge_level > 1:
+			bullet.modulate = Color(1.8, 1.4, 0.6, 1.0) # Overcharged kinetic
+
 	effects_node.add_child(bullet)
 
 	var duration = float(flight_ticks) * GameBalance.TICK_DELTA
@@ -132,7 +225,7 @@ func _spawn_turret_bullet(origin: Vector2, target: Vector2, flight_ticks: int) -
 			bullet.queue_free()
 	)
 
-func _spawn_artillery_shell(origin: Vector2, target: Vector2, flight_ticks: int) -> void:
+func _spawn_artillery_shell(origin: Vector2, target: Vector2, flight_ticks: int, attr: DefenseAttributes = null) -> void:
 	var shadow = Sprite2D.new()
 	shadow.texture = TEX_SHADOW
 	shadow.position = origin
@@ -147,12 +240,21 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, flight_ticks: int)
 	shell.rotation = flight_dir.angle() + PI / 2.0
 	shell.z_as_relative = false
 	shell.z_index = 27
+
+	if attr != null:
+		if attr.poison_damage_per_tick > 0:
+			shell.modulate = Color(0.4, 2.0, 0.4, 1.0)
+		elif attr.slowdown_percent > 0.0:
+			shell.modulate = Color(0.5, 1.2, 2.2, 1.0)
+		elif attr.merge_level > 1:
+			shell.modulate = Color(2.0, 1.2, 0.6, 1.0)
+
 	effects_node.add_child(shell)
 
 	var flight_duration: float = float(flight_ticks) * GameBalance.TICK_DELTA
 	if time_scale > 0.0:
 		flight_duration /= time_scale
-	var arc_elevation: float = GameBalance.get_defense_stat(Defense.Type.ARTILLERY, "arc_elevation", 30.0)
+	var arc_elevation: float = attr.arc_elevation if (attr != null and attr.arc_elevation > 0.0) else GameBalance.get_defense_stat(Defense.Type.ARTILLERY, "arc_elevation", 30.0)
 
 	var tween = create_tween().bind_node(shell)
 	tween.tween_method(func(t: float):
@@ -178,11 +280,11 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, flight_ticks: int)
 			shadow.queue_free()
 	)
 
-func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
+func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob], attr: DefenseAttributes = null) -> void:
 	var dir = (target - origin).normalized()
 	if dir.length_squared() < 0.001:
 		dir = Vector2.UP
-	var max_range: float = HexMath.tiles_to_pixel_dist(6.5)
+	var max_range: float = HexMath.tiles_to_pixel_dist(attr.range_tiles + 4.0 if attr != null else 6.5)
 	var end_pt = origin + dir * max_range
 
 	var taper_curve = Curve.new()
@@ -190,18 +292,25 @@ func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int, active_enemi
 	taper_curve.add_point(Vector2(0.90, 1.0))
 	taper_curve.add_point(Vector2(1.0, 0.0))
 
-	var cyan_grad = Gradient.new()
-	cyan_grad.colors = PackedColorArray([Color(0.1, 0.75, 1.0, 0.9), Color(0.1, 0.75, 1.0, 0.9), Color(0.1, 0.75, 1.0, 0.0)])
-	cyan_grad.offsets = PackedFloat32Array([0.0, 0.80, 1.0])
+	var outer_color = Color(0.1, 0.75, 1.0, 0.9)
+	if attr != null:
+		if attr.poison_damage_per_tick > 0:
+			outer_color = Color(0.2, 1.0, 0.4, 0.9)
+		elif attr.merge_level > 1:
+			outer_color = Color(0.8, 0.4, 1.2, 0.9) # Prismatic violet
+
+	var outer_grad = Gradient.new()
+	outer_grad.colors = PackedColorArray([outer_color, outer_color, Color(outer_color.r, outer_color.g, outer_color.b, 0.0)])
+	outer_grad.offsets = PackedFloat32Array([0.0, 0.80, 1.0])
 
 	var white_grad = Gradient.new()
 	white_grad.colors = PackedColorArray([Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 0.0)])
 	white_grad.offsets = PackedFloat32Array([0.0, 0.80, 1.0])
 
 	var beam_outer = Line2D.new()
-	beam_outer.width = 4.5
+	beam_outer.width = 4.5 + (float(attr.merge_level - 1) * 0.75 if attr != null else 0.0)
 	beam_outer.width_curve = taper_curve
-	beam_outer.gradient = cyan_grad
+	beam_outer.gradient = outer_grad
 	beam_outer.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	beam_outer.end_cap_mode = Line2D.LINE_CAP_ROUND
 	beam_outer.z_as_relative = false
@@ -222,12 +331,12 @@ func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int, active_enemi
 	beam_inner.add_point(end_pt)
 	effects_node.add_child(beam_inner)
 
-	# Damage along beam segment
+	# Damage along beam segment with status effects
 	var hit_radius: float = HexMath.tiles_to_pixel_dist(0.4)
 	for e in active_enemies:
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
 			if _dist_point_to_segment(e.global_position, origin, end_pt) <= hit_radius:
-				e.take_damage(dmg)
+				_apply_damage_and_status(e, dmg, attr)
 	for b in active_resource_blobs:
 		if is_instance_valid(b) and not b.is_queued_for_deletion():
 			if _dist_point_to_segment(b.global_position, origin, end_pt) <= hit_radius:

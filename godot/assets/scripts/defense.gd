@@ -1,7 +1,7 @@
 class_name Defense
 extends Node2D
 
-signal projectile_fired(origin: Vector2, target: Vector2, defense_type: int, damage_amount: int, target_ref: Node2D)
+signal projectile_fired(origin: Vector2, target: Vector2, defense_type: int, damage_amount: int, target_ref: Node2D, attr: DefenseAttributes)
 
 enum Type {
 	TURRET = 0,
@@ -22,6 +22,8 @@ var min_range_px: float = 0.0
 var coord: Vector2i
 var current_cooldown_ticks: int = 0
 var current_lock_on_ticks: int = 0 # Discrete ticks locked on and aligned
+var attributes: DefenseAttributes = null
+
 @onready var base_sprite: Sprite2D = $BaseSprite
 @onready var head_sprite: AnimatedSprite2D = $HeadSprite
 @onready var range_indicator: Line2D = $RangeIndicator
@@ -42,22 +44,20 @@ func _process(delta: float) -> void:
 		# Smooth visual interpolation towards target angle for sub-tick frame rendering
 		head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, 18.0 * delta)
 
-func setup(p_coord: Vector2i, p_type: int) -> void:
+func setup(p_coord: Vector2i, p_type: int, p_attr: DefenseAttributes = null) -> void:
 	coord = p_coord
 	defense_type = p_type
 	position = HexMath.hex_to_pixel(coord)
 
-	range_tiles = GameBalance.get_defense_stat(defense_type, "range_tiles", 3.5)
-	min_range_tiles = GameBalance.get_defense_stat(defense_type, "min_range_tiles", 0.0)
-	damage = GameBalance.get_defense_stat(defense_type, "damage", 25)
-	cooldown_ticks = GameBalance.get_defense_stat(defense_type, "cooldown_ticks", 10)
-	targeting_ticks = GameBalance.get_defense_stat(defense_type, "targeting_ticks", 5)
-	rotation_speed = GameBalance.get_defense_stat(defense_type, "rotation_speed", 12.0)
+	if p_attr != null:
+		attributes = p_attr
+	elif attributes == null:
+		attributes = DefenseAttributes.create_default(defense_type)
+
+	_sync_attributes_to_local()
+
 	frames_per_shot = GameBalance.get_defense_stat(defense_type, "frames_per_shot", 5)
 	total_shots_in_anim = GameBalance.get_defense_stat(defense_type, "total_shots_in_anim", 4)
-
-	min_range_px = HexMath.tiles_to_pixel_dist(min_range_tiles) if min_range_tiles > 0.0 else 0.0
-	range_px = HexMath.tiles_to_pixel_dist(range_tiles)
 
 	if head_sprite:
 		target_angle_rad = head_sprite.rotation
@@ -72,6 +72,45 @@ func setup(p_coord: Vector2i, p_type: int) -> void:
 			head_sprite.animation_finished.connect(_on_head_animation_finished)
 
 	_setup_range_indicator()
+	_update_merge_visuals()
+
+func _sync_attributes_to_local() -> void:
+	if attributes == null:
+		return
+	range_tiles = attributes.range_tiles
+	min_range_tiles = attributes.min_range_tiles
+	damage = attributes.damage
+	cooldown_ticks = attributes.cooldown_ticks
+	targeting_ticks = attributes.targeting_ticks
+	rotation_speed = attributes.rotation_speed
+
+	min_range_px = HexMath.tiles_to_pixel_dist(min_range_tiles) if min_range_tiles > 0.0 else 0.0
+	range_px = HexMath.tiles_to_pixel_dist(range_tiles)
+
+## Absorb another defense's attribute vector into this defense
+func merge_with(donor_attr: DefenseAttributes) -> void:
+	if attributes == null:
+		attributes = DefenseAttributes.create_default(defense_type)
+	attributes.merge_donor(donor_attr)
+	_sync_attributes_to_local()
+	_setup_range_indicator()
+	_update_merge_visuals()
+
+	# Visual pop / flash celebrating the fusion
+	if head_sprite:
+		var t = create_tween().set_parallel(true)
+		head_sprite.modulate = Color(2.5, 2.2, 1.2, 1.0)
+		t.tween_property(head_sprite, "modulate", Color.WHITE, 0.35)
+		t.tween_property(self, "scale", Vector2(1.28, 1.28), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.chain().tween_property(self, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+func _update_merge_visuals() -> void:
+	if attributes == null or attributes.merge_level <= 1:
+		return
+	# Intensified core shader/tint per merge tier
+	if base_sprite:
+		var glow = minf(0.5, float(attributes.merge_level - 1) * 0.08)
+		base_sprite.modulate = Color(1.0 + glow, 1.0 + glow, 1.0 + glow * 1.5, 1.0)
 
 func _setup_range_indicator() -> void:
 	if not range_indicator:
@@ -251,4 +290,4 @@ func fire(target: Node2D) -> void:
 		var forward_dir = Vector2.UP.rotated(head_sprite.rotation)
 		shoot_origin = global_position + forward_dir * 7.0
 
-	projectile_fired.emit(shoot_origin, target.global_position, defense_type, damage, target)
+	projectile_fired.emit(shoot_origin, target.global_position, defense_type, damage, target, attributes)

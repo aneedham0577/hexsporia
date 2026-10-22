@@ -33,6 +33,24 @@ var spawn_distance: float = 1.0
 var current_distance: float = 1.0
 var spawn_seed: int = 0
 
+# Status Effects
+var slowdown_ratio: float = 0.0 # 0.0 = normal, 0.3 = 30% speed reduction
+var slowdown_ticks: int = 0
+var poison_dpt: int = 0 # Poison damage per tick
+var poison_ticks: int = 0
+
+func apply_slowdown(percent: float, duration_ticks: int) -> void:
+	if duration_ticks <= 0:
+		return
+	slowdown_ratio = clampf(maxf(slowdown_ratio, percent), 0.0, 0.75)
+	slowdown_ticks = maxi(slowdown_ticks, duration_ticks)
+
+func apply_poison(dpt: int, duration_ticks: int) -> void:
+	if duration_ticks <= 0 or dpt <= 0:
+		return
+	poison_dpt = maxi(poison_dpt, dpt)
+	poison_ticks = maxi(poison_ticks, duration_ticks)
+
 # ==============================================================================
 # MOVEMENT STRATEGY PATTERN
 # ==============================================================================
@@ -342,15 +360,33 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	if invulnerability_timer > 0.0:
 		invulnerability_timer -= tick_delta
 	elif not (hit_tween and hit_tween.is_valid()):
-		anim_sprite.modulate = Color.WHITE
+		if poison_ticks > 0:
+			anim_sprite.modulate = Color(0.4, 1.8, 0.4, 1.0) # Toxic green tint
+		elif slowdown_ticks > 0:
+			anim_sprite.modulate = Color(0.5, 0.9, 2.0, 1.0) # Cryo frost tint
+		else:
+			anim_sprite.modulate = Color.WHITE
+
+	# Process Poison DoT tick
+	if poison_ticks > 0:
+		poison_ticks -= 1
+		take_damage(poison_dpt)
+		if health <= 0 or not is_instance_valid(self) or is_queued_for_deletion():
+			return
 
 	# Turn Banking Lerp (visual angle follows edge direction)
 	var diff = fposmod(target_angle - current_angle + 180.0, 360.0) - 180.0
 	current_angle = fposmod(current_angle + diff * 0.45, 360.0)
 	anim_sprite.rotation_degrees = current_angle
 
-	# Advance discrete simulation progress via MovementStrategy
+	# Advance discrete simulation progress via MovementStrategy, modulated by slowdown
 	var delta_subunits: int = movement_strategy.advance_subunits(self) if movement_strategy else subunits_per_tick
+	if slowdown_ticks > 0:
+		slowdown_ticks -= 1
+		delta_subunits = int(round(float(delta_subunits) * (1.0 - slowdown_ratio)))
+		if slowdown_ticks <= 0:
+			slowdown_ratio = 0.0
+
 	progress_subunits += delta_subunits
 	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 

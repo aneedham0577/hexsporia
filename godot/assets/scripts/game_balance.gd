@@ -180,6 +180,8 @@ static func get_enemy_visual_scale(hp: int) -> float:
 const DEFENSE_COST: int = 100
 const STARTING_BIOMATTER: int = 250
 const WAVE_CLEAR_BONUS: int = 25
+## Flat linear damage gained whenever a defense absorbs another defense in a merge
+const MERGE_BONUS_DAMAGE: int = 15
 
 # ==============================================================================
 # 6. RESOURCE BUDGETING & FRONTIER HARVEST

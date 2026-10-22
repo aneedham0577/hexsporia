@@ -56,7 +56,7 @@ func handle_input(event: InputEvent) -> bool:
 
 	return false
 
-func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999) -> Dictionary:
+func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999, is_secondary: bool = false) -> Dictionary:
 	if dag == null:
 		return {"action": "none"}
 
@@ -64,18 +64,33 @@ func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999) -> Dict
 	if node == null:
 		return {"action": "none"}
 
-	# Clicking an existing defense: sell / remove
+	# Clicking an existing defense:
 	if node.type == HexDAG.NodeType.DEFENSE:
-		if dag.place_defense(clicked_hex, selected_defense_type):
-			AudioManager.play_sfx("defense_sell")
+		# Secondary click (right click / shift-click): sell / recycle
+		if is_secondary or Input.is_key_pressed(KEY_SHIFT):
+			if dag.place_defense(clicked_hex, selected_defense_type):
+				AudioManager.play_sfx("defense_sell")
+				return {
+					"action": "sell",
+					"coord": clicked_hex,
+					"refund": GameBalance.DEFENSE_COST
+				}
+		else:
+			# Primary click on existing defense: MERGE selected defense into it!
+			if current_biomass < GameBalance.DEFENSE_COST:
+				return {"action": "none"}
+			AudioManager.play_sfx("defense_place")
 			return {
-				"action": "sell",
+				"action": "merge",
 				"coord": clicked_hex,
-				"refund": GameBalance.DEFENSE_COST
+				"donor_type": selected_defense_type,
+				"cost": GameBalance.DEFENSE_COST
 			}
 
 	# Clicking ground: place defense
 	elif node.type == HexDAG.NodeType.GROUND:
+		if is_secondary:
+			return {"action": "none"}
 		if current_biomass < GameBalance.DEFENSE_COST:
 			return {"action": "none"}
 		if dag.place_defense(clicked_hex, selected_defense_type):

@@ -1,7 +1,7 @@
 class_name CameraController
 extends Camera2D
 
-signal hex_clicked(coord: Vector2i)
+signal hex_clicked(coord: Vector2i, is_secondary: bool)
 signal hex_hovered(coord: Vector2i)
 
 @export var min_zoom: float = 0.1
@@ -284,7 +284,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			is_left_dragging = false
 		else:
 			if not is_left_dragging:
-				hex_clicked.emit(selector_coord)
+				var is_secondary = Input.is_key_pressed(KEY_SHIFT)
+				hex_clicked.emit(selector_coord, is_secondary)
 			is_left_dragging = false
 		get_viewport().set_input_as_handled()
 		return

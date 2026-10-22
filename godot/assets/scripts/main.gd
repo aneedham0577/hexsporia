@@ -185,16 +185,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		rebuild_board()
 		get_viewport().set_input_as_handled()
 
-func _on_hex_clicked(clicked_hex: Vector2i) -> void:
-	var result = build_controller.try_click_hex(clicked_hex, biomass)
+func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
+	var result = build_controller.try_click_hex(clicked_hex, biomass, is_secondary)
 	if result["action"] == "place":
 		biomass -= result["cost"]
 		_spawn_defense_instance(result["coord"], result["defense_type"])
+	elif result["action"] == "merge":
+		biomass -= result["cost"]
+		_merge_defense_instance(result["coord"], result["donor_type"])
 	elif result["action"] == "sell":
 		biomass += result["refund"]
 		_remove_defense_instance(result["coord"])
 	_update_hud_display()
 	_refresh_hover_overlay()
+
+func _merge_defense_instance(coord: Vector2i, donor_type: int) -> void:
+	for d in active_defenses:
+		if is_instance_valid(d) and d.coord == coord:
+			var donor_attr = DefenseAttributes.create_default(donor_type)
+			d.merge_with(donor_attr)
+			AudioManager.play_sfx("core_hit", 0.08, 1.8, d.global_position)
+			break
 
 func _on_hex_hovered(hover_hex: Vector2i) -> void:
 	if board_view:
@@ -239,8 +250,8 @@ func _remove_defense_instance(coord: Vector2i) -> void:
 			active_defenses.remove_at(i)
 			d.queue_free()
 
-func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D) -> void:
-	combat_system.on_defense_projectile_fired(origin, target, def_type, dmg, target_ref, active_enemies, active_resource_blobs)
+func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D, attr: DefenseAttributes = null) -> void:
+	combat_system.on_defense_projectile_fired(origin, target, def_type, dmg, target_ref, active_enemies, active_resource_blobs, attr)
 
 func _spawn_enemy_from_frontier(ev: WaveManager.SpawnEvent) -> void:
 	var sp = ev.spawner_coord
