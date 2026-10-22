@@ -194,3 +194,50 @@ custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 focus_mode = 0
 text = "[3] Pylon (100)"
+
+[node name="DefenseTooltip" type="MarginContainer" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -270.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 220.0
+grow_horizontal = 0
+
+[node name="Panel" type="PanelContainer" parent="DefenseTooltip"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="DefenseTooltip/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TowerTitle" type="Label" parent="DefenseTooltip/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.88, 0.4, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "LVL 1 TURRET"
+
+[node name="HSeparator1" type="HSeparator" parent="DefenseTooltip/Panel/VBox"]
+layout_mode = 2
+
+[node name="StatsLabel" type="RichTextLabel" parent="DefenseTooltip/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+text = "Damage: 25\nCadence: 2.0/s\nRange: 3.5"
+fit_content = true
+autowrap_mode = 0
+
+[node name="HSeparator2" type="HSeparator" parent="DefenseTooltip/Panel/VBox"]
+layout_mode = 2
+
+[node name="MergePreviewLabel" type="RichTextLabel" parent="DefenseTooltip/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+text = "[color=#38bdf8]Left-Click to Merge (+15 Dmg)[/color]"
+fit_content = true
+autowrap_mode = 0

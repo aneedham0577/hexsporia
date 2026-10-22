@@ -55,6 +55,20 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
     "tower_pylon_idle": (32, 32),
     "tower_pylon_attack": (32, 32),
 
+    # Modular Defense Component Parts (Chassis, Barrels, Cores, Add-ons)
+    "part_head_turret": (32, 32),
+    "part_head_artillery": (32, 32),
+    "part_head_pylon": (32, 32),
+    "part_barrel_single": (32, 32),
+    "part_barrel_twin": (32, 32),
+    "part_barrel_mortar": (32, 32),
+    "part_barrel_rail": (32, 32),
+    "part_core_amber": (16, 16),
+    "part_core_cyan": (16, 16),
+    "part_core_violet": (16, 16),
+    "part_addon_toxic": (32, 32),
+    "part_addon_cryo": (32, 32),
+
 
 
     # Slime Enemies (Walk, Spawn, and Pop variants)
@@ -490,6 +504,134 @@ def eval_tower_pylon_attack(t: float, root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode")
 
 eval_tower_pylon = eval_tower_pylon_attack
+
+
+# ==============================================================================
+# MODULAR DEFENSE COMPONENT PARTS (HEADS, BARRELS, CORES, ADDONS)
+# ==============================================================================
+
+def eval_part_head_turret(t: float, root: ET.Element) -> str:
+    """Turret dome chassis: swiveling rounded dome with central core socket."""
+    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="turretDome" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="65%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="14" fill="url(#turretDome)" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="32" cy="32" r="9.5" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+</svg>"""
+
+def eval_part_head_artillery(t: float, root: ET.Element) -> str:
+    """Artillery chassis: heavy hexagonal reinforced housing."""
+    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="artilleryDome" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#52525b" />
+      <stop offset="50%" stop-color="#27272a" />
+      <stop offset="100%" stop-color="#09090b" />
+    </linearGradient>
+  </defs>
+  <polygon points="32,16 46,24 46,40 32,48 18,40 18,24" fill="url(#artilleryDome)" stroke="#09090b" stroke-width="2.0"/>
+  <circle cx="32" cy="32" r="8.0" fill="#18181b" stroke="#3f3f46" stroke-width="1.4"/>
+</svg>"""
+
+def eval_part_head_pylon(t: float, root: ET.Element) -> str:
+    """Pylon chassis: three-prong harmonic focusing array."""
+    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <circle cx="32" cy="32" r="12" fill="#0f172a" stroke="#0284c7" stroke-width="1.5"/>
+  <path d="M 32 14 L 35 24 L 29 24 Z" fill="#38bdf8"/>
+  <path d="M 46 38 L 38 34 L 42 28 Z" fill="#38bdf8"/>
+  <path d="M 18 38 L 22 28 L 26 34 Z" fill="#38bdf8"/>
+</svg>"""
+
+def eval_part_barrel_single(t: float, root: ET.Element) -> str:
+    """Single center recoil barrel for standard kinetic fire."""
+    recoil = 3.0 * max(0.0, 1.0 - (t / 0.35)) if t < 0.35 else 0.0
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g transform="translate(0, {recoil:.1f})">
+    <rect x="29" y="4" width="6" height="28" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>
+    <rect x="28" y="5" width="8" height="4" rx="1" fill="#475569"/>
+    <circle cx="32" cy="5" r="2.0" fill="#38bdf8"/>
+  </g>
+</svg>"""
+
+def eval_part_barrel_twin(t: float, root: ET.Element) -> str:
+    """Twin alternating barrels for rapid-fire / high cadence."""
+    t_left = (t * 2.0) % 1.0
+    recoil_l = 3.5 * max(0.0, 1.0 - (t_left / 0.45)) if t_left < 0.45 else 0.0
+    t_right = ((t + 0.25) * 2.0) % 1.0
+    recoil_r = 3.5 * max(0.0, 1.0 - (t_right / 0.45)) if t_right < 0.45 else 0.0
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g transform="translate(0, {recoil_l:.1f})">
+    <rect x="23" y="4" width="5" height="28" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>
+    <circle cx="25.5" cy="5" r="1.8" fill="#38bdf8"/>
+  </g>
+  <g transform="translate(0, {recoil_r:.1f})">
+    <rect x="36" y="4" width="5" height="28" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>
+    <circle cx="38.5" cy="5" r="1.8" fill="#38bdf8"/>
+  </g>
+</svg>"""
+
+def eval_part_barrel_mortar(t: float, root: ET.Element) -> str:
+    """Heavy wide-bore mortar chute for AoE shells."""
+    recoil = 5.0 * max(0.0, 1.0 - (t / 0.40)) if t < 0.40 else 0.0
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g transform="translate(0, {recoil:.1f})">
+    <rect x="25" y="8" width="14" height="24" rx="3" fill="#27272a" stroke="#09090b" stroke-width="1.6"/>
+    <polygon points="23,9 41,9 39,4 25,4" fill="#52525b" stroke="#09090b" stroke-width="1.4"/>
+  </g>
+</svg>"""
+
+def eval_part_barrel_rail(t: float, root: ET.Element) -> str:
+    """Long needle barrel with electromagnetic rails for piercing."""
+    pulse = 0.5 + 0.5 * math.sin(4 * math.pi * t)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="30" y="0" width="4" height="34" rx="1.5" fill="#1e293b" stroke="#0284c7" stroke-width="1.2"/>
+  <line x1="28" y1="6" x2="28" y2="28" stroke="#38bdf8" stroke-width="1.4" opacity="{0.6 + 0.4 * pulse:.2f}"/>
+  <line x1="36" y1="6" x2="36" y2="28" stroke="#38bdf8" stroke-width="1.4" opacity="{0.6 + 0.4 * pulse:.2f}"/>
+</svg>"""
+
+def eval_part_core_amber(t: float, root: ET.Element) -> str:
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <circle cx="16" cy="16" r="{4.5 + 0.8 * pulse:.1f}" fill="#f59e0b" opacity="0.85"/>
+  <circle cx="16" cy="16" r="2.8" fill="#fef3c7"/>
+</svg>"""
+
+def eval_part_core_cyan(t: float, root: ET.Element) -> str:
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <circle cx="16" cy="16" r="{4.8 + 1.0 * pulse:.1f}" fill="#06b6d4" opacity="0.90"/>
+  <circle cx="16" cy="16" r="3.0" fill="#cffafe"/>
+</svg>"""
+
+def eval_part_core_violet(t: float, root: ET.Element) -> str:
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <circle cx="16" cy="16" r="{5.0 + 1.2 * pulse:.1f}" fill="#a855f7" opacity="0.95"/>
+  <circle cx="16" cy="16" r="3.2" fill="#f3e8ff"/>
+</svg>"""
+
+def eval_part_addon_toxic(t: float, root: ET.Element) -> str:
+    pulse = 0.5 + 0.5 * math.sin(3 * math.pi * t)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="14" y="28" width="6" height="12" rx="3" fill="#15803d" stroke="#14532d" stroke-width="1.2"/>
+  <circle cx="17" cy="33" r="{1.5 + 0.5 * pulse:.1f}" fill="#4ade80"/>
+  <rect x="44" y="28" width="6" height="12" rx="3" fill="#15803d" stroke="#14532d" stroke-width="1.2"/>
+  <circle cx="47" cy="33" r="{1.5 + 0.5 * pulse:.1f}" fill="#4ade80"/>
+</svg>"""
+
+def eval_part_addon_cryo(t: float, root: ET.Element) -> str:
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <line x1="16" y1="26" x2="16" y2="38" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="48" y1="26" x2="48" y2="38" stroke="#38bdf8" stroke-width="2.0" stroke-linecap="round"/>
+  <polygon points="16,22 19,26 13,26" fill="#e0f2fe" opacity="{0.7 + 0.3 * pulse:.2f}"/>
+  <polygon points="48,22 51,26 45,26" fill="#e0f2fe" opacity="{0.7 + 0.3 * pulse:.2f}"/>
+</svg>"""
 
 
 
@@ -1171,6 +1313,18 @@ ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "slime_void_pop": eval_slime_void_pop,
     "slime_pop": eval_slime_pop,
     "explosion": eval_explosion,
+    "part_head_turret": eval_part_head_turret,
+    "part_head_artillery": eval_part_head_artillery,
+    "part_head_pylon": eval_part_head_pylon,
+    "part_barrel_single": eval_part_barrel_single,
+    "part_barrel_twin": eval_part_barrel_twin,
+    "part_barrel_mortar": eval_part_barrel_mortar,
+    "part_barrel_rail": eval_part_barrel_rail,
+    "part_core_amber": eval_part_core_amber,
+    "part_core_cyan": eval_part_core_cyan,
+    "part_core_violet": eval_part_core_violet,
+    "part_addon_toxic": eval_part_addon_toxic,
+    "part_addon_cryo": eval_part_addon_cryo,
 }
 
 STATIC_ASSETS: List[str] = [
@@ -1220,6 +1374,18 @@ class SpriteGenerator:
     def get_animation_svgs(self, name: str, frames_count: int) -> List[str]:
         """Evaluates and returns N frames of SVG strings for an animation using XML trees."""
         eval_fn = ANIMATED_ASSETS.get(name)
+        if not eval_fn:
+            return []
+
+        # Modular parts construct their own SVG content directly without a template file
+        if name.startswith("part_"):
+            svg_frames = []
+            dummy_elem = ET.Element("svg")
+            for f in range(frames_count):
+                t = f / max(1, frames_count)
+                svg_frames.append(eval_fn(t, dummy_elem))
+            return svg_frames
+
         # Map variant names (e.g. tower_turret_attack, slime_acid_spawn) back to their base template
         template_name = name
         for prefix in ["tower_turret", "tower_artillery", "tower_pylon", "slime_acid", "slime_magma", "slime_void"]:
@@ -1228,7 +1394,7 @@ class SpriteGenerator:
                 break
 
         base_tree = self._parsed_trees.get(template_name)
-        if not eval_fn or base_tree is None:
+        if base_tree is None:
             return []
 
         svg_frames = []

@@ -29,6 +29,13 @@ var attributes: DefenseAttributes = null
 @onready var range_indicator: Line2D = $RangeIndicator
 var min_range_indicator: Line2D = null
 
+# Modular Visual Component Slots
+var head_pivot: Node2D = null
+var pedestal_ring: Line2D = null
+var barrel_slot: Node2D = null
+var core_slot: Node2D = null
+var aura_slot: Node2D = null
+
 var target_entity: Node2D = null
 var target_angle_rad: float = 0.0
 
@@ -40,9 +47,12 @@ var shot_start_frame: int = 0
 var is_attacking: bool = false
 
 func _process(delta: float) -> void:
-	if is_instance_valid(target_entity) and head_sprite:
+	if is_instance_valid(target_entity):
 		# Smooth visual interpolation towards target angle for sub-tick frame rendering
-		head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, 18.0 * delta)
+		if head_pivot:
+			head_pivot.rotation = lerp_angle(head_pivot.rotation, target_angle_rad, 18.0 * delta)
+		elif head_sprite:
+			head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, 18.0 * delta)
 
 func setup(p_coord: Vector2i, p_type: int, p_attr: DefenseAttributes = null) -> void:
 	coord = p_coord
@@ -105,12 +115,95 @@ func merge_with(donor_attr: DefenseAttributes) -> void:
 		t.chain().tween_property(self, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 func _update_merge_visuals() -> void:
-	if attributes == null or attributes.merge_level <= 1:
+	if attributes == null:
 		return
-	# Intensified core shader/tint per merge tier
+
+	# 1. Base mount tint / scale slightly with merge tier
 	if base_sprite:
-		var glow = minf(0.5, float(attributes.merge_level - 1) * 0.08)
-		base_sprite.modulate = Color(1.0 + glow, 1.0 + glow, 1.0 + glow * 1.5, 1.0)
+		var glow = minf(0.50, float(attributes.merge_level - 1) * 0.08)
+		base_sprite.modulate = Color(1.0 + glow * 0.8, 1.0 + glow * 0.8, 1.0 + glow * 1.2, 1.0)
+
+	# 2. Modular Sprite Attachments on head_sprite (Barrel, Core, Flank Addons)
+	if head_sprite:
+		# --- A. Modular Barrel Slot ---
+		if not barrel_slot:
+			barrel_slot = Node2D.new()
+			barrel_slot.name = "BarrelSlot"
+			head_sprite.add_child(barrel_slot)
+		for c in barrel_slot.get_children():
+			c.queue_free()
+
+		# Select modular barrel if higher merge level or modified cadence / pierce
+		var barrel_tex_path: String = ""
+		if attributes.merge_level > 1:
+			if attributes.pierce_count >= 2:
+				barrel_tex_path = "res://assets/sprites/part_barrel_rail/sheet.png"
+			elif attributes.aoe_radius_tiles > 1.2:
+				barrel_tex_path = "res://assets/sprites/part_barrel_mortar/sheet.png"
+			elif attributes.cooldown_ticks <= 6:
+				barrel_tex_path = "res://assets/sprites/part_barrel_twin/sheet.png"
+			else:
+				barrel_tex_path = "res://assets/sprites/part_barrel_single/sheet.png"
+
+		if barrel_tex_path != "" and ResourceLoader.exists(barrel_tex_path):
+			var b_spr = Sprite2D.new()
+			b_spr.texture = load(barrel_tex_path)
+			b_spr.hframes = 20
+			b_spr.frame = 0
+			b_spr.z_index = 23
+			barrel_slot.add_child(b_spr)
+
+		# --- B. Modular Core Socket ---
+		if not core_slot:
+			core_slot = Node2D.new()
+			core_slot.name = "CoreSlot"
+			head_sprite.add_child(core_slot)
+		for c in core_slot.get_children():
+			c.queue_free()
+
+		var core_tex_path: String = ""
+		if attributes.slowdown_percent > 0.0:
+			core_tex_path = "res://assets/sprites/part_core_cyan/sheet.png"
+		elif attributes.pierce_count > 1 or attributes.chain_count > 0:
+			core_tex_path = "res://assets/sprites/part_core_violet/sheet.png"
+		elif attributes.merge_level > 1:
+			core_tex_path = "res://assets/sprites/part_core_amber/sheet.png"
+
+		if core_tex_path != "" and ResourceLoader.exists(core_tex_path):
+			var core_spr = Sprite2D.new()
+			core_spr.texture = load(core_tex_path)
+			core_spr.hframes = 20
+			core_spr.frame = 0
+			core_spr.z_index = 25
+			core_slot.add_child(core_spr)
+
+		# --- C. Modular Flank Addons ---
+		if not aura_slot:
+			aura_slot = Node2D.new()
+			aura_slot.name = "AddonSlot"
+			head_sprite.add_child(aura_slot)
+		for c in aura_slot.get_children():
+			c.queue_free()
+
+		if attributes.poison_damage_per_tick > 0:
+			var toxic_path = "res://assets/sprites/part_addon_toxic/sheet.png"
+			if ResourceLoader.exists(toxic_path):
+				var toxic_spr = Sprite2D.new()
+				toxic_spr.texture = load(toxic_path)
+				toxic_spr.hframes = 20
+				toxic_spr.frame = 0
+				toxic_spr.z_index = 24
+				aura_slot.add_child(toxic_spr)
+
+		if attributes.slowdown_percent > 0.0:
+			var cryo_path = "res://assets/sprites/part_addon_cryo/sheet.png"
+			if ResourceLoader.exists(cryo_path):
+				var cryo_spr = Sprite2D.new()
+				cryo_spr.texture = load(cryo_path)
+				cryo_spr.hframes = 20
+				cryo_spr.frame = 0
+				cryo_spr.z_index = 24
+				aura_slot.add_child(cryo_spr)
 
 func _setup_range_indicator() -> void:
 	if not range_indicator:

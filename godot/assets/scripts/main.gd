@@ -211,6 +211,19 @@ func _on_hex_hovered(hover_hex: Vector2i) -> void:
 	if board_view:
 		board_view.update_hover(hover_hex, build_controller.selected_defense_type, active_defenses)
 
+	# Update HUD tooltip if hovering a defense
+	if hud:
+		var hovered_defense: Defense = null
+		for d in active_defenses:
+			if is_instance_valid(d) and d.coord == hover_hex:
+				hovered_defense = d
+				break
+
+		if hovered_defense and hovered_defense.attributes:
+			hud.show_defense_tooltip(hovered_defense.attributes, build_controller.selected_defense_type)
+		else:
+			hud.hide_defense_tooltip()
+
 func _refresh_hover_overlay() -> void:
 	var hover_coord = Vector2i.ZERO
 	if camera:
