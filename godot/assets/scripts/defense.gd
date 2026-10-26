@@ -31,10 +31,8 @@ var min_range_indicator: Line2D = null
 
 # Modular Visual Component Slots
 var head_pivot: Node2D = null
-var pedestal_ring: Line2D = null
-var barrel_slot: Node2D = null
-var core_slot: Node2D = null
-var aura_slot: Node2D = null
+var slot_sprites: Dictionary = {} # slot (int) -> Sprite2D
+var current_barrel_recoil: float = 0.0
 
 var target_entity: Node2D = null
 var target_angle_rad: float = 0.0
@@ -53,6 +51,13 @@ func _process(delta: float) -> void:
 			head_pivot.rotation = lerp_angle(head_pivot.rotation, target_angle_rad, 18.0 * delta)
 		elif head_sprite:
 			head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, 18.0 * delta)
+
+	# Smooth barrel recoil decay
+	if current_barrel_recoil > 0.0:
+		current_barrel_recoil = maxf(0.0, current_barrel_recoil - 25.0 * delta)
+		var barrel_spr = slot_sprites.get(DefensePartRegistry.Slot.BARREL)
+		if is_instance_valid(barrel_spr):
+			barrel_spr.position = Vector2(0.0, current_barrel_recoil)
 
 func setup(p_coord: Vector2i, p_type: int, p_attr: DefenseAttributes = null) -> void:
 	coord = p_coord
@@ -118,92 +123,63 @@ func _update_merge_visuals() -> void:
 	if attributes == null:
 		return
 
-	# 1. Base mount tint / scale slightly with merge tier
-	if base_sprite:
-		var glow = minf(0.50, float(attributes.merge_level - 1) * 0.08)
-		base_sprite.modulate = Color(1.0 + glow * 0.8, 1.0 + glow * 0.8, 1.0 + glow * 1.2, 1.0)
+	# Ensure HeadPivot exists for clean rotation of all turret parts together
+	if not head_pivot:
+		head_pivot = Node2D.new()
+		head_pivot.name = "HeadPivot"
+		add_child(head_pivot)
 
-	# 2. Modular Sprite Attachments on head_sprite (Barrel, Core, Flank Addons)
+	# Hide legacy monolithic HeadSprite if present so it doesn't double-draw
 	if head_sprite:
-		# --- A. Modular Barrel Slot ---
-		if not barrel_slot:
-			barrel_slot = Node2D.new()
-			barrel_slot.name = "BarrelSlot"
-			head_sprite.add_child(barrel_slot)
-		for c in barrel_slot.get_children():
-			c.queue_free()
+		head_sprite.visible = false
 
-		# Select modular barrel if higher merge level or modified cadence / pierce
-		var barrel_tex_path: String = ""
-		if attributes.merge_level > 1:
-			if attributes.pierce_count >= 2:
-				barrel_tex_path = "res://assets/sprites/part_barrel_rail/sheet.png"
-			elif attributes.aoe_radius_tiles > 1.2:
-				barrel_tex_path = "res://assets/sprites/part_barrel_mortar/sheet.png"
-			elif attributes.cooldown_ticks <= 6:
-				barrel_tex_path = "res://assets/sprites/part_barrel_twin/sheet.png"
+	# Resolve modular parts from the extensible registry
+	var resolved_parts = DefensePartRegistry.resolve_composite(attributes)
+
+	for slot_idx in [
+		DefensePartRegistry.Slot.FOUNDATION,
+		DefensePartRegistry.Slot.CHASSIS,
+		DefensePartRegistry.Slot.BARREL,
+		DefensePartRegistry.Slot.CORE,
+		DefensePartRegistry.Slot.AUX_LEFT,
+		DefensePartRegistry.Slot.AUX_RIGHT
+	]:
+		var def: DefensePartRegistry.PartDefinition = resolved_parts.get(slot_idx)
+		var existing_spr: Sprite2D = slot_sprites.get(slot_idx)
+
+		if def == null:
+			if is_instance_valid(existing_spr):
+				existing_spr.queue_free()
+				slot_sprites.erase(slot_idx)
+			continue
+
+		# If already holding this texture, keep it
+		if is_instance_valid(existing_spr) and existing_spr.get_meta("part_id", "") == def.id:
+			continue
+
+		if is_instance_valid(existing_spr):
+			existing_spr.queue_free()
+
+		if ResourceLoader.exists(def.texture_path):
+			var spr = Sprite2D.new()
+			spr.name = "Part_" + def.id
+			spr.texture = load(def.texture_path)
+			spr.hframes = def.hframes
+			spr.frame = 0
+			spr.z_index = def.z_index
+			spr.position = def.offset
+			spr.set_meta("part_id", def.id)
+
+			# Foundations attach to self (do not rotate); all others attach to head_pivot (rotate to aim)
+			if slot_idx == DefensePartRegistry.Slot.FOUNDATION:
+				add_child(spr)
+				# Hide base_sprite if custom modular foundation is present
+				if base_sprite:
+					base_sprite.visible = false
 			else:
-				barrel_tex_path = "res://assets/sprites/part_barrel_single/sheet.png"
+				head_pivot.add_child(spr)
 
-		if barrel_tex_path != "" and ResourceLoader.exists(barrel_tex_path):
-			var b_spr = Sprite2D.new()
-			b_spr.texture = load(barrel_tex_path)
-			b_spr.hframes = 20
-			b_spr.frame = 0
-			b_spr.z_index = 23
-			barrel_slot.add_child(b_spr)
-
-		# --- B. Modular Core Socket ---
-		if not core_slot:
-			core_slot = Node2D.new()
-			core_slot.name = "CoreSlot"
-			head_sprite.add_child(core_slot)
-		for c in core_slot.get_children():
-			c.queue_free()
-
-		var core_tex_path: String = ""
-		if attributes.slowdown_percent > 0.0:
-			core_tex_path = "res://assets/sprites/part_core_cyan/sheet.png"
-		elif attributes.pierce_count > 1 or attributes.chain_count > 0:
-			core_tex_path = "res://assets/sprites/part_core_violet/sheet.png"
-		elif attributes.merge_level > 1:
-			core_tex_path = "res://assets/sprites/part_core_amber/sheet.png"
-
-		if core_tex_path != "" and ResourceLoader.exists(core_tex_path):
-			var core_spr = Sprite2D.new()
-			core_spr.texture = load(core_tex_path)
-			core_spr.hframes = 20
-			core_spr.frame = 0
-			core_spr.z_index = 25
-			core_slot.add_child(core_spr)
-
-		# --- C. Modular Flank Addons ---
-		if not aura_slot:
-			aura_slot = Node2D.new()
-			aura_slot.name = "AddonSlot"
-			head_sprite.add_child(aura_slot)
-		for c in aura_slot.get_children():
-			c.queue_free()
-
-		if attributes.poison_damage_per_tick > 0:
-			var toxic_path = "res://assets/sprites/part_addon_toxic/sheet.png"
-			if ResourceLoader.exists(toxic_path):
-				var toxic_spr = Sprite2D.new()
-				toxic_spr.texture = load(toxic_path)
-				toxic_spr.hframes = 20
-				toxic_spr.frame = 0
-				toxic_spr.z_index = 24
-				aura_slot.add_child(toxic_spr)
-
-		if attributes.slowdown_percent > 0.0:
-			var cryo_path = "res://assets/sprites/part_addon_cryo/sheet.png"
-			if ResourceLoader.exists(cryo_path):
-				var cryo_spr = Sprite2D.new()
-				cryo_spr.texture = load(cryo_path)
-				cryo_spr.hframes = 20
-				cryo_spr.frame = 0
-				cryo_spr.z_index = 24
-				aura_slot.add_child(cryo_spr)
+			slot_sprites[slot_idx] = spr
 
 func _setup_range_indicator() -> void:
 	if not range_indicator:
@@ -339,7 +315,7 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = []) -> void:
 					target_entity = b
 
 	# Aim turret: calculate target angle and advance lock-on strictly in simulation ticks
-	if target_entity and head_sprite:
+	if target_entity:
 		var aim_angle = (target_entity.global_position - global_position).angle()
 		# Add 90 deg (PI/2) because top-down turret sprites face north by default
 		target_angle_rad = aim_angle + PI / 2.0
@@ -350,37 +326,25 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = []) -> void:
 			fire(target_entity)
 	else:
 		current_lock_on_ticks = 0
-		# If no enemy is targeted while attacking, smoothly return to idle
-		# after the current shot's visible firing burst has dissipated
-		if is_attacking and head_sprite:
-			var cur_frame = head_sprite.frame
-			var frames_elapsed = (cur_frame - shot_start_frame + 20) % 20
-			var active_burst_frames = 3 if defense_type != Type.ARTILLERY else 8
-			if frames_elapsed >= active_burst_frames or current_cooldown_ticks <= 0:
-				_transition_to_idle()
+		if is_attacking:
+			_transition_to_idle()
 
 func fire(target: Node2D) -> void:
 	current_cooldown_ticks = cooldown_ticks
 	is_attacking = true
 
-	var firing_shot = current_shot_index
-	if head_sprite and head_sprite.sprite_frames and head_sprite.sprite_frames.has_animation("attack"):
-		shot_start_frame = current_shot_index * frames_per_shot
-		head_sprite.play("attack")
-		head_sprite.frame = shot_start_frame
-		current_shot_index = (current_shot_index + 1) % total_shots_in_anim
+	# Trigger modular barrel recoil
+	current_barrel_recoil = 3.5
 
-	# Compute origin: for Turret, fire alternating from the left and right barrels
-	var shoot_origin = global_position
-	if defense_type == Type.TURRET and head_sprite:
-		var forward_dir = Vector2.UP.rotated(head_sprite.rotation)
-		var right_dir = Vector2.RIGHT.rotated(head_sprite.rotation)
-		# Shot 0 & 2 = Left barrel (-3.25px), Shot 1 & 3 = Right barrel (+3.25px)
-		var is_left_barrel = (firing_shot % 2 == 0)
-		var lateral_offset = -3.25 if is_left_barrel else 3.25
-		shoot_origin = global_position + forward_dir * 11.5 + right_dir * lateral_offset
-	elif defense_type == Type.ARTILLERY and head_sprite:
-		var forward_dir = Vector2.UP.rotated(head_sprite.rotation)
-		shoot_origin = global_position + forward_dir * 7.0
+	# Muzzle flash / pulse on active core
+	var core_spr = slot_sprites.get(DefensePartRegistry.Slot.CORE)
+	if is_instance_valid(core_spr):
+		core_spr.modulate = Color(2.5, 2.5, 2.5, 1.0)
+		var t_core = create_tween()
+		t_core.tween_property(core_spr, "modulate", Color.WHITE, 0.15)
+
+	# Compute shoot origin along facing direction
+	var forward_dir = Vector2.UP.rotated(target_angle_rad)
+	var shoot_origin = global_position + forward_dir * 14.0
 
 	projectile_fired.emit(shoot_origin, target.global_position, defense_type, damage, target, attributes)

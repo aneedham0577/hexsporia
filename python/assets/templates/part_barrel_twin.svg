@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g id="barrel_left" transform="translate(0, 0)">
+    <rect x="24" y="4" width="4.5" height="26" rx="1.2" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+    <rect x="23" y="4" width="6.5" height="3" rx="0.8" fill="#475569"/>
+    <circle cx="26.2" cy="4.5" r="1.4" fill="#38bdf8"/>
+  </g>
+  <g id="barrel_right" transform="translate(0, 0)">
+    <rect x="35.5" y="4" width="4.5" height="26" rx="1.2" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+    <rect x="34.5" y="4" width="6.5" height="3" rx="0.8" fill="#475569"/>
+    <circle cx="37.7" cy="4.5" r="1.4" fill="#38bdf8"/>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g id="barrel_group" transform="translate(0, 0)">
+    <rect x="29.5" y="4" width="5" height="26" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>
+    <rect x="28.5" y="4" width="7" height="4" rx="1" fill="#475569" stroke="#0f172a" stroke-width="1.0"/>
+    <circle cx="32" cy="4" r="1.6" fill="#38bdf8"/>
+  </g>
+</svg>

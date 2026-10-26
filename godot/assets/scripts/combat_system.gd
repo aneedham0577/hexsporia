@@ -206,11 +206,14 @@ func _spawn_turret_bullet(origin: Vector2, target: Vector2, flight_ticks: int, a
 	# Dynamic projectile tint based on active attributes
 	if attr != null:
 		if attr.poison_damage_per_tick > 0:
-			bullet.modulate = Color(0.3, 2.2, 0.4, 1.0) # Toxic green bullet
+			bullet.modulate = Color(0.3, 2.2, 0.4, 1.0) # Toxic emerald
 		elif attr.slowdown_percent > 0.0:
-			bullet.modulate = Color(0.4, 1.2, 2.5, 1.0) # Cryo blue bullet
+			bullet.modulate = Color(0.4, 1.4, 2.5, 1.0) # Cryo cyan
+		elif attr.pierce_count >= 2:
+			bullet.modulate = Color(1.8, 0.6, 2.5, 1.0) # Rail violet
+			bullet.scale = Vector2(0.8, 1.8) # Needle streak for piercing rail
 		elif attr.merge_level > 1:
-			bullet.modulate = Color(1.8, 1.4, 0.6, 1.0) # Overcharged kinetic
+			bullet.modulate = Color(2.0, 1.5, 0.5, 1.0) # Overcharged amber kinetic
 
 	effects_node.add_child(bullet)
 

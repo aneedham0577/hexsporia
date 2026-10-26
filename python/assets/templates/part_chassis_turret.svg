@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="turretDomeShade" cx="42%" cy="36%" r="62%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="65%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#090d16" />
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="15" fill="url(#turretDomeShade)" stroke="#0f172a" stroke-width="1.8"/>
+  <rect x="27" y="16" width="10" height="7" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <circle cx="32" cy="32" r="7.5" fill="#090d16" stroke="#475569" stroke-width="1.2"/>
+</svg>
