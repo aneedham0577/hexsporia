@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <!-- Flak Housing Gradient: Dark bronze-slate core -->
+    <radialGradient id="flakDome" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="65%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </radialGradient>
+  </defs>
+
+  <!-- Heavy Twin Flak Barrels with Perforated Muzzle Brakes -->
+  <!-- Left Barrel -->
+  <rect x="23" y="3" width="6" height="25" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>
+  <rect x="21.5" y="3" width="9" height="5" rx="1.0" fill="#f59e0b" stroke="#78350f" stroke-width="0.8"/>
+  <line x1="24.5" y1="12" x2="27.5" y2="12" stroke="#0f172a" stroke-width="1.2"/>
+  <line x1="24.5" y1="16" x2="27.5" y2="16" stroke="#0f172a" stroke-width="1.2"/>
+
+  <!-- Right Barrel -->
+  <rect x="35" y="3" width="6" height="25" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>
+  <rect x="33.5" y="3" width="9" height="5" rx="1.0" fill="#f59e0b" stroke="#78350f" stroke-width="0.8"/>
+  <line x1="36.5" y1="12" x2="39.5" y2="12" stroke="#0f172a" stroke-width="1.2"/>
+  <line x1="36.5" y1="16" x2="39.5" y2="16" stroke="#0f172a" stroke-width="1.2"/>
+
+  <!-- Angled Breech Mantlet -->
+  <polygon points="20,24 44,24 48,32 16,32" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+
+  <!-- Swiveling Flak Dome Base -->
+  <circle cx="32" cy="33" r="14.5" fill="url(#flakDome)" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="32" cy="33" r="9.5" fill="#0f172a" stroke="#d97706" stroke-width="1.2"/>
+
+  <!-- Center Mech Indicator -->
+  <circle cx="32" cy="33" r="4.5" fill="#f59e0b" stroke="#ffffff" stroke-width="0.8"/>
+  <circle cx="31" cy="32" r="1.5" fill="#ffffff"/>
+</svg>

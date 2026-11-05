@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Flak Heavy Recoil Compensator / Armor Shield (Right) -->
-  <polygon points="50,14 62,18 58,46 46,42" fill="#18181b" stroke="#ea580c" stroke-width="2.0"/>
-  <rect x="49" y="22" width="7" height="16" fill="#ea580c"/>
-  <line x1="46" y1="26" x2="38" y2="30" stroke="#78716c" stroke-width="2.2"/>
-  <line x1="46" y1="34" x2="38" y2="34" stroke="#78716c" stroke-width="2.2"/>
+  <!-- Flak Donor 2 (Right Outrigger): Muzzle Brake Recoil Compensator Shield -->
+  <!-- Slanted Heavy Armor Shield -->
+  <polygon points="44,19 58,16 56,43 42,40" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+  <polygon points="46,21 55,18 54,41 44,38" fill="#334155" stroke="#475569" stroke-width="1.0"/>
+  <!-- Amber Muzzle Gas Exhaust Slots -->
+  <line x1="47" y1="26" x2="52" y2="25" stroke="#f59e0b" stroke-width="1.5"/>
+  <line x1="47" y1="30" x2="52" y2="29" stroke="#f59e0b" stroke-width="1.5"/>
+  <line x1="47" y1="34" x2="52" y2="33" stroke="#f59e0b" stroke-width="1.5"/>
+  <!-- Heavy Hydraulic Struts -->
+  <line x1="42" y1="24" x2="38" y2="27" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="42" y1="36" x2="38" y2="33" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
 </svg>

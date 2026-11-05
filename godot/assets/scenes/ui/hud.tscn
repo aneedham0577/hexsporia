@@ -160,6 +160,18 @@ layout_mode = 2
 focus_mode = 0
 text = "[3] Pylon (100)"
 
+[node name="BtnTesla" type="Button" parent="DefenseDock/Panel/VBox"]
+custom_minimum_size = Vector2(146, 38)
+layout_mode = 2
+focus_mode = 0
+text = "[4] Tesla (100)"
+
+[node name="BtnFlak" type="Button" parent="DefenseDock/Panel/VBox"]
+custom_minimum_size = Vector2(146, 38)
+layout_mode = 2
+focus_mode = 0
+text = "[5] Flak (100)"
+
 [node name="HSeparator2" type="HSeparator" parent="DefenseDock/Panel/VBox"]
 layout_mode = 2
 

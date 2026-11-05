@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- 9-Slice Sliced Margins: 8px left/top/right/bottom -->
+  <!-- Sunken Dark Base -->
+  <rect x="1" y="2" width="30" height="29" rx="4" fill="#060c18" stroke="#0369a1" stroke-width="1.2"/>
+  <rect x="2.5" y="3.5" width="27" height="26" rx="3" fill="none" stroke="#0284c7" stroke-width="0.8"/>
+  <circle cx="5" cy="6" r="0.8" fill="#0284c7"/>
+  <circle cx="27" cy="6" r="0.8" fill="#0284c7"/>
+  <circle cx="5" cy="27" r="0.8" fill="#0284c7"/>
+  <circle cx="27" cy="27" r="0.8" fill="#0284c7"/>
+</svg>

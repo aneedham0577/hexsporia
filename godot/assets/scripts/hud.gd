@@ -22,6 +22,8 @@ signal game_started()
 @onready var btn_turret: Button = $DefenseDock/Panel/VBox/BtnTurret
 @onready var btn_artillery: Button = $DefenseDock/Panel/VBox/BtnArtillery
 @onready var btn_pylon: Button = $DefenseDock/Panel/VBox/BtnPylon
+@onready var btn_tesla: Button = $DefenseDock/Panel/VBox/BtnTesla
+@onready var btn_flak: Button = $DefenseDock/Panel/VBox/BtnFlak
 @onready var btn_deselect: Button = $DefenseDock/Panel/VBox/BtnDeselect
 
 # Bottom Wave Starter
@@ -56,7 +58,7 @@ var is_paused: bool = false
 var has_started: bool = false
 
 func _ready() -> void:
-	buttons = [btn_turret, btn_artillery, btn_pylon]
+	buttons = [btn_turret, btn_artillery, btn_pylon, btn_tesla, btn_flak]
 	for i in range(buttons.size()):
 		var idx = i
 		buttons[i].pressed.connect(func():
@@ -249,6 +251,10 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 			tooltip_title.modulate = Color(1.0, 0.5, 0.2, 1.0)   # Orange
 		Defense.Type.PYLON:
 			tooltip_title.modulate = Color(0.3, 0.85, 1.0, 1.0)  # Cyan
+		Defense.Type.TESLA:
+			tooltip_title.modulate = Color(0.75, 0.45, 1.0, 1.0) # Violet
+		Defense.Type.FLAK:
+			tooltip_title.modulate = Color(1.0, 0.65, 0.2, 1.0)  # Amber-Bronze
 
 	var tps: float = float(GameBalance.TICKS_PER_SECOND)
 	var lines: Array[String] = []

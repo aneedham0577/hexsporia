@@ -29,9 +29,9 @@ func deselect() -> void:
 
 func cycle_defense(direction: int) -> void:
 	if selected_defense_type == -1:
-		selected_defense_type = Defense.Type.TURRET if direction > 0 else Defense.Type.PYLON
+		selected_defense_type = Defense.Type.TURRET if direction > 0 else Defense.Type.FLAK
 	else:
-		selected_defense_type = (selected_defense_type + direction + 3) % 3
+		selected_defense_type = (selected_defense_type + direction + 5) % 5
 	selection_changed.emit(selected_defense_type)
 
 func handle_input(event: InputEvent) -> bool:
@@ -64,6 +64,12 @@ func handle_input(event: InputEvent) -> bool:
 				reset_board_requested.emit(3)
 			else:
 				select_defense(Defense.Type.PYLON)
+			return true
+		elif event.keycode in [KEY_4, KEY_KP_4]:
+			select_defense(Defense.Type.TESLA)
+			return true
+		elif event.keycode in [KEY_5, KEY_KP_5]:
+			select_defense(Defense.Type.FLAK)
 			return true
 		elif event.keycode == KEY_ENTER or event.physical_keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.physical_keycode == KEY_KP_ENTER:
 			start_wave_requested.emit()

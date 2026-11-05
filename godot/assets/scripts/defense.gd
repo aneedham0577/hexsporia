@@ -6,7 +6,9 @@ signal projectile_fired(origin: Vector2, target: Vector2, defense_type: int, dam
 enum Type {
 	TURRET = 0,
 	ARTILLERY = 1,
-	PYLON = 2
+	PYLON = 2,
+	TESLA = 3,
+	FLAK = 4
 }
 
 @export var defense_type: int = Type.TURRET
@@ -189,6 +191,10 @@ func _setup_range_indicator() -> void:
 			range_indicator.default_color = Color(1.0, 0.4, 0.15, 0.9)
 		Type.PYLON:
 			range_indicator.default_color = Color(0.3, 0.8, 1.0, 0.9)
+		Type.TESLA:
+			range_indicator.default_color = Color(0.75, 0.45, 1.0, 0.9)
+		Type.FLAK:
+			range_indicator.default_color = Color(1.0, 0.65, 0.2, 0.9)
 
 	var indicator_radius = HexMath.range_to_indicator_radius(range_tiles)
 	for i in range(7):

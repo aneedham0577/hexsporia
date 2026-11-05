@@ -27,6 +27,8 @@ const SF_EXPLOSION: SpriteFrames = preload("res://assets/animations/explosion.tr
 const TEX_BULLET: Texture2D = preload("res://assets/sprites/projectile_bullet/sheet.png")
 const TEX_SHELL: Texture2D = preload("res://assets/sprites/projectile_shell/sheet.png")
 const TEX_LASER: Texture2D = preload("res://assets/sprites/projectile_laser/sheet.png")
+const TEX_TESLA: Texture2D = preload("res://assets/sprites/projectile_tesla/sheet.png")
+const TEX_FLAK: Texture2D = preload("res://assets/sprites/projectile_flak/sheet.png")
 const TEX_SHADOW: Texture2D = preload("res://assets/sprites/shadow_ellipse/sheet.png")
 
 var effects_node: Node2D
@@ -117,6 +119,40 @@ func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int
 
 			_spawn_artillery_shell(origin, target, flight_ticks, effective_attr)
 
+		Defense.Type.TESLA:
+			AudioManager.play_sfx("core_hit", 0.06, 1.5, origin)
+			var sim_p = SimProjectile.new()
+			sim_p.def_type = def_type
+			sim_p.ticks_remaining = flight_ticks
+			sim_p.origin_pos = origin
+			sim_p.target_pos = target
+			sim_p.target_ref = target_ref
+			sim_p.damage = dmg
+			sim_p.attr = effective_attr
+			sim_p.pierce_remaining = effective_attr.pierce_count
+			sim_p.ground_hazard_ticks = effective_attr.lifetime_after_landing_ticks
+			active_projectiles.append(sim_p)
+
+			_spawn_tesla_arc(origin, target, flight_ticks, effective_attr)
+
+		Defense.Type.FLAK:
+			AudioManager.play_sfx("turret_fire", 0.09, -2.0, origin)
+			var sim_p = SimProjectile.new()
+			sim_p.def_type = def_type
+			sim_p.ticks_remaining = flight_ticks
+			sim_p.origin_pos = origin
+			# Add slight random scatter spread to target pos
+			var spread = Vector2(randf_range(-8.0, 8.0), randf_range(-8.0, 8.0))
+			sim_p.target_pos = target + spread
+			sim_p.target_ref = target_ref
+			sim_p.damage = dmg
+			sim_p.attr = effective_attr
+			sim_p.pierce_remaining = effective_attr.pierce_count
+			sim_p.ground_hazard_ticks = effective_attr.lifetime_after_landing_ticks
+			active_projectiles.append(sim_p)
+
+			_spawn_flak_pellet(origin, target + spread, flight_ticks, effective_attr)
+
 func _resolve_pierce_sweep(p: SimProjectile, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	# Check for collisions along trajectory segment
 	var sweep_radius = 14.0
@@ -182,6 +218,26 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 			_spawn_explosion(p.target_pos, p.attr.aoe_radius_tiles if p.attr else 1.40)
 			AudioManager.play_sfx("artillery_impact", 0.08, 0.0, p.target_pos)
 			_apply_aoe_damage(p.target_pos, p.attr, active_enemies, active_resource_blobs)
+
+		Defense.Type.TESLA:
+			if is_instance_valid(p.target_ref) and not p.target_ref.is_queued_for_deletion():
+				_apply_damage_and_status(p.target_ref, p.damage, p.attr)
+			var chains = p.attr.chain_count if p.attr else 3
+			_resolve_chain_lightning(p.target_pos, p.damage, chains, active_enemies)
+
+		Defense.Type.FLAK:
+			for e in active_enemies:
+				if is_instance_valid(e) and not e.is_queued_for_deletion():
+					if e.global_position.distance_to(p.target_pos) < 16.0:
+						_apply_damage_and_status(e, p.damage, p.attr)
+						break
+			for b in active_resource_blobs:
+				if is_instance_valid(b) and not b.is_queued_for_deletion():
+					if b.global_position.distance_to(p.target_pos) < 18.0:
+						b.take_damage(p.damage)
+						break
+			if p.attr != null and p.attr.aoe_radius_tiles > 0.0:
+				_apply_aoe_damage(p.target_pos, p.attr, active_enemies, active_resource_blobs)
 
 func _resolve_chain_lightning(origin_pos: Vector2, dmg: int, max_chains: int, active_enemies: Array[Enemy]) -> void:
 	var cur_pos = origin_pos
@@ -374,6 +430,48 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, flight_ticks: int,
 			shell.queue_free()
 		if is_instance_valid(shadow):
 			shadow.queue_free()
+	)
+
+func _spawn_tesla_arc(origin: Vector2, target: Vector2, flight_ticks: int, _attr: DefenseAttributes = null) -> void:
+	var arc = Sprite2D.new()
+	arc.texture = TEX_TESLA
+	arc.position = origin
+	var flight_dir = (target - origin).normalized()
+	arc.rotation = flight_dir.angle() + PI / 2.0
+	arc.z_as_relative = false
+	arc.z_index = 46
+	effects_node.add_child(arc)
+
+	var duration = float(maxi(1, flight_ticks)) * GameBalance.TICK_DELTA
+	if time_scale > 0.0:
+		duration /= time_scale
+
+	var tween = create_tween().bind_node(arc)
+	tween.tween_property(arc, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
+	tween.tween_callback(func():
+		if is_instance_valid(arc):
+			arc.queue_free()
+	)
+
+func _spawn_flak_pellet(origin: Vector2, target: Vector2, flight_ticks: int, _attr: DefenseAttributes = null) -> void:
+	var pellet = Sprite2D.new()
+	pellet.texture = TEX_FLAK
+	pellet.position = origin
+	var flight_dir = (target - origin).normalized()
+	pellet.rotation = flight_dir.angle() + PI / 2.0
+	pellet.z_as_relative = false
+	pellet.z_index = 44
+	effects_node.add_child(pellet)
+
+	var duration = float(maxi(1, flight_ticks)) * GameBalance.TICK_DELTA
+	if time_scale > 0.0:
+		duration /= time_scale
+
+	var tween = create_tween().bind_node(pellet)
+	tween.tween_property(pellet, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
+	tween.tween_callback(func():
+		if is_instance_valid(pellet):
+			pellet.queue_free()
 	)
 
 func _spawn_explosion(impact_pos: Vector2, radius_tiles: float = 1.40) -> void:

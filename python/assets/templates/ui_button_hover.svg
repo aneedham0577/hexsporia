@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- 9-Slice Sliced Margins: 8px left/top/right/bottom -->
+  <!-- Outer Hover Glow Rim -->
+  <rect x="1" y="1" width="30" height="30" rx="4" fill="#132238" stroke="#0284c7" stroke-width="1.4"/>
+  <!-- Inset Border (Cyan Energy Glow) -->
+  <rect x="2.5" y="2.5" width="27" height="27" rx="3" fill="none" stroke="#38bdf8" stroke-width="0.8"/>
+  <!-- Corner Glowing Cyan Rivets -->
+  <circle cx="5" cy="5" r="1.0" fill="#38bdf8"/>
+  <circle cx="27" cy="5" r="1.0" fill="#38bdf8"/>
+  <circle cx="5" cy="27" r="1.0" fill="#38bdf8"/>
+  <circle cx="27" cy="27" r="1.0" fill="#38bdf8"/>
+</svg>

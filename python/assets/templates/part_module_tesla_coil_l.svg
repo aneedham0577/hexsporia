@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Tesla Donor 1 (Left Outrigger): Toroidal Induction Spark Coil -->
+  <!-- Toroid Ring Base -->
+  <ellipse cx="12" cy="31" rx="7.5" ry="5.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+  <ellipse cx="12" cy="31" rx="4.5" ry="3.0" fill="#0f172a" stroke="#a855f7" stroke-width="1.2"/>
+  <!-- Central Violet Spark Beacon -->
+  <circle cx="12" cy="31" r="2.0" fill="#c084fc" stroke="#ffffff" stroke-width="0.8"/>
+  <!-- Copper Busbar / Spark Arc Lead into Turret -->
+  <line x1="18" y1="31" x2="25" y2="31" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+</svg>

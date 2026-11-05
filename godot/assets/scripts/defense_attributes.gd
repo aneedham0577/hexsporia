@@ -109,6 +109,39 @@ func recalculate() -> void:
 			aoe_radius_tiles = 0.0
 			aoe_damage = 0
 
+		3: # TESLA (Arc Lightning Discharge)
+			hybrid_title = "TESLA"
+			damage = 38
+			range_tiles = 2.6
+			min_range_tiles = 0.0
+			burst_count = 1
+			intra_burst_ticks = 0
+			inter_burst_cooldown_ticks = 22
+			targeting_ticks = 4
+			rotation_speed = 14.0
+			projectile_type = "arc"
+			projectile_ticks = 3
+			pierce_count = 1
+			chain_count = 3
+			aoe_radius_tiles = 0.0
+			aoe_damage = 0
+
+		4: # FLAK (Scatter Shrapnel Buckshot)
+			hybrid_title = "FLAK"
+			damage = 18 # per pellet, fires 4 pellets
+			range_tiles = 2.4
+			min_range_tiles = 0.0
+			burst_count = 4
+			intra_burst_ticks = 1
+			inter_burst_cooldown_ticks = 28
+			targeting_ticks = 8
+			rotation_speed = 10.0
+			projectile_type = "flak"
+			projectile_ticks = 3
+			pierce_count = 1
+			aoe_radius_tiles = 0.4
+			aoe_damage = 10
+
 	# 2. Apply Donor 1 Perks (Left Module)
 	if donor_1 != -1:
 		_apply_donor_perk(donor_1)
@@ -139,7 +172,7 @@ func _apply_donor_perk(donor_type: int) -> void:
 			damage += 20
 			lifetime_after_landing_ticks = maxi(lifetime_after_landing_ticks, 25)
 
-		2: # Donor is PYLON: +Pierce, +Range, Tesla Arc / Laser Ionization
+		2: # Donor is PYLON: +Pierce, +Range, Laser Ionization
 			pierce_count += 3
 			range_tiles += 0.40
 			damage += 14
@@ -151,6 +184,22 @@ func _apply_donor_perk(donor_type: int) -> void:
 			elif base_archetype == 2 and (donor_1 == 0 or donor_2 == 0):
 				chain_count += 2
 
+		3: # Donor is TESLA: +Chain Lightning, +Stun/Slow shock
+			chain_count += 2
+			damage += 16
+			slowdown_percent = clampf(slowdown_percent + 0.35, 0.0, 0.75)
+			slowdown_duration_ticks = 30
+
+		4: # Donor is FLAK: +Pellet Burst & Shrapnel AoE
+			burst_count += 2
+			damage += 10
+			if aoe_radius_tiles <= 0.0:
+				aoe_radius_tiles = 0.50
+				aoe_damage = 15
+			else:
+				aoe_radius_tiles += 0.20
+				aoe_damage += 15
+
 func _generate_title() -> void:
 	var prefix = ""
 	var core_name = ""
@@ -160,6 +209,8 @@ func _generate_title() -> void:
 		0: core_name = "VULCAN"
 		1: core_name = "MORTAR"
 		2: core_name = "PYLON"
+		3: core_name = "TESLA"
+		4: core_name = "FLAK"
 
 	if merge_level == 1:
 		hybrid_title = core_name
@@ -170,6 +221,8 @@ func _generate_title() -> void:
 		0: prefix = "RAPID"
 		1: prefix = "HEAVY"
 		2: prefix = "ION"
+		3: prefix = "VOLTAIC"
+		4: prefix = "SHRAPNEL"
 
 	# Second donor suffix
 	if donor_2 != -1:
@@ -177,6 +230,8 @@ func _generate_title() -> void:
 			0: suffix = "STORM"
 			1: suffix = "SEISMIC"
 			2: suffix = "PRISMATIC"
+			3: suffix = "TEMPEST"
+			4: suffix = "BARRAGE"
 
 	if suffix != "":
 		hybrid_title = "%s %s %s" % [prefix, core_name, suffix]

@@ -311,6 +311,30 @@ const DEFENSE_STATS: Dictionary = {
 		"flight_ticks": 0,          # Instantaneous piercing beam
 		"frames_per_shot": 20,
 		"total_shots_in_anim": 1
+	},
+	3: { # Defense.Type.TESLA
+		"range_tiles": 2.6,
+		"min_range_tiles": 0.0,
+		"damage": 38,
+		"cooldown_ticks": 22,       # 22 ticks = 1.1s cadence
+		"targeting_ticks": 4,       # Rapid arc acquisition
+		"rotation_speed": 14.0,
+		"chain_count": 3,
+		"flight_ticks": 3,
+		"frames_per_shot": 10,
+		"total_shots_in_anim": 1
+	},
+	4: { # Defense.Type.FLAK
+		"range_tiles": 2.4,
+		"min_range_tiles": 0.0,
+		"damage": 18,               # 18 dmg per pellet (4 pellets per burst)
+		"cooldown_ticks": 28,       # 28 ticks = 1.4s cadence
+		"targeting_ticks": 8,
+		"rotation_speed": 10.0,
+		"blast_radius_tiles": 0.4,
+		"flight_ticks": 3,
+		"frames_per_shot": 5,
+		"total_shots_in_anim": 4
 	}
 }
 

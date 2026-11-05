@@ -22,20 +22,26 @@ const HEAD_TEXTURES: Dictionary = {
 	0: "res://assets/sprites/tower_turret_idle/sheet.png",
 	1: "res://assets/sprites/tower_artillery_idle/sheet.png",
 	2: "res://assets/sprites/tower_pylon_idle/sheet.png",
+	3: "res://assets/sprites/tower_tesla/sheet.png",
+	4: "res://assets/sprites/tower_flak/sheet.png",
 }
 
 # Texture paths for Left Modular Pods (Slot: MODULE_LEFT)
 const MODULE_LEFT_TEXTURES: Dictionary = {
-	0: "res://assets/sprites/part_module_armored_wing_l/sheet.png", # Turret: Rapid ammo & armored outrigger
-	1: "res://assets/sprites/part_module_rocket_pod_l/sheet.png",   # Artillery: Heavy ordnance rocket pod
-	2: "res://assets/sprites/part_module_energy_wing_l/sheet.png",  # Pylon: Floating cyan energy resonator
+	0: "res://assets/sprites/part_module_armored_wing_l/sheet.png", # Turret: Ammo drum & feed chute
+	1: "res://assets/sprites/part_module_rocket_pod_l/sheet.png",   # Artillery: Micro-rocket silo
+	2: "res://assets/sprites/part_module_energy_wing_l/sheet.png",  # Pylon: Prismatic emerald crystal
+	3: "res://assets/sprites/part_module_tesla_coil_l/sheet.png",  # Tesla: Toroidal induction spark coil
+	4: "res://assets/sprites/part_module_flak_drum_l/sheet.png",    # Flak: Heavy rotary canister drum
 }
 
 # Texture paths for Right Modular Pods (Slot: MODULE_RIGHT)
 const MODULE_RIGHT_TEXTURES: Dictionary = {
-	0: "res://assets/sprites/part_module_armored_wing_r/sheet.png", # Turret: Armored stabilizer & vulcan feed
-	1: "res://assets/sprites/part_module_rocket_pod_r/sheet.png",   # Artillery: Heavy missile silo
-	2: "res://assets/sprites/part_module_energy_wing_r/sheet.png",  # Pylon: Prismatic capacitor wing
+	0: "res://assets/sprites/part_module_armored_wing_r/sheet.png", # Turret: Angular ballistic mantlet shield
+	1: "res://assets/sprites/part_module_rocket_pod_r/sheet.png",   # Artillery: Radar tracking dish
+	2: "res://assets/sprites/part_module_energy_wing_r/sheet.png",  # Pylon: Dual capacitor cells
+	3: "res://assets/sprites/part_module_tesla_rod_r/sheet.png",   # Tesla: Grounding discharge needle
+	4: "res://assets/sprites/part_module_flak_shield_r/sheet.png",  # Flak: Recoil compensator brake shield
 }
 
 # Ground mount textures

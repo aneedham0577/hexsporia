@@ -17,6 +17,8 @@ const DEFENSE_SCENES: Array[PackedScene] = [
 	preload("res://assets/scenes/entities/defenses/turret.tscn"),
 	preload("res://assets/scenes/entities/defenses/artillery.tscn"),
 	preload("res://assets/scenes/entities/defenses/pylon.tscn"),
+	preload("res://assets/scenes/entities/defenses/tesla.tscn"),
+	preload("res://assets/scenes/entities/defenses/flak.tscn"),
 ]
 const ENEMY_SCENES: Dictionary = {
 	"slime_acid": preload("res://assets/scenes/entities/enemies/acid_slime.tscn"),
