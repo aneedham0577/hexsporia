@@ -41,6 +41,7 @@ var hud: HUD
 var active_enemies: Array[Enemy] = []
 var active_defenses: Array[Defense] = []
 var active_resource_blobs: Array[ResourceBlob] = []
+var enemy_spawn_counter: int = 0
 
 # Game State
 var current_wave: int = 1
@@ -55,6 +56,7 @@ func _ready() -> void:
 	_init_layers()
 	_init_subsystems()
 	_init_game(1)
+	get_tree().paused = true
 	AudioManager.start_build_phase_music.call_deferred(2.0)
 
 func _init_layers() -> void:
@@ -98,7 +100,16 @@ func _init_subsystems() -> void:
 	hud.defense_selected.connect(build_controller.select_defense)
 	hud.start_wave_requested.connect(_on_start_wave_requested)
 	hud.time_scale_changed.connect(_on_time_scale_changed)
+	hud.reset_board_requested.connect(reset_board)
+	hud.add_biomass_requested.connect(_on_add_biomass_requested)
+	hud.pause_toggled.connect(_on_pause_toggled)
+	hud.game_started.connect(_on_game_started)
 	add_child(hud)
+
+var is_game_active: bool = false
+func _on_game_started() -> void:
+	is_game_active = true
+	get_tree().paused = false
 
 func _init_game(num_branches: int) -> void:
 	sim_rng.seed = 1337
@@ -169,16 +180,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_hud_display()
 		return
 
-	# Fast-forward expansion debug shortcut (Space key / gamepad action)
-	var is_step_action = event.is_action_pressed("space")
-	if not is_step_action and event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or event.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+	# Fast-forward expansion debug shortcut: S key (Shift+S for 10, Ctrl+S for 100)
+	var is_step_action = false
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_S and not event.ctrl_pressed:
 			is_step_action = true
 
 	if is_step_action:
 		var is_shift = Input.is_key_pressed(KEY_SHIFT)
-		var is_ctrl = Input.is_key_pressed(KEY_CTRL)
-		var step_count: int = 100 if is_ctrl else (10 if is_shift else 1)
+		var step_count: int = 10 if is_shift else 1
 		for i in range(step_count):
 			if not dag.step():
 				break
@@ -211,8 +221,9 @@ func _on_hex_hovered(hover_hex: Vector2i) -> void:
 	if board_view:
 		board_view.update_hover(hover_hex, build_controller.selected_defense_type, active_defenses)
 
-	# Update HUD tooltip if hovering a defense
+	# Update HUD tooltip if hovering a defense, enemy, or resource blob (spore)
 	if hud:
+		# 1. Defenses
 		var hovered_defense: Defense = null
 		for d in active_defenses:
 			if is_instance_valid(d) and d.coord == hover_hex:
@@ -221,8 +232,35 @@ func _on_hex_hovered(hover_hex: Vector2i) -> void:
 
 		if hovered_defense and hovered_defense.attributes:
 			hud.show_defense_tooltip(hovered_defense.attributes, build_controller.selected_defense_type)
-		else:
-			hud.hide_defense_tooltip()
+			return
+
+		# 2. Resource Blobs (Spores)
+		var hovered_blob: ResourceBlob = null
+		for b in active_resource_blobs:
+			if is_instance_valid(b) and b.coord == hover_hex and b.health > 0:
+				hovered_blob = b
+				break
+
+		if hovered_blob:
+			hud.show_resource_blob_tooltip(hovered_blob)
+			return
+
+		# 3. Enemies on or near this hex tile
+		var hovered_enemy: Enemy = null
+		var hex_center_px = HexMath.hex_to_pixel(hover_hex)
+		var best_enemy_dist: float = 22.0 # Proximity threshold in pixels
+		for e in active_enemies:
+			if is_instance_valid(e) and not e.is_queued_for_deletion():
+				var d = e.global_position.distance_to(hex_center_px)
+				if d < best_enemy_dist:
+					best_enemy_dist = d
+					hovered_enemy = e
+
+		if hovered_enemy:
+			hud.show_enemy_tooltip(hovered_enemy)
+			return
+
+		hud.hide_tooltip()
 
 func _refresh_hover_overlay() -> void:
 	var hover_coord = Vector2i.ZERO
@@ -237,6 +275,15 @@ func _refresh_hover_overlay() -> void:
 func _on_selection_changed(_def_type: int) -> void:
 	_update_hud_display()
 	_refresh_hover_overlay()
+
+func _on_add_biomass_requested(amount: int) -> void:
+	biomass += amount
+	_update_hud_display()
+
+var is_paused_by_menu: bool = false
+func _on_pause_toggled(is_paused: bool) -> void:
+	is_paused_by_menu = is_paused
+	get_tree().paused = is_paused
 
 func _on_time_scale_changed(scale_val: float) -> void:
 	if tick_manager:
@@ -276,15 +323,22 @@ func _spawn_enemy_from_frontier(ev: WaveManager.SpawnEvent) -> void:
 	var spawn_dist = float(maxi(1, dag.dist_from_core.get(sp, HexMath.hex_distance(sp, dag.core))))
 	_spawn_enemy_instance(ev.slime_type, sp, tgt, ev.level, 0, false, spawn_dist, ev.spawn_seed)
 
-func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node: Vector2i, lvl: int, start_prog_subunits: int = 0, is_merged: bool = false, spawn_dist: float = 1.0, spawn_seed: int = 0) -> Enemy:
+func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node: Vector2i, lvl: int, start_prog_subunits: int = 0, is_merged_spawn: bool = false, spawn_dist: float = 1.0, spawn_seed: int = 0) -> Enemy:
 	var enemy: Enemy = null
 	if ENEMY_SCENES.has(type_name):
 		enemy = ENEMY_SCENES[type_name].instantiate()
 	else:
 		enemy = Enemy.new()
 
+	# Earlier spawned enemies render above later spawned enemies.
+	# Keep relative z-index positive within Godot's valid range [-4096, 4096] (e.g. 3000 - counter)
+	# so enemies always stay well above path tiles (z=0) and path connectors (z=10).
+	enemy_spawn_counter = (enemy_spawn_counter + 1) % 2500
+	enemy.z_as_relative = true
+	enemy.z_index = maxi(1, 3000 - enemy_spawn_counter)
+
 	enemies_node.add_child(enemy)
-	enemy.setup(type_name, start_node, target_node, lvl, start_prog_subunits, is_merged, spawn_dist, spawn_seed)
+	enemy.setup(type_name, start_node, target_node, lvl, start_prog_subunits, is_merged_spawn, spawn_dist, spawn_seed)
 	enemy.died.connect(_on_enemy_died)
 	enemy.reached_core.connect(_on_enemy_reached_core)
 	active_enemies.append(enemy)

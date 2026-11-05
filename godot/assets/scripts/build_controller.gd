@@ -10,17 +10,28 @@ signal start_wave_requested()
 signal reset_board_requested(branches: int)
 
 var dag: HexDAG
-var selected_defense_type: int = Defense.Type.TURRET
+var selected_defense_type: int = -1 # -1 = None (deselected)
 
 func setup(p_dag: HexDAG) -> void:
 	dag = p_dag
 
 func select_defense(type_idx: int) -> void:
-	selected_defense_type = type_idx
+	# Clicking an already selected defense deselects it
+	if selected_defense_type == type_idx:
+		selected_defense_type = -1
+	else:
+		selected_defense_type = type_idx
+	selection_changed.emit(selected_defense_type)
+
+func deselect() -> void:
+	selected_defense_type = -1
 	selection_changed.emit(selected_defense_type)
 
 func cycle_defense(direction: int) -> void:
-	selected_defense_type = (selected_defense_type + direction + 3) % 3
+	if selected_defense_type == -1:
+		selected_defense_type = Defense.Type.TURRET if direction > 0 else Defense.Type.PYLON
+	else:
+		selected_defense_type = (selected_defense_type + direction + 3) % 3
 	selection_changed.emit(selected_defense_type)
 
 func handle_input(event: InputEvent) -> bool:
@@ -32,7 +43,11 @@ func handle_input(event: InputEvent) -> bool:
 		return true
 
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_1, KEY_KP_1]:
+		if event.keycode == KEY_ESCAPE:
+			if selected_defense_type != -1:
+				deselect()
+				return true
+		elif event.keycode in [KEY_1, KEY_KP_1]:
 			if event.ctrl_pressed:
 				reset_board_requested.emit(1)
 			else:
@@ -50,7 +65,7 @@ func handle_input(event: InputEvent) -> bool:
 			else:
 				select_defense(Defense.Type.PYLON)
 			return true
-		elif event.keycode == KEY_F or event.physical_keycode == KEY_F:
+		elif event.keycode == KEY_ENTER or event.physical_keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.physical_keycode == KEY_KP_ENTER:
 			start_wave_requested.emit()
 			return true
 
@@ -77,6 +92,8 @@ func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999, is_seco
 				}
 		else:
 			# Primary click on existing defense: MERGE selected defense into it!
+			if selected_defense_type == -1:
+				return {"action": "none"}
 			if current_biomass < GameBalance.DEFENSE_COST:
 				return {"action": "none"}
 			AudioManager.play_sfx("defense_place")
@@ -89,7 +106,7 @@ func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999, is_seco
 
 	# Clicking ground: place defense
 	elif node.type == HexDAG.NodeType.GROUND:
-		if is_secondary:
+		if is_secondary or selected_defense_type == -1:
 			return {"action": "none"}
 		if current_biomass < GameBalance.DEFENSE_COST:
 			return {"action": "none"}

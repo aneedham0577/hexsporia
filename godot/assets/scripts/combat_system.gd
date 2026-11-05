@@ -143,11 +143,12 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 
 		Defense.Type.ARTILLERY:
 			AudioManager.play_sfx("artillery_impact", 0.08, 0.0, p.target_pos)
-			_spawn_explosion(p.target_pos)
 
 			var blast_radius_tiles: float = p.attr.aoe_radius_tiles if (p.attr and p.attr.aoe_radius_tiles > 0.0) else 1.40
 			var blast_radius: float = HexMath.tiles_to_pixel_dist(blast_radius_tiles)
 			var aoe_dmg = p.attr.aoe_damage if (p.attr and p.attr.aoe_damage > 0) else p.damage
+
+			_spawn_explosion(p.target_pos, blast_radius_tiles)
 
 			for e in active_enemies:
 				if is_instance_valid(e) and not e.is_queued_for_deletion():
@@ -164,7 +165,7 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 						b.take_damage(int(aoe_dmg * factor))
 
 func _resolve_aoe_blast(pos: Vector2, attr: DefenseAttributes, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
-	_spawn_explosion(pos)
+	_spawn_explosion(pos, attr.aoe_radius_tiles)
 	var blast_radius = HexMath.tiles_to_pixel_dist(attr.aoe_radius_tiles)
 	for e in active_enemies:
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
@@ -201,7 +202,7 @@ func _spawn_turret_bullet(origin: Vector2, target: Vector2, flight_ticks: int, a
 	var flight_dir = (target - origin).normalized()
 	bullet.rotation = flight_dir.angle() + PI / 2.0
 	bullet.z_as_relative = false
-	bullet.z_index = 25
+	bullet.z_index = 42
 
 	# Dynamic projectile tint based on active attributes
 	if attr != null:
@@ -233,7 +234,7 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, flight_ticks: int,
 	shadow.texture = TEX_SHADOW
 	shadow.position = origin
 	shadow.z_as_relative = false
-	shadow.z_index = 25
+	shadow.z_index = 21 # Ground level shadow (above connectors, below defense structures)
 	effects_node.add_child(shadow)
 
 	var shell = Sprite2D.new()
@@ -242,7 +243,7 @@ func _spawn_artillery_shell(origin: Vector2, target: Vector2, flight_ticks: int,
 	var flight_dir = (target - origin).normalized()
 	shell.rotation = flight_dir.angle() + PI / 2.0
 	shell.z_as_relative = false
-	shell.z_index = 27
+	shell.z_index = 50 # High in the air, flying above all defenses and enemies
 
 	if attr != null:
 		if attr.poison_damage_per_tick > 0:
@@ -317,7 +318,7 @@ func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int, active_enemi
 	beam_outer.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	beam_outer.end_cap_mode = Line2D.LINE_CAP_ROUND
 	beam_outer.z_as_relative = false
-	beam_outer.z_index = 24
+	beam_outer.z_index = 43
 	beam_outer.add_point(origin)
 	beam_outer.add_point(end_pt)
 	effects_node.add_child(beam_outer)
@@ -329,7 +330,7 @@ func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int, active_enemi
 	beam_inner.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	beam_inner.end_cap_mode = Line2D.LINE_CAP_ROUND
 	beam_inner.z_as_relative = false
-	beam_inner.z_index = 25
+	beam_inner.z_index = 44
 	beam_inner.add_point(origin)
 	beam_inner.add_point(end_pt)
 	effects_node.add_child(beam_inner)
@@ -355,14 +356,19 @@ func _spawn_pylon_laser(origin: Vector2, target: Vector2, dmg: int, active_enemi
 			beam_inner.queue_free()
 	)
 
-func _spawn_explosion(impact_pos: Vector2) -> void:
+func _spawn_explosion(impact_pos: Vector2, radius_tiles: float = 1.40) -> void:
 	var exp_spr = AnimatedSprite2D.new()
 	exp_spr.sprite_frames = SF_EXPLOSION
 	exp_spr.animation = "default"
 	exp_spr.position = impact_pos
-	exp_spr.scale = Vector2(1.5, 1.5)
+
+	# Base explosion sprite is 32x32px.
+	# Scale proportionally so the visual radius closely matches the damage hitbox.
+	var target_radius_px = HexMath.tiles_to_pixel_dist(radius_tiles)
+	var exp_scale = maxf(0.8, (target_radius_px * 2.0) / 32.0)
+	exp_spr.scale = Vector2(exp_scale, exp_scale)
 	exp_spr.z_as_relative = false
-	exp_spr.z_index = 27
+	exp_spr.z_index = 45
 	effects_node.add_child(exp_spr)
 	exp_spr.play()
 	exp_spr.animation_finished.connect(exp_spr.queue_free)

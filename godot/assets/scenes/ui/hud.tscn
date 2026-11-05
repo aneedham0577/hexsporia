@@ -3,23 +3,27 @@
 [ext_resource type="Script" path="res://assets/scripts/hud.gd" id="1_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.06, 0.08, 0.12, 0.75)
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.04, 0.06, 0.09, 0.88)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.2, 0.3, 0.45, 0.6)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-expand_margin_left = 8.0
-expand_margin_top = 6.0
-expand_margin_right = 8.0
-expand_margin_bottom = 6.0
+border_color = Color(0.2, 0.35, 0.5, 0.7)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wave_btn"]
-bg_color = Color(0.85, 0.25, 0.15, 0.9)
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.85, 0.25, 0.15, 0.95)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -30,6 +34,22 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_bg"]
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(0.02, 0.03, 0.05, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.45, 0.65, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
@@ -37,114 +57,374 @@ script = ExtResource("1_hud")
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -200.0
-offset_top = 12.0
-offset_right = 200.0
-offset_bottom = 68.0
+offset_left = -280.0
+offset_top = 10.0
+offset_right = 280.0
+offset_bottom = 74.0
 grow_horizontal = 2
 
-[node name="VBox" type="VBoxContainer" parent="TopBar"]
+[node name="Panel" type="PanelContainer" parent="TopBar"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="TopBar/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 5
 alignment = 1
 
-[node name="CoreHealthLabel" type="Label" parent="TopBar/VBox"]
+[node name="CoreHealthLabel" type="Label" parent="TopBar/Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "SPORES ACTIVE: 1 | INTEGRITY: 100%"
+text = "CORE: 100% | ACTIVE SPAWNERS: 1"
 horizontal_alignment = 1
 
-[node name="CoreHealthBar" type="ProgressBar" parent="TopBar/VBox"]
-custom_minimum_size = Vector2(280, 8)
+[node name="CoreHealthBar" type="ProgressBar" parent="TopBar/Panel/VBox"]
+custom_minimum_size = Vector2(300, 7)
 layout_mode = 2
 size_flags_horizontal = 4
 value = 100.0
 show_percentage = false
 
-[node name="WaveLabel" type="Label" parent="TopBar/VBox"]
+[node name="HBoxStatus" type="HBoxContainer" parent="TopBar/Panel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1.0, 0.85, 0.3, 1.0)
-theme_override_font_sizes/font_size = 12
-text = "BUILD PHASE - PREPARING WAVE 1"
-horizontal_alignment = 1
+theme_override_constants/separation = 20
+alignment = 1
 
-[node name="StepLabel" type="Label" parent="TopBar/VBox"]
+[node name="WaveLabel" type="Label" parent="TopBar/Panel/VBox/HBoxStatus"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 1.0, 0.6, 1.0)
+theme_override_font_sizes/font_size = 12
+text = "BUILD PHASE"
+
+[node name="StepLabel" type="Label" parent="TopBar/Panel/VBox/HBoxStatus"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.78, 0.9, 0.85)
-theme_override_font_sizes/font_size = 11
-text = "STEP: 0"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+text = "STEP: 0  |  BIOMATTER: 100"
 
-[node name="ShortcutsPanel" type="PanelContainer" parent="."]
+[node name="TopLeftControls" type="MarginContainer" parent="."]
 offset_left = 16.0
-offset_top = 16.0
-offset_right = 260.0
-offset_bottom = 158.0
+offset_top = 12.0
+offset_right = 160.0
+offset_bottom = 44.0
+
+[node name="BtnMenu" type="Button" parent="TopLeftControls"]
+layout_mode = 2
+focus_mode = 0
+text = "[ESC] MENU / PAUSE"
+
+[node name="DefenseDock" type="MarginContainer" parent="."]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -140.0
+offset_right = 186.0
+offset_bottom = 140.0
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="DefenseDock"]
+layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBox" type="VBoxContainer" parent="ShortcutsPanel"]
+[node name="VBox" type="VBoxContainer" parent="DefenseDock/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 8
+alignment = 1
 
-[node name="Title" type="Label" parent="ShortcutsPanel/VBox"]
+[node name="DockTitle" type="Label" parent="DefenseDock/Panel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.75, 1, 0.9)
+theme_override_colors/font_color = Color(0.4, 0.8, 1.0, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "BUILD DEFENSES"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="DefenseDock/Panel/VBox"]
+layout_mode = 2
+
+[node name="BtnTurret" type="Button" parent="DefenseDock/Panel/VBox"]
+custom_minimum_size = Vector2(146, 38)
+layout_mode = 2
+focus_mode = 0
+text = "[1] Turret (100)"
+
+[node name="BtnArtillery" type="Button" parent="DefenseDock/Panel/VBox"]
+custom_minimum_size = Vector2(146, 38)
+layout_mode = 2
+focus_mode = 0
+text = "[2] Artillery (100)"
+
+[node name="BtnPylon" type="Button" parent="DefenseDock/Panel/VBox"]
+custom_minimum_size = Vector2(146, 38)
+layout_mode = 2
+focus_mode = 0
+text = "[3] Pylon (100)"
+
+[node name="HSeparator2" type="HSeparator" parent="DefenseDock/Panel/VBox"]
+layout_mode = 2
+
+[node name="BtnDeselect" type="Button" parent="DefenseDock/Panel/VBox"]
+custom_minimum_size = Vector2(146, 30)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 0.8)
 theme_override_font_sizes/font_size = 11
-text = "CONTROLS"
+text = "[ESC] Deselect"
 
-[node name="L0" type="Label" parent="ShortcutsPanel/VBox"]
+[node name="BottomCenterBar" type="MarginContainer" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -66.0
+offset_right = 110.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="BtnStartWave" type="Button" parent="BottomCenterBar"]
+custom_minimum_size = Vector2(210, 44)
 layout_mode = 2
-theme_override_colors/font_color = Color(1.0, 0.85, 0.4, 0.95)
-theme_override_font_sizes/font_size = 11
-text = "[F / Enter] Start Next Wave"
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
+text = "[ENTER] START WAVE 1"
 
-[node name="L1" type="Label" parent="ShortcutsPanel/VBox"]
+[node name="EntityTooltip" type="MarginContainer" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -310.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 240.0
+grow_horizontal = 0
+
+[node name="Panel" type="PanelContainer" parent="EntityTooltip"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 0.85)
-theme_override_font_sizes/font_size = 11
-text = "Step expands after Wave"
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="L2" type="Label" parent="ShortcutsPanel/VBox"]
+[node name="VBox" type="VBoxContainer" parent="EntityTooltip/Panel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 0.85)
-theme_override_font_sizes/font_size = 11
-text = "[Click / A] Place Tower"
+theme_override_constants/separation = 5
 
-[node name="L3" type="Label" parent="ShortcutsPanel/VBox"]
+[node name="Title" type="Label" parent="EntityTooltip/Panel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 0.85)
-theme_override_font_sizes/font_size = 11
-text = "[1, 2, 3] Select Tower"
+theme_override_colors/font_color = Color(1.0, 0.88, 0.4, 1.0)
+theme_override_font_sizes/font_size = 14
+text = "ENTITY NAME"
 
-[node name="L4" type="Label" parent="ShortcutsPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 0.85)
-theme_override_font_sizes/font_size = 11
-text = "[Q / E, LB/RB] Cycle"
-
-[node name="L5" type="Label" parent="ShortcutsPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 0.85)
-theme_override_font_sizes/font_size = 11
-text = "[Ctrl+1..3] Reset Board"
-
-[node name="L6" type="Label" parent="ShortcutsPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 0.85)
-theme_override_font_sizes/font_size = 11
-text = "[R / RS] Reset Camera"
-
-[node name="HSeparator" type="HSeparator" parent="ShortcutsPanel/VBox"]
+[node name="HSeparator1" type="HSeparator" parent="EntityTooltip/Panel/VBox"]
 layout_mode = 2
 
-[node name="TickRateLabel" type="Label" parent="ShortcutsPanel/VBox"]
+[node name="StatsLabel" type="RichTextLabel" parent="EntityTooltip/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Stats..."
+fit_content = true
+autowrap_mode = 0
+
+[node name="ActionPromptLabel" type="RichTextLabel" parent="EntityTooltip/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Prompt..."
+fit_content = true
+autowrap_mode = 0
+
+[node name="MainMenuOverlay" type="Control" parent="."]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DarkBackdrop" type="ColorRect" parent="MainMenuOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.02, 0.035, 0.92)
+
+[node name="Center" type="CenterContainer" parent="MainMenuOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="MainMenuOverlay/Center"]
+custom_minimum_size = Vector2(440, 360)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_bg")
+
+[node name="VBox" type="VBoxContainer" parent="MainMenuOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="GameTitle" type="Label" parent="MainMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1.0, 1.0)
+theme_override_font_sizes/font_size = 26
+text = "HEXSPORIA"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="MainMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 0.8)
+theme_override_font_sizes/font_size = 13
+text = "PROCEDURAL HEX DEFENSE & MUTATION"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="MainMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="BtnStartGame" type="Button" parent="MainMenuOverlay/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
+text = "START GAME"
+
+[node name="BtnOpenHowToPlay" type="Button" parent="MainMenuOverlay/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+focus_mode = 0
+text = "HOW TO PLAY & CONTROLS"
+
+[node name="BtnQuitGame" type="Button" parent="MainMenuOverlay/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+text = "QUIT"
+
+[node name="PauseMenuOverlay" type="Control" parent="."]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DarkBackdrop" type="ColorRect" parent="PauseMenuOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Center" type="CenterContainer" parent="PauseMenuOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="PauseMenuOverlay/Center"]
+custom_minimum_size = Vector2(520, 440)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_bg")
+
+[node name="VBox" type="VBoxContainer" parent="PauseMenuOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderHBox" type="HBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.4, 0.85, 1.0, 1.0)
+theme_override_font_sizes/font_size = 17
+text = "PAUSED"
+
+[node name="BtnClose" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/HeaderHBox"]
+layout_mode = 2
+focus_mode = 0
+text = " [X] RESUME "
+
+[node name="Tabs" type="TabContainer" parent="PauseMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 0
+
+[node name="Controls" type="TabBar" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Controls"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="RichTextLabel" type="RichTextLabel" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Controls/Margin"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "[table=2]
+[cell][b][color=#38bdf8]ACTION[/color][/b]      [/cell][cell][b][color=#38bdf8]KEYBIND / INPUT[/color][/b][/cell]
+[cell][color=#e2e8f0]Place / Merge[/color]    [/cell][cell][color=#fde047]Left Click / Gamepad A[/color][/cell]
+[cell][color=#e2e8f0]Sell / Refund[/color]    [/cell][cell][color=#fde047]Shift + Click / Right Click[/color][/cell]
+[cell][color=#e2e8f0]Select Towers[/color]    [/cell][cell][color=#fde047]1, 2, 3[/color] (Turret, Artillery, Pylon)[/cell]
+[cell][color=#e2e8f0]Cycle Defense[/color]    [/cell][cell][color=#fde047]Q / E[/color] or [color=#fde047]LB / RB[/color][/cell]
+[cell][color=#e2e8f0]Deselect[/color]         [/cell][cell][color=#fde047]ESC[/color] (or click selected button)[/cell]
+[cell][color=#e2e8f0]Start Next Wave[/color]  [/cell][cell][color=#4ade80]ENTER[/color] (or click button)[/cell]
+[cell][color=#e2e8f0]Pan Camera[/color]       [/cell][cell][color=#fde047]Middle Click / RMB Drag[/color][/cell]
+[cell][color=#e2e8f0]Zoom Camera[/color]      [/cell][cell][color=#fde047]Mouse Wheel / Gamepad Triggers[/color][/cell]
+[cell][color=#e2e8f0]Recenter View[/color]    [/cell][cell][color=#fde047]R[/color] or [color=#fde047]Right Stick Click[/color][/cell]
+[cell][color=#e2e8f0]Step DAG (Debug)[/color] [/cell][cell][color=#fde047]S[/color] (+1) or [color=#fde047]Shift+S[/color] (+10)[/cell]
+[/table]"
+
+[node name="Debug" type="TabBar" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
+visible = false
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SpeedLabel" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.9, 1.0, 0.95)
-theme_override_font_sizes/font_size = 11
-text = "SPEED: 1.0x (20 TPS)"
+theme_override_font_sizes/font_size = 12
+text = "SIMULATION SPEED: 1.0x (20 TPS)"
 
-[node name="TickRateSlider" type="HSlider" parent="ShortcutsPanel/VBox"]
-custom_minimum_size = Vector2(0, 18)
+[node name="TickRateSlider" type="HSlider" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 focus_mode = 0
 min_value = 0.5
@@ -152,92 +432,46 @@ max_value = 10.0
 step = 0.5
 value = 1.0
 
-[node name="BottomBar" type="MarginContainer" parent="."]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -330.0
-offset_top = -64.0
-offset_right = 330.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="HBox" type="HBoxContainer" parent="BottomBar"]
+[node name="HSeparator" type="HSeparator" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
 
-[node name="BtnStartWave" type="Button" parent="BottomBar/HBox"]
-custom_minimum_size = Vector2(150, 40)
+[node name="BoardResetLabel" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "RESET BOARD BRANCHES:"
+
+[node name="HBoxReset" type="HBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnReset1" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "1 Branch"
+
+[node name="BtnReset2" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "2 Branches"
+
+[node name="BtnReset3" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "3 Branches"
+
+[node name="HSeparator2" type="HSeparator" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+layout_mode = 2
+
+[node name="BtnAddBiomass" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
 layout_mode = 2
 focus_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
-text = "[F] START WAVE 1"
+text = "+500 Biomatter"
 
-[node name="BtnTurret" type="Button" parent="BottomBar/HBox"]
-custom_minimum_size = Vector2(140, 40)
+[node name="LabelStepTip" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
 layout_mode = 2
-focus_mode = 0
-text = "[1] Turret (100)"
-
-[node name="BtnArtillery" type="Button" parent="BottomBar/HBox"]
-custom_minimum_size = Vector2(140, 40)
-layout_mode = 2
-focus_mode = 0
-text = "[2] Artillery (100)"
-
-[node name="BtnPylon" type="Button" parent="BottomBar/HBox"]
-custom_minimum_size = Vector2(140, 40)
-layout_mode = 2
-focus_mode = 0
-text = "[3] Pylon (100)"
-
-[node name="DefenseTooltip" type="MarginContainer" parent="."]
-visible = false
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -270.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = 220.0
-grow_horizontal = 0
-
-[node name="Panel" type="PanelContainer" parent="DefenseTooltip"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="VBox" type="VBoxContainer" parent="DefenseTooltip/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="TowerTitle" type="Label" parent="DefenseTooltip/Panel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1.0, 0.88, 0.4, 1.0)
-theme_override_font_sizes/font_size = 13
-text = "LVL 1 TURRET"
-
-[node name="HSeparator1" type="HSeparator" parent="DefenseTooltip/Panel/VBox"]
-layout_mode = 2
-
-[node name="StatsLabel" type="RichTextLabel" parent="DefenseTooltip/Panel/VBox"]
-layout_mode = 2
-theme_override_font_sizes/normal_font_size = 11
-bbcode_enabled = true
-text = "Damage: 25\nCadence: 2.0/s\nRange: 3.5"
-fit_content = true
-autowrap_mode = 0
-
-[node name="HSeparator2" type="HSeparator" parent="DefenseTooltip/Panel/VBox"]
-layout_mode = 2
-
-[node name="MergePreviewLabel" type="RichTextLabel" parent="DefenseTooltip/Panel/VBox"]
-layout_mode = 2
-theme_override_font_sizes/normal_font_size = 11
-bbcode_enabled = true
-text = "[color=#38bdf8]Left-Click to Merge (+15 Dmg)[/color]"
-fit_content = true
-autowrap_mode = 0
+theme_override_colors/font_color = Color(0.6, 0.75, 0.85, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Press 'S' during game to single-step DAG growth."

@@ -4,51 +4,178 @@ extends CanvasLayer
 signal defense_selected(type_index: int)
 signal start_wave_requested()
 signal time_scale_changed(new_scale: float)
+signal reset_board_requested(branches: int)
+signal add_biomass_requested(amount: int)
+signal pause_toggled(is_paused: bool)
+signal game_started()
 
-@onready var spore_health_label: Label = $TopBar/VBox/CoreHealthLabel
-@onready var spore_health_bar: ProgressBar = $TopBar/VBox/CoreHealthBar
-@onready var wave_label: Label = $TopBar/VBox/WaveLabel
-@onready var step_label: Label = $TopBar/VBox/StepLabel
-@onready var btn_start_wave: Button = $BottomBar/HBox/BtnStartWave
-@onready var btn_turret: Button = $BottomBar/HBox/BtnTurret
-@onready var btn_artillery: Button = $BottomBar/HBox/BtnArtillery
-@onready var btn_pylon: Button = $BottomBar/HBox/BtnPylon
-@onready var shortcuts_panel: PanelContainer = $ShortcutsPanel
-@onready var tick_rate_label: Label = $ShortcutsPanel/VBox/TickRateLabel
-@onready var tick_rate_slider: HSlider = $ShortcutsPanel/VBox/TickRateSlider
-@onready var defense_tooltip: MarginContainer = $DefenseTooltip
-@onready var tooltip_title: Label = $DefenseTooltip/Panel/VBox/TowerTitle
-@onready var tooltip_stats: RichTextLabel = $DefenseTooltip/Panel/VBox/StatsLabel
-@onready var tooltip_preview: RichTextLabel = $DefenseTooltip/Panel/VBox/MergePreviewLabel
+# Top Bar
+@onready var spore_health_label: Label = $TopBar/Panel/VBox/CoreHealthLabel
+@onready var spore_health_bar: ProgressBar = $TopBar/Panel/VBox/CoreHealthBar
+@onready var wave_label: Label = $TopBar/Panel/VBox/HBoxStatus/WaveLabel
+@onready var step_label: Label = $TopBar/Panel/VBox/HBoxStatus/StepLabel
+
+# Menu / Pause Button
+@onready var btn_menu: Button = $TopLeftControls/BtnMenu
+
+# Side Defense Dock
+@onready var btn_turret: Button = $DefenseDock/Panel/VBox/BtnTurret
+@onready var btn_artillery: Button = $DefenseDock/Panel/VBox/BtnArtillery
+@onready var btn_pylon: Button = $DefenseDock/Panel/VBox/BtnPylon
+@onready var btn_deselect: Button = $DefenseDock/Panel/VBox/BtnDeselect
+
+# Bottom Wave Starter
+@onready var btn_start_wave: Button = $BottomCenterBar/BtnStartWave
+
+# Unified Tooltip
+@onready var entity_tooltip: MarginContainer = $EntityTooltip
+@onready var tooltip_title: Label = $EntityTooltip/Panel/VBox/Title
+@onready var tooltip_stats: RichTextLabel = $EntityTooltip/Panel/VBox/StatsLabel
+@onready var tooltip_action: RichTextLabel = $EntityTooltip/Panel/VBox/ActionPromptLabel
+
+# Main Menu Overlay
+@onready var main_menu_overlay: Control = $MainMenuOverlay
+@onready var btn_start_game: Button = $MainMenuOverlay/Center/Panel/VBox/BtnStartGame
+@onready var btn_open_how_to_play: Button = $MainMenuOverlay/Center/Panel/VBox/BtnOpenHowToPlay
+@onready var btn_quit_game: Button = $MainMenuOverlay/Center/Panel/VBox/BtnQuitGame
+
+# Pause Menu Overlay
+@onready var pause_menu_overlay: Control = $PauseMenuOverlay
+@onready var btn_close_pause: Button = $PauseMenuOverlay/Center/Panel/VBox/HeaderHBox/BtnClose
+@onready var pause_tabs: TabContainer = $PauseMenuOverlay/Center/Panel/VBox/Tabs
+@onready var tick_rate_label: Label = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/SpeedLabel
+@onready var tick_rate_slider: HSlider = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/TickRateSlider
+@onready var btn_reset_1: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset/BtnReset1
+@onready var btn_reset_2: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset/BtnReset2
+@onready var btn_reset_3: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset/BtnReset3
+@onready var btn_add_biomass: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/BtnAddBiomass
 
 var buttons: Array[Button] = []
-var selected_type: int = 0
+var selected_type: int = -1 # -1 = None / Deselected
+var is_paused: bool = false
+var has_started: bool = false
 
 func _ready() -> void:
 	buttons = [btn_turret, btn_artillery, btn_pylon]
 	for i in range(buttons.size()):
 		var idx = i
 		buttons[i].pressed.connect(func():
-			select_defense(idx)
+			if selected_type == idx:
+				select_defense(-1)
+			else:
+				select_defense(idx)
 		)
+
+	if btn_deselect:
+		btn_deselect.pressed.connect(func():
+			select_defense(-1)
+		)
+
 	if btn_start_wave:
 		btn_start_wave.pressed.connect(func():
 			start_wave_requested.emit()
 		)
 
+	# Main Menu Buttons
+	if btn_start_game:
+		btn_start_game.pressed.connect(_on_start_game_pressed)
+	if btn_open_how_to_play:
+		btn_open_how_to_play.pressed.connect(func():
+			if main_menu_overlay:
+				main_menu_overlay.visible = false
+			if pause_menu_overlay:
+				pause_menu_overlay.visible = true
+				if btn_close_pause:
+					btn_close_pause.text = " [X] BACK "
+				if pause_tabs:
+					pause_tabs.current_tab = 0
+		)
+	if btn_quit_game:
+		btn_quit_game.pressed.connect(func():
+			get_tree().quit()
+		)
+
+	# Pause Menu Buttons
+	if btn_menu:
+		btn_menu.pressed.connect(toggle_pause)
+	if btn_close_pause:
+		btn_close_pause.pressed.connect(_on_close_pause_pressed)
+
 	if tick_rate_slider:
 		tick_rate_slider.value_changed.connect(_on_tick_rate_slider_changed)
 
-	update_selection(0)
+	if btn_reset_1:
+		btn_reset_1.pressed.connect(func():
+			reset_board_requested.emit(1)
+			toggle_pause()
+		)
+	if btn_reset_2:
+		btn_reset_2.pressed.connect(func():
+			reset_board_requested.emit(2)
+			toggle_pause()
+		)
+	if btn_reset_3:
+		btn_reset_3.pressed.connect(func():
+			reset_board_requested.emit(3)
+			toggle_pause()
+		)
+	if btn_add_biomass:
+		btn_add_biomass.pressed.connect(func():
+			add_biomass_requested.emit(500)
+		)
+
+	update_selection(-1)
+
+func _on_start_game_pressed() -> void:
+	has_started = true
+	if main_menu_overlay:
+		main_menu_overlay.visible = false
+	game_started.emit()
+
+func _on_close_pause_pressed() -> void:
+	if not has_started:
+		# Return back to main menu
+		if pause_menu_overlay:
+			pause_menu_overlay.visible = false
+		if main_menu_overlay:
+			main_menu_overlay.visible = true
+	else:
+		toggle_pause()
+
+func toggle_pause() -> void:
+	if not has_started:
+		return
+	is_paused = !is_paused
+	if pause_menu_overlay:
+		pause_menu_overlay.visible = is_paused
+		if btn_close_pause:
+			btn_close_pause.text = " [X] RESUME "
+	pause_toggled.emit(is_paused)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			if selected_type != -1:
+				select_defense(-1)
+				get_viewport().set_input_as_handled()
+				return
+			if not has_started:
+				_on_close_pause_pressed()
+				get_viewport().set_input_as_handled()
+				return
+			if has_started:
+				toggle_pause()
+				get_viewport().set_input_as_handled()
+				return
 
 func _on_tick_rate_slider_changed(val: float) -> void:
 	if tick_rate_label:
 		var tps = int(round(val * float(GameBalance.TICKS_PER_SECOND)))
-		tick_rate_label.text = "SPEED: %.1fx (%d TPS)" % [val, tps]
+		tick_rate_label.text = "SIMULATION SPEED: %.1fx (%d TPS)" % [val, tps]
 	time_scale_changed.emit(val)
 
 func select_defense(idx: int) -> void:
-	if selected_type != idx:
+	if selected_type != idx and idx != -1:
 		AudioManager.play_sfx("defense_place", 0.04, -3.0)
 	selected_type = idx
 	update_selection(selected_type)
@@ -60,7 +187,7 @@ func update_selection(idx: int) -> void:
 		if i == selected_type:
 			buttons[i].modulate = Color(1.25, 1.25, 0.45, 1.0)
 		else:
-			buttons[i].modulate = Color(0.75, 0.75, 0.8, 0.8)
+			buttons[i].modulate = Color(0.85, 0.85, 0.9, 0.85)
 
 func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 	if not spore_health_bar or not spore_health_label:
@@ -69,7 +196,7 @@ func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 	spore_health_bar.value = current
 	var pct = int((float(current) / float(max(1, max_hp))) * 100.0)
 	if current > 0:
-		spore_health_label.text = "CORE INTEGRITY: %d%% | ACTIVE SPAWNERS: %d" % [pct, spore_count]
+		spore_health_label.text = "CORE: %d%% | ACTIVE SPAWNERS: %d" % [pct, spore_count]
 	else:
 		spore_health_label.text = "CORE DESTROYED!"
 
@@ -87,17 +214,16 @@ func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 
 	if not wave_label or not btn_start_wave:
 		return
 	if is_active:
-		wave_label.text = "WAVE %d ACTIVE | INCOMING: %d | FOES: %d" % [wave_num, remaining_spawns, enemies_active]
-		wave_label.modulate = Color(1.0, 0.35, 0.35, 1.0)
+		wave_label.text = "WAVE %d ACTIVE [INCOMING: %d | FOES: %d]" % [wave_num, remaining_spawns, enemies_active]
+		wave_label.modulate = Color(1.0, 0.4, 0.4, 1.0)
 		btn_start_wave.disabled = true
-		btn_start_wave.text = "WAVE %d IN PROGRESS" % wave_num
+		btn_start_wave.text = "WAVE %d RUNNING" % wave_num
 	else:
-		wave_label.text = "BUILD PHASE - PREPARE DEFENSES FOR WAVE %d" % wave_num
+		wave_label.text = "BUILD PHASE - PREPARE FOR WAVE %d" % wave_num
 		wave_label.modulate = Color(0.4, 1.0, 0.6, 1.0)
 		btn_start_wave.disabled = false
-		btn_start_wave.text = "[F] START WAVE %d" % wave_num
+		btn_start_wave.text = "[ENTER] START WAVE %d" % wave_num
 
-# Backward-compatibility alias
 func update_core_health(current: int, max_hp: int) -> void:
 	update_spore_health(current, max_hp, 1)
 
@@ -105,8 +231,12 @@ func update_step_count(steps: int, biomass_amount: int = 100) -> void:
 	if step_label:
 		step_label.text = "STEP: %d  |  BIOMATTER: %d" % [steps, biomass_amount]
 
+# ==============================================================================
+# HOVER TOOLTIPS (DEFENSES, ENEMIES, RESOURCE BLOBS/SPORES)
+# ==============================================================================
+
 func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void:
-	if not defense_tooltip or attr == null:
+	if not entity_tooltip or attr == null:
 		return
 
 	var arch_name: String = "TURRET"
@@ -118,8 +248,8 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 		Defense.Type.PYLON:
 			arch_name = "PYLON" if attr.merge_level == 1 else "RESONANCE HYBRID"
 
-	if tooltip_title:
-		tooltip_title.text = "LVL %d %s" % [attr.merge_level, arch_name]
+	tooltip_title.text = "LVL %d %s" % [attr.merge_level, arch_name]
+	tooltip_title.modulate = Color(1.0, 0.88, 0.4, 1.0)
 
 	var tps: float = float(GameBalance.TICKS_PER_SECOND)
 	var cadence: float = tps / float(max(1, attr.cooldown_ticks))
@@ -139,18 +269,17 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 		var total_poison = attr.poison_damage_per_tick * attr.poison_duration_ticks
 		lines.append("[color=#4ade80][b]Poison DoT:[/b] %d dmg (%d/tick)[/color]" % [total_poison, attr.poison_damage_per_tick])
 
-	if tooltip_stats:
-		tooltip_stats.text = "\n".join(lines)
+	tooltip_stats.text = "\n".join(lines)
 
 	# Merge preview prompt
-	if tooltip_preview:
+	var preview_lines: Array[String] = []
+	if donor_type != -1:
 		var donor_label = "Turret"
 		if donor_type == Defense.Type.ARTILLERY:
 			donor_label = "Artillery"
 		elif donor_type == Defense.Type.PYLON:
 			donor_label = "Pylon"
 
-		var preview_lines: Array[String] = []
 		preview_lines.append("[color=#fde047][b]Merge with %s (100 Biomass):[/b][/color]" % donor_label)
 		preview_lines.append("+%d Damage (Lvl %d -> %d)" % [GameBalance.MERGE_BONUS_DAMAGE, attr.merge_level, attr.merge_level + 1])
 		if donor_type == Defense.Type.ARTILLERY and attr.aoe_radius_tiles == 0.0:
@@ -159,12 +288,78 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 			preview_lines.append("+ Cryo Slow Effect")
 		elif donor_type == Defense.Type.TURRET:
 			preview_lines.append("+ Higher Fire Rate")
-		preview_lines.append("[color=#94a3b8][Shift+Click: Sell][/color]")
+	else:
+		preview_lines.append("[color=#94a3b8]Select a defense on the left to merge into this tower.[/color]")
 
-		tooltip_preview.text = "\n".join(preview_lines)
+	preview_lines.append("[color=#cbd5e1][Shift+Click / RMB: Sell & Refund 100 Biomatter][/color]")
 
-	defense_tooltip.visible = true
+	tooltip_action.text = "\n".join(preview_lines)
+	entity_tooltip.visible = true
+
+func show_enemy_tooltip(enemy: Enemy) -> void:
+	if not entity_tooltip or not is_instance_valid(enemy):
+		return
+
+	var type_display = "SLIME"
+	match enemy.slime_type:
+		"slime_acid":
+			type_display = "ACID SLIME"
+			tooltip_title.modulate = Color(0.4, 1.0, 0.4, 1.0)
+		"slime_magma":
+			type_display = "MAGMA SLIME"
+			tooltip_title.modulate = Color(1.0, 0.5, 0.2, 1.0)
+		"slime_void":
+			type_display = "VOID SLIME"
+			tooltip_title.modulate = Color(0.8, 0.4, 1.0, 1.0)
+
+	tooltip_title.text = "LVL %d %s" % [enemy.level, type_display]
+
+	var lines: Array[String] = []
+	lines.append("[b]Health:[/b] %d / %d" % [enemy.health, enemy.max_health])
+	lines.append("[b]Speed:[/b] %.1f tiles/sec" % enemy.speed)
+
+	if enemy.slowdown_ticks > 0:
+		lines.append("[color=#38bdf8][b]Slowed:[/b] -%d%% (%d ticks left)[/color]" % [int(enemy.slowdown_ratio * 100.0), enemy.slowdown_ticks])
+	if enemy.poison_ticks > 0:
+		lines.append("[color=#4ade80][b]Poisoned:[/b] %d dmg/tick (%d ticks left)[/color]" % [enemy.poison_dpt, enemy.poison_ticks])
+
+	tooltip_stats.text = "\n".join(lines)
+
+	var action_lines: Array[String] = []
+	if enemy.slime_type == "slime_void":
+		action_lines.append("[color=#c084fc]Trait: Teleports to evade artillery fire.[/color]")
+	elif enemy.slime_type == "slime_magma":
+		action_lines.append("[color=#fb923c]Trait: Heavy volcanic shell, high durability.[/color]")
+	else:
+		action_lines.append("[color=#4ade80]Trait: Fast corrosive swarm runner.[/color]")
+
+	tooltip_action.text = "\n".join(action_lines)
+	entity_tooltip.visible = true
+
+func show_resource_blob_tooltip(blob: ResourceBlob) -> void:
+	if not entity_tooltip or not is_instance_valid(blob):
+		return
+
+	tooltip_title.text = "BIOMASS SPORE"
+	tooltip_title.modulate = Color(0.5, 0.9, 1.0, 1.0)
+
+	var lines: Array[String] = []
+	lines.append("[b]Integrity:[/b] %d / %d" % [blob.health, blob.max_health])
+	lines.append("[b]Total Bounty:[/b] %d Biomatter" % blob.bounty_value)
+	var remaining_bounty = blob.bounty_value - blob.harvested_amount
+	lines.append("[b]Remaining Yield:[/b] %d Biomatter" % remaining_bounty)
+
+	tooltip_stats.text = "\n".join(lines)
+
+	var action_lines: Array[String] = []
+	action_lines.append("[color=#38bdf8]Towers automatically target spores when no enemies are in range to harvest biomatter.[/color]")
+
+	tooltip_action.text = "\n".join(action_lines)
+	entity_tooltip.visible = true
+
+func hide_tooltip() -> void:
+	if entity_tooltip:
+		entity_tooltip.visible = false
 
 func hide_defense_tooltip() -> void:
-	if defense_tooltip:
-		defense_tooltip.visible = false
+	hide_tooltip()

@@ -197,6 +197,15 @@ func update_hover(coord: Vector2i, selected_defense_type: int, active_defenses: 
 	if not hover_overlay or dag == null:
 		return
 
+	# If no defense is selected, hide all overlays and preview ranges
+	if selected_defense_type == -1:
+		hover_overlay.visible = false
+		_hide_preview_range()
+		for d in active_defenses:
+			if is_instance_valid(d):
+				d.set_highlight(false)
+		return
+
 	hover_overlay.position = HexMath.hex_to_pixel(coord)
 	var node = dag.get_node(coord)
 
@@ -219,7 +228,7 @@ func update_hover(coord: Vector2i, selected_defense_type: int, active_defenses: 
 		hover_overlay.visible = false
 		_hide_preview_range()
 
-	# Show range indicator when hovering an existing defense
+	# Show range indicator when hovering an existing defense while in build/merge mode
 	for d in active_defenses:
 		if is_instance_valid(d):
 			d.set_highlight(d.coord == coord)
@@ -231,7 +240,8 @@ func _hide_preview_range() -> void:
 		preview_min_range_line.visible = false
 
 func _update_preview_range(center_coord: Vector2i, selected_defense_type: int) -> void:
-	if not preview_range_line:
+	if not preview_range_line or selected_defense_type == -1:
+		_hide_preview_range()
 		return
 
 	var range_tiles: float = GameBalance.get_defense_stat(selected_defense_type, "range_tiles", 3.5)

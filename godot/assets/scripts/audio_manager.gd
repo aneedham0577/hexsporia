@@ -41,9 +41,12 @@ var _current_phase: String = "" # "build", "combat", "defeat", or ""
 var _current_variation: int = 1
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
 	# Initialize two BGM players for smooth crossfades on Music bus
 	for i in range(2):
 		var p := AudioStreamPlayer.new()
+		p.process_mode = Node.PROCESS_MODE_ALWAYS
 		p.bus = &"Music"
 		p.volume_db = -80.0
 		add_child(p)
@@ -55,6 +58,7 @@ func _ready() -> void:
 	# Initialize polyphonic SFX pool
 	for i in range(POOL_SIZE):
 		var player := AudioStreamPlayer.new()
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
 		player.bus = &"SFX"
 		add_child(player)
 		_sfx_pool.append(player)
@@ -221,7 +225,8 @@ func play_music(track_name: String, loop: bool = true, fade_time: float = 2.0) -
 	if _music_tween and _music_tween.is_valid():
 		_music_tween.kill()
 
-	_music_tween = create_tween().set_parallel(true)
+	_music_tween = create_tween().set_parallel(true).bind_node(self)
+	_music_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	# Fade in incoming track with smooth ease
 	_music_tween.tween_property(incoming_player, "volume_db", 0.0, fade_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	# Fade out outgoing track if it was playing
