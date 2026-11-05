@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Flak Heavy Ammo Drum Pod (Left) -->
+  <circle cx="12" cy="30" r="9.0" fill="#18181b" stroke="#ea580c" stroke-width="2.0"/>
+  <circle cx="12" cy="30" r="6.0" fill="#27272a"/>
+  <!-- Ammo Feed Belt Link -->
+  <path d="M 12 30 Q 18 34 25 32" fill="none" stroke="#f59e0b" stroke-width="3.0"/>
+  <circle cx="12" cy="30" r="2.5" fill="#f97316"/>
+</svg>

@@ -213,8 +213,12 @@ func _merge_defense_instance(coord: Vector2i, donor_type: int) -> void:
 	for d in active_defenses:
 		if is_instance_valid(d) and d.coord == coord:
 			var donor_attr = DefenseAttributes.create_default(donor_type)
-			d.merge_with(donor_attr)
-			AudioManager.play_sfx("core_hit", 0.08, 1.8, d.global_position)
+			var success = d.merge_with(donor_attr)
+			if success:
+				AudioManager.play_sfx("core_hit", 0.08, 1.8, d.global_position)
+			else:
+				# Refund cost if already at max tier
+				biomass += GameBalance.DEFENSE_COST
 			break
 
 func _on_hex_hovered(hover_hex: Vector2i) -> void:

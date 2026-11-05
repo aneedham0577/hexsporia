@@ -92,6 +92,7 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
     "explosion": (32, 32),
     "projectile_bullet": (16, 16),
     "projectile_shell": (16, 16),
+    "projectile_laser": (16, 16),
     "shadow_ellipse": (16, 16),
 }
 

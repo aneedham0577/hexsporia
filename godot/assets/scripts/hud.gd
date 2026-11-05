@@ -239,55 +239,69 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 	if not entity_tooltip or attr == null:
 		return
 
-	var arch_name: String = "TURRET"
+	var title_text = "TIER %d: %s" % [attr.merge_level, attr.hybrid_title]
+	tooltip_title.text = title_text
+
 	match attr.base_archetype:
 		Defense.Type.TURRET:
-			arch_name = "TURRET" if attr.merge_level == 1 else "KINETIC HYBRID"
+			tooltip_title.modulate = Color(1.0, 0.85, 0.35, 1.0) # Amber
 		Defense.Type.ARTILLERY:
-			arch_name = "ARTILLERY" if attr.merge_level == 1 else "MORTAR HYBRID"
+			tooltip_title.modulate = Color(1.0, 0.5, 0.2, 1.0)   # Orange
 		Defense.Type.PYLON:
-			arch_name = "PYLON" if attr.merge_level == 1 else "RESONANCE HYBRID"
-
-	tooltip_title.text = "LVL %d %s" % [attr.merge_level, arch_name]
-	tooltip_title.modulate = Color(1.0, 0.88, 0.4, 1.0)
+			tooltip_title.modulate = Color(0.3, 0.85, 1.0, 1.0)  # Cyan
 
 	var tps: float = float(GameBalance.TICKS_PER_SECOND)
-	var cadence: float = tps / float(max(1, attr.cooldown_ticks))
-
 	var lines: Array[String] = []
-	lines.append("[b]Damage:[/b] %d" % attr.damage)
-	lines.append("[b]Cadence:[/b] %.1f/s (%d ticks)" % [cadence, attr.cooldown_ticks])
-	lines.append("[b]Range:[/b] %.1f tiles" % attr.range_tiles)
+
+	if attr.burst_count > 1:
+		lines.append("[b]Burst Volley:[/b] %d shots (delay %d ticks)" % [attr.burst_count, attr.intra_burst_ticks])
+		lines.append("[b]Reload Cooldown:[/b] %.1fs (%d ticks)" % [float(attr.inter_burst_cooldown_ticks) / tps, attr.inter_burst_cooldown_ticks])
+		lines.append("[b]Damage Per Shot:[/b] %d ([color=#fbbf24]%d total volley[/color])" % [attr.damage, attr.damage * attr.burst_count])
+	else:
+		var cadence: float = tps / float(max(1, attr.inter_burst_cooldown_ticks))
+		lines.append("[b]Damage:[/b] %d" % attr.damage)
+		lines.append("[b]Cadence:[/b] %.1f/s (%d ticks)" % [cadence, attr.inter_burst_cooldown_ticks])
+
+	lines.append("[b]Range:[/b] %.1f tiles%s" % [attr.range_tiles, " (Min: %.1f)" % attr.min_range_tiles if attr.min_range_tiles > 0.0 else ""])
 
 	if attr.pierce_count > 1:
-		lines.append("[color=#c084fc][b]Pierce:[/b] %d targets[/color]" % attr.pierce_count)
+		lines.append("[color=#c084fc][b]Piercing Lance:[/b] %d targets[/color]" % attr.pierce_count)
+	if attr.chain_count > 0:
+		lines.append("[color=#38bdf8][b]Tesla Chain:[/b] jumps to %d targets[/color]" % attr.chain_count)
 	if attr.aoe_radius_tiles > 0.0:
-		lines.append("[color=#fb923c][b]AoE:[/b] %d dmg (%.1f tiles)[/color]" % [attr.aoe_damage, attr.aoe_radius_tiles])
+		lines.append("[color=#fb923c][b]AoE Blast:[/b] %d dmg (%.1f tiles)[/color]" % [attr.aoe_damage, attr.aoe_radius_tiles])
+	if attr.lifetime_after_landing_ticks > 0:
+		lines.append("[color=#ef4444][b]Crater Hazard:[/b] %.1fs ground burn[/color]" % (float(attr.lifetime_after_landing_ticks) / tps))
 	if attr.slowdown_percent > 0.0:
 		lines.append("[color=#38bdf8][b]Cryo Slow:[/b] %d%% (%.1fs)[/color]" % [int(attr.slowdown_percent * 100.0), float(attr.slowdown_duration_ticks) / tps])
-	if attr.poison_damage_per_tick > 0:
-		var total_poison = attr.poison_damage_per_tick * attr.poison_duration_ticks
-		lines.append("[color=#4ade80][b]Poison DoT:[/b] %d dmg (%d/tick)[/color]" % [total_poison, attr.poison_damage_per_tick])
 
 	tooltip_stats.text = "\n".join(lines)
 
 	# Merge preview prompt
 	var preview_lines: Array[String] = []
 	if donor_type != -1:
-		var donor_label = "Turret"
-		if donor_type == Defense.Type.ARTILLERY:
-			donor_label = "Artillery"
-		elif donor_type == Defense.Type.PYLON:
-			donor_label = "Pylon"
+		if attr.merge_level >= 3:
+			preview_lines.append("[color=#ef4444][b]MAX TIER REACHED (Tier 3 Apex)[/b][/color]")
+		else:
+			# Simulate next tier outcome
+			var dummy_attr = DefenseAttributes.create_default(attr.base_archetype)
+			dummy_attr.donor_1 = attr.donor_1
+			dummy_attr.donor_2 = attr.donor_2
+			dummy_attr.merge_level = attr.merge_level
+			var donor_dummy = DefenseAttributes.create_default(donor_type)
+			dummy_attr.merge_donor(donor_dummy)
 
-		preview_lines.append("[color=#fde047][b]Merge with %s (100 Biomass):[/b][/color]" % donor_label)
-		preview_lines.append("+%d Damage (Lvl %d -> %d)" % [GameBalance.MERGE_BONUS_DAMAGE, attr.merge_level, attr.merge_level + 1])
-		if donor_type == Defense.Type.ARTILLERY and attr.aoe_radius_tiles == 0.0:
-			preview_lines.append("+ AoE Blast Radius")
-		elif donor_type == Defense.Type.PYLON and attr.slowdown_percent == 0.0:
-			preview_lines.append("+ Cryo Slow Effect")
-		elif donor_type == Defense.Type.TURRET:
-			preview_lines.append("+ Higher Fire Rate")
+			preview_lines.append("[color=#fde047][b]Upgrade to Tier %d: %s (100 Biomass):[/b][/color]" % [dummy_attr.merge_level, dummy_attr.hybrid_title])
+			if dummy_attr.burst_count > attr.burst_count:
+				preview_lines.append("+ Volley burst: %d -> %d shots!" % [attr.burst_count, dummy_attr.burst_count])
+			if dummy_attr.damage > attr.damage:
+				preview_lines.append("+ Damage: %d -> %d" % [attr.damage, dummy_attr.damage])
+			if dummy_attr.aoe_radius_tiles > attr.aoe_radius_tiles:
+				preview_lines.append("+ AoE Blast: %.1f tiles" % dummy_attr.aoe_radius_tiles)
+			if dummy_attr.chain_count > attr.chain_count:
+				preview_lines.append("+ Chain Lightning jumps: %d" % dummy_attr.chain_count)
+			if dummy_attr.pierce_count > attr.pierce_count:
+				preview_lines.append("+ Pierce count: %d" % dummy_attr.pierce_count)
 	else:
 		preview_lines.append("[color=#94a3b8]Select a defense on the left to merge into this tower.[/color]")
 

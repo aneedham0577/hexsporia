@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Turret Donor 1 (Left Outrigger): Slate Armored Ammo Drum with Steel Feed Chute -->
+  <!-- Cylindrical Ammo Drum -->
+  <circle cx="12" cy="31" r="7.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="12" cy="31" r="4.5" fill="#334155" stroke="#475569" stroke-width="1.0"/>
+  <circle cx="12" cy="31" r="1.8" fill="#38bdf8" opacity="0.9"/>
+  <!-- Armored Chute to Breech -->
+  <path d="M 16 26 C 20 26, 21 28, 25 29 L 25 33 C 21 32, 20 30, 16 30 Z" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <!-- Structural Strut -->
+  <line x1="12" y1="38.5" x2="23" y2="35.5" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
