@@ -80,14 +80,10 @@ func _preload_audio() -> void:
 
 	var bgm_tracks := [
 		"bgm_defeat.wav",
-		"bgm_build_phase_intro_v1.wav", "bgm_build_phase_loop_v1.wav",
-		"bgm_build_phase_intro_v2.wav", "bgm_build_phase_loop_v2.wav",
-		"bgm_build_phase_intro_v3.wav", "bgm_build_phase_loop_v3.wav",
-		"bgm_wave_combat_intro_v1.wav", "bgm_wave_combat_loop_v1.wav",
-		"bgm_wave_combat_intro_v2.wav", "bgm_wave_combat_loop_v2.wav",
-		"bgm_wave_combat_intro_v3.wav", "bgm_wave_combat_loop_v3.wav",
-		# Fallbacks if referenced
-		"bgm_build_phase.wav", "bgm_wave_combat.wav"
+		"bgm_build_phase_loop.wav",
+		"bgm_build_phase_intro.wav",
+		"bgm_wave_combat_loop.wav",
+		"bgm_wave_combat_intro.wav"
 	]
 	for track in bgm_tracks:
 		var path: String = MUSIC_DIR + track
@@ -182,13 +178,7 @@ func start_phase_music(phase_name: String, fade_time: float = 2.0) -> void:
 	_current_variation = 1
 
 	var prefix = "bgm_build_phase" if phase_name == "build" else "bgm_wave_combat"
-	var loop_track = "%s_loop_v1.wav" % prefix
-
-	# Fallbacks if specific variation files are not found
-	if not ResourceLoader.exists(MUSIC_DIR + loop_track):
-		loop_track = "%s_loop.wav" % prefix
-	if not ResourceLoader.exists(MUSIC_DIR + loop_track):
-		loop_track = "%s.wav" % prefix
+	var loop_track = "%s_loop.wav" % prefix
 
 	# Directly crossfade into the seamless loop track
 	play_music(loop_track, true, fade_time)
