@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Artillery Donor 1 Left Level 1: Compact 2-Tube Micro Rocket Silo -->
+  <rect x="8" y="23" width="11" height="18" rx="2" fill="#1c1917" stroke="#44403c" stroke-width="1.6"/>
+  <rect x="10" y="25" width="7" height="14" rx="1" fill="#292524" stroke="#0c0a09" stroke-width="0.8"/>
+  <circle cx="13.5" cy="28.5" r="1.8" fill="#141211" stroke="#f97316" stroke-width="0.8"/>
+  <circle cx="13.5" cy="35.5" r="1.8" fill="#141211" stroke="#f97316" stroke-width="0.8"/>
+  <line x1="19" y1="32" x2="25" y2="32" stroke="#57534e" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

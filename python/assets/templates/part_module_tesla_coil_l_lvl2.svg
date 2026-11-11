@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Tesla Donor 1 Left Level 2: Dual Stacked Toroid Coils with Violet Spark Gap -->
+  <!-- Upper Toroid Ring -->
+  <ellipse cx="11" cy="24" rx="6.5" ry="4.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+  <ellipse cx="11" cy="24" rx="3.5" ry="2.2" fill="#0f172a" stroke="#a855f7" stroke-width="1.0"/>
+  <circle cx="11" cy="24" r="1.6" fill="#c084fc"/>
+  <!-- Lower Toroid Ring -->
+  <ellipse cx="11" cy="38" rx="6.5" ry="4.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+  <ellipse cx="11" cy="38" rx="3.5" ry="2.2" fill="#0f172a" stroke="#a855f7" stroke-width="1.0"/>
+  <circle cx="11" cy="38" r="1.6" fill="#c084fc"/>
+  <!-- Central Vertical Spark Gap Electrode -->
+  <line x1="11" y1="27" x2="11" y2="35" stroke="#e9d5ff" stroke-width="1.4" stroke-dasharray="1.5,1.5"/>
+  <circle cx="11" cy="31" r="1.4" fill="#ffffff"/>
+  <!-- High-Tension Leads to Tesla Center -->
+  <line x1="16" y1="26" x2="24" y2="28" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+  <line x1="16" y1="36" x2="24" y2="34" stroke="#a855f7" stroke-width="2.0" stroke-linecap="round"/>
+</svg>

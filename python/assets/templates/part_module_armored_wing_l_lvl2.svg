@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Turret Donor 1 Left Level 2: Dual Staggered High-Capacity Ammo Drums with Reinforced Chute -->
+  <!-- Upper Drum -->
+  <circle cx="10" cy="25" r="5.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="10" cy="25" r="3.0" fill="#334155" stroke="#475569" stroke-width="0.8"/>
+  <circle cx="10" cy="25" r="1.4" fill="#38bdf8"/>
+  <!-- Lower Drum -->
+  <circle cx="13" cy="37" r="5.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="13" cy="37" r="3.0" fill="#334155" stroke="#475569" stroke-width="0.8"/>
+  <circle cx="13" cy="37" r="1.4" fill="#38bdf8"/>
+  <!-- Conjoining Housing & Feed Chute -->
+  <path d="M 14 26 L 24 28 L 24 34 L 17 38 Z" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <line x1="16" y1="29" x2="23" y2="30" stroke="#38bdf8" stroke-width="1.0"/>
+  <!-- Heavy Hydraulic Support Strut -->
+  <line x1="8" y1="36" x2="22" y2="40" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

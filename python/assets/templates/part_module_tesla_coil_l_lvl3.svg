@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Tesla Donor 1 Left Level 3: Overcharged Tesla Cage & Multi-Arc Electrode Array -->
+  <!-- Heavy Faraday Enclosure Cage -->
+  <polygon points="5,17 19,13 22,48 6,45" fill="#1e1035" stroke="#7e22ce" stroke-width="2.0"/>
+  <!-- Primary Tesla Secondary Coil Cylinder -->
+  <rect x="8" y="19" width="8" height="24" rx="2" fill="#581c87" stroke="#c084fc" stroke-width="1.2"/>
+  <!-- Copper Winding Striations -->
+  <line x1="8" y1="23" x2="16" y2="23" stroke="#f3e8ff" stroke-width="1.0"/>
+  <line x1="8" y1="27" x2="16" y2="27" stroke="#f3e8ff" stroke-width="1.0"/>
+  <line x1="8" y1="31" x2="16" y2="31" stroke="#f3e8ff" stroke-width="1.0"/>
+  <line x1="8" y1="35" x2="16" y2="35" stroke="#f3e8ff" stroke-width="1.0"/>
+  <line x1="8" y1="39" x2="16" y2="39" stroke="#f3e8ff" stroke-width="1.0"/>
+  <!-- Projecting Top & Bottom Arc Emitters -->
+  <circle cx="12" cy="15" r="2.8" fill="#c084fc" stroke="#ffffff" stroke-width="1.0"/>
+  <circle cx="12" cy="47" r="2.8" fill="#c084fc" stroke="#ffffff" stroke-width="1.0"/>
+  <!-- Bright Violet Corona Filament -->
+  <path d="M 4 23 Q 1 31 4 39" fill="none" stroke="#e9d5ff" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="2" cy="31" r="1.2" fill="#ffffff"/>
+  <!-- Dual Insulated Heavy Bushings to Head -->
+  <line x1="17" y1="23" x2="25" y2="26" stroke="#9333ea" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="17" y1="39" x2="25" y2="36" stroke="#9333ea" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Artillery Donor 1 Left Level 3: Heavy 6-Tube Cluster Rocket Battery with Thermal Cowling -->
+  <!-- Heavy Angled Chassis Housing -->
+  <polygon points="4,18 20,15 22,46 5,49" fill="#0c0a09" stroke="#44403c" stroke-width="2.0"/>
+  <polygon points="6,20 18,17 20,44 7,47" fill="#1c1917" stroke="#292524" stroke-width="1.0"/>
+  <!-- 6 Warhead Launch Tubes (2 columns x 3 rows) -->
+  <circle cx="10" cy="22" r="1.8" fill="#0c0a09" stroke="#ea580c" stroke-width="1.0"/>
+  <circle cx="15" cy="22" r="1.8" fill="#0c0a09" stroke="#ea580c" stroke-width="1.0"/>
+  <circle cx="10" cy="31" r="1.8" fill="#0c0a09" stroke="#ea580c" stroke-width="1.0"/>
+  <circle cx="15" cy="31" r="1.8" fill="#0c0a09" stroke="#ea580c" stroke-width="1.0"/>
+  <circle cx="10" cy="40" r="1.8" fill="#0c0a09" stroke="#ea580c" stroke-width="1.0"/>
+  <circle cx="15" cy="40" r="1.8" fill="#0c0a09" stroke="#ea580c" stroke-width="1.0"/>
+  <!-- Glowing Warhead Primers -->
+  <circle cx="10" cy="22" r="0.7" fill="#fef08a"/>
+  <circle cx="15" cy="22" r="0.7" fill="#fef08a"/>
+  <circle cx="10" cy="31" r="0.7" fill="#fef08a"/>
+  <circle cx="15" cy="31" r="0.7" fill="#fef08a"/>
+  <circle cx="10" cy="40" r="0.7" fill="#fef08a"/>
+  <circle cx="15" cy="40" r="0.7" fill="#fef08a"/>
+  <!-- Exhaust Deflector Vents on Outer Edge -->
+  <line x1="3" y1="26" x2="3" y2="40" stroke="#f97316" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Heavy Pneumatic Dual Linkage to Artillery Head -->
+  <line x1="20" y1="24" x2="26" y2="28" stroke="#78716c" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="20" y1="38" x2="26" y2="34" stroke="#78716c" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

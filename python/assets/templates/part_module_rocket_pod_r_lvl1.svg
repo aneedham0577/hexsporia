@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Artillery Donor 2 Right Level 1: Compact Radar Tracking Node -->
+  <path d="M 46 23 C 51 26, 51 36, 46 39 L 44 38 C 48 35, 48 27, 44 24 Z" fill="#292524" stroke="#44403c" stroke-width="1.4"/>
+  <line x1="48" y1="31" x2="53" y2="31" stroke="#78716c" stroke-width="1.6"/>
+  <circle cx="53.5" cy="31" r="1.5" fill="#f97316"/>
+  <line x1="39" y1="31" x2="44" y2="31" stroke="#57534e" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

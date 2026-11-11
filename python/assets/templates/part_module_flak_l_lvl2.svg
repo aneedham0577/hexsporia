@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Flak Donor 1 Left Level 2: Dual Oversized Hopper Canisters with Bronze Shell Ejection Chute -->
+  <!-- Standard Chassis Slate Hopper Shell -->
+  <polygon points="4,16 19,14 22,46 5,48" fill="#1e293b" stroke="#0f172a" stroke-width="2.0"/>
+  <polygon points="6,18 17,16 20,44 7,46" fill="#334155" stroke="#475569" stroke-width="1.0"/>
+  <!-- Dual Staggered Shrapnel Drums -->
+  <circle cx="11" cy="24" r="4.2" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+  <circle cx="11" cy="24" r="1.8" fill="#f59e0b"/>
+  <circle cx="13" cy="38" r="4.2" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+  <circle cx="13" cy="38" r="1.8" fill="#f59e0b"/>
+  <!-- Bronze Shell Link Belt (Amber/Gold Accent) -->
+  <line x1="16" y1="24" x2="25" y2="27" stroke="#f59e0b" stroke-width="2.0"/>
+  <line x1="17" y1="36" x2="25" y2="33" stroke="#f59e0b" stroke-width="2.0"/>
+  <!-- Spent Casing Exhaust Shroud -->
+  <path d="M 3 28 L 3 36 L 6 34 L 6 30 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.0"/>
+  <!-- Standard Mounting Struts -->
+  <line x1="18" y1="18" x2="24" y2="23" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="18" y1="44" x2="24" y2="39" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

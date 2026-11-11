@@ -15,6 +15,7 @@ class SimProjectile extends RefCounted:
 	var attr: DefenseAttributes
 	var pierce_remaining: int = 1
 	var ground_hazard_ticks: int = 0
+	var visual_node: Node2D = null # Persistent in-world sprite for ground traps (e.g. Flak spikes)
 	var already_hit: Dictionary = {} # Entity instance_id -> bool
 
 const SF_POPS: Dictionary = {
@@ -39,6 +40,9 @@ func setup(p_effects_node: Node2D) -> void:
 	effects_node = p_effects_node
 
 func clear() -> void:
+	for p in active_projectiles:
+		if is_instance_valid(p.visual_node):
+			p.visual_node.queue_free()
 	active_projectiles.clear()
 
 func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
@@ -52,7 +56,7 @@ func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[Res
 
 			if p.ticks_remaining <= 0:
 				_resolve_projectile_impact(p, active_enemies, active_resource_blobs)
-				if p.ground_hazard_ticks > 0 and (p.pierce_remaining > 0 or p.def_type == Defense.Type.ARTILLERY):
+				if p.ground_hazard_ticks > 0 and (p.pierce_remaining > 0 or p.def_type == Defense.Type.ARTILLERY or p.def_type == Defense.Type.FLAK):
 					remaining.append(p)
 			else:
 				remaining.append(p)
@@ -61,6 +65,10 @@ func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[Res
 			_resolve_ground_hazard_tick(p, active_enemies)
 			if p.ground_hazard_ticks > 0 and p.pierce_remaining > 0:
 				remaining.append(p)
+			else:
+				if is_instance_valid(p.visual_node):
+					p.visual_node.queue_free()
+					p.visual_node = null
 	active_projectiles = remaining
 
 func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D, _active_enemies: Array[Enemy], _active_resource_blobs: Array[ResourceBlob], attr: DefenseAttributes = null) -> void:
@@ -141,8 +149,8 @@ func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int
 			sim_p.def_type = def_type
 			sim_p.ticks_remaining = flight_ticks
 			sim_p.origin_pos = origin
-			# Add slight random scatter spread to target pos
-			var spread = Vector2(randf_range(-8.0, 8.0), randf_range(-8.0, 8.0))
+			# Add scatter spread to target pos
+			var spread = Vector2(randf_range(-10.0, 10.0), randf_range(-10.0, 10.0))
 			sim_p.target_pos = target + spread
 			sim_p.target_ref = target_ref
 			sim_p.damage = dmg
@@ -151,7 +159,7 @@ func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int
 			sim_p.ground_hazard_ticks = effective_attr.lifetime_after_landing_ticks
 			active_projectiles.append(sim_p)
 
-			_spawn_flak_pellet(origin, target + spread, flight_ticks, effective_attr)
+			sim_p.visual_node = _spawn_flak_pellet(origin, target + spread, flight_ticks, effective_attr)
 
 func _resolve_pierce_sweep(p: SimProjectile, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	# Check for collisions along trajectory segment
@@ -226,16 +234,35 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 			_resolve_chain_lightning(p.target_pos, p.damage, chains, active_enemies)
 
 		Defense.Type.FLAK:
+			var hit_direct = false
 			for e in active_enemies:
 				if is_instance_valid(e) and not e.is_queued_for_deletion():
-					if e.global_position.distance_to(p.target_pos) < 16.0:
+					if e.global_position.distance_to(p.target_pos) < 14.0:
 						_apply_damage_and_status(e, p.damage, p.attr)
+						p.pierce_remaining = 0
+						hit_direct = true
 						break
-			for b in active_resource_blobs:
-				if is_instance_valid(b) and not b.is_queued_for_deletion():
-					if b.global_position.distance_to(p.target_pos) < 18.0:
-						b.take_damage(p.damage)
-						break
+			if not hit_direct:
+				for b in active_resource_blobs:
+					if is_instance_valid(b) and not b.is_queued_for_deletion():
+						if b.global_position.distance_to(p.target_pos) < 16.0:
+							b.take_damage(p.damage)
+							p.pierce_remaining = 0
+							hit_direct = true
+							break
+
+			# If it didn't hit directly, it lands on the path as a sharp caltrop / spike trap!
+			if not hit_direct and p.pierce_remaining > 0:
+				if is_instance_valid(p.visual_node):
+					p.visual_node.z_index = 22 # ground layer
+					# subtle embed tween
+					var t = create_tween().bind_node(p.visual_node)
+					t.tween_property(p.visual_node, "scale", Vector2(0.9, 0.9), 0.1)
+			else:
+				if is_instance_valid(p.visual_node):
+					p.visual_node.queue_free()
+					p.visual_node = null
+
 			if p.attr != null and p.attr.aoe_radius_tiles > 0.0:
 				_apply_aoe_damage(p.target_pos, p.attr, active_enemies, active_resource_blobs)
 
@@ -288,6 +315,24 @@ func _apply_aoe_damage(pos: Vector2, attr: DefenseAttributes, active_enemies: Ar
 				b.take_damage(attr.aoe_damage)
 
 func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy]) -> void:
+	if p.def_type == Defense.Type.FLAK:
+		# Flak Caltrop / Spike Trap: Triggers when an enemy steps within radius
+		var trigger_radius: float = 14.0
+		for e in active_enemies:
+			if is_instance_valid(e) and not e.is_queued_for_deletion():
+				if e.global_position.distance_to(p.target_pos) <= trigger_radius:
+					_apply_damage_and_status(e, p.damage, p.attr)
+					# Play crunch/shred sound effect and pop the spike
+					AudioManager.play_sfx("slime_pop_acid", 0.06, 4.0, p.target_pos)
+					p.pierce_remaining = 0
+					p.ground_hazard_ticks = 0
+					if is_instance_valid(p.visual_node):
+						p.visual_node.queue_free()
+						p.visual_node = null
+					return
+		return
+
+	# Artillery Crater Burn Hazard
 	var hazard_radius: float = HexMath.tiles_to_pixel_dist(0.65)
 	for e in active_enemies:
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
@@ -453,7 +498,7 @@ func _spawn_tesla_arc(origin: Vector2, target: Vector2, flight_ticks: int, _attr
 			arc.queue_free()
 	)
 
-func _spawn_flak_pellet(origin: Vector2, target: Vector2, flight_ticks: int, _attr: DefenseAttributes = null) -> void:
+func _spawn_flak_pellet(origin: Vector2, target: Vector2, flight_ticks: int, _attr: DefenseAttributes = null) -> Node2D:
 	var pellet = Sprite2D.new()
 	pellet.texture = TEX_FLAK
 	pellet.position = origin
@@ -468,11 +513,10 @@ func _spawn_flak_pellet(origin: Vector2, target: Vector2, flight_ticks: int, _at
 		duration /= time_scale
 
 	var tween = create_tween().bind_node(pellet)
-	tween.tween_property(pellet, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
-	tween.tween_callback(func():
-		if is_instance_valid(pellet):
-			pellet.queue_free()
-	)
+	tween.tween_property(pellet, "position", target, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Rotate randomly on landing to look like embedded shrapnel caltrops
+	tween.tween_property(pellet, "rotation", randf_range(0.0, TAU), 0.05)
+	return pellet
 
 func _spawn_explosion(impact_pos: Vector2, radius_tiles: float = 1.40) -> void:
 	var exp_spr = AnimatedSprite2D.new()

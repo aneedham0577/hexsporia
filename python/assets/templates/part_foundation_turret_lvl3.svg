@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="turretBaseGradL3" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="70%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </radialGradient>
+  </defs>
+  <!-- Turret Base Level 3: Heavy Reinforced Armored Hex Plate with High-Speed Cyan Conduit Ring -->
+  <polygon points="32,6 55,18 55,46 32,58 9,46 9,18" fill="url(#turretBaseGradL3)" stroke="#1e293b" stroke-width="2.2"/>
+  <polygon points="32,10 50,20 50,44 32,54 14,44 14,20" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+  <!-- Corner Reinforced Pylons -->
+  <circle cx="16" cy="22" r="2.2" fill="#475569" stroke="#0284c7" stroke-width="0.8"/>
+  <circle cx="48" cy="22" r="2.2" fill="#475569" stroke="#0284c7" stroke-width="0.8"/>
+  <circle cx="50" cy="32" r="2.2" fill="#475569" stroke="#0284c7" stroke-width="0.8"/>
+  <circle cx="48" cy="42" r="2.2" fill="#475569" stroke="#0284c7" stroke-width="0.8"/>
+  <circle cx="16" cy="42" r="2.2" fill="#475569" stroke="#0284c7" stroke-width="0.8"/>
+  <circle cx="14" cy="32" r="2.2" fill="#475569" stroke="#0284c7" stroke-width="0.8"/>
+  <!-- Glowing Cyan High-Cadence Raceway Ring -->
+  <circle cx="32" cy="32" r="21" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.8" stroke-dasharray="4,2"/>
+  <circle cx="32" cy="32" r="17" fill="none" stroke="#0284c7" stroke-width="1.0"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Flak Donor 2 Right Level 1: Multi-Tier Vented Blast Baffle Shield with Hydraulic Recoil Dampeners -->
+  <!-- Standard Chassis Slate Deflector Plate -->
+  <polygon points="41,13 58,10 61,24 58,50 48,48 40,45" fill="#1e293b" stroke="#0f172a" stroke-width="2.2"/>
+  <polygon points="43,15 56,12 59,24 56,47 47,45 42,43" fill="#334155" stroke="#475569" stroke-width="1.2"/>
+  <!-- Amber Muzzle Flash Deflector Vents -->
+  <line x1="46" y1="22" x2="53" y2="21" stroke="#f59e0b" stroke-width="2.0"/>
+  <line x1="46" y1="27" x2="54" y2="26" stroke="#fef08a" stroke-width="2.0"/>
+  <line x1="46" y1="32" x2="54" y2="31" stroke="#fef08a" stroke-width="2.0"/>
+  <line x1="46" y1="37" x2="53" y2="36" stroke="#f59e0b" stroke-width="2.0"/>
+  <!-- Shock Dissipator Louvers -->
+  <line x1="58" y1="18" x2="63" y2="17" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="59" y1="24" x2="64" y2="24" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="58" y1="30" x2="63" y2="31" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Standard Dampener Struts -->
+  <line x1="40" y1="20" x2="36" y2="24" stroke="#475569" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="40" y1="40" x2="36" y2="36" stroke="#475569" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Artillery Base Level 2: Dual Perimeter Hydraulic Recoil Absorbers on Heavy Cast Slab -->
+  <polygon points="32,5 55.5,18.5 55.5,45.5 32,59 8.5,45.5 8.5,18.5" fill="#141211" stroke="#44403c" stroke-width="2.2"/>
+  <polygon points="32,9 50.5,20.5 50.5,43.5 32,55 13.5,43.5 13.5,20.5" fill="#292524" stroke="#0c0a09" stroke-width="1.2"/>
+  <!-- Hydraulic Shock Absorber Rams (Left & Right) -->
+  <rect x="9" y="24" width="6" height="16" rx="2" fill="#78716c" stroke="#1c1917" stroke-width="1.2"/>
+  <rect x="11" y="27" width="2" height="10" fill="#f97316"/>
+  <rect x="49" y="24" width="6" height="16" rx="2" fill="#78716c" stroke="#1c1917" stroke-width="1.2"/>
+  <rect x="51" y="27" width="2" height="10" fill="#f97316"/>
+  <!-- Heavy Center Recoil Ring -->
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#57534e" stroke-width="2.0"/>
+  <line x1="24" y1="32" x2="40" y2="32" stroke="#ea580c" stroke-width="1.4"/>
+</svg>

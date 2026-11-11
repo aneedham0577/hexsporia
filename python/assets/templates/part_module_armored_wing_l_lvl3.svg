@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Turret Donor 1 Left Level 3: Quad Rotary Ammo Canister with Motorized Feed Belt -->
+  <!-- Heavy Armored Cowling Box -->
+  <polygon points="5,20 18,17 21,43 7,45" fill="#0f172a" stroke="#1e293b" stroke-width="1.8"/>
+  <!-- 4 Cylindrical Mag Canisters in Diamond Formation -->
+  <circle cx="10" cy="24" r="3.6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.0"/>
+  <circle cx="16" cy="26" r="3.6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.0"/>
+  <circle cx="9" cy="34" r="3.6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.0"/>
+  <circle cx="15" cy="36" r="3.6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.0"/>
+  <!-- Glowing Center Rotary Drive Hub -->
+  <circle cx="12.5" cy="30" r="2.0" fill="#38bdf8" stroke="#ffffff" stroke-width="0.8"/>
+  <!-- Articulated Flexible Ammo Track to Breech -->
+  <path d="M 18 25 C 21 26, 22 28, 25 28 L 25 34 C 22 34, 20 37, 16 38 Z" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <line x1="19" y1="28" x2="24" y2="29" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="18" y1="32" x2="24" y2="33" stroke="#94a3b8" stroke-width="1.4"/>
+  <!-- Reinforced Dual Mounting Struts -->
+  <line x1="8" y1="18" x2="22" y2="24" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="9" y1="46" x2="22" y2="38" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

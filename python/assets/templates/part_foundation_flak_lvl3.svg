@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="flakBaseGradL3" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#451a03" />
+      <stop offset="60%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#020617" />
+    </radialGradient>
+  </defs>
+  <!-- Flak Base Level 3: Heavy Reinforced Blast Bunker Pad with Spent Shell Collection Troughs -->
+  <polygon points="32,5 56,18 56,46 32,59 8,46 8,18" fill="url(#flakBaseGradL3)" stroke="#78350f" stroke-width="2.4"/>
+  <polygon points="32,9 51,20 51,44 32,55 13,44 13,20" fill="#0f172a" stroke="#d97706" stroke-width="1.4"/>
+  <!-- Dual Spent-Casing Collection Troughs with Bronze Grates -->
+  <rect x="17" y="14" width="8" height="5" rx="1" fill="#78350f" stroke="#f59e0b" stroke-width="0.8"/>
+  <rect x="39" y="14" width="8" height="5" rx="1" fill="#78350f" stroke="#f59e0b" stroke-width="0.8"/>
+  <rect x="17" y="45" width="8" height="5" rx="1" fill="#78350f" stroke="#f59e0b" stroke-width="0.8"/>
+  <rect x="39" y="45" width="8" height="5" rx="1" fill="#78350f" stroke="#f59e0b" stroke-width="0.8"/>
+  <!-- Perimeter Blast Deflector Louvers -->
+  <line x1="8" y1="28" x2="8" y2="36" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="56" y1="28" x2="56" y2="36" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Heavy Central Bunker Pivot Turntable -->
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#f59e0b" stroke-width="2.0"/>
+  <circle cx="32" cy="32" r="15" fill="none" stroke="#fef08a" stroke-width="1.2" stroke-dasharray="4,2"/>
+</svg>

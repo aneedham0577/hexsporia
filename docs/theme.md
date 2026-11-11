@@ -17,15 +17,25 @@ Hexsporia blends **organic biological contamination (alien fungal spores)** with
 
 ## 2. Color Palette Guide
 
+Hexsporia defenses use a **unified industrial base material palette** so that modular components from different donor types blend together seamlessly, with **vibrant archetype-specific energy & sensor accents** providing immediate visual identification.
+
+### 2.1 Unified Mechanical Chassis Palette (Shared by all Defenses & Modules)
+* **Chassis Slate Armor Plate**: `#1e293b` (primary structural armor)
+* **Shadow Seams & Joint Insets**: `#0f172a` (borders, recess cuts, inner sockets)
+* **Secondary Armor & Plating**: `#334155` (stepped faceplates, hatch cowlings)
+* **Mechanical Struts & Linkages**: `#475569` (hydraulic arms, pivots, mounting brackets)
+* **Machined Steel & Fasteners**: `#64748b` / `#94a3b8` (pins, piston rods, casing chutes)
+
+### 2.2 Archetype Accent Highlights (Energy Cores, Lenses, & Status Beacons)
 | Role / Element | Hex Code | Swatch & Usage |
 | :--- | :--- | :--- |
+| **Turret / Core Tech (Cyan)** | `#00e5ff` / `#38bdf8` | Kinetic ammo hub lights, optic sensor slits, targeting pods |
+| **Artillery (Amber Gold)** | `#f97316` / `#ffb300` | Mortar bore heat, exposed rocket warhead rings, radar beacons |
+| **Pylon (Bio-Emerald)** | `#00e676` / `#10b981` | Resonator crystals, laser focus lenses, plasma capacitor columns |
+| **Tesla (Voltaic Violet)** | `#b388ff` / `#c084fc` | Spark coil windings, high-voltage plasma bridging arcs, grounding diodes |
+| **Flak (Hazard Bronze/Amber)** | `#f59e0b` / `#d97706` | Spent shell links, flak drum rings, muzzle blast louvers |
 | **Deep Void / Background** | `#0b0f19` | Map ground void, deep UI panels, shadowed borders |
 | **Grid Surface / Unexplored** | `#161e2e` | Hex tile surface, panel backdrops, base foundation plates |
-| **Active Tech Cyan (Player)** | `#00e5ff` | Core nucleus energy, UI highlights, Gatling lasers, valid placement |
-| **Amber Gold (Economy / Warnings)** | `#ffb300` | Energy/Crystal resources, sell buttons, alert icons, heavy artillery |
-| **Emerald Neon (Bio-Energy)** | `#00e676` | Prismatic pylon beams, energy wings, life indicators |
-| **Tesla Violet (Arc / Plasma)** | `#b388ff` | Tesla coils, electric discharge, plasma shockwaves |
-| **Flak Crimson (Kinetic Impact)** | `#ff5252` | Flak explosions, heavy hazard borders, core under-attack warnings |
 | **Acid Slime (Bio Hazard)** | `#76ff03` | Acid slimes, toxic splatter, corrupt spore tiles |
 | **Magma Slime (Thermal Hazard)** | `#ff3d00` | Magma crawlers, lava conduits, thermal damage |
 | **Void Slime (Null Hazard)** | `#9c27b0` | Void anomalies, null rifts, phase-shifted threats |
@@ -56,19 +66,48 @@ All interactive elements use responsive 9-slice textures (`margin: 8px`) compile
 
 ---
 
-## 4. Defense Modular Visual Assembly
+## 4. Defense Modular Visual Assembly & Level Progression
 
-Defenses feature a **3-part modular composite system** (5 archetypes $\times$ 5 donor wings $\times$ 5 donor outriggers = **125 visual combinations**) managed by [`DefensePartRegistry`](file:///c:/Users/needhama/Local_Documents/GitHub/hexsporia/godot/assets/scripts/defense_part_registry.gd):
+Defenses feature an extensible **3-part modular composite system with full visual progression across Tier 1, Tier 2, and Tier 3** managed by [`DefensePartRegistry`](file:///c:/Users/needhama/Local_Documents/GitHub/hexsporia/godot/assets/scripts/defense_part_registry.gd):
 
-1. **Slot 1 (Base Mount)**: Ground foundation plate (`part_foundation_standard` for Tier 1–2, `part_foundation_reinforced` for Tier 3).
-2. **Slot 2 (Center Swivel Head)**: The main firing head of the base archetype:
-   - `0: Turret` (Rapid kinetic dual-barrel)
-   - `1: Artillery` (Heavy mortar launcher)
-   - `2: Pylon` (Prismatic crystal emitter)
-   - `3: Tesla` (Toroidal spark coil head)
-   - `4: Flak` (Rotary explosive canister cannon)
-3. **Slot 3 (Left Module - Donor 1)**: Visual outrigger representing the primary donor archetype when merged.
-4. **Slot 4 (Right Module - Donor 2)**: Visual outrigger representing the secondary donor archetype when merged to Tier 3.
+### 4.1 Visual Assembly Slots
+1. **Slot 1 (Base Mount)**: Ground hex foundation plate that visually matches each archetype across 3 upgrade levels:
+   - `0: Turret`: *L1* Steel hex plate with corner anchor bolts $\to$ *L2* Stepped rim with corner clamps $\to$ *L3* Heavy armored plate with high-cadence cyan raceway ring
+   - `1: Artillery`: *L1* Heavy stone/charcoal foundation with anchor spikes $\to$ *L2* Dual hydraulic recoil cylinders $\to$ *L3* Massive siege bunker foundation with quad anchor spades and thermal exhaust vents
+   - `2: Pylon`: *L1* Dark obsidian platform with emerald power nodes $\to$ *L2* Inlaid hex circuit ring with 6 corner capacitors $\to$ *L3* Overcharged resonance matrix platform with concentric orbital harmonic rings
+   - `3: Tesla`: *L1* Grounding platform with radial copper busbars $\to$ *L2* Ceramic standoff insulators with connecting hex busbar $\to$ *L3* Heavy Faraday grounding grid with arcing spark gap terminals
+   - `4: Flak`: *L1* Treadplate hex with spent brass casing grates $\to$ *L2* Angled blast deflectors with bronze rivets $\to$ *L3* Heavy reinforced blast bunker pad with dual shell collection troughs
+2. **Slot 2 (Center Swivel Head)**: The core rotating weapon head evolves visually across all 3 Tiers:
+   - `0: Turret`: *L1* Standard kinetic twin barrels $\to$ *L2* Extended rifled barrels with muzzle brakes & forward mantlet $\to$ *L3* Quad heavy rotary Vulcan cluster
+   - `1: Artillery`: *L1* Short-bore siege mortar $\to$ *L2* Long-barrel mortar with hydraulic rams $\to$ *L3* "Colossus" monolithic heavy siege bombardier with thermal bore & recoil spades
+   - `2: Pylon`: *L1* Single crystal lens $\to$ *L2* Dual magnetic accelerator rings $\to$ *L3* Tripartite prismatic projector with orbiting containment horns
+   - `3: Tesla`: *L1* Dual induction electrodes $\to$ *L2* Quad arc towers with plasma corona $\to$ *L3* Faraday cage sphere with mega spark horns
+   - `4: Flak`: *L1* Twin scatter barrels with muzzle brakes $\to$ *L2* Quad scatter barrels with louvered brakes $\to$ *L3* 6-cluster rotary gatling cannon
+3. **Slot 3 (Left Module - Donor 1)**: Visual outrigger representing the primary donor archetype. Appears at Tier 2 and has **2 levels of visual progression** (*L1* at Tier 2, *L2* at Tier 3).
+4. **Slot 4 (Right Module - Donor 2)**: Visual outrigger representing the secondary donor archetype. Appears exclusively at Tier 3 as a **heavy 1-level capstone attachment**.
+
+### 4.2 Module Visual Matrix
+
+Every donor module features **radically distinct visual geometries tailored to each defense type**:
+
+| Archetype | Left Module (Donor 1: 2 Levels) | Right Module (Donor 2: 1 Capstone Level) |
+| :--- | :--- | :--- |
+| **0: Turret** | **Ammo Link System**<br>• *L1*: Cylindrical belt-fed ammo canister (`part_module_turret_l_lvl1`)<br>• *L2*: Motorized articulated ammo chute with high-velocity drive (`part_module_turret_l_lvl2`) | **Ballistic Mantlet Shield**<br>• Heavy multi-plate ballistic deflector shield with cyan optical targeting pod (`part_module_turret_r_lvl1`) |
+| **1: Artillery** | **External Mortar Pod**<br>• *L1*: 2-tube vertical rocket mortar pod (`part_module_artillery_l_lvl1`)<br>• *L2*: 4-tube angled heavy missile rack with exposed amber warheads (`part_module_artillery_l_lvl2`) | **Targeting Radar Array**<br>• Rotating parabolic radar dish with amber tracking beacon & antenna mast (`part_module_artillery_r_lvl1`) |
+| **2: Pylon** | **Prism Focus Calipers**<br>• *L1*: Sharp floating emerald crystal shard in caliper mount (`part_module_pylon_l_lvl1`)<br>• *L2*: Dual faceted resonance crystals inside electromagnetic containment ring (`part_module_pylon_l_lvl2`) | **Plasma Capacitor Column**<br>• Vertical glowing emerald plasma capacitor cylinder with arcing power conduits (`part_module_pylon_r_lvl1`) |
+| **3: Tesla** | **Spark Coil Tower**<br>• *L1*: Copper-wound vertical Tesla coil tower with spherical top electrode (`part_module_tesla_l_lvl1`)<br>• *L2*: Dual Tesla spark towers with bridging purple plasma arc (`part_module_tesla_l_lvl2`) | **Grounding Surge Claw**<br>• Articulated hydraulic grounding spike and dissipation louvers (`part_module_tesla_r_lvl1`) |
+| **4: Flak** | **Rotary Shell Hopper**<br>• *L1*: Fluted heavy rotary shell drum (`part_module_flak_l_lvl1`)<br>• *L2*: Dual oversized hopper canisters with bronze casing ejection chute (`part_module_flak_l_lvl2`) | **Blast Louver Mantlet**<br>• Multi-tier vented blast baffle shield with hydraulic recoil dampeners (`part_module_flak_r_lvl1`) |
+
+---
+
+## 5. Projectiles & Munitions System
+
+All munitions behave with tactical identity and area-denial dynamics in [`combat_system.gd`](file:///c:/Users/needhama/Local_Documents/GitHub/hexsporia/godot/assets/scripts/combat_system.gd):
+* **Turret Bullet**: Direct-fire high-velocity kinetic round (`projectile_ticks = 2`).
+* **Artillery Shell**: Parabolic ballistic shell with high-arc shadow (`projectile_ticks = 20`, `arc_elevation = 30.0`). Explodes upon impact and creates a lingering burn hazard if upgraded.
+* **Pylon Laser**: High-velocity piercing prismatic lance (`projectile_ticks = 4`) that slices through up to 8 targets in transit.
+* **Tesla Arc**: High-voltage electrical arc that leaps between up to 3 nearby enemies with stun/slow effects.
+* **Flak Shrapnel Caltrops (Spike Traps)**: Scatter burst of jagged shrapnel pellets (`projectile_ticks = 4`). If a pellet does not hit a slime directly, **it embeds in the hex path as a sharp caltrop spike trap** (`lifetime_after_landing_ticks = 60`). When any approaching enemy walks over the spike, it detonates and shreds the enemy on contact!
 
 ---
 

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Pylon Donor 2 Right Level 1: Single Emerald Capacitor Cell -->
+  <rect x="44" y="25" width="11" height="12" rx="2" fill="#0f172a" stroke="#1e293b" stroke-width="1.4"/>
+  <rect x="46" y="27" width="7" height="8" rx="1" fill="#047857" stroke="#10b981" stroke-width="0.8"/>
+  <line x1="49.5" y1="26" x2="49.5" y2="36" stroke="#6ee7b7" stroke-width="1.2"/>
+  <path d="M 39 31 L 44 31" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

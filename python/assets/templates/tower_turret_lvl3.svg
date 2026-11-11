@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="turretDomeL3" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#64748b" />
+      <stop offset="65%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#020617" />
+    </radialGradient>
+    <radialGradient id="turretCoreGradL3" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="40%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </radialGradient>
+  </defs>
+
+  <!-- Level 3: Quad Heavy Rotary Vulcan Barrels -->
+  <!-- Left Outer Barrel -->
+  <rect x="18" y="2" width="4" height="30" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <circle cx="20" cy="4" r="1.8" fill="#38bdf8"/>
+  <!-- Left Inner Barrel -->
+  <rect x="25" y="0" width="5" height="32" rx="1.8" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="27.5" cy="2" r="2.2" fill="#bae6fd"/>
+  <!-- Right Inner Barrel -->
+  <rect x="34" y="0" width="5" height="32" rx="1.8" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="36.5" cy="2" r="2.2" fill="#bae6fd"/>
+  <!-- Right Outer Barrel -->
+  <rect x="42" y="2" width="4" height="30" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <circle cx="44" cy="4" r="1.8" fill="#38bdf8"/>
+
+  <!-- Heavy Armored Mantlet with Cyan Cooling Channels -->
+  <polygon points="15,22 49,22 52,32 12,32" fill="#0f172a" stroke="#1e293b" stroke-width="2.0"/>
+  <rect x="21" y="24" width="22" height="4" rx="1" fill="#0284c7" stroke="#38bdf8" stroke-width="0.8"/>
+
+  <!-- Swiveling Turret Dome with Reinforced Ring -->
+  <circle cx="32" cy="34" r="15.5" fill="url(#turretDomeL3)" stroke="#0f172a" stroke-width="2.0"/>
+  <circle cx="32" cy="34" r="11" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+  <circle cx="32" cy="34" r="6.0" fill="url(#turretCoreGradL3)" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="30.5" cy="32.5" r="2.0" fill="#ffffff"/>
+</svg>

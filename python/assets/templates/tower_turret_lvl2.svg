@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="turretDomeL2" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="65%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </radialGradient>
+    <radialGradient id="turretCoreGradL2" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="45%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </radialGradient>
+  </defs>
+
+  <!-- Level 2: Extended Heavy Twin Barrels with Multi-Port Muzzle Brakes & Recoil Sleeves -->
+  <!-- Left Barrel Assembly -->
+  <rect x="22" y="0" width="6.5" height="32" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>
+  <!-- Armored Recoil Sleeve Collar -->
+  <rect x="20.5" y="16" width="9.5" height="9" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.0"/>
+  <!-- Multi-Port Muzzle Brake (Wide slotted tip) -->
+  <rect x="20" y="0" width="10.5" height="5.5" rx="1.2" fill="#1e293b" stroke="#38bdf8" stroke-width="1.0"/>
+  <circle cx="25.25" cy="2.5" r="2.0" fill="#bae6fd"/>
+  <circle cx="25.25" cy="2.5" r="0.9" fill="#ffffff"/>
+
+  <!-- Right Barrel Assembly -->
+  <rect x="35.5" y="0" width="6.5" height="32" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>
+  <!-- Armored Recoil Sleeve Collar -->
+  <rect x="34" y="16" width="9.5" height="9" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.0"/>
+  <!-- Multi-Port Muzzle Brake (Wide slotted tip) -->
+  <rect x="33.5" y="0" width="10.5" height="5.5" rx="1.2" fill="#1e293b" stroke="#38bdf8" stroke-width="1.0"/>
+  <circle cx="38.75" cy="2.5" r="2.0" fill="#bae6fd"/>
+  <circle cx="38.75" cy="2.5" r="0.9" fill="#ffffff"/>
+
+  <!-- Heavy Angular Forward Mantlet Flange -->
+  <polygon points="17,21 47,21 51,32 13,32" fill="#1e293b" stroke="#0f172a" stroke-width="2.0"/>
+  <!-- Lateral Armor Winglets -->
+  <polygon points="12,25 17,21 16,33 9,30" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <polygon points="52,25 47,21 48,33 55,30" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <!-- Cyan Status Power Bar on Mantlet -->
+  <rect x="22" y="24" width="20" height="3" rx="1" fill="#0284c7" stroke="#38bdf8" stroke-width="0.8"/>
+
+  <!-- Swiveling Turret Dome with Status Accents -->
+  <circle cx="32" cy="34" r="14.5" fill="url(#turretDomeL2)" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="32" cy="34" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+  <circle cx="32" cy="34" r="5.5" fill="url(#turretCoreGradL2)" stroke="#bae6fd" stroke-width="1.2"/>
+  <circle cx="30.5" cy="32.5" r="1.8" fill="#ffffff" opacity="0.95"/>
+</svg>

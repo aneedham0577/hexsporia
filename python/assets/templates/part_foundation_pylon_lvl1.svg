@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Pylon Base Level 1: Dark Obsidian Platform with Emerald Corner Nodes -->
+  <polygon points="32,7 53.6,19.5 53.6,44.5 32,57 10.4,44.5 10.4,19.5" fill="#0f172a" stroke="#10b981" stroke-width="1.8"/>
+  <polygon points="32,11 48.5,21 48.5,43 32,53 15.5,43 15.5,21" fill="#022c22" stroke="#047857" stroke-width="1.0"/>
+  <circle cx="32" cy="32" r="16" fill="none" stroke="#1e293b" stroke-width="1.4"/>
+  <!-- Corner Emerald Conduit Power Nodes -->
+  <circle cx="16" cy="23" r="2.0" fill="#10b981"/>
+  <circle cx="48" cy="23" r="2.0" fill="#10b981"/>
+  <circle cx="32" cy="51" r="2.0" fill="#10b981"/>
+</svg>

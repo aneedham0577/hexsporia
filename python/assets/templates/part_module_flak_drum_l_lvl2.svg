@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Flak Donor 1 Left Level 2: Heavy Rotary Canister Drum with Bronze Ejection Port -->
+  <circle cx="11" cy="31" r="8.2" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="11" cy="31" r="5.2" fill="#334155" stroke="#f59e0b" stroke-width="1.2"/>
+  <circle cx="11" cy="31" r="2.2" fill="#d97706"/>
+  <!-- Spent Shrapnel Shell Ejection Port -->
+  <rect x="4" y="27" width="3" height="8" rx="1" fill="#78350f" stroke="#f59e0b" stroke-width="0.8"/>
+  <!-- Heavy Feed Chute -->
+  <path d="M 16 25 C 20 25, 21 27, 24 28 L 24 34 C 21 33, 20 31, 16 31 Z" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <line x1="11" y1="39" x2="23" y2="36" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

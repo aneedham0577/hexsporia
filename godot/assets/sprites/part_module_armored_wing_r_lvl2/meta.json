@@ -1,0 +1,20 @@
+{
+  "name": "part_module_armored_wing_r_lvl2",
+  "image": "sheet.png",
+  "frame_width": 32,
+  "frame_height": 32,
+  "sheet_width": 640,
+  "sheet_height": 32,
+  "frames": 20,
+  "hframes": 20,
+  "vframes": 1,
+  "fps": 10.0,
+  "duration": 2.0,
+  "loop": true,
+  "godot_hints": {
+    "hframes": 20,
+    "vframes": 1,
+    "frame": 0,
+    "speed_scale": 10.0
+  }
+}

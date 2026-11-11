@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Tesla Donor 1 Left Level 1: Copper-Wound Vertical Tesla Tower with Spherical Top Electrode -->
+  <!-- Standard Chassis Slate Mast -->
+  <line x1="12" y1="20" x2="12" y2="42" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Tesla Violet Copper Windings -->
+  <line x1="9" y1="24" x2="15" y2="24" stroke="#c084fc" stroke-width="1.2"/>
+  <line x1="9" y1="28" x2="15" y2="28" stroke="#c084fc" stroke-width="1.2"/>
+  <line x1="9" y1="32" x2="15" y2="32" stroke="#c084fc" stroke-width="1.2"/>
+  <line x1="9" y1="36" x2="15" y2="36" stroke="#c084fc" stroke-width="1.2"/>
+  <line x1="9" y1="40" x2="15" y2="40" stroke="#c084fc" stroke-width="1.2"/>
+  <!-- Spherical Top Spark Electrode -->
+  <circle cx="12" cy="18" r="3.4" fill="#ffffff" stroke="#a855f7" stroke-width="1.0"/>
+  <!-- Standard Strut to Head -->
+  <line x1="14" y1="31" x2="24" y2="31" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

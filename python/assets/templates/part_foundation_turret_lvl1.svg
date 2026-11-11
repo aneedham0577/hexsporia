@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Turret Base Level 1: Carbon-Steel Hex Plate with Ball-Bearing Ring and Anchor Bolts -->
+  <polygon points="32,8 52,19 52,45 32,56 12,45 12,19" fill="#1e293b" stroke="#0f172a" stroke-width="2.0"/>
+  <polygon points="32,12 48,21 48,43 32,52 16,43 16,21" fill="#334155" stroke="#475569" stroke-width="1.2"/>
+  <circle cx="32" cy="32" r="16" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+  <!-- Corner Anchor Bolts (Cyan Hue Accent) -->
+  <circle cx="32" cy="14" r="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+  <circle cx="46" cy="22" r="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+  <circle cx="46" cy="42" r="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+  <circle cx="32" cy="50" r="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+  <circle cx="18" cy="42" r="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+  <circle cx="18" cy="22" r="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+</svg>

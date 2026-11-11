@@ -17,36 +17,113 @@ enum Slot {
 	MODULE_RIGHT
 }
 
-# Texture paths for Core Swivel Heads (Slot: CENTER_HEAD)
-const HEAD_TEXTURES: Dictionary = {
-	0: "res://assets/sprites/tower_turret_idle/sheet.png",
-	1: "res://assets/sprites/tower_artillery_idle/sheet.png",
-	2: "res://assets/sprites/tower_pylon_idle/sheet.png",
-	3: "res://assets/sprites/tower_tesla/sheet.png",
-	4: "res://assets/sprites/tower_flak/sheet.png",
+# Texture paths for Core Swivel Heads by Archetype and Level [archetype][level]
+# Level 1: Standard, Level 2: Reinforced, Level 3: Heavy / Overcharged
+const HEAD_LEVEL_TEXTURES: Dictionary = {
+	0: { # Turret
+		1: "res://assets/sprites/tower_turret_lvl1/sheet.png",
+		2: "res://assets/sprites/tower_turret_lvl2/sheet.png",
+		3: "res://assets/sprites/tower_turret_lvl3/sheet.png",
+	},
+	1: { # Artillery
+		1: "res://assets/sprites/tower_artillery_lvl1/sheet.png",
+		2: "res://assets/sprites/tower_artillery_lvl2/sheet.png",
+		3: "res://assets/sprites/tower_artillery_lvl3/sheet.png",
+	},
+	2: { # Pylon
+		1: "res://assets/sprites/tower_pylon_lvl1/sheet.png",
+		2: "res://assets/sprites/tower_pylon_lvl2/sheet.png",
+		3: "res://assets/sprites/tower_pylon_lvl3/sheet.png",
+	},
+	3: { # Tesla
+		1: "res://assets/sprites/tower_tesla_lvl1/sheet.png",
+		2: "res://assets/sprites/tower_tesla_lvl2/sheet.png",
+		3: "res://assets/sprites/tower_tesla_lvl3/sheet.png",
+	},
+	4: { # Flak
+		1: "res://assets/sprites/tower_flak_lvl1/sheet.png",
+		2: "res://assets/sprites/tower_flak_lvl2/sheet.png",
+		3: "res://assets/sprites/tower_flak_lvl3/sheet.png",
+	},
 }
 
-# Texture paths for Left Modular Pods (Slot: MODULE_LEFT)
-const MODULE_LEFT_TEXTURES: Dictionary = {
-	0: "res://assets/sprites/part_module_armored_wing_l/sheet.png", # Turret: Ammo drum & feed chute
-	1: "res://assets/sprites/part_module_rocket_pod_l/sheet.png",   # Artillery: Micro-rocket silo
-	2: "res://assets/sprites/part_module_energy_wing_l/sheet.png",  # Pylon: Prismatic emerald crystal
-	3: "res://assets/sprites/part_module_tesla_coil_l/sheet.png",  # Tesla: Toroidal induction spark coil
-	4: "res://assets/sprites/part_module_flak_drum_l/sheet.png",    # Flak: Heavy rotary canister drum
+# Left Modular Pods (Donor 1): 2 Levels (Level 1 for Tier 2 defense, Level 2 for Tier 3 defense)
+const MODULE_LEFT_LEVEL_TEXTURES: Dictionary = {
+	0: { # Turret: Ammo Link
+		1: "res://assets/sprites/part_module_turret_l_lvl1/sheet.png",
+		2: "res://assets/sprites/part_module_turret_l_lvl2/sheet.png",
+	},
+	1: { # Artillery: External Rocket Mortar Pod
+		1: "res://assets/sprites/part_module_artillery_l_lvl1/sheet.png",
+		2: "res://assets/sprites/part_module_artillery_l_lvl2/sheet.png",
+	},
+	2: { # Pylon: Focusing Crystal Calipers
+		1: "res://assets/sprites/part_module_pylon_l_lvl1/sheet.png",
+		2: "res://assets/sprites/part_module_pylon_l_lvl2/sheet.png",
+	},
+	3: { # Tesla: Copper-wound Spark Tower
+		1: "res://assets/sprites/part_module_tesla_l_lvl1/sheet.png",
+		2: "res://assets/sprites/part_module_tesla_l_lvl2/sheet.png",
+	},
+	4: { # Flak: Rotary Shell Hopper
+		1: "res://assets/sprites/part_module_flak_l_lvl1/sheet.png",
+		2: "res://assets/sprites/part_module_flak_l_lvl2/sheet.png",
+	},
 }
 
-# Texture paths for Right Modular Pods (Slot: MODULE_RIGHT)
+# Right Modular Pods (Donor 2): 1 Level (Capstone Tier 3 attachment)
 const MODULE_RIGHT_TEXTURES: Dictionary = {
-	0: "res://assets/sprites/part_module_armored_wing_r/sheet.png", # Turret: Angular ballistic mantlet shield
-	1: "res://assets/sprites/part_module_rocket_pod_r/sheet.png",   # Artillery: Radar tracking dish
-	2: "res://assets/sprites/part_module_energy_wing_r/sheet.png",  # Pylon: Dual capacitor cells
-	3: "res://assets/sprites/part_module_tesla_rod_r/sheet.png",   # Tesla: Grounding discharge needle
-	4: "res://assets/sprites/part_module_flak_shield_r/sheet.png",  # Flak: Recoil compensator brake shield
+	0: "res://assets/sprites/part_module_turret_r_lvl1/sheet.png",    # Turret: Ballistic Mantlet with Optic Pod
+	1: "res://assets/sprites/part_module_artillery_r_lvl1/sheet.png", # Artillery: Parabolic Radar Dish & Mast
+	2: "res://assets/sprites/part_module_pylon_r_lvl1/sheet.png",     # Pylon: Plasma Reactor Column & Conduits
+	3: "res://assets/sprites/part_module_tesla_r_lvl1/sheet.png",     # Tesla: Articulated Grounding Surge Claw
+	4: "res://assets/sprites/part_module_flak_r_lvl1/sheet.png",      # Flak: Multi-Tier Blast Baffle Shield
 }
 
-# Ground mount textures
-const BASE_MOUNT_STANDARD: String = "res://assets/sprites/part_foundation_standard/sheet.png"
-const BASE_MOUNT_REINFORCED: String = "res://assets/sprites/part_foundation_reinforced/sheet.png"
+# Ground mount textures by Archetype and Level [archetype][level]
+const BASE_LEVEL_TEXTURES: Dictionary = {
+	0: { # Turret: Carbon-steel hex mount with ball-bearing raceway & cyan accents
+		1: "res://assets/sprites/part_foundation_turret_lvl1/sheet.png",
+		2: "res://assets/sprites/part_foundation_turret_lvl2/sheet.png",
+		3: "res://assets/sprites/part_foundation_turret_lvl3/sheet.png",
+	},
+	1: { # Artillery: Heavy stone/charcoal foundation with hydraulic recoil spades
+		1: "res://assets/sprites/part_foundation_artillery_lvl1/sheet.png",
+		2: "res://assets/sprites/part_foundation_artillery_lvl2/sheet.png",
+		3: "res://assets/sprites/part_foundation_artillery_lvl3/sheet.png",
+	},
+	2: { # Pylon: Dark obsidian resonance matrix with emerald circuit conduits
+		1: "res://assets/sprites/part_foundation_pylon_lvl1/sheet.png",
+		2: "res://assets/sprites/part_foundation_pylon_lvl2/sheet.png",
+		3: "res://assets/sprites/part_foundation_pylon_lvl3/sheet.png",
+	},
+	3: { # Tesla: High-voltage grounding platform with Faraday grid & spark terminals
+		1: "res://assets/sprites/part_foundation_tesla_lvl1/sheet.png",
+		2: "res://assets/sprites/part_foundation_tesla_lvl2/sheet.png",
+		3: "res://assets/sprites/part_foundation_tesla_lvl3/sheet.png",
+	},
+	4: { # Flak: Treadplate hex with spent brass casing grates & blast deflectors
+		1: "res://assets/sprites/part_foundation_flak_lvl1/sheet.png",
+		2: "res://assets/sprites/part_foundation_flak_lvl2/sheet.png",
+		3: "res://assets/sprites/part_foundation_flak_lvl3/sheet.png",
+	},
+}
+
+# Universal fallback ground mounts
+const BASE_MOUNTS: Dictionary = {
+	1: "res://assets/sprites/part_foundation_standard/sheet.png",
+	2: "res://assets/sprites/part_foundation_mid/sheet.png",
+	3: "res://assets/sprites/part_foundation_reinforced/sheet.png",
+}
+
+# Legacy fallbacks
+const HEAD_TEXTURES: Dictionary = {
+	0: "res://assets/sprites/tower_turret_lvl1/sheet.png",
+	1: "res://assets/sprites/tower_artillery_lvl1/sheet.png",
+	2: "res://assets/sprites/tower_pylon_lvl1/sheet.png",
+	3: "res://assets/sprites/tower_tesla_lvl1/sheet.png",
+	4: "res://assets/sprites/tower_flak_lvl1/sheet.png",
+}
 
 ## Resolves the 3-part composite assembly for any defense attribute vector
 static func resolve_composite(attr: DefenseAttributes) -> Dictionary:
@@ -57,37 +134,43 @@ static func resolve_composite(attr: DefenseAttributes) -> Dictionary:
 		Slot.MODULE_RIGHT: null,
 	}
 
-	# 1. Base Ground Mount: Standard for Tier 1-2, Heavy Reinforced for Tier 3
-	var mount_path = BASE_MOUNT_REINFORCED if attr.merge_level >= 3 else BASE_MOUNT_STANDARD
+	var lvl = clampi(attr.merge_level, 1, 3)
+
+	# 1. Base Ground Mount: Evolving Level 1 -> 2 -> 3 customized to the Base Archetype
+	var base_dict: Dictionary = BASE_LEVEL_TEXTURES.get(attr.base_archetype, BASE_LEVEL_TEXTURES[0])
+	var mount_path: String = base_dict.get(lvl, BASE_MOUNTS.get(lvl, BASE_MOUNTS[1]))
 	result[Slot.BASE_MOUNT] = {
-		"id": "mount_" + ("reinforced" if attr.merge_level >= 3 else "standard"),
+		"id": "mount_" + str(attr.base_archetype) + "_lvl" + str(lvl),
 		"path": mount_path,
 		"z_index": 20,
 		"hframes": 20
 	}
 
-	# 2. Center Swivel Head: Directly anchored by the Base Archetype
-	var head_path = HEAD_TEXTURES.get(attr.base_archetype, HEAD_TEXTURES[0])
+	# 2. Center Swivel Head: Directly anchored by the Base Archetype across Levels 1 -> 2 -> 3
+	var head_dict: Dictionary = HEAD_LEVEL_TEXTURES.get(attr.base_archetype, HEAD_LEVEL_TEXTURES[0])
+	var head_path: String = head_dict.get(lvl, head_dict[1])
 	result[Slot.CENTER_HEAD] = {
-		"id": "head_" + str(attr.base_archetype),
+		"id": "head_" + str(attr.base_archetype) + "_lvl" + str(lvl),
 		"path": head_path,
 		"z_index": 23,
 		"hframes": 20
 	}
 
-	# 3. Left Module: Displayed if Donor 1 is attached (Tier 2+)
-	if attr.donor_1 != -1 and MODULE_LEFT_TEXTURES.has(attr.donor_1):
+	# 3. Left Module (Donor 1): 2 Levels (L1 for Tier 2 defense, L2 for Tier 3 defense)
+	if attr.donor_1 != -1 and MODULE_LEFT_LEVEL_TEXTURES.has(attr.donor_1):
+		var mod_lvl = 1 if lvl <= 2 else 2
+		var left_tex = MODULE_LEFT_LEVEL_TEXTURES[attr.donor_1].get(mod_lvl, MODULE_LEFT_LEVEL_TEXTURES[attr.donor_1][1])
 		result[Slot.MODULE_LEFT] = {
-			"id": "mod_left_" + str(attr.donor_1),
-			"path": MODULE_LEFT_TEXTURES[attr.donor_1],
+			"id": "mod_left_" + str(attr.donor_1) + "_lvl" + str(mod_lvl),
+			"path": left_tex,
 			"z_index": 24,
 			"hframes": 20
 		}
 
-	# 4. Right Module: Displayed if Donor 2 is attached (Tier 3)
+	# 4. Right Module (Donor 2): 1 Level (Displayed only at Tier 3 max merge)
 	if attr.donor_2 != -1 and MODULE_RIGHT_TEXTURES.has(attr.donor_2):
 		result[Slot.MODULE_RIGHT] = {
-			"id": "mod_right_" + str(attr.donor_2),
+			"id": "mod_right_" + str(attr.donor_2) + "_lvl1",
 			"path": MODULE_RIGHT_TEXTURES[attr.donor_2],
 			"z_index": 24,
 			"hframes": 20

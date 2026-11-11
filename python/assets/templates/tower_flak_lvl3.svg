@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="flakDomeL3" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#78350f" />
+      <stop offset="65%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </radialGradient>
+  </defs>
+
+  <!-- Level 3: Heavy 6-Cluster Rotary Shrapnel Gatling Cannon -->
+  <g transform="translate(0, -3)">
+    <!-- 6 Radial Barrels -->
+    <rect x="22" y="2" width="5" height="28" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+    <rect x="37" y="2" width="5" height="28" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+    <rect x="25" y="0" width="5.5" height="30" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
+    <rect x="33.5" y="0" width="5.5" height="30" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
+    <rect x="20" y="5" width="4.5" height="25" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+    <rect x="39.5" y="5" width="4.5" height="25" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+
+    <!-- Heavy Perforated Muzzle Retainer Plate -->
+    <ellipse cx="32" cy="2" rx="14" ry="6" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/>
+    <circle cx="32" cy="2" r="2.5" fill="#ffffff"/>
+  </g>
+
+  <!-- Heavy Armored Bunker Cowling -->
+  <polygon points="12,22 52,22 56,34 8,34" fill="#0f172a" stroke="#78350f" stroke-width="2.2"/>
+  <line x1="20" y1="26" x2="44" y2="26" stroke="#f59e0b" stroke-width="1.4"/>
+
+  <!-- Swiveling Flak Base -->
+  <circle cx="32" cy="35" r="16" fill="url(#flakDomeL3)" stroke="#0f172a" stroke-width="2.0"/>
+  <circle cx="32" cy="35" r="11.5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6"/>
+  <circle cx="32" cy="35" r="6.0" fill="#fef08a" stroke="#78350f" stroke-width="1.2"/>
+</svg>

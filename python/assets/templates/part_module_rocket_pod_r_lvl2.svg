@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Artillery Donor 2 Right Level 2: Parabolic Radar Dish with Amber Sensor Beacon -->
+  <path d="M 45 19 C 55 24, 55 38, 45 43 L 43 41 C 51 37, 51 25, 43 21 Z" fill="#292524" stroke="#44403c" stroke-width="1.8"/>
+  <path d="M 47 23 C 53 27, 53 35, 47 39" fill="none" stroke="#78716c" stroke-width="1.0"/>
+  <!-- Central Feed Horn & Tracking Beacon -->
+  <line x1="47" y1="31" x2="57" y2="31" stroke="#a8a29e" stroke-width="2.0"/>
+  <circle cx="57.5" cy="31" r="2.2" fill="#f97316" stroke="#fef08a" stroke-width="1.0"/>
+  <circle cx="57.5" cy="31" r="0.8" fill="#ffffff"/>
+  <!-- Pivot Strut Arm -->
+  <path d="M 39 31 L 44 31" stroke="#57534e" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="44" cy="31" r="2.2" fill="#1c1917" stroke="#44403c" stroke-width="1.0"/>
+</svg>

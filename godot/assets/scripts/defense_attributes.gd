@@ -126,21 +126,22 @@ func recalculate() -> void:
 			aoe_radius_tiles = 0.0
 			aoe_damage = 0
 
-		4: # FLAK (Scatter Shrapnel Buckshot)
+		4: # FLAK (Scatter Shrapnel Spikes / Area Denial Caltrops)
 			hybrid_title = "FLAK"
-			damage = 18 # per pellet, fires 4 pellets
-			range_tiles = 2.4
+			damage = 22 # per spike pellet
+			range_tiles = 2.6
 			min_range_tiles = 0.0
-			burst_count = 4
-			intra_burst_ticks = 1
-			inter_burst_cooldown_ticks = 28
+			burst_count = 3
+			intra_burst_ticks = 2
+			inter_burst_cooldown_ticks = 30
 			targeting_ticks = 8
 			rotation_speed = 10.0
 			projectile_type = "flak"
-			projectile_ticks = 3
+			projectile_ticks = 4
 			pierce_count = 1
-			aoe_radius_tiles = 0.4
-			aoe_damage = 10
+			aoe_radius_tiles = 0.0
+			aoe_damage = 0
+			lifetime_after_landing_ticks = 60 # Lingers on the path as a sharp spike trap!
 
 	# 2. Apply Donor 1 Perks (Left Module)
 	if donor_1 != -1:
