@@ -12,7 +12,7 @@ var donor_2: int = -1 # -1 if not merged
 var merge_level: int = 1
 var hybrid_title: String = "TURRET"
 
-# Firing & Burst Cadence
+# Firing & Burst Cadence (Tower properties)
 var damage: int = 25
 var burst_count: int = 1
 var intra_burst_ticks: int = 0
@@ -22,30 +22,57 @@ var rotation_speed: float = 12.0
 var range_tiles: float = 3.5
 var min_range_tiles: float = 0.0
 
-# Projectile Transit
-var projectile_type: String = "bullet" # "bullet", "shell", "laser", "arc"
-var projectile_ticks: int = 2
-var arc_elevation: float = 0.0
-
-# Area of Effect, Pierce & Chains
-var pierce_count: int = 1
-var aoe_radius_tiles: float = 0.0
-var aoe_damage: int = 0
-var chain_count: int = 0
-
-# Status Effects & Lingering Ground Hazards
-var lifetime_after_landing_ticks: int = 0
-var slowdown_percent: float = 0.0
-var slowdown_duration_ticks: int = 0
-var poison_damage_per_tick: int = 0
-var poison_duration_ticks: int = 0
-
-# Compatibility accessor
+# Backward compatibility accessors
 var cooldown_ticks: int:
 	get:
 		return inter_burst_cooldown_ticks
 	set(val):
 		inter_burst_cooldown_ticks = val
+
+var projectile_ticks: int:
+	get:
+		var p = create_projectile_payload()
+		return p.flight_ticks
+
+var arc_elevation: float:
+	get:
+		var p = create_projectile_payload()
+		return p.arc_elevation
+
+var pierce_count: int:
+	get:
+		var p = create_projectile_payload()
+		return p.pierce_count
+
+var aoe_radius_tiles: float:
+	get:
+		var p = create_projectile_payload()
+		return p.aoe_radius_tiles
+
+var aoe_damage: int:
+	get:
+		var p = create_projectile_payload()
+		return p.aoe_damage
+
+var chain_count: int:
+	get:
+		var p = create_projectile_payload()
+		return p.chain_count
+
+var lifetime_after_landing_ticks: int:
+	get:
+		var p = create_projectile_payload()
+		return p.ground_hazard_ticks
+
+var slowdown_percent: float:
+	get:
+		var p = create_projectile_payload()
+		return p.status_slow_ratio
+
+var slowdown_duration_ticks: int:
+	get:
+		var p = create_projectile_payload()
+		return p.status_slow_ticks
 
 static func create_default(def_type: int) -> DefenseAttributes:
 	var attr = DefenseAttributes.new()
@@ -56,12 +83,11 @@ static func create_default(def_type: int) -> DefenseAttributes:
 	attr.recalculate()
 	return attr
 
-## Recalculates all combat stats and procedural title directly from Base + Donor 1 + Donor 2
+## Recalculates all chassis stats and procedural title directly from Base + Donor 1 + Donor 2
 func recalculate() -> void:
-	# 1. Base Archetype Foundation
+	# 1. Base Archetype Chassis Foundation
 	match base_archetype:
 		0: # TURRET (Rapid Kinetic)
-			hybrid_title = "VULCAN"
 			damage = 25
 			range_tiles = 3.5
 			min_range_tiles = 0.0
@@ -70,14 +96,8 @@ func recalculate() -> void:
 			inter_burst_cooldown_ticks = 10
 			targeting_ticks = 5
 			rotation_speed = 12.0
-			projectile_type = "bullet"
-			projectile_ticks = 2
-			pierce_count = 1
-			aoe_radius_tiles = 0.0
-			aoe_damage = 0
 
 		1: # ARTILLERY (Heavy Siege)
-			hybrid_title = "MORTAR"
 			damage = 140
 			range_tiles = 3.5
 			min_range_tiles = 1.5
@@ -86,15 +106,8 @@ func recalculate() -> void:
 			inter_burst_cooldown_ticks = 35
 			targeting_ticks = 15
 			rotation_speed = 6.5
-			projectile_type = "shell"
-			projectile_ticks = 20
-			arc_elevation = 30.0
-			pierce_count = 1
-			aoe_radius_tiles = 1.40
-			aoe_damage = 140
 
 		2: # PYLON (Piercing Prism Lance)
-			hybrid_title = "PRISM"
 			damage = 24
 			range_tiles = 2.8
 			min_range_tiles = 0.0
@@ -103,14 +116,8 @@ func recalculate() -> void:
 			inter_burst_cooldown_ticks = 16
 			targeting_ticks = 6
 			rotation_speed = 9.5
-			projectile_type = "laser"
-			projectile_ticks = 4
-			pierce_count = 8
-			aoe_radius_tiles = 0.0
-			aoe_damage = 0
 
 		3: # TESLA (Arc Lightning Discharge)
-			hybrid_title = "TESLA"
 			damage = 38
 			range_tiles = 2.6
 			min_range_tiles = 0.0
@@ -119,16 +126,9 @@ func recalculate() -> void:
 			inter_burst_cooldown_ticks = 22
 			targeting_ticks = 4
 			rotation_speed = 14.0
-			projectile_type = "arc"
-			projectile_ticks = 3
-			pierce_count = 1
-			chain_count = 3
-			aoe_radius_tiles = 0.0
-			aoe_damage = 0
 
-		4: # FLAK (Scatter Shrapnel Spikes / Area Denial Caltrops)
-			hybrid_title = "FLAK"
-			damage = 22 # per spike pellet
+		4: # FLAK (Scatter Shrapnel Spikes / Caltrops)
+			damage = 22
 			range_tiles = 2.6
 			min_range_tiles = 0.0
 			burst_count = 3
@@ -136,70 +136,103 @@ func recalculate() -> void:
 			inter_burst_cooldown_ticks = 30
 			targeting_ticks = 8
 			rotation_speed = 10.0
-			projectile_type = "flak"
-			projectile_ticks = 4
-			pierce_count = 1
-			aoe_radius_tiles = 0.0
-			aoe_damage = 0
-			lifetime_after_landing_ticks = 60 # Lingers on the path as a sharp spike trap!
 
-	# 2. Apply Donor 1 Perks (Left Module)
+	# 2. Chassis Modifiers from Donors
 	if donor_1 != -1:
-		_apply_donor_perk(donor_1)
-
-	# 3. Apply Donor 2 Perks (Right Module)
+		_apply_chassis_donor(donor_1)
 	if donor_2 != -1:
-		_apply_donor_perk(donor_2)
+		_apply_chassis_donor(donor_2)
 
-	# 4. Generate Procedural Hybrid Title
+	# 3. Generate Procedural Hybrid Title
 	_generate_title()
 
-func _apply_donor_perk(donor_type: int) -> void:
+func _apply_chassis_donor(donor_type: int) -> void:
 	match donor_type:
-		0: # Donor is TURRET: +Burst Volley, faster reload cadence, snappier targeting
+		0: # TURRET: +Burst Volley, faster cadence, snappier swivel
 			burst_count += 1
 			intra_burst_ticks = maxi(1, 3 - burst_count)
 			inter_burst_cooldown_ticks = maxi(6, int(float(inter_burst_cooldown_ticks) * 0.82))
 			targeting_ticks = maxi(2, targeting_ticks - 1)
 			damage += 12
-
-		1: # Donor is ARTILLERY: +AoE Blast, +Damage, Crater Hazard
-			if aoe_radius_tiles <= 0.0:
-				aoe_radius_tiles = 0.85
-				aoe_damage = int(round(float(damage) * 0.70))
-			else:
-				aoe_radius_tiles += 0.35
-				aoe_damage += 30
+		1: # ARTILLERY: Heavy siege reinforcement
 			damage += 20
-			lifetime_after_landing_ticks = maxi(lifetime_after_landing_ticks, 25)
-
-		2: # Donor is PYLON: +Pierce, +Range, Laser Ionization
-			pierce_count += 3
+			inter_burst_cooldown_ticks = int(float(inter_burst_cooldown_ticks) * 1.05)
+		2: # PYLON: Optics amplification
 			range_tiles += 0.40
 			damage += 14
-			if projectile_type == "laser":
-				slowdown_percent = clampf(slowdown_percent + 0.25, 0.0, 0.60)
-				slowdown_duration_ticks = 45
-			elif base_archetype == 0:
-				projectile_type = "bullet"
-			elif base_archetype == 2 and (donor_1 == 0 or donor_2 == 0):
-				chain_count += 2
-
-		3: # Donor is TESLA: +Chain Lightning, +Stun/Slow shock
-			chain_count += 2
+		3: # TESLA: Capacitor coils
 			damage += 16
-			slowdown_percent = clampf(slowdown_percent + 0.35, 0.0, 0.75)
-			slowdown_duration_ticks = 30
-
-		4: # Donor is FLAK: +Pellet Burst & Shrapnel AoE
+			rotation_speed += 1.5
+		4: # FLAK: Multiplex chambers
 			burst_count += 2
 			damage += 10
-			if aoe_radius_tiles <= 0.0:
-				aoe_radius_tiles = 0.50
-				aoe_damage = 15
+
+## Creates the complete declarative ProjectilePayload for a shot fired by this defense.
+## Base defines delivery physics & core payload; donors declaratively enrich the payload.
+func create_projectile_payload() -> ProjectilePayload:
+	var payload = ProjectilePayload.create_default(base_archetype)
+	payload.direct_damage = damage
+
+	if donor_1 != -1:
+		_contribute_projectile_payload(donor_1, payload)
+	if donor_2 != -1:
+		_contribute_projectile_payload(donor_2, payload)
+
+	# Cosmestic tinting based on active attributes
+	if payload.aoe_radius_tiles > 0.0 and payload.chain_count > 0:
+		payload.projectile_modulate = Color(1.8, 1.2, 2.8, 1.0) # Violet shock-explosion
+	elif payload.aoe_radius_tiles > 0.0:
+		payload.projectile_modulate = Color(2.4, 1.2, 0.4, 1.0) # Amber explosion
+	elif payload.chain_count > 0:
+		payload.projectile_modulate = Color(1.2, 0.7, 2.5, 1.0) # Electric violet
+	elif payload.status_slow_ratio > 0.0:
+		payload.projectile_modulate = Color(0.4, 1.8, 2.5, 1.0) # Glacial cyan
+	elif merge_level >= 2:
+		payload.projectile_modulate = Color(2.0, 1.8, 0.6, 1.0) # High-energy gold
+
+	return payload
+
+func _contribute_projectile_payload(donor_type: int, p: ProjectilePayload) -> void:
+	match donor_type:
+		0: # TURRET donor: High-velocity kinetic punch
+			p.flight_ticks = maxi(1, int(float(p.flight_ticks) * 0.85))
+			p.direct_damage += 12
+
+		1: # ARTILLERY donor: Explosive ordnance & crater hazard
+			if p.aoe_radius_tiles <= 0.0:
+				p.aoe_radius_tiles = 0.85
+				p.aoe_damage = int(round(float(damage) * 0.70))
 			else:
-				aoe_radius_tiles += 0.20
-				aoe_damage += 15
+				p.aoe_radius_tiles += 0.35
+				p.aoe_damage += 35
+			p.aoe_fx = ProjectilePayload.ImpactFxType.EXPLOSION
+			p.ground_hazard_type = "crater_scorch"
+			p.ground_hazard_ticks = maxi(p.ground_hazard_ticks, 25)
+			p.ground_hazard_damage = maxi(p.ground_hazard_damage, 15)
+
+		2: # PYLON donor: Beam piercing & Cryo Glaze slow
+			p.pierce_count += 3
+			p.status_slow_ratio = clampf(p.status_slow_ratio + 0.30, 0.0, 0.65)
+			p.status_slow_ticks = maxi(p.status_slow_ticks, 45)
+			if p.delivery == ProjectilePayload.DeliveryType.BALLISTIC_BULLET:
+				p.projectile_scale = Vector2(0.9, 1.8) # Elongated into kinetic lance
+
+		3: # TESLA donor: Branching chain lightning & Shock Paralysis
+			p.chain_count += 2
+			p.chain_damage = maxi(p.chain_damage, int(round(float(damage) * 0.50)))
+			p.status_shock_duration_ticks = maxi(p.status_shock_duration_ticks, 30)
+
+		4: # FLAK donor: Shrapnel bursts & Caltrop ground traps
+			if p.aoe_radius_tiles <= 0.0:
+				p.aoe_radius_tiles = 0.50
+				p.aoe_damage = 18
+				p.aoe_fx = ProjectilePayload.ImpactFxType.FLAK_BURST
+			else:
+				p.aoe_radius_tiles += 0.25
+				p.aoe_damage += 18
+			p.ground_hazard_type = "caltrop_spike"
+			p.ground_hazard_ticks = maxi(p.ground_hazard_ticks, 60)
+			p.ground_hazard_damage = maxi(p.ground_hazard_damage, 22)
 
 func _generate_title() -> void:
 	var prefix = ""

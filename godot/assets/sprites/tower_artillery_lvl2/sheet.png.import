@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tower_artillery_lvl2_ctex_uid"
-path="res://.godot/imported/sheet.png-tower_artillery_lvl2.ctex"
+uid="uid://cod5x7n4gjx7b"
+path="res://.godot/imported/sheet.png-a6eee60ebd919d8fa89f43206c88a999.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/tower_artillery_lvl2/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-tower_artillery_lvl2.ctex"]
+dest_files=["res://.godot/imported/sheet.png-a6eee60ebd919d8fa89f43206c88a999.ctex"]
 
 [params]
 

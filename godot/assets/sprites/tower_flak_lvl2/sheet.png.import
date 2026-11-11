@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tower_flak_lvl2_ctex_uid"
-path="res://.godot/imported/sheet.png-tower_flak_lvl2.ctex"
+uid="uid://ll20wwoawdtv"
+path="res://.godot/imported/sheet.png-0020d8b1e5826543e3004a34408bb903.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/tower_flak_lvl2/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-tower_flak_lvl2.ctex"]
+dest_files=["res://.godot/imported/sheet.png-0020d8b1e5826543e3004a34408bb903.ctex"]
 
 [params]
 

@@ -54,12 +54,14 @@ func _process(delta: float) -> void:
 		elif head_sprite:
 			head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, 18.0 * delta)
 
-	# Smooth barrel recoil decay
+	# Smooth recoil decay across the entire rotating head assembly (turret head + outrigger modules)
 	if current_barrel_recoil > 0.0:
 		current_barrel_recoil = maxf(0.0, current_barrel_recoil - 25.0 * delta)
-		var head_spr = slot_sprites.get(DefensePartRegistry.Slot.CENTER_HEAD)
-		if is_instance_valid(head_spr):
-			head_spr.position = Vector2(0.0, current_barrel_recoil)
+		if head_pivot:
+			# Push the entire head pivot backwards along its local reverse-aim axis (positive local Y is down/back)
+			head_pivot.position = Vector2(0.0, current_barrel_recoil).rotated(head_pivot.rotation)
+	elif head_pivot and head_pivot.position != Vector2.ZERO:
+		head_pivot.position = Vector2.ZERO
 
 func setup(p_coord: Vector2i, p_type: int, p_attr: DefenseAttributes = null) -> void:
 	coord = p_coord

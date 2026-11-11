@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tower_tesla_lvl2_ctex_uid"
-path="res://.godot/imported/sheet.png-tower_tesla_lvl2.ctex"
+uid="uid://c5njoti27vkjo"
+path="res://.godot/imported/sheet.png-da28d7df2c00d43e175d7fcda54be2ba.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/tower_tesla_lvl2/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-tower_tesla_lvl2.ctex"]
+dest_files=["res://.godot/imported/sheet.png-da28d7df2c00d43e175d7fcda54be2ba.ctex"]
 
 [params]
 

@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://part_foundation_flak_lvl1_ctex_uid"
-path="res://.godot/imported/sheet.png-part_foundation_flak_lvl1.ctex"
+uid="uid://jepmaykdl34h"
+path="res://.godot/imported/sheet.png-8444f3c404f7e395cf92a8dd5ce1268c.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/part_foundation_flak_lvl1/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-part_foundation_flak_lvl1.ctex"]
+dest_files=["res://.godot/imported/sheet.png-8444f3c404f7e395cf92a8dd5ce1268c.ctex"]
 
 [params]
 

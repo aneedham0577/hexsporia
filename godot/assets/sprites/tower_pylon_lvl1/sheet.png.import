@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tower_pylon_lvl1_ctex_uid"
-path="res://.godot/imported/sheet.png-tower_pylon_lvl1.ctex"
+uid="uid://cnq7hq8w1soqu"
+path="res://.godot/imported/sheet.png-614dc5e9c4bc5dc0034a59e1379561b9.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/tower_pylon_lvl1/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-tower_pylon_lvl1.ctex"]
+dest_files=["res://.godot/imported/sheet.png-614dc5e9c4bc5dc0034a59e1379561b9.ctex"]
 
 [params]
 

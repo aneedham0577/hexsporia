@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://part_foundation_tesla_lvl2_ctex_uid"
-path="res://.godot/imported/sheet.png-part_foundation_tesla_lvl2.ctex"
+uid="uid://bujigo0my3xl2"
+path="res://.godot/imported/sheet.png-f12e726a0b62ae279f70b2a96e3be371.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/part_foundation_tesla_lvl2/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-part_foundation_tesla_lvl2.ctex"]
+dest_files=["res://.godot/imported/sheet.png-f12e726a0b62ae279f70b2a96e3be371.ctex"]
 
 [params]
 

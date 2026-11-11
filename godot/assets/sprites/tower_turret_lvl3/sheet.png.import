@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tower_turret_lvl3_ctex_uid"
-path="res://.godot/imported/sheet.png-tower_turret_lvl3.ctex"
+uid="uid://sckxg6dbf23f"
+path="res://.godot/imported/sheet.png-9edaee6bd4c70e3acc8d27f870dab71b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/tower_turret_lvl3/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-tower_turret_lvl3.ctex"]
+dest_files=["res://.godot/imported/sheet.png-9edaee6bd4c70e3acc8d27f870dab71b.ctex"]
 
 [params]
 

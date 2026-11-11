@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://part_foundation_artillery_lvl3_ctex_uid"
-path="res://.godot/imported/sheet.png-part_foundation_artillery_lvl3.ctex"
+uid="uid://yv1ocgvbdkvt"
+path="res://.godot/imported/sheet.png-898cffe18cc7d1f06c546d0339cd4186.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/part_foundation_artillery_lvl3/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-part_foundation_artillery_lvl3.ctex"]
+dest_files=["res://.godot/imported/sheet.png-898cffe18cc7d1f06c546d0339cd4186.ctex"]
 
 [params]
 

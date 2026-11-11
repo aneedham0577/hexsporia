@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://part_module_tesla_l_lvl1_ctex_uid"
-path="res://.godot/imported/sheet.png-part_module_tesla_l_lvl1.ctex"
+uid="uid://b3aovt87qcawh"
+path="res://.godot/imported/sheet.png-7dc8fa93d1ff4e0198683b6beb1efb76.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/part_module_tesla_l_lvl1/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-part_module_tesla_l_lvl1.ctex"]
+dest_files=["res://.godot/imported/sheet.png-7dc8fa93d1ff4e0198683b6beb1efb76.ctex"]
 
 [params]
 

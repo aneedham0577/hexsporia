@@ -4,6 +4,9 @@
 export_music.py
 Helper tool to convert MIDI compositions from midi-agent-skill directly into Godot music assets.
 
+Legacy WAV exporter. The game's current Ogg soundtrack is built with
+compose_soundtrack.py; this utility retains the previous WAV export workflow.
+
 Usage:
     # Export Build Phase (default uses FluidR3_GM_GS.sf2 or GeneralUser-GS.sf2)
     python python/export_music.py --target build

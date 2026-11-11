@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://part_foundation_turret_lvl2_ctex_uid"
-path="res://.godot/imported/sheet.png-part_foundation_turret_lvl2.ctex"
+uid="uid://cc7il1f3u8f6d"
+path="res://.godot/imported/sheet.png-bf4da52f0136ed09ec9fdefd23956dfe.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/part_foundation_turret_lvl2/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-part_foundation_turret_lvl2.ctex"]
+dest_files=["res://.godot/imported/sheet.png-bf4da52f0136ed09ec9fdefd23956dfe.ctex"]
 
 [params]
 

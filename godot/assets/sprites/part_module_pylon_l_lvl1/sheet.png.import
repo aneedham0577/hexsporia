@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://part_module_pylon_l_lvl1_ctex_uid"
-path="res://.godot/imported/sheet.png-part_module_pylon_l_lvl1.ctex"
+uid="uid://cy08tg3kaiabx"
+path="res://.godot/imported/sheet.png-980bfc7cc06f7c7ff654aa5d305f60fd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/part_module_pylon_l_lvl1/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-part_module_pylon_l_lvl1.ctex"]
+dest_files=["res://.godot/imported/sheet.png-980bfc7cc06f7c7ff654aa5d305f60fd.ctex"]
 
 [params]
 

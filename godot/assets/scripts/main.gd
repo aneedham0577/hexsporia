@@ -185,6 +185,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Fast-forward expansion debug shortcut: S key (Shift+S for 10, Ctrl+S for 100)
 	var is_step_action = false
 	if event is InputEventKey and event.pressed and not event.echo:
+		# Debug shortcut: F1 or R key to grant 10,000 resources (biomass)
+		if event.keycode == KEY_F1 or (event.keycode == KEY_R and event.alt_pressed):
+			biomass += 10000
+			_update_hud_display()
+			AudioManager.play_sfx("defense_place", 0.08, 2.0)
+			get_viewport().set_input_as_handled()
+			return
+
 		if event.keycode == KEY_S and not event.ctrl_pressed:
 			is_step_action = true
 
@@ -373,9 +381,9 @@ func _on_start_wave_requested() -> void:
 		return
 	is_wave_active = true
 	harvest_cleanup_timer = 0.0
-	AudioManager.play_sfx("wave_start")
-	AudioManager.start_combat_phase_music(2.0)
 	var wave_num = maxi(1, dag.step_count) if dag else 1
+	AudioManager.play_sfx("wave_major" if wave_num % 5 == 0 else "wave_start")
+	AudioManager.start_combat_phase_music(1.0)
 	if wave_manager:
 		wave_manager.prepare_wave(wave_num, sim_rng)
 

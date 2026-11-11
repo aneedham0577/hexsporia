@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://part_foundation_mid_ctex_uid"
-path="res://.godot/imported/sheet.png-part_foundation_mid.ctex"
+uid="uid://digxfxdesan5k"
+path="res://.godot/imported/sheet.png-1c4f8a39ee985bf3edc1d50e0fa3cd3f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/sprites/part_foundation_mid/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-part_foundation_mid.ctex"]
+dest_files=["res://.godot/imported/sheet.png-1c4f8a39ee985bf3edc1d50e0fa3cd3f.ctex"]
 
 [params]
 
