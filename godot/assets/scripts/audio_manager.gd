@@ -247,13 +247,18 @@ func play_weapon_fire(def_type: int, attr, origin: Vector2) -> void:
 	if attr == null or attr.merge_level <= 1:
 		return
 	# One subtle modifier preserves identity without doubling every voice.
-	if attr.poison_damage_per_tick > 0:
+	var poison_dpt = attr.get("poison_damage_per_tick")
+	var chains = attr.get("chain_count")
+	var aoe_r = attr.get("aoe_radius_tiles")
+	var pierce_c = attr.get("pierce_count")
+
+	if poison_dpt != null and poison_dpt > 0:
 		play_sfx("mod_corrosive", 0.02, -10.0, origin)
-	elif attr.chain_count > 0 and key != "tesla_fire":
+	elif chains != null and chains > 0 and key != "tesla_fire":
 		play_sfx("mod_arc", 0.025, -9.0, origin)
-	elif attr.aoe_radius_tiles > 0.0 and key != "artillery_launch":
+	elif aoe_r != null and aoe_r > 0.0 and key != "artillery_launch":
 		play_sfx("mod_explosive", 0.025, -9.0, origin)
-	elif attr.pierce_count > 1 and key != "pylon_beam":
+	elif pierce_c != null and pierce_c > 1 and key != "pylon_beam":
 		play_sfx("mod_pierce", 0.02, -10.0, origin)
 
 func start_build_phase_music(fade_time: float = 2.0) -> void:

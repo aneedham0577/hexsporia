@@ -74,6 +74,16 @@ var slowdown_duration_ticks: int:
 		var p = create_projectile_payload()
 		return p.status_slow_ticks
 
+var poison_damage_per_tick: int:
+	get:
+		var p = create_projectile_payload()
+		return p.status_poison_dpt
+
+var poison_duration_ticks: int:
+	get:
+		var p = create_projectile_payload()
+		return p.status_poison_ticks
+
 static func create_default(def_type: int) -> DefenseAttributes:
 	var attr = DefenseAttributes.new()
 	attr.base_archetype = def_type
