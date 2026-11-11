@@ -1,0 +1,24 @@
+{
+  "build": {
+    "bpm": 118,
+    "intro_bars": 8,
+    "end_bar": 24,
+    "file": "bgm_build_phase.ogg",
+    "loop_offset": 16.271179138321994,
+    "seconds": 48.81356009070295,
+    "loop_seconds": 32.54238095238095,
+    "crossfade_ms": 120,
+    "source_sha256": "77e2d6af1b0ddcacf82544f7ffdb499ffed4dfab1a2429dc566ac95f275dd96e"
+  },
+  "combat": {
+    "bpm": 140,
+    "intro_bars": 4,
+    "end_bar": 36,
+    "file": "bgm_wave_combat.ogg",
+    "loop_offset": 6.857142857142857,
+    "seconds": 61.714285714285715,
+    "loop_seconds": 54.857142857142854,
+    "crossfade_ms": 120,
+    "source_sha256": "e09faaf354050ccea626271166d21b4694d0a333a217432eae5c305f420d99d8"
+  }
+}

@@ -113,33 +113,56 @@ All munitions behave with tactical identity and area-denial dynamics in [`combat
 
 ## 5. Music & Audio Direction
 
-Hexsporia's soundscape follows a **Mindustry-inspired minimalist industrial automation & cyber-warfare** aesthetic. It prioritizes hypnotic mechanical clockwork sequences, heavy sub-bass weight, and calculated tactical tension, deliberately avoiding orchestral cheese, carnival-like melodies, or static repetitive loops.
+Hexsporia's score is **mysterious, expansive electronic game music**: Mindustry
+and Terraria atmosphere with a restrained amount of Doom-like synth weight.
+Bass and percussion maintain momentum underneath a spacious melody. The sound
+should support exploration and tactical play, with gradual changes in texture.
 
-### 5.1 Architecture & Pipeline
-* **Engine**: Driven by [`external/midi-agent-skill`](file:///c:/Users/needhama/Local_Documents/GitHub/hexsporia/external/midi-agent-skill) submodule using `midiutil` and FluidSynth.
-* **SoundFont**: **`GeneralUser-GS.sf2`** (`soundfonts/GeneralUser-GS.sf2`) providing master-balanced, punchy General MIDI samples.
-* **Automated Generator**: [`python/compose_soundtrack.py`](file:///c:/Users/needhama/Local_Documents/GitHub/hexsporia/python/compose_soundtrack.py) compiles all music targets directly into Godot.
+### 5.1 Instrument Palette
 
-### 5.2 Sound Targets & Specifications
+* **Lead:** sustained triangle-dominant hybrid, gentle attack, light saw content
+  for body, and diffuse reverb. Avoid sharp/brassy foreground leads.
+* **Chord bed:** four continuously running synth voices. Shared notes hold;
+  changing voices move small distances with gentle 120 ms transitions.
+* **Rhythmic synth:** a separate quieter track with short eighth/sixteenth notes.
+  Its attacks must not chop up the long chord bed.
+* **Bass:** rounded low end with a parallel distorted Reese midrange.
+* **Percussion:** restrained mechanical movement in build; stronger kicks,
+  snares, hats, tom fills and metallic accents in combat.
+* **Avoid:** acoustic flute, marimba/celesta/bell leads, cheerful fantasy colors,
+  piercing brass-like synths and a constantly busy main melody.
 
-| Target File | BPM | Duration | Key / Style | Instrumentation |
-| :--- | :---: | :---: | :--- | :--- |
-| **`bgm_build_phase_loop.wav`** | 96 | 80.00s (32 bars) | **C Minor / Modal Industrial**<br>Dynamic 32-bar chord cycle (Cm $\to$ A♭ $\to$ Fm $\to$ G7 $\to$ E♭ $\to$ B♭ $\to$ Dm7♭5 $\to$ G) | Square Sequencer Clockwork Pluck (80), Moog Sub-Bass (38), Cold Analog Pad (89), Electric Piano (4), GM Drums (Ch 9) |
-| **`bgm_wave_combat_loop.wav`** | 134 | 57.31s (32 bars) | **C Minor / Heavy Industrial Siege**<br>Relentless 4-movement war engine | Double-Kick & Snare (Ch 9), Machine Sequencer (80), Overdriven Sub-Bass (38), Bass+Lead Alarm Siren (87), Dark Tension Pads (89) |
-| **`bgm_defeat.wav`** | — | 3.00s | **Stinger**<br>High-to-low analog pitch swing + sub drop | Exponential frequency dive (900 Hz $\to$ 45 Hz), 25 Hz sub impact, power-down electrical sparkle decay |
-| **`bgm_ambient_spores.wav`** | — | 39.40s | **Deep Sub-Atmospheric Drone**<br>Standalone planetary hum | 35 Hz – 320 Hz Butterworth bandpassed noise, 43.65 Hz low sub drone with 0.45 Hz organic binaural beating |
+### 5.2 Selected Tracks
 
-### 5.3 Anti-Repetition & Looping Principles
-* **Bar-by-Bar Harmonic Modulations**: Neither the build nor the combat phase repeats static bars; the mechanical sequencer transposes dynamically to match every bar's unique harmonic degree.
-* **4 Distinct Musical Movements**:
-  - *Movement A (Bars 1–8)*: Minimal setup (clockwork sequencer + deep sub drone).
-  - *Movement B (Bars 9–16)*: Full mechanical hats, punchier kicks, warm chord echoes.
-  - *Movement C (Bars 17–24)*: Half-time breakdown with acoustic ride cymbals and harmonic bridge expansion.
-  - *Movement D (Bars 25–32)*: Full driving groove, velocity accent waves, and a turnaround drum roll resolving into Bar 1.
-* **No Baked Atmosphere in Music**: Music tracks are rendered bone-dry of low-frequency rumble; ambient planetary noise lives in its own dedicated `bgm_ambient_spores.wav` track.
-* **Zero Dead Air (200ms Tail Crossfade)**: FluidSynth reverb tails are trimmed to exact bar boundaries and crossfaded back into the head so Godot loops tracks seamlessly with 0ms silence.
-* **Spatial Reverb & Chorus**: Rendered with FluidSynth DSP enabled (`reverb=True`, `chorus=False`) for clean spatial depth without phase smearing.
-* **Godot Import Setting**: All loop tracks must have `edit/loop_mode=1` in their `.wav.import` metadata.
+**Build: Flowing Horizon — 118 BPM.** The approved balanced mix has an eight-bar
+progression Dm → F → C → Gm → Bb → Asus4 → A → Dm. The opening Dm lasts two bars;
+the middle chords last one bar each; A and the final Dm last half a bar each.
+The triangle melody uses long notes and breathing room. Quiet sections retain
+an audible chord bed and rhythmic pulse.
+
+**Combat: Reactor Assault — 140 BPM.** A separate melody and answering theme over
+Dm → Dm → Bb → C → Gm → Bb → Asus4 → A → Dm, with the Asus4/A turnaround sharing
+one bar. More percussion, active bass and faster sequencing provide urgency;
+a half-time middle section gives contrast. Keep the same synth family as build.
+
+### 5.3 Pipeline & Playback
+
+`python/compose_soundtrack.py` runs `python/install_soundtrack.py` to rebuild the
+selected build and combat themes and install runtime assets. The bundled MIDI
+skill writes composition data to MIDI; original synthesis renders the sound.
+No soundfont is required. Source scores and intermediate/lossless renders go to
+ignored `temp/audio/final/`.
+
+Listening masters and previews are in `docs/audio/final/`. Runtime uses only
+`bgm_build_phase.ogg`, `bgm_wave_combat.ogg` and `bgm_defeat.wav`. Each phase Ogg
+plays its intro once, then loops its active middle section with a native loop
+offset. Playback crossfades between phases, without cycling rejected variations
+or playing a long outro every loop. The manifest records tempos and offsets.
+
+Wave jingles are fixed-pitch D-minor synth cues with protected playback and brief
+music ducking. Unused auditions, duplicate phase intros/WAVs, the unused ambient
+drone and the duplicate defeat SFX have been removed. Generation scripts remain.
+See `docs/audio.md` for rebuild and validation commands.
 
 ---
 
@@ -147,7 +170,7 @@ Hexsporia's soundscape follows a **Mindustry-inspired minimalist industrial auto
 
 All SFX live in `godot/assets/audio/sfx/` and are managed by [`AudioManager`](file:///c:/Users/needhama/Local_Documents/GitHub/hexsporia/godot/assets/scripts/audio_manager.gd):
 * **Polyphonic Voice Limiting**: Concurrency caps prevent audio clipping when dozens of towers fire simultaneously (`MAX_CONCURRENT_VOICES`).
-* **Anti-Machine-Gunning**: Micro-pitch variation ($\pm 4\%$) is applied on every trigger to prevent audio fatigue.
+* **Anti-Machine-Gunning**: Four alternatives for frequent weapon sounds, avoiding immediate repeats, with pitch variation capped at ±3.5%. Musical cues stay at fixed pitch.
 * **Bus Separation**:
   - `UI Bus`: Dry, clean clicks with zero reverb.
   - `SFX Bus`: Game world actions routed through spatial room reverb.
@@ -173,5 +196,5 @@ Maintain strict naming consistency across all assets and code:
 * **Compiled Sprite Sheets**: `res://assets/sprites/<element_name>/sheet.png`
 
 ### 7.2 Music & SFX Assets
-* **Music Tracks**: `bgm_<phase>_<type>.wav` (e.g., `bgm_build_phase_loop.wav`, `bgm_wave_combat_loop.wav`, `bgm_ambient_spores.wav`, `bgm_defeat.wav`)
+* **Phase Music**: `bgm_<phase>.ogg` (e.g., `bgm_build_phase.ogg`, `bgm_wave_combat.ogg`). Defeat retains `bgm_defeat.wav`.
 * **Sound Effects**: `sfx_<category>_<action>.wav` (e.g., `sfx_turret_fire.wav`, `sfx_defense_place.wav`, `sfx_slime_pop_acid.wav`)

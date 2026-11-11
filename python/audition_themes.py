@@ -109,6 +109,21 @@ def lowpass(wave, frequency):
 def oscillator(frequency, t, kind, detune=0):
     frequency *= 2**(detune/1200)
     phase = 2*np.pi*frequency*t
+    if kind in ("gentle_triangle","wavetable","string_osc"):
+        triangle=np.zeros(len(t))
+        soft_saw=np.zeros(len(t))
+        for harmonic in range(1,min(24,int(16000/frequency))+1):
+            soft_saw+=(-1)**(harmonic+1)*np.sin(harmonic*phase)/harmonic**1.4
+            if harmonic%2:
+                triangle+=(-1)**((harmonic-1)//2)*np.sin(harmonic*phase)/harmonic**2
+        triangle*=8/np.pi**2
+        if kind=="gentle_triangle":
+            return np.tanh((triangle*.88+soft_saw*.12)*1.15)*.75
+        if kind=="string_osc":
+            return triangle*.30+soft_saw*.70
+        rounded=np.sin(phase)+.22*np.sin(2*phase)+.12*np.sin(3*phase)+.06*np.sin(5*phase)
+        morph=.5+.5*np.sin(2*np.pi*.32*t)
+        return ((triangle*(1-morph)+rounded*morph)*.8+soft_saw*.2)*.7
     if kind == "round":
         return np.sin(phase)+.24*np.sin(2*phase)+.12*np.sin(3*phase)
     if kind == "triangle_edge":
@@ -140,7 +155,8 @@ def oscillator(frequency, t, kind, detune=0):
 def synth_note(note, duration, kind, gate=1.0):
     pad = kind == "pad"
     bass = kind in ("round","rubber","reese")
-    release = .7 if pad else (.1 if bass else (.65 if kind=="sustained_saw" else .24))
+    sustained=kind in ("sustained_saw","gentle_triangle","wavetable","synth_strings")
+    release = .7 if pad else (.1 if bass else (.65 if sustained else .24))
     hold = duration*gate
     t = np.arange(round((hold+release)*SR))/SR
     frequency = 440*2**((note-69)/12)
@@ -169,19 +185,23 @@ def synth_note(note, duration, kind, gate=1.0):
         stereo = lowpass(stereo,900 if kind=="reese" else 650)
         attack = .008
     else:
-        wave_kind = kind if kind in ("pulse","silk","hollow","rasp","triangle_edge") else "analog"
-        for pan,cents in [(-.35,-5),(.35,5)]:
-            add(stereo,oscillator(frequency,t,wave_kind,cents),0,.65,pan)
+        wave_kind = kind if kind in ("pulse","silk","hollow","rasp","triangle_edge","gentle_triangle","wavetable") else "analog"
+        oscillators=[(-.35,-5),(.35,5)]
+        if kind=="synth_strings":
+            wave_kind="string_osc"
+            oscillators=[(-.6,-12),(-.3,-5),(0,0),(.3,5),(.6,12)]
+        for pan,cents in oscillators:
+            add(stereo,oscillator(frequency,t,wave_kind,cents),0,1.3/len(oscillators),pan)
         if kind == "grit":
             stereo = np.tanh(stereo*3.5)
         stereo = lowpass(stereo,2400 if kind=="pulse" else (1700 if kind in ("grit","rasp") else 2100))
-        if kind in ("warm_saw","triangle_edge","sustained_saw"):
+        if kind in ("warm_saw","triangle_edge","sustained_saw","gentle_triangle","wavetable","synth_strings"):
             stereo *= .45/max(float(np.sqrt(np.mean(stereo**2))),.001)
-        attack = .06 if kind=="sustained_saw" else (.009 if kind in ("silk","hollow","rasp","warm_saw","triangle_edge") else (.014 if kind=="pulse" else .035))
+        attack = (.10 if kind=="synth_strings" else .06) if sustained else (.009 if kind in ("silk","hollow","rasp","warm_saw","triangle_edge") else (.014 if kind=="pulse" else .035))
     envelope = np.minimum(t/attack,1)
     envelope *= np.exp(-np.maximum(t-hold,0)/(release/5))
     if not pad and not bass:
-        if kind=="sustained_saw":
+        if sustained:
             envelope *= .82+.18*np.exp(-t*3)
         else:
             envelope *= (.38+.62*np.exp(-t*10)) if kind in ("silk","hollow","rasp","warm_saw","triangle_edge") else (.65+.35*np.exp(-t*5))

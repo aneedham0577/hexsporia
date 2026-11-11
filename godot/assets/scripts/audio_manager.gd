@@ -22,15 +22,40 @@ const SFX_FILES := {
 	"wave_start": "sfx_wave_start.wav",
 	"wave_clear": "sfx_wave_clear.wav",
 	"error_deny": "sfx_error_deny.wav",
+	"bullet_hit": "sfx_bullet_hit.wav",
+	"pylon_hit": "sfx_pylon_hit.wav",
+	"tesla_fire": "sfx_tesla_fire.wav",
+	"tesla_chain": "sfx_tesla_chain.wav",
+	"flak_fire": "sfx_flak_fire.wav",
+	"flak_land": "sfx_flak_land.wav",
+	"flak_trigger": "sfx_flak_trigger.wav",
+	"mod_arc": "sfx_mod_arc.wav",
+	"mod_pierce": "sfx_mod_pierce.wav",
+	"mod_explosive": "sfx_mod_explosive.wav",
+	"mod_corrosive": "sfx_mod_corrosive.wav",
+	"wave_major": "sfx_wave_major.wav",
 }
 
 const UI_SOUNDS := ["defense_place", "defense_sell", "error_deny"]
+const CUE_SOUNDS := ["wave_start", "wave_clear", "wave_major"]
 
 var _sfx_cache: Dictionary = {}
 var _music_cache: Dictionary = {}
 var _sfx_pool: Array[AudioStreamPlayer] = []
-var _pool_index: int = 0
-const POOL_SIZE: int = 12
+const POOL_SIZE: int = 24
+var _ui_pool: Array[AudioStreamPlayer] = []
+var _cue_player: AudioStreamPlayer
+var _last_variant: Dictionary = {}
+var _duck_tween: Tween
+var _duck_db: float = 0.0
+const PHASE_TRACKS := {
+	"build": "bgm_build_phase.ogg",
+	"combat": "bgm_wave_combat.ogg",
+}
+const PHASE_LOOP_OFFSETS := {
+	"build": 8.0 * 4.0 * 60.0 / 118.0,
+	"combat": 4.0 * 4.0 * 60.0 / 140.0,
+}
 
 var _music_players: Array[AudioStreamPlayer] = []
 var _active_player_idx: int = 0
@@ -38,16 +63,21 @@ var _current_music_track: String = ""
 var _is_looping_music: bool = true
 var _music_tween: Tween = null
 var _current_phase: String = "" # "build", "combat", "defeat", or ""
-var _current_variation: int = 1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Internal bus preserves the user's Music volume while cues briefly duck it.
+	if AudioServer.get_bus_index("MusicPlayback") == -1:
+		AudioServer.add_bus()
+		var bus_idx: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bus_idx, "MusicPlayback")
+		AudioServer.set_bus_send(bus_idx, "Music")
 
 	# Initialize two BGM players for smooth crossfades on Music bus
 	for i in range(2):
 		var p := AudioStreamPlayer.new()
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
-		p.bus = &"Music"
+		p.bus = &"MusicPlayback"
 		p.volume_db = -80.0
 		add_child(p)
 		_music_players.append(p)
@@ -62,33 +92,45 @@ func _ready() -> void:
 		player.bus = &"SFX"
 		add_child(player)
 		_sfx_pool.append(player)
+	for i in range(3):
+		var player := AudioStreamPlayer.new()
+		player.bus = &"UI"
+		add_child(player)
+		_ui_pool.append(player)
+	_cue_player = AudioStreamPlayer.new()
+	_cue_player.bus = &"UI"
+	add_child(_cue_player)
 
 	_preload_audio()
 
+func _process(_delta: float) -> void:
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("MusicPlayback"), _duck_db)
+
 func _on_player_finished(player_idx: int) -> void:
-	# Only restart if this player is currently the active music channel and looping is desired
+	# Native Ogg looping is sample-timed; this fallback is only for other streams.
 	if player_idx == _active_player_idx and _is_looping_music:
 		var p = _music_players[player_idx]
-		if p.stream != null:
+		if p.stream != null and not (p.stream is AudioStreamOggVorbis):
 			p.play()
 
 func _preload_audio() -> void:
 	for key in SFX_FILES:
-		var path: String = SFX_DIR + SFX_FILES[key]
-		if ResourceLoader.exists(path):
-			_sfx_cache[key] = load(path)
+		var variants: Array[AudioStream] = []
+		var filename: String = SFX_FILES[key]
+		for index in range(4):
+			var variant_file: String = filename if index == 0 else filename.get_basename() + "_%d.wav" % (index + 1)
+			var path: String = SFX_DIR + variant_file
+			if ResourceLoader.exists(path):
+				variants.append(load(path))
+		if not variants.is_empty():
+			_sfx_cache[key] = variants
 
 	var bgm_tracks := [
 		"bgm_defeat.wav",
-		"bgm_build_phase_loop.wav",
-		"bgm_build_phase_intro.wav",
-		"bgm_wave_combat_loop.wav",
-		"bgm_wave_combat_intro.wav"
 	]
+	# Compressed phase music is loaded on demand.
 	for track in bgm_tracks:
-		var path: String = MUSIC_DIR + track
-		if ResourceLoader.exists(path):
-			_music_cache[track] = load(path)
+		_music_cache[track] = load(MUSIC_DIR + track)
 
 # Voice concurrency limiter to prevent acoustic clutter when hundreds of events trigger
 const MAX_CONCURRENT_VOICES := {
@@ -99,6 +141,13 @@ const MAX_CONCURRENT_VOICES := {
 	"pylon_beam": 3,
 	"artillery_launch": 2,
 	"artillery_impact": 3,
+	"bullet_hit": 3,
+	"pylon_hit": 3,
+	"tesla_fire": 3,
+	"tesla_chain": 3,
+	"flak_fire": 3,
+	"flak_land": 2,
+	"flak_trigger": 3,
 }
 var _last_play_time: Dictionary = {}
 const MIN_RETRIGGER_INTERVAL := 0.04 # 40ms minimum cooldown per specific sound key
@@ -110,11 +159,10 @@ func register_camera(cam: Camera2D) -> void:
 
 func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0, world_pos: Vector2 = Vector2.INF) -> void:
 	if not _sfx_cache.has(key):
-		var path: String = SFX_DIR + SFX_FILES.get(key, "")
-		if ResourceLoader.exists(path):
-			_sfx_cache[key] = load(path)
-		else:
-			return # Audio not generated yet
+		return
+	if key in CUE_SOUNDS:
+		_play_cue(key)
+		return
 
 	var now: float = Time.get_ticks_msec() / 1000.0
 
@@ -150,18 +198,63 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 	var last_time: float = _last_play_time.get(key, -1.0)
 	if now - last_time < MIN_RETRIGGER_INTERVAL:
 		return
+	var voices: int = 0
+	var player: AudioStreamPlayer = null
+	var pool: Array[AudioStreamPlayer] = _ui_pool if key in UI_SOUNDS else _sfx_pool
+	for candidate in pool:
+		if candidate.playing and candidate.get_meta("sound_key", "") == key:
+			voices += 1
+		if not candidate.playing and player == null:
+			player = candidate
+	if voices >= int(MAX_CONCURRENT_VOICES.get(key, 2)) or player == null:
+		return
 	_last_play_time[key] = now
-
-	var stream: AudioStream = _sfx_cache[key]
-	var player: AudioStreamPlayer = _sfx_pool[_pool_index]
-	_pool_index = (_pool_index + 1) % POOL_SIZE
+	var variants: Array = _sfx_cache[key]
+	var selected: int = 0
+	if variants.size() > 1:
+		var previous: int = int(_last_variant.get(key, -1))
+		selected = randi_range(0, variants.size() - 2) if previous >= 0 else randi_range(0, variants.size() - 1)
+		if previous >= 0 and selected >= previous:
+			selected += 1
+	_last_variant[key] = selected
+	player.set_meta("sound_key", key)
 
 	# Route UI clicks to dry UI bus, game actions to reverbed SFX bus
 	player.bus = &"UI" if key in UI_SOUNDS else &"SFX"
-	player.stream = stream
-	player.volume_db = volume_db + zoom_vol_mod
-	player.pitch_scale = randf_range(1.0 - pitch_variance, 1.0 + pitch_variance)
+	player.stream = variants[selected]
+	player.volume_db = volume_db + zoom_vol_mod - 7.0
+	var variance: float = minf(pitch_variance, 0.035)
+	player.pitch_scale = randf_range(1.0 - variance, 1.0 + variance)
 	player.play()
+
+func _play_cue(key: String) -> void:
+	_cue_player.stream = _sfx_cache[key][0]
+	_cue_player.pitch_scale = 1.0
+	_cue_player.volume_db = -3.0
+	_cue_player.play()
+	if _duck_tween and _duck_tween.is_valid():
+		_duck_tween.kill()
+	_duck_tween = create_tween()
+	_duck_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_duck_tween.tween_property(self, "_duck_db", -7.0, 0.06)
+	_duck_tween.tween_interval(maxf(0.0, _cue_player.stream.get_length() - 0.25))
+	_duck_tween.tween_property(self, "_duck_db", 0.0, 0.45)
+
+func play_weapon_fire(def_type: int, attr, origin: Vector2) -> void:
+	var keys := ["turret_fire", "artillery_launch", "pylon_beam", "tesla_fire", "flak_fire"]
+	var key: String = keys[clampi(def_type, 0, 4)]
+	play_sfx(key, 0.025, 0.0, origin)
+	if attr == null or attr.merge_level <= 1:
+		return
+	# One subtle modifier preserves identity without doubling every voice.
+	if attr.poison_damage_per_tick > 0:
+		play_sfx("mod_corrosive", 0.02, -10.0, origin)
+	elif attr.chain_count > 0 and key != "tesla_fire":
+		play_sfx("mod_arc", 0.025, -9.0, origin)
+	elif attr.aoe_radius_tiles > 0.0 and key != "artillery_launch":
+		play_sfx("mod_explosive", 0.025, -9.0, origin)
+	elif attr.pierce_count > 1 and key != "pylon_beam":
+		play_sfx("mod_pierce", 0.02, -10.0, origin)
 
 func start_build_phase_music(fade_time: float = 2.0) -> void:
 	start_phase_music("build", fade_time)
@@ -170,33 +263,38 @@ func start_combat_phase_music(fade_time: float = 2.0) -> void:
 	start_phase_music("combat", fade_time)
 
 func start_phase_music(phase_name: String, fade_time: float = 2.0) -> void:
+	if not PHASE_TRACKS.has(phase_name):
+		push_warning("Unknown music phase: " + phase_name)
+		return
 	# Avoid restarting if already in this phase and playing
 	if _current_phase == phase_name and (_music_players[0].playing or _music_players[1].playing):
 		return
 
-	_current_phase = phase_name
-	_current_variation = 1
+	# One stream includes the intro; native looping returns to the main section.
+	if play_music(PHASE_TRACKS[phase_name], true, fade_time, 0.0, PHASE_LOOP_OFFSETS[phase_name]):
+		_current_phase = phase_name
 
-	var prefix = "bgm_build_phase" if phase_name == "build" else "bgm_wave_combat"
-	var loop_track = "%s_loop.wav" % prefix
-
-	# Directly crossfade into the seamless loop track
-	play_music(loop_track, true, fade_time)
-
-func play_music(track_name: String, loop: bool = true, fade_time: float = 2.0) -> void:
+func play_music(track_name: String, loop: bool = true, fade_time: float = 2.0, start_at: float = 0.0, loop_start: float = 0.0) -> bool:
 	if _current_music_track == track_name and _music_players[_active_player_idx].playing:
-		return
+		return true
 
 	var path: String = MUSIC_DIR + track_name
 	if not _music_cache.has(track_name):
 		if ResourceLoader.exists(path):
-			_music_cache[track_name] = load(path)
+			var loaded: AudioStream = load(path)
+			if loaded == null:
+				return false
+			_music_cache[track_name] = loaded
 		else:
-			return # Track not generated yet
+			push_warning("Missing music track: " + path)
+			return false
 
 	var stream: AudioStream = _music_cache[track_name]
 	_current_music_track = track_name
 	_is_looping_music = loop
+	if stream is AudioStreamOggVorbis:
+		stream.loop = loop
+		stream.loop_offset = loop_start
 
 	# Configure AudioStreamWAV properly: do NOT set LOOP_FORWARD when we handle looping via finished callback
 	# This avoids Godot's zero-length loop rapid-fire finished recursion
@@ -210,22 +308,34 @@ func play_music(track_name: String, loop: bool = true, fade_time: float = 2.0) -
 
 	incoming_player.stream = stream
 	incoming_player.volume_db = -80.0
-	incoming_player.play()
+	incoming_player.play(start_at)
 
 	if _music_tween and _music_tween.is_valid():
 		_music_tween.kill()
 
-	_music_tween = create_tween().set_parallel(true).bind_node(self)
+	if fade_time <= 0.0:
+		incoming_player.volume_db = 0.0
+		outgoing_player.stop()
+		return true
+	var outgoing_gain: float = db_to_linear(outgoing_player.volume_db) if outgoing_player.playing else 0.0
+	_music_tween = create_tween().bind_node(self)
 	_music_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	# Fade in incoming track with smooth ease
-	_music_tween.tween_property(incoming_player, "volume_db", 0.0, fade_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	# Fade out outgoing track if it was playing
-	if outgoing_player.playing:
-		_music_tween.tween_property(outgoing_player, "volume_db", -80.0, fade_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		_music_tween.chain().tween_callback(outgoing_player.stop)
+	# Equal-power amplitude gains avoid the deep volume dip of dB interpolation.
+	_music_tween.tween_method(_crossfade_music.bind(incoming_player, outgoing_player, outgoing_gain), 0.0, 1.0, fade_time)
+	_music_tween.tween_callback(outgoing_player.stop)
+	return true
+
+func _crossfade_music(progress: float, incoming: AudioStreamPlayer, outgoing: AudioStreamPlayer, outgoing_gain: float) -> void:
+	incoming.volume_db = linear_to_db(maxf(sin(progress * PI * 0.5), 0.0001))
+	if outgoing.playing:
+		outgoing.volume_db = linear_to_db(maxf(outgoing_gain * cos(progress * PI * 0.5), 0.0001))
 
 func play_defeat() -> void:
 	_current_phase = "defeat"
+	_cue_player.stop()
+	if _duck_tween and _duck_tween.is_valid():
+		_duck_tween.kill()
+	_duck_db = 0.0
 	_is_looping_music = false
 	for p in _music_players:
 		p.stop()
