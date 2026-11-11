@@ -15,14 +15,15 @@ enum DeliveryType {
 enum ImpactFxType {
 	NONE,
 	BULLET_SPARK,     # Small kinetic impact sparks
-	LASER_PRISM_HIT,  # Cyan/violet prismatic flash ring with particle sparks
-	EXPLOSION,        # Heavy fiery shockwave detonation
+	LASER_CROSS_FLASH,# Focused high-energy cyan/violet cross glint
+	EXPLOSION,        # Compact fiery blast shockwave
 	ELECTRIC_BURST,   # Multi-forked electric arc flash
 	FLAK_BURST        # Shrapnel pop / caltrop embedding
 }
 
 # --- Delivery Configuration ---
 var delivery: DeliveryType = DeliveryType.BALLISTIC_BULLET
+var can_pierce: bool = true # If false (e.g. PARABOLIC_SHELL mortar), pierce attributes convert to blast amplification
 var flight_ticks: int = 2
 var arc_elevation: float = 0.0 # Height peak for PARABOLIC_SHELL
 var projectile_modulate: Color = Color.WHITE
@@ -33,6 +34,23 @@ var impact_sound: String = "bullet_hit"
 # --- Primary Hit & Pierce ---
 var direct_damage: int = 25
 var pierce_count: int = 1
+var pierce_travel_distance_tiles: float = 0.0 # Distance projectile continues forward along vector after hitting target
+
+## Declarative modifier method: Adds pierce capabilities to the payload.
+## If the delivery cannot pierce (e.g. explosive mortar shell), it generically translates
+## the piercing energy into expanded blast pressure without hardcoding any specific combination.
+func add_pierce(extra_pierce: int, extra_travel_tiles: float) -> void:
+	if can_pierce:
+		pierce_count += extra_pierce
+		pierce_travel_distance_tiles = maxf(pierce_travel_distance_tiles, extra_travel_tiles)
+	else:
+		# Universal rule: Pierce energy converts to shockwave propagation
+		if aoe_radius_tiles <= 0.0:
+			aoe_radius_tiles = 0.85
+			aoe_damage = int(round(float(direct_damage) * 0.70))
+		else:
+			aoe_radius_tiles += float(extra_pierce) * 0.12
+			aoe_damage += extra_pierce * 8
 
 # --- Area of Effect (AoE) Detonation ---
 var aoe_radius_tiles: float = 0.0
@@ -64,16 +82,17 @@ static func create_default(base_archetype: int) -> ProjectilePayload:
 			p.flight_ticks = 2
 			p.direct_damage = 25
 			p.pierce_count = 1
-			p.impact_fx = ImpactFxType.BULLET_SPARK
+			p.impact_fx = ImpactFxType.NONE
 			p.impact_sound = "bullet_hit"
 
 		1: # ARTILLERY (Heavy Mortar)
 			p.delivery = DeliveryType.PARABOLIC_SHELL
+			p.can_pierce = false # Parabolic siege ordnance impacts the ground and detonates
 			p.flight_ticks = 20
 			p.arc_elevation = 30.0
 			p.direct_damage = 140
 			p.pierce_count = 1
-			p.aoe_radius_tiles = 1.40
+			p.aoe_radius_tiles = 1.05 # Tighter, punchier tactical explosion
 			p.aoe_damage = 140
 			p.impact_fx = ImpactFxType.EXPLOSION
 			p.aoe_fx = ImpactFxType.EXPLOSION
@@ -85,12 +104,11 @@ static func create_default(base_archetype: int) -> ProjectilePayload:
 		2: # PYLON (Piercing Prism Lance)
 			p.delivery = DeliveryType.PIERCING_LANCE
 			p.flight_ticks = 4
-			p.direct_damage = 24
+			p.direct_damage = 28
 			p.pierce_count = 8
-			p.impact_fx = ImpactFxType.LASER_PRISM_HIT
+			p.pierce_travel_distance_tiles = 4.2 # Pierces right through the line
+			p.impact_fx = ImpactFxType.NONE
 			p.impact_sound = "pylon_hit"
-			p.status_slow_ratio = 0.35 # Cryo Glaze slow
-			p.status_slow_ticks = 45
 
 		3: # TESLA (Arc Lightning)
 			p.delivery = DeliveryType.ELECTRIC_BOLT
@@ -99,19 +117,19 @@ static func create_default(base_archetype: int) -> ProjectilePayload:
 			p.pierce_count = 1
 			p.chain_count = 3
 			p.chain_damage = 20
-			p.impact_fx = ImpactFxType.ELECTRIC_BURST
+			p.impact_fx = ImpactFxType.NONE
 			p.impact_sound = "tesla_chain"
-			p.status_shock_duration_ticks = 30 # Tesla Shock Paralysis
+			p.status_shock_duration_ticks = 3 # ~0.15s stun stall + white flash
 
-		4: # FLAK (Scatter Shrapnel / Caltrop Trap)
+		4: # FLAK (Area Denial Spike Dispenser)
 			p.delivery = DeliveryType.SCATTER_PELLET
 			p.flight_ticks = 4
 			p.direct_damage = 22
 			p.pierce_count = 1
-			p.impact_fx = ImpactFxType.FLAK_BURST
-			p.impact_sound = "flak_trigger"
+			p.impact_fx = ImpactFxType.NONE
+			p.impact_sound = "flak_land"
 			p.ground_hazard_type = "caltrop_spike"
-			p.ground_hazard_ticks = 60
+			p.ground_hazard_ticks = -1 # -1 = Lingers indefinitely until an enemy steps on it!
 			p.ground_hazard_damage = 22
 
 	return p

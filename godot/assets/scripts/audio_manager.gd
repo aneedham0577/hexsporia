@@ -53,8 +53,8 @@ const PHASE_TRACKS := {
 	"combat": "bgm_wave_combat.ogg",
 }
 const PHASE_LOOP_OFFSETS := {
-	"build": 8.0 * 4.0 * 60.0 / 118.0,
-	"combat": 4.0 * 4.0 * 60.0 / 140.0,
+	"build": 0.0,
+	"combat": 0.0,
 }
 
 var _music_players: Array[AudioStreamPlayer] = []
@@ -275,7 +275,7 @@ func start_phase_music(phase_name: String, fade_time: float = 2.0) -> void:
 	if _current_phase == phase_name and (_music_players[0].playing or _music_players[1].playing):
 		return
 
-	# One stream includes the intro; native looping returns to the main section.
+	# Each selected stream loops its complete arrangement natively from zero.
 	if play_music(PHASE_TRACKS[phase_name], true, fade_time, 0.0, PHASE_LOOP_OFFSETS[phase_name]):
 		_current_phase = phase_name
 

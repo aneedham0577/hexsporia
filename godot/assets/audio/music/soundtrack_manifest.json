@@ -1,24 +1,24 @@
 {
   "build": {
-    "bpm": 118,
-    "intro_bars": 8,
-    "end_bar": 24,
+    "bpm": 108,
+    "intro_bars": 0,
+    "end_bar": 28,
     "file": "bgm_build_phase.ogg",
-    "loop_offset": 16.271179138321994,
-    "seconds": 48.81356009070295,
-    "loop_seconds": 32.54238095238095,
+    "loop_offset": 0.0,
+    "seconds": 62.22222222222222,
+    "loop_seconds": 62.22222222222222,
     "crossfade_ms": 120,
-    "source_sha256": "77e2d6af1b0ddcacf82544f7ffdb499ffed4dfab1a2429dc566ac95f275dd96e"
+    "source_sha256": "a1e72b0ea6b8b6c4b4524c1811ead4a2917b6b09c18546cea54629822f010172"
   },
   "combat": {
-    "bpm": 140,
-    "intro_bars": 4,
-    "end_bar": 36,
+    "bpm": 148,
+    "intro_bars": 0,
+    "end_bar": 28,
     "file": "bgm_wave_combat.ogg",
-    "loop_offset": 6.857142857142857,
-    "seconds": 61.714285714285715,
-    "loop_seconds": 54.857142857142854,
+    "loop_offset": 0.0,
+    "seconds": 45.40539682539683,
+    "loop_seconds": 45.40539682539683,
     "crossfade_ms": 120,
-    "source_sha256": "e09faaf354050ccea626271166d21b4694d0a333a217432eae5c305f420d99d8"
+    "source_sha256": "4436c2e3c1c8a596335876e6a0aa1c4abf4eba98b9eaeff5c0b054b97cb048b3"
   }
 }

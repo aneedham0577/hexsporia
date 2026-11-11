@@ -220,29 +220,21 @@ func _contribute_projectile_payload(donor_type: int, p: ProjectilePayload) -> vo
 			p.ground_hazard_ticks = maxi(p.ground_hazard_ticks, 25)
 			p.ground_hazard_damage = maxi(p.ground_hazard_damage, 15)
 
-		2: # PYLON donor: Beam piercing & Cryo Glaze slow
-			p.pierce_count += 3
-			p.status_slow_ratio = clampf(p.status_slow_ratio + 0.30, 0.0, 0.65)
-			p.status_slow_ticks = maxi(p.status_slow_ticks, 45)
+		2: # PYLON donor: Optical focus & piercing
+			p.add_pierce(3, 2.2)
+			p.direct_damage += 15
 			if p.delivery == ProjectilePayload.DeliveryType.BALLISTIC_BULLET:
 				p.projectile_scale = Vector2(0.9, 1.8) # Elongated into kinetic lance
 
-		3: # TESLA donor: Branching chain lightning & Shock Paralysis
+		3: # TESLA donor: Branching chain lightning & Shock stun
 			p.chain_count += 2
 			p.chain_damage = maxi(p.chain_damage, int(round(float(damage) * 0.50)))
-			p.status_shock_duration_ticks = maxi(p.status_shock_duration_ticks, 30)
+			p.status_shock_duration_ticks = maxi(p.status_shock_duration_ticks, 3)
 
-		4: # FLAK donor: Shrapnel bursts & Caltrop ground traps
-			if p.aoe_radius_tiles <= 0.0:
-				p.aoe_radius_tiles = 0.50
-				p.aoe_damage = 18
-				p.aoe_fx = ProjectilePayload.ImpactFxType.FLAK_BURST
-			else:
-				p.aoe_radius_tiles += 0.25
-				p.aoe_damage += 18
+		4: # FLAK donor: Deploys persistent caltrop spike traps
 			p.ground_hazard_type = "caltrop_spike"
-			p.ground_hazard_ticks = maxi(p.ground_hazard_ticks, 60)
-			p.ground_hazard_damage = maxi(p.ground_hazard_damage, 22)
+			p.ground_hazard_ticks = -1 # Lingers indefinitely until detonated!
+			p.ground_hazard_damage = maxi(p.ground_hazard_damage, 25)
 
 func _generate_title() -> void:
 	var prefix = ""

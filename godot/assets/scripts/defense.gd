@@ -47,7 +47,7 @@ var is_in_active_burst: bool = false
 var is_attacking: bool = false
 
 func _process(delta: float) -> void:
-	if is_instance_valid(target_entity):
+	if is_instance_valid(target_entity) or is_attacking:
 		# Smooth visual interpolation towards target angle for sub-tick frame rendering
 		if head_pivot:
 			head_pivot.rotation = lerp_angle(head_pivot.rotation, target_angle_rad, 18.0 * delta)
@@ -258,7 +258,7 @@ func _is_target_valid(tgt) -> bool:
 		return tgt.health > 0 and not tgt.is_harvesting
 	return false
 
-func update_combat(_delta: float, enemies: Array, blobs: Array = []) -> void:
+func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG = null, is_wave_active: bool = true) -> void:
 	# 1. Intra-burst firing progression
 	if is_in_active_burst:
 		if current_intra_burst_delay > 0:
@@ -324,6 +324,11 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = []) -> void:
 					best_dist = d
 					target_entity = b
 
+	# Flak Area-Denial Spike Dispenser:
+	# If no enemy or blob is in range, Flak seeds path tiles around it ONLY during active combat waves!
+	if not target_entity and defense_type == Type.FLAK and is_wave_active and current_inter_burst_cooldown <= 0:
+		_seed_area_denial_spikes(dag)
+
 	# 4. Aim and trigger burst
 	if target_entity:
 		var aim_angle = (target_entity.global_position - global_position).angle()
@@ -361,3 +366,44 @@ func _dispatch_single_shot(target: Node2D) -> void:
 	var shoot_origin = global_position + forward_dir * 14.0
 
 	projectile_fired.emit(shoot_origin, target.global_position, defense_type, damage, target, attributes)
+
+func _seed_area_denial_spikes(dag: HexDAG = null) -> void:
+	var seed_target_pos: Vector2 = Vector2.ZERO
+	var found_path_tile = false
+
+	# 1. Prefer targeting active path tiles within firing radius (strictly PATH, excluding CORE and SPAWNERS)
+	if dag != null and not dag.nodes.is_empty():
+		var candidates: Array[Vector2] = []
+		for coord_key in dag.nodes.keys():
+			var node_info = dag.nodes[coord_key]
+			if node_info.type == HexDAG.NodeType.PATH:
+				var node_px = HexMath.hex_to_pixel(coord_key)
+				var d = global_position.distance_to(node_px)
+				if d >= min_range_px and d <= range_px:
+					# Subtle tight scatter directly along the path lane (+/- 3.5px)
+					var jitter = Vector2(randf_range(-3.5, 3.5), randf_range(-3.5, 3.5))
+					candidates.append(node_px + jitter)
+
+		if not candidates.is_empty():
+			seed_target_pos = candidates[randi() % candidates.size()]
+			found_path_tile = true
+
+	# 2. If no valid path tiles are in active range, do not shoot into empty wilderness
+	if not found_path_tile:
+		return
+
+	# Aim turret head directly at the target location
+	var aim_angle = (seed_target_pos - global_position).angle()
+	target_angle_rad = aim_angle + PI / 2.0
+	if head_pivot:
+		head_pivot.rotation = target_angle_rad
+	elif head_sprite:
+		head_sprite.rotation = target_angle_rad
+
+	is_attacking = true
+	current_barrel_recoil = 2.5
+	current_inter_burst_cooldown = attributes.inter_burst_cooldown_ticks
+
+	var forward_dir = Vector2.UP.rotated(target_angle_rad)
+	var shoot_origin = global_position + forward_dir * 14.0
+	projectile_fired.emit(shoot_origin, seed_target_pos, defense_type, damage, null, attributes)

@@ -22,12 +22,12 @@ func _run() -> void:
 		assert(player.stream.loop)
 		assert(absf(player.stream.loop_offset - float(audio.PHASE_LOOP_OFFSETS[phase])) < 0.001)
 		assert(not audio._music_players[1 - index].playing, "Outgoing music did not stop")
-		# Cross the real native loop boundary; it must skip the intro and stay alive.
+		# Cross the real native loop boundary and verify the configured restart.
 		player.seek(player.stream.get_length() - 0.08)
 		await create_timer(0.3).timeout
 		assert(player.playing, "Music stopped at loop boundary")
 		var position: float = player.get_playback_position()
-		assert(position >= player.stream.loop_offset - 0.02 and position < player.stream.loop_offset + 1.0, "Loop returned to the intro or wrong point")
+		assert(position >= player.stream.loop_offset - 0.02 and position < player.stream.loop_offset + 1.0, "Loop returned to the wrong point")
 		audio.start_phase_music(phase, 0.04)
 		assert(audio._active_player_idx == index, "Repeated phase request restarted music")
 	var incoming: AudioStreamPlayer = audio._music_players[audio._active_player_idx]

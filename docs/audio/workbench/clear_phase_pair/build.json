@@ -1,0 +1,15 @@
+{
+  "bpm": 108,
+  "seconds": 65.22222222222223,
+  "clean_chords": true,
+  "master_saturation": false,
+  "lead_notes": "quarters",
+  "bass_notes": "quarters",
+  "max_identical_cycles": 2,
+  "section_seconds": [
+    0.0,
+    17.77777777777778,
+    35.55555555555556,
+    53.333333333333336
+  ]
+}

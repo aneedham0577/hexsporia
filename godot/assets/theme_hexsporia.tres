@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://1k4ktra2n0wm"]
 
-[ext_resource type="FontFile" uid="uid://cadnikr7s7n2i" path="res://assets/fonts/PixelifySans/PixelifySans-VariableFont_wght.ttf" id="1_font"]
+[ext_resource type="FontFile" uid="uid://bufdoeewnalpt" path="res://assets/fonts/Upheaval/upheavtt.ttf" id="1_font"]
 [ext_resource type="Texture2D" uid="uid://bh3my80lr55wn" path="res://assets/sprites/ui/ui_button_normal.png" id="2_btn_n"]
 [ext_resource type="Texture2D" uid="uid://bmf00ci284pse" path="res://assets/sprites/ui/ui_button_hover.png" id="3_btn_h"]
 [ext_resource type="Texture2D" uid="uid://kfe2442f4q08" path="res://assets/sprites/ui/ui_button_pressed.png" id="4_btn_p"]

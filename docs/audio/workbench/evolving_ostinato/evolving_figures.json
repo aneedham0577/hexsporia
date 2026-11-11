@@ -1,0 +1,128 @@
+{
+  "bpm": 136,
+  "seconds": 38.29412698412698,
+  "max_identical_repeats": 2,
+  "excluded_figure": "F-D-A-D",
+  "cells": [
+    {
+      "notes": [
+        "D4",
+        "A4",
+        "G4",
+        "E4"
+      ],
+      "durations": [
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      "repeats": 2
+    },
+    {
+      "notes": [
+        "D4",
+        "A4",
+        "G4",
+        "F4"
+      ],
+      "durations": [
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      "repeats": 2
+    },
+    {
+      "notes": [
+        "F4",
+        "C5",
+        "A4",
+        "G4"
+      ],
+      "durations": [
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      "repeats": 2
+    },
+    {
+      "notes": [
+        "F4",
+        "C5",
+        "A4",
+        "F4"
+      ],
+      "durations": [
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      "repeats": 2
+    },
+    {
+      "notes": [
+        "A3",
+        "E4",
+        "D4",
+        "C4"
+      ],
+      "durations": [
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      "repeats": 2
+    },
+    {
+      "notes": [
+        "A3",
+        "E4",
+        "D4",
+        "A3"
+      ],
+      "durations": [
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      "repeats": 2
+    },
+    {
+      "notes": [
+        "C4",
+        "G4",
+        "F4",
+        "D4"
+      ],
+      "durations": [
+        "8",
+        "8",
+        "8",
+        "8"
+      ],
+      "repeats": 2
+    },
+    {
+      "notes": [
+        "C4",
+        "G4",
+        "E4",
+        "D4"
+      ],
+      "durations": [
+        "d8",
+        "16",
+        "8",
+        "8"
+      ],
+      "repeats": 2
+    }
+  ]
+}

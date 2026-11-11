@@ -14,9 +14,10 @@ ROOT=Path(__file__).resolve().parents[1]
 FINAL=ROOT/"docs/audio/final"
 GAME=ROOT/"godot/assets/audio/music"
 CACHE=ROOT/"temp/audio/final"
-APPROVED=ROOT/"docs/audio/cinematic_study/flowing/flowing_horizon_balanced.ogg"
-PHASES={"build":dict(bpm=118,intro_bars=8,end_bar=24,file="bgm_build_phase.ogg"),
-        "combat":dict(bpm=140,intro_bars=4,end_bar=36,file="bgm_wave_combat.ogg")}
+SOURCES={"build":ROOT/"docs/audio/workbench/clear_phase_pair/build_full.ogg",
+         "combat":ROOT/"docs/audio/workbench/combat_strike/combat_strike_full.ogg"}
+PHASES={"build":dict(bpm=108,intro_bars=0,end_bar=28,file="bgm_build_phase.ogg"),
+        "combat":dict(bpm=148,intro_bars=0,end_bar=28,file="bgm_wave_combat.ogg")}
 
 
 def make_loop(source,destination,settings):
@@ -47,31 +48,23 @@ def main():
     FINAL.mkdir(parents=True,exist_ok=True)
     GAME.mkdir(parents=True,exist_ok=True)
     CACHE.mkdir(parents=True,exist_ok=True)
-    build=FINAL/"build_theme.ogg"
     if not args.reuse_rendered:
-        subprocess.run([sys.executable,str(ROOT/"python/compose_flowing_study.py"),"--balanced","--output-dir",str(CACHE/"build")],check=True)
-        shutil.copy2(CACHE/"build/flowing_horizon_balanced.ogg",build)
-        shutil.copy2(CACHE/"build/flowing_horizon_preview_balanced.ogg",FINAL/"build_preview.ogg")
-    elif not build.exists():
-        if not APPROVED.exists():
-            raise FileNotFoundError("No selected build render; rebuild without --reuse-rendered")
-        shutil.copy2(APPROVED,build)
-        shutil.copy2(APPROVED.with_name("flowing_horizon_preview_balanced.ogg"),FINAL/"build_preview.ogg")
-    if not args.reuse_rendered:
-        subprocess.run([sys.executable,str(ROOT/"python/compose_combat_theme.py")],check=True)
-    combat=CACHE/"combat/combat_theme.ogg"
-    if combat.exists():
-        shutil.copy2(combat,FINAL/"combat_theme.ogg")
-        shutil.copy2(CACHE/"combat/combat_preview.ogg",FINAL/"combat_preview.ogg")
-    elif not (FINAL/"combat_theme.ogg").exists():
-        raise FileNotFoundError("No combat render; rebuild without --reuse-rendered")
+        subprocess.run([sys.executable,str(ROOT/"python/compose_clear_phase_pair.py"),"--build-only"],check=True)
+        subprocess.run([sys.executable,str(ROOT/"python/compose_combat_strike.py")],check=True)
+        for phase,source in SOURCES.items():
+            shutil.copy2(source,FINAL/(phase+"_theme.ogg"))
+            shutil.copy2(source.with_name(source.stem.replace("_full","_preview")+".ogg"),FINAL/(phase+"_preview.ogg"))
+    else:
+        for phase in PHASES:
+            if not (FINAL/(phase+"_theme.ogg")).exists():
+                raise FileNotFoundError("No retained selected master; rebuild without --reuse-rendered")
     manifest={}
     for phase,settings in PHASES.items():
         manifest[phase]=make_loop(FINAL/(phase+"_theme.ogg"),GAME/settings["file"],settings)
     text=json.dumps(manifest,indent=2)
     (GAME/"soundtrack_manifest.json").write_text(text,encoding="utf-8")
     (FINAL/"soundtrack_manifest.json").write_text(text,encoding="utf-8")
-    print("Installed selected build and combat tracks with native intro/loop offsets",flush=True)
+    print("Installed clean build and Combat Strike with native full-arrangement loops",flush=True)
 
 
 if __name__=="__main__":

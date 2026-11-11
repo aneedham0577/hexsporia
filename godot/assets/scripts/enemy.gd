@@ -34,9 +34,9 @@ var current_distance: float = 1.0
 var spawn_seed: int = 0
 
 # Status Effects
-var slowdown_ratio: float = 0.0 # 0.0 = normal, 0.3 = 30% speed reduction (Cryo Glaze)
+var slowdown_ratio: float = 0.0
 var slowdown_ticks: int = 0
-var shock_ticks: int = 0       # Tesla Shock Paralysis (jitter + stutter)
+var shock_ticks: int = 0       # Tesla Shock Paralysis (complete stall + white flash)
 var poison_dpt: int = 0        # Poison damage per tick
 var poison_ticks: int = 0
 
@@ -49,6 +49,7 @@ func apply_slowdown(percent: float, duration_ticks: int) -> void:
 func apply_shock(duration_ticks: int) -> void:
 	if duration_ticks <= 0:
 		return
+	# ~0.15s pause is ~3 ticks at 20 ticks/sec
 	shock_ticks = maxi(shock_ticks, duration_ticks)
 
 func apply_poison(dpt: int, duration_ticks: int) -> void:
@@ -367,20 +368,19 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 		invulnerability_timer -= tick_delta
 	elif not (hit_tween and hit_tween.is_valid()):
 		if shock_ticks > 0:
-			# Tesla Shock Paralysis: high-contrast electric violet-white flicker
-			var flicker = randf_range(1.6, 2.4)
-			anim_sprite.modulate = Color(flicker * 0.8, flicker * 0.5, flicker * 1.5, 1.0)
+			# Tesla Shock Paralysis: bright pure white flash
+			anim_sprite.modulate = Color(3.0, 3.0, 3.0, 1.0)
 		elif poison_ticks > 0:
 			anim_sprite.modulate = Color(0.4, 1.8, 0.4, 1.0) # Toxic green tint
 		elif slowdown_ticks > 0:
-			# Pylon Cryo Glaze: Crisp frosty crystalline cyan sheen
-			anim_sprite.modulate = Color(0.4, 1.8, 2.6, 1.0)
+			anim_sprite.modulate = Color(0.5, 0.9, 2.0, 1.0)
 		else:
 			anim_sprite.modulate = Color.WHITE
 
-	# Cryo Glaze slows down animation playback speed as well
 	if anim_sprite:
-		if slowdown_ticks > 0:
+		if shock_ticks > 0:
+			anim_sprite.speed_scale = 0.0 # Completely freeze animation during shock
+		elif slowdown_ticks > 0:
 			anim_sprite.speed_scale = clampf(1.0 - slowdown_ratio, 0.25, 1.0)
 		else:
 			anim_sprite.speed_scale = 1.0
@@ -401,9 +401,7 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	var delta_subunits: int = movement_strategy.advance_subunits(self) if movement_strategy else subunits_per_tick
 	if shock_ticks > 0:
 		shock_ticks -= 1
-		# Neurological shock causes random micro-paralysis stutters (40% chance of stall)
-		if (shock_ticks % 2 == 0) or randf() < 0.35:
-			delta_subunits = 0
+		delta_subunits = 0 # Completely freeze movement during shock
 
 	if slowdown_ticks > 0:
 		slowdown_ticks -= 1
@@ -414,18 +412,13 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	progress_subunits += delta_subunits
 	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 
-	# Position Interpolation with electric jitter when shocked
+	# Position Interpolation
 	var p1 = HexMath.hex_to_pixel(current_node)
 	var p2 = HexMath.hex_to_pixel(target_node)
-	var base_pos = p1.lerp(p2, clampf(progress, 0.0, 1.0))
-	if shock_ticks > 0:
-		# Rapid erratic jitter from high-voltage electric currents
-		position = base_pos + Vector2(randf_range(-2.0, 2.0), randf_range(-2.0, 2.0))
-	else:
-		position = base_pos
+	position = p1.lerp(p2, clampf(progress, 0.0, 1.0))
 
-	# Dynamic squash-and-stretch / visual accents via MovementStrategy
-	if movement_strategy:
+	# Dynamic squash-and-stretch / visual accents via MovementStrategy (paused during shock)
+	if movement_strategy and shock_ticks <= 0:
 		movement_strategy.update_visual_fx(self)
 
 	# Update continuous distance to core:

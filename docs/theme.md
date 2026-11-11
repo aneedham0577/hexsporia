@@ -134,16 +134,15 @@ should support exploration and tactical play, with gradual changes in texture.
 
 ### 5.2 Selected Tracks
 
-**Build: Flowing Horizon — 118 BPM.** The approved balanced mix has an eight-bar
-progression Dm → F → C → Gm → Bb → Asus4 → A → Dm. The opening Dm lasts two bars;
-the middle chords last one bar each; A and the final Dm last half a bar each.
-The triangle melody uses long notes and breathing room. Quiet sections retain
-an audible chord bed and rhythmic pulse.
+**Build: Clear Chords — 108 BPM.** Clean, open synth chords over Dm → Bb → F → C,
+with two bars per chord. Longer triangle-hybrid melody notes, gentle percussion
+and quarter-note bass pulses create a spacious build atmosphere.
 
-**Combat: Reactor Assault — 140 BPM.** A separate melody and answering theme over
-Dm → Dm → Bb → C → Gm → Bb → Asus4 → A → Dm, with the Asus4/A turnaround sharing
-one bar. More percussion, active bass and faster sequencing provide urgency;
-a half-time middle section gives contrast. Keep the same synth family as build.
+**Combat: Combat Strike — 148 BPM.** A new repeated-note combat hook with sharp
+rhythmic accents and longer landing notes. Sixteenth-note bass and hats, offset
+shakers and tom fills drive the same clean chord palette. Both tracks develop
+through an answering section, a shifted Em → C → G → D progression, and a return.
+Chords and master have no added saturation; distortion stays in lead and bass.
 
 ### 5.3 Pipeline & Playback
 
@@ -151,12 +150,12 @@ a half-time middle section gives contrast. Keep the same synth family as build.
 selected build and combat themes and install runtime assets. The bundled MIDI
 skill writes composition data to MIDI; original synthesis renders the sound.
 No soundfont is required. Source scores and intermediate/lossless renders go to
-ignored `temp/audio/final/`.
+ignored `temp/audio/workbench/`.
 
 Listening masters and previews are in `docs/audio/final/`. Runtime uses only
 `bgm_build_phase.ogg`, `bgm_wave_combat.ogg` and `bgm_defeat.wav`. Each phase Ogg
-plays its intro once, then loops its active middle section with a native loop
-offset. Playback crossfades between phases, without cycling rejected variations
+loops the complete 28-bar arrangement natively from zero, with its listening
+fade and tail excluded and a short continuation blended at the loop seam. Playback crossfades between phases, without cycling rejected variations
 or playing a long outro every loop. The manifest records tempos and offsets.
 
 Wave jingles are fixed-pitch D-minor synth cues with protected playback and brief

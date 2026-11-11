@@ -168,7 +168,7 @@ func _simulation_tick() -> void:
 	# 4. Advance Defenses
 	for d in active_defenses:
 		if is_instance_valid(d):
-			d.update_combat(tick_dt, active_enemies, active_resource_blobs)
+			d.update_combat(tick_dt, active_enemies, active_resource_blobs, dag, is_wave_active)
 
 	if is_wave_active:
 		var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
@@ -427,6 +427,16 @@ func _on_wave_cleared() -> void:
 	is_wave_active = false
 	AudioManager.play_sfx("wave_clear")
 	AudioManager.start_build_phase_music(2.0)
+
+	if combat_system:
+		combat_system.clear_all_projectiles_and_hazards()
+
+	# Also reset defense attack states
+	for d in active_defenses:
+		if is_instance_valid(d):
+			d.is_attacking = false
+			d.is_in_active_burst = false
+			d.target_entity = null
 
 	for b in active_resource_blobs:
 		if is_instance_valid(b):

@@ -1,0 +1,36 @@
+{
+  "bpm": 140,
+  "seconds": 71.57142857142857,
+  "sections": [
+    {
+      "name": "Atmospheric intro",
+      "start_seconds": 0.0,
+      "bars": 4
+    },
+    {
+      "name": "Driving theme A",
+      "start_seconds": 6.857142857142857,
+      "bars": 8
+    },
+    {
+      "name": "Half-time theme B",
+      "start_seconds": 20.57142857142857,
+      "bars": 8
+    },
+    {
+      "name": "Ambient breakdown",
+      "start_seconds": 34.285714285714285,
+      "bars": 8
+    },
+    {
+      "name": "Full theme return",
+      "start_seconds": 48.0,
+      "bars": 8
+    },
+    {
+      "name": "D-minor outro",
+      "start_seconds": 61.71428571428571,
+      "bars": 4
+    }
+  ]
+}

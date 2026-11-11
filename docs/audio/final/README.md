@@ -1,43 +1,38 @@
 # Selected soundtrack
 
-**Build — Flowing Horizon, 118 BPM.** `build_theme.ogg` is the approved clearer
-build mix, preserved exactly. It combines continuously moving chord voices, a
-separate rhythmic synth, deep bass and a spacious triangle-hybrid melody.
-`build_preview.ogg` starts at the main section. Full duration: about 1:08.
+**Build — Clear Chords, 108 BPM.** Clean, open synth chords, long triangle-hybrid
+melody notes, sparse percussion and quarter-note bass pulses. Full listening
+version: about 65 seconds.
 
-**Combat — Reactor Assault, 140 BPM.** `combat_theme.ogg` has its own melody and
-answering theme, stronger syncopated drums, tom fills, metallic accents, dense
-hats and a more active bass/sequence. A half-time middle section provides contrast.
-The synth palette and smooth chord bed remain related to build.
-`combat_preview.ogg` starts at the main theme. Full duration: about 1:18.
+**Combat — Combat Strike, 148 BPM.** A dedicated repeated-note combat melody,
+sixteenth-note bass and hats, offset shakers, stronger drums and tom fills.
+Clear accents and longer landing notes keep the hook audible. Full listening
+version: about 48 seconds.
+
+Both develop through Dm → Bb → F → C, a shifted Em → C → G → D section, and a
+final return. Chords and master have no added saturation. The theme OGG files
+preserve the selected listening renders exactly; previews are shorter auditions.
 
 ## Playback
 
-Godot uses `bgm_build_phase.ogg` and `bgm_wave_combat.ogg` under
-`godot/assets/audio/music/`. Each includes its intro once, then loops its active
-middle section natively, without entering the listening version's outro or fade.
-The boundary folds a short continuation into the loop head, preserving musical
-timing and avoiding an abrupt waveform jump.
+Godot uses `bgm_build_phase.ogg` and `bgm_wave_combat.ogg`. Each loops all 28 bars
+from zero, excluding the listening fade/tail. A 120 ms continuation blend at the
+loop head avoids an abrupt waveform seam without shortening the musical cycle.
+Runtime lengths are about 62.2 seconds for build and 45.4 seconds for combat.
 
-Build plays on startup and after wave clear. Combat begins with a wave. Music
-crossfades between phases. Wave cues have a protected player and briefly duck
-music. Defeat stops phase music and plays the existing defeat cue once. There is
-no rotation back to the rejected audition tracks.
+Build plays on startup and after wave clear; combat starts with a wave. Phase
+changes crossfade. Protected wave cues, music ducking and defeat audio remain.
+Rejected auditions do not rotate into playback.
 
 ## Rebuild and backup
 
 ```powershell
 .venv/Scripts/python.exe python/compose_soundtrack.py
-.venv/Scripts/python.exe python/generate_audio.py
 ```
 
-The first command recreates and installs both selected phases using the bundled
-MIDI skill and original synthesis. Scores and lossless/intermediate renders go to
-ignored `temp/audio/final/`; selected compressed masters and runtime assets remain
-in the project. No soundfont is required. `soundtrack_manifest.json` records tempo,
-loop offsets, lengths and source hashes. `--reuse-rendered` reinstalls from these
-retained masters without rendering.
-
-Old auditions, duplicate phase WAV/intro files, the unused ambient drone, the
-duplicate SFX defeat file and obsolete audio caches were removed. Generation
-scripts and active weapon/UI/event sounds are retained.
+This regenerates the selected chill build and Combat Strike, then installs them.
+`--reuse-rendered` reinstalls the retained masters here without recomposing.
+Generation scripts use the bundled MIDI skill and original synthesis; no
+soundfont is required. MIDI/intermediate files go to `temp/audio/workbench/`.
+The manifest records tempo, loop lengths, seam treatment and source hashes.
+Earlier standalone comparisons remain in `docs/audio/workbench/`.

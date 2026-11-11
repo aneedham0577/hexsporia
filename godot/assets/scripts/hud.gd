@@ -270,16 +270,19 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 
 	lines.append("[b]Range:[/b] %.1f tiles%s" % [attr.range_tiles, " (Min: %.1f)" % attr.min_range_tiles if attr.min_range_tiles > 0.0 else ""])
 
-	if attr.pierce_count > 1:
-		lines.append("[color=#c084fc][b]Piercing Lance:[/b] %d targets[/color]" % attr.pierce_count)
-	if attr.chain_count > 0:
-		lines.append("[color=#38bdf8][b]Tesla Chain:[/b] jumps to %d targets[/color]" % attr.chain_count)
-	if attr.aoe_radius_tiles > 0.0:
-		lines.append("[color=#fb923c][b]AoE Blast:[/b] %d dmg (%.1f tiles)[/color]" % [attr.aoe_damage, attr.aoe_radius_tiles])
-	if attr.lifetime_after_landing_ticks > 0:
-		lines.append("[color=#ef4444][b]Crater Hazard:[/b] %.1fs ground burn[/color]" % (float(attr.lifetime_after_landing_ticks) / tps))
-	if attr.slowdown_percent > 0.0:
-		lines.append("[color=#38bdf8][b]Cryo Slow:[/b] %d%% (%.1fs)[/color]" % [int(attr.slowdown_percent * 100.0), float(attr.slowdown_duration_ticks) / tps])
+	var payload = attr.create_projectile_payload()
+	if payload.pierce_count > 1:
+		lines.append("[color=#c084fc][b]Piercing Lance:[/b] %d targets[/color]" % payload.pierce_count)
+	if payload.chain_count > 0:
+		lines.append("[color=#38bdf8][b]Tesla Chain:[/b] jumps to %d targets[/color]" % payload.chain_count)
+	if payload.status_shock_duration_ticks > 0:
+		lines.append("[color=#e0e7ff][b]Shock Stun:[/b] 0.15s paralyzing freeze[/color]")
+	if payload.aoe_radius_tiles > 0.0:
+		lines.append("[color=#fb923c][b]AoE Blast:[/b] %d dmg (%.1f tiles)[/color]" % [payload.aoe_damage, payload.aoe_radius_tiles])
+	if payload.ground_hazard_type == "caltrop_spike":
+		lines.append("[color=#f59e0b][b]Area Denial:[/b] seeds lingering caltrop spike traps (%d dmg)[/color]" % payload.ground_hazard_damage)
+	elif payload.ground_hazard_ticks > 0:
+		lines.append("[color=#ef4444][b]Crater Hazard:[/b] %.1fs ground burn[/color]" % (float(payload.ground_hazard_ticks) / tps))
 
 	tooltip_stats.text = "\n".join(lines)
 
@@ -297,17 +300,25 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 			var donor_dummy = DefenseAttributes.create_default(donor_type)
 			dummy_attr.merge_donor(donor_dummy)
 
+			var next_payload = dummy_attr.create_projectile_payload()
+
 			preview_lines.append("[color=#fde047][b]Upgrade to Tier %d: %s (100 Biomass):[/b][/color]" % [dummy_attr.merge_level, dummy_attr.hybrid_title])
 			if dummy_attr.burst_count > attr.burst_count:
 				preview_lines.append("+ Volley burst: %d -> %d shots!" % [attr.burst_count, dummy_attr.burst_count])
 			if dummy_attr.damage > attr.damage:
 				preview_lines.append("+ Damage: %d -> %d" % [attr.damage, dummy_attr.damage])
-			if dummy_attr.aoe_radius_tiles > attr.aoe_radius_tiles:
-				preview_lines.append("+ AoE Blast: %.1f tiles" % dummy_attr.aoe_radius_tiles)
-			if dummy_attr.chain_count > attr.chain_count:
-				preview_lines.append("+ Chain Lightning jumps: %d" % dummy_attr.chain_count)
-			if dummy_attr.pierce_count > attr.pierce_count:
-				preview_lines.append("+ Pierce count: %d" % dummy_attr.pierce_count)
+			if dummy_attr.range_tiles > attr.range_tiles:
+				preview_lines.append("+ Range: %.1f -> %.1f tiles" % [attr.range_tiles, dummy_attr.range_tiles])
+			if next_payload.aoe_radius_tiles > payload.aoe_radius_tiles:
+				preview_lines.append("+ AoE Blast: %.1f tiles (%d dmg)" % [next_payload.aoe_radius_tiles, next_payload.aoe_damage])
+			if next_payload.chain_count > payload.chain_count:
+				preview_lines.append("+ Chain Lightning: %d jumps" % next_payload.chain_count)
+			if next_payload.status_shock_duration_ticks > payload.status_shock_duration_ticks:
+				preview_lines.append("+ Shock Stun: 0.15s paralyzing freeze")
+			if next_payload.pierce_count > payload.pierce_count:
+				preview_lines.append("+ Pierce count: %d targets" % next_payload.pierce_count)
+			if payload.ground_hazard_type != "caltrop_spike" and next_payload.ground_hazard_type == "caltrop_spike":
+				preview_lines.append("+ Deploys lingering caltrop spike traps!")
 	else:
 		preview_lines.append("[color=#94a3b8]Select a defense on the left to merge into this tower.[/color]")
 

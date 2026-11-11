@@ -1,0 +1,18 @@
+{
+  "bpm": 136,
+  "seconds": 52.41176870748299,
+  "main_chords": [
+    "Dm",
+    "Bb",
+    "F",
+    "C"
+  ],
+  "pad_distortion": false,
+  "master_saturation": false,
+  "pad_rms": 0.15,
+  "bass_rms": 0.045,
+  "drum_rms": 0.033,
+  "melody_change": false,
+  "note_duration_change": false,
+  "peak": 0.8519670367240906
+}

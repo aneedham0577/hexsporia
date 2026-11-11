@@ -1,0 +1,21 @@
+{
+  "bpm": 136,
+  "seconds": 66.52941043083901,
+  "main_chords": [
+    "Dm",
+    "G",
+    "F",
+    "C"
+  ],
+  "answer_chords": [
+    "Bb",
+    "F",
+    "G",
+    "Dm"
+  ],
+  "minor_home": "D minor",
+  "major_chords_per_cycle": 3,
+  "lead_stem_rms": 0.13999999999999999,
+  "backing_stem_rms": 0.12000000000000001,
+  "peak": 0.5976804494857788
+}
