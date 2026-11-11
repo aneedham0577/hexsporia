@@ -156,7 +156,7 @@ def synth_note(note, duration, kind, gate=1.0):
     pad = kind == "pad"
     bass = kind in ("round","rubber","reese")
     sustained=kind in ("sustained_saw","gentle_triangle","wavetable","synth_strings")
-    release = .7 if pad else (.1 if bass else (.65 if sustained else .24))
+    release = .7 if pad else (.1 if bass else (.18 if kind=="motif_triangle" else (.65 if sustained else .24)))
     hold = duration*gate
     t = np.arange(round((hold+release)*SR))/SR
     frequency = 440*2**((note-69)/12)
@@ -186,6 +186,8 @@ def synth_note(note, duration, kind, gate=1.0):
         attack = .008
     else:
         wave_kind = kind if kind in ("pulse","silk","hollow","rasp","triangle_edge","gentle_triangle","wavetable") else "analog"
+        if kind=="motif_triangle":
+            wave_kind="gentle_triangle"
         oscillators=[(-.35,-5),(.35,5)]
         if kind=="synth_strings":
             wave_kind="string_osc"
@@ -195,9 +197,11 @@ def synth_note(note, duration, kind, gate=1.0):
         if kind == "grit":
             stereo = np.tanh(stereo*3.5)
         stereo = lowpass(stereo,2400 if kind=="pulse" else (1700 if kind in ("grit","rasp") else 2100))
-        if kind in ("warm_saw","triangle_edge","sustained_saw","gentle_triangle","wavetable","synth_strings"):
+        if kind in ("warm_saw","triangle_edge","sustained_saw","gentle_triangle","wavetable","synth_strings","motif_triangle"):
             stereo *= .45/max(float(np.sqrt(np.mean(stereo**2))),.001)
         attack = (.10 if kind=="synth_strings" else .06) if sustained else (.009 if kind in ("silk","hollow","rasp","warm_saw","triangle_edge") else (.014 if kind=="pulse" else .035))
+        if kind=="motif_triangle":
+            attack=.018
     envelope = np.minimum(t/attack,1)
     envelope *= np.exp(-np.maximum(t-hold,0)/(release/5))
     if not pad and not bass:
