@@ -12,6 +12,12 @@ func _run() -> void:
 	var audio = root.get_node("AudioManager")
 	assert(audio._current_phase == "build")
 	assert(audio._current_music_track == "bgm_build_phase.ogg")
+	var movement_toggle: CheckButton = scene.hud.get_node("PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/MovementToggle")
+	var original_movement: bool = audio.enemy_movement_enabled
+	assert(movement_toggle.button_pressed == original_movement)
+	movement_toggle.button_pressed = not original_movement
+	assert(audio.enemy_movement_enabled == not original_movement, "Movement UI toggle is not connected")
+	movement_toggle.button_pressed = original_movement
 	scene._on_start_wave_requested()
 	await create_timer(0.2).timeout
 	assert(audio._current_phase == "combat")

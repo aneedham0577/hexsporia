@@ -7,8 +7,9 @@ class_name AudioManagerClass
 
 const SFX_DIR := "res://assets/audio/sfx/"
 const MUSIC_DIR := "res://assets/audio/music/"
+const SOUND_EVENT_DATA = preload("res://assets/audio/sfx/sound_events.gd")
 
-const SFX_FILES := {
+var SFX_FILES := {
 	"ui_click": "sfx_ui_click.wav",
 	"turret_fire": "sfx_turret_fire.wav",
 	"artillery_launch": "sfx_artillery_launch.wav",
@@ -35,10 +36,30 @@ const SFX_FILES := {
 	"wave_major": "sfx_wave_major.wav",
 }
 
-const UI_SOUNDS := ["ui_click", "defense_place", "defense_sell", "error_deny"]
+const UI_SOUNDS := ["ui_click", "defense_place", "defense_merge", "defense_sell", "error_deny"]
 const CUE_SOUNDS := ["wave_start", "wave_clear", "wave_major"]
 
 var _sfx_cache: Dictionary = {}
+var _sound_events: Dictionary = {}
+var enemy_movement_enabled: bool = false
+var _last_movement_time: float = -1.0
+const MUSIC_MIX_DB: float = -6.0
+
+func set_enemy_movement_enabled(enabled: bool, persist: bool = true) -> void:
+	enemy_movement_enabled = enabled
+	if not enabled:
+		for player in _sfx_pool:
+			if player.get_meta("sound_group", "") == "Movement":
+				player.stop()
+	if persist:
+		var config := ConfigFile.new()
+		config.set_value("audio", "enemy_movement", enabled)
+		config.save("user://audio_settings.cfg")
+
+func play_enemy_movement(_kind: String, _world_pos: Vector2) -> void:
+	# Disabled to prevent acoustic clutter
+	return
+
 var _music_cache: Dictionary = {}
 var _sfx_pool: Array[AudioStreamPlayer] = []
 const POOL_SIZE: int = 24
@@ -57,6 +78,7 @@ const PHASE_LOOP_OFFSETS := {
 }
 
 var _music_players: Array[AudioStreamPlayer] = []
+var _phase_players: Dictionary = {} # "build": AudioStreamPlayer, "combat": AudioStreamPlayer
 var _active_player_idx: int = 0
 var _current_music_track: String = ""
 var _is_looping_music: bool = true
@@ -65,6 +87,16 @@ var _current_phase: String = "" # "build", "combat", "defeat", or ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var config := ConfigFile.new()
+	if config.load("user://audio_settings.cfg") == OK:
+		enemy_movement_enabled = bool(config.get_value("audio", "enemy_movement", false))
+	# Separate material categories; retain the user-facing parent SFX bus.
+	for category in ["Weapons", "Impacts", "Enemies", "Movement", "Actions"]:
+		if AudioServer.get_bus_index(category) == -1:
+			AudioServer.add_bus()
+			var index: int = AudioServer.bus_count - 1
+			AudioServer.set_bus_name(index, category)
+			AudioServer.set_bus_send(index, "SFX")
 	# Internal bus preserves the user's Music volume while cues briefly duck it.
 	if AudioServer.get_bus_index("MusicPlayback") == -1:
 		AudioServer.add_bus()
@@ -83,6 +115,15 @@ func _ready() -> void:
 
 	_music_players[0].finished.connect(func(): _on_player_finished(0))
 	_music_players[1].finished.connect(func(): _on_player_finished(1))
+
+	# Dedicated phase players for continuous build & combat looping across waves
+	for phase in PHASE_TRACKS:
+		var p := AudioStreamPlayer.new()
+		p.process_mode = Node.PROCESS_MODE_ALWAYS
+		p.bus = &"MusicPlayback"
+		p.volume_db = -80.0
+		add_child(p)
+		_phase_players[phase] = p
 
 	# Initialize polyphonic SFX pool
 	for i in range(POOL_SIZE):
@@ -115,7 +156,7 @@ func _play_ui_click() -> void:
 
 
 func _process(_delta: float) -> void:
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("MusicPlayback"), _duck_db)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("MusicPlayback"), MUSIC_MIX_DB + _duck_db)
 
 func _on_player_finished(player_idx: int) -> void:
 	# Native Ogg looping is sample-timed; this fallback is only for other streams.
@@ -125,6 +166,11 @@ func _on_player_finished(player_idx: int) -> void:
 			p.play()
 
 func _preload_audio() -> void:
+	var parsed = SOUND_EVENT_DATA.EVENTS.duplicate(true)
+	if parsed is Dictionary:
+		_sound_events = parsed
+		for key in _sound_events:
+			SFX_FILES[key] = _sound_events[key]["file"]
 	for key in SFX_FILES:
 		var variants: Array[AudioStream] = []
 		var filename: String = SFX_FILES[key]
@@ -174,7 +220,12 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 		_play_cue(key)
 		return
 
+	var settings: Dictionary = _sound_events.get(key, {})
+	var group: String = str(settings.get("group", "Weapons"))
 	var now: float = Time.get_ticks_msec() / 1000.0
+	if group == "Movement":
+		if not enemy_movement_enabled or get_tree().paused or now - _last_movement_time < 0.20:
+			return
 	# A button may also invoke placement feedback; keep one tactile click per action.
 	if key in UI_SOUNDS and key != "error_deny":
 		if now - _last_ui_feedback < 0.06:
@@ -207,11 +258,11 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 			var current_zoom: float = cam_zoom.x
 			if current_zoom < 2.0:
 				var t: float = clampf((2.0 - current_zoom) / 1.8, 0.0, 1.0)
-				zoom_vol_mod = -14.0 * t
+				zoom_vol_mod = -6.0 * t
 
 	# 2. Voice Rate-Limiting & Anti-Spam (prevents cacophony when 100+ enemies pop at once)
 	var last_time: float = _last_play_time.get(key, -1.0)
-	if now - last_time < MIN_RETRIGGER_INTERVAL:
+	if now - last_time < float(settings.get("cooldown", MIN_RETRIGGER_INTERVAL)):
 		return
 	var voices: int = 0
 	var player: AudioStreamPlayer = null
@@ -221,9 +272,27 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 			voices += 1
 		if not candidate.playing and player == null:
 			player = candidate
-	if voices >= int(MAX_CONCURRENT_VOICES.get(key, 2)) or player == null:
+	# Category caps prevent death/movement crowds from filling the shared pool.
+	var group_voices: int = 0
+	for candidate in pool:
+		if candidate.playing and candidate.get_meta("sound_group", "") == group:
+			group_voices += 1
+	var group_cap: int = 2 if group == "Movement" else (4 if group == "Enemies" else POOL_SIZE)
+	if voices >= int(settings.get("voices", MAX_CONCURRENT_VOICES.get(key, 2))) or group_voices >= group_cap:
 		return
+	if player == null:
+		# Important shots/actions can replace a lower-priority background voice.
+		var priority: int = int(settings.get("priority", 4))
+		for candidate in pool:
+			if int(candidate.get_meta("sound_priority", 0)) < priority:
+				if player == null or int(candidate.get_meta("sound_priority", 0)) < int(player.get_meta("sound_priority", 0)):
+					player = candidate
+		if player == null:
+			return
+		player.stop()
 	_last_play_time[key] = now
+	if group == "Movement":
+		_last_movement_time = now
 	var variants: Array = _sfx_cache[key]
 	var selected: int = 0
 	if variants.size() > 1:
@@ -233,11 +302,13 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 			selected += 1
 	_last_variant[key] = selected
 	player.set_meta("sound_key", key)
+	player.set_meta("sound_group", group)
+	player.set_meta("sound_priority", int(settings.get("priority", 4)))
 
 	# Route UI clicks to dry UI bus, game actions to reverbed SFX bus
-	player.bus = &"UI" if key in UI_SOUNDS else &"SFX"
+	player.bus = &"UI" if key in UI_SOUNDS else StringName(group)
 	player.stream = variants[selected]
-	player.volume_db = volume_db + zoom_vol_mod - 7.0
+	player.volume_db = volume_db + zoom_vol_mod + float(settings.get("gain_db", 0.0))
 	var variance: float = minf(pitch_variance, 0.035)
 	player.pitch_scale = randf_range(1.0 - variance, 1.0 + variance)
 	player.play()
@@ -268,31 +339,70 @@ func play_weapon_fire(def_type: int, attr, origin: Vector2) -> void:
 	var pierce_c = attr.get("pierce_count")
 
 	if poison_dpt != null and poison_dpt > 0:
-		play_sfx("mod_corrosive", 0.02, -10.0, origin)
+		play_sfx("mod_corrosive", 0.02, 0.0, origin)
 	elif chains != null and chains > 0 and key != "tesla_fire":
-		play_sfx("mod_arc", 0.025, -9.0, origin)
+		play_sfx("mod_arc", 0.025, 0.0, origin)
 	elif aoe_r != null and aoe_r > 0.0 and key != "artillery_launch":
-		play_sfx("mod_explosive", 0.025, -9.0, origin)
+		play_sfx("mod_explosive", 0.025, 0.0, origin)
 	elif pierce_c != null and pierce_c > 1 and key != "pylon_beam":
-		play_sfx("mod_pierce", 0.02, -10.0, origin)
+		play_sfx("mod_pierce", 0.02, 0.0, origin)
 
-func start_build_phase_music(fade_time: float = 1.0, pause_delay: float = 0.5) -> void:
+func start_build_phase_music(fade_time: float = 1.0, pause_delay: float = 0.0) -> void:
 	start_phase_music("build", fade_time, pause_delay)
 
-func start_combat_phase_music(fade_time: float = 1.0, pause_delay: float = 0.5) -> void:
+func start_combat_phase_music(fade_time: float = 1.0, pause_delay: float = 0.0) -> void:
 	start_phase_music("combat", fade_time, pause_delay)
 
-func start_phase_music(phase_name: String, fade_time: float = 1.0, pause_delay: float = 0.5) -> void:
+func start_phase_music(phase_name: String, fade_time: float = 1.0, pause_delay: float = 0.0) -> void:
 	if not PHASE_TRACKS.has(phase_name):
 		push_warning("Unknown music phase: " + phase_name)
 		return
-	# Avoid restarting if already in this phase and playing
-	if _current_phase == phase_name and (_music_players[0].playing or _music_players[1].playing):
+	if _current_phase == phase_name:
 		return
 
-	# Fade out current track, insert a brief musical breather pause, then start incoming track
-	if play_music(PHASE_TRACKS[phase_name], true, fade_time, 0.0, PHASE_LOOP_OFFSETS[phase_name], pause_delay):
-		_current_phase = phase_name
+	var incoming_player: AudioStreamPlayer = _phase_players.get(phase_name)
+	if incoming_player == null:
+		return
+
+	# Preload / assign stream if needed
+	var track_name: String = PHASE_TRACKS[phase_name]
+	if incoming_player.stream == null:
+		var path: String = MUSIC_DIR + track_name
+		if not _music_cache.has(track_name):
+			if ResourceLoader.exists(path):
+				_music_cache[track_name] = load(path)
+			else:
+				push_warning("Missing music track: " + path)
+				return
+		var stream: AudioStream = _music_cache[track_name]
+		if stream is AudioStreamOggVorbis:
+			stream.loop = true
+			stream.loop_offset = PHASE_LOOP_OFFSETS.get(phase_name, 0.0)
+		elif stream is AudioStreamWAV:
+			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		incoming_player.stream = stream
+
+	_current_phase = phase_name
+
+	if _music_tween and _music_tween.is_valid():
+		_music_tween.kill()
+
+	_music_tween = create_tween().bind_node(self)
+	_music_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+
+	# Crossfade: fade out the other phase player(s) while continuing playback in background
+	for other_phase in _phase_players:
+		if other_phase != phase_name:
+			var other_player: AudioStreamPlayer = _phase_players[other_phase]
+			if other_player.playing:
+				_music_tween.parallel().tween_property(other_player, "volume_db", -80.0, fade_time)
+
+	# Fade in incoming phase player without stopping or restarting it from 0
+	if not incoming_player.playing:
+		incoming_player.volume_db = -80.0
+		incoming_player.play()
+
+	_music_tween.parallel().tween_property(incoming_player, "volume_db", 0.0, fade_time)
 
 func play_music(track_name: String, loop: bool = true, fade_time: float = 1.0, start_at: float = 0.0, loop_start: float = 0.0, pause_delay: float = 0.0) -> bool:
 	if _current_music_track == track_name and _music_players[_active_player_idx].playing:
@@ -365,5 +475,7 @@ func play_defeat() -> void:
 	_duck_db = 0.0
 	_is_looping_music = false
 	for p in _music_players:
+		p.stop()
+	for p in _phase_players.values():
 		p.stop()
 	play_music("bgm_defeat.wav", false, 0.2)

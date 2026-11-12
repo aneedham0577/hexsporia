@@ -10,8 +10,8 @@ room_size = 0.22
 damping = 0.55
 spread = 0.75
 hipass = 0.25
-dry = 0.92
-wet = 0.16
+dry = 1.0
+wet = 0.04
 
 [resource]
 bus/0/effect/0/effect = SubResource("AudioEffectLimiter_master")

@@ -70,6 +70,9 @@ var is_paused: bool = false
 var has_started: bool = false
 
 func _ready() -> void:
+	var movement_toggle: CheckButton = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/MovementToggle
+	movement_toggle.set_pressed_no_signal(AudioManager.enemy_movement_enabled)
+	movement_toggle.toggled.connect(func(enabled: bool): AudioManager.set_enemy_movement_enabled(enabled))
 	buttons = [btn_turret, btn_artillery, btn_pylon, btn_tesla, btn_flak]
 	for i in range(buttons.size()):
 		var idx = i
@@ -202,7 +205,7 @@ func _on_tick_rate_slider_changed(val: float) -> void:
 
 func select_defense(idx: int) -> void:
 	if selected_type != idx and idx != -1:
-		AudioManager.play_sfx("defense_place", 0.04, -3.0)
+		AudioManager.play_sfx("ui_click", 0.0, 0.0)
 	selected_type = idx
 	update_selection(selected_type)
 	defense_selected.emit(selected_type)

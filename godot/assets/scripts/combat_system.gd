@@ -206,7 +206,7 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 		if p.payload.aoe_radius_tiles > 0.0:
 			_spawn_impact_fx(hit_pos, p.payload.impact_fx)
 			if p.payload.impact_sound != "":
-				AudioManager.play_sfx(p.payload.impact_sound, 0.03, -7.0, hit_pos)
+				AudioManager.play_sfx(p.payload.impact_sound, 0.03, 0.0, hit_pos)
 			_spawn_explosion(hit_pos, p.payload.aoe_radius_tiles)
 			_apply_aoe_damage(hit_pos, p.payload, active_enemies, active_resource_blobs)
 
@@ -215,7 +215,7 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 			# or if an AoE ordnance detonated here. Piercing laser beams do not drop spikes at empty endpoints.
 			if p.payload.delivery == ProjectilePayload.DeliveryType.SCATTER_PELLET:
 				if p.payload.impact_sound != "":
-					AudioManager.play_sfx("flak_land", 0.03, -7.0, hit_pos)
+					AudioManager.play_sfx("flak_land", 0.03, 0.0, hit_pos)
 				if not is_instance_valid(p.visual_node):
 					p.visual_node = _spawn_ground_spike(hit_pos, p.payload)
 				else:
@@ -252,7 +252,7 @@ func _spawn_ground_spike_hazard(pos: Vector2, payload: ProjectilePayload) -> voi
 	hazard_sim.ground_hazard_ticks = payload.ground_hazard_ticks
 	hazard_sim.visual_node = _spawn_ground_spike(pos, payload)
 	active_projectiles.append(hazard_sim)
-	AudioManager.play_sfx("flak_land", 0.025, -7.0, pos)
+	AudioManager.play_sfx("flak_land", 0.025, 0.0, pos)
 
 func _apply_hit_to_target(target: Node2D, payload: ProjectilePayload, hit_pos: Vector2) -> void:
 	if not is_instance_valid(target) or target.is_queued_for_deletion():
@@ -261,8 +261,10 @@ func _apply_hit_to_target(target: Node2D, payload: ProjectilePayload, hit_pos: V
 		target.take_damage(payload.direct_damage)
 
 	_spawn_impact_fx(hit_pos, payload.impact_fx)
-	if payload.impact_sound != "":
-		AudioManager.play_sfx(payload.impact_sound, 0.025, -7.0, hit_pos)
+	if target is ResourceBlob:
+		AudioManager.play_sfx("resource_hit", 0.025, 0.0, hit_pos)
+	elif payload.impact_sound != "":
+		AudioManager.play_sfx(payload.impact_sound, 0.025, 0.0, hit_pos)
 
 	if target is Enemy:
 		if payload.status_slow_ticks > 0:
@@ -325,7 +327,7 @@ func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy])
 			if is_instance_valid(e) and not e.is_queued_for_deletion():
 				if e.global_position.distance_to(p.target_pos) <= trigger_radius:
 					_apply_hit_to_target(e, p.payload, p.target_pos)
-					AudioManager.play_sfx("flak_trigger", 0.025, -4.0, p.target_pos)
+					AudioManager.play_sfx("flak_trigger", 0.025, 0.0, p.target_pos)
 					p.pierce_remaining = 0
 					p.ground_hazard_ticks = 0
 					if is_instance_valid(p.visual_node):

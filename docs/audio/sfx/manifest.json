@@ -1,4 +1,5 @@
 {
+  "palette": "A",
   "preview_order": [
     "turret_fire",
     "bullet_hit",
@@ -9,312 +10,695 @@
     "flak_fire",
     "flak_land",
     "flak_trigger",
+    "slime_pop_acid",
+    "slime_pop_magma",
+    "slime_pop_void",
+    "enemy_move_acid",
+    "enemy_move_magma",
+    "enemy_move_void",
     "ui_click",
     "defense_place",
+    "defense_merge",
     "defense_sell",
-    "error_deny"
+    "error_deny",
+    "resource_harvest",
+    "core_hit"
   ],
-  "spacing_seconds": 1.5,
+  "spacing_seconds": 1.8,
   "assets": [
     {
       "file": "sfx_turret_fire.wav",
-      "seconds": 0.16380952380952382,
-      "peak": 0.36
+      "event": "turret_fire",
+      "variant": 0,
+      "seconds": 0.14530612244897959,
+      "peak": 0.754826009273529
     },
     {
       "file": "sfx_turret_fire_2.wav",
-      "seconds": 0.1575736961451247,
-      "peak": 0.36
+      "event": "turret_fire",
+      "variant": 1,
+      "seconds": 0.138843537414966,
+      "peak": 0.6846159100532532
     },
     {
       "file": "sfx_turret_fire_3.wav",
-      "seconds": 0.16433106575963718,
-      "peak": 0.36
+      "event": "turret_fire",
+      "variant": 2,
+      "seconds": 0.14673469387755103,
+      "peak": 0.6245843768119812
     },
     {
       "file": "sfx_turret_fire_4.wav",
-      "seconds": 0.16442176870748298,
-      "peak": 0.36
+      "event": "turret_fire",
+      "variant": 3,
+      "seconds": 0.1517687074829932,
+      "peak": 0.6824136972427368
     },
     {
       "file": "sfx_bullet_hit.wav",
-      "seconds": 0.09022675736961451,
-      "peak": 0.21651711881413513
+      "event": "bullet_hit",
+      "variant": 0,
+      "seconds": 0.11083900226757369,
+      "peak": 0.8077670931816101
     },
     {
       "file": "sfx_bullet_hit_2.wav",
-      "seconds": 0.09006802721088436,
-      "peak": 0.1479434353395489
+      "event": "bullet_hit",
+      "variant": 1,
+      "seconds": 0.10861678004535147,
+      "peak": 0.7923808097839355
     },
     {
       "file": "sfx_bullet_hit_3.wav",
-      "seconds": 0.09011337868480726,
-      "peak": 0.19181505356690928
+      "event": "bullet_hit",
+      "variant": 2,
+      "seconds": 0.11408163265306122,
+      "peak": 0.6607276797294617
     },
     {
       "file": "sfx_bullet_hit_4.wav",
-      "seconds": 0.09013605442176871,
-      "peak": 0.23
+      "event": "bullet_hit",
+      "variant": 3,
+      "seconds": 0.11272108843537415,
+      "peak": 0.7623039484024048
     },
     {
       "file": "sfx_artillery_launch.wav",
-      "seconds": 0.5277551020408163,
-      "peak": 0.4923700793850656
+      "event": "artillery_launch",
+      "variant": 0,
+      "seconds": 0.6902267573696145,
+      "peak": 0.5814537405967712
     },
     {
       "file": "sfx_artillery_launch_2.wav",
-      "seconds": 0.5300226757369615,
-      "peak": 0.4442460191985369
+      "event": "artillery_launch",
+      "variant": 1,
+      "seconds": 0.6571655328798186,
+      "peak": 0.5924343466758728
     },
     {
       "file": "sfx_artillery_launch_3.wav",
-      "seconds": 0.5322448979591837,
-      "peak": 0.4650679837594332
+      "event": "artillery_launch",
+      "variant": 2,
+      "seconds": 0.662063492063492,
+      "peak": 0.6292378306388855
     },
     {
       "file": "sfx_artillery_launch_4.wav",
-      "seconds": 0.5325396825396825,
-      "peak": 0.425587517831602
+      "event": "artillery_launch",
+      "variant": 3,
+      "seconds": 0.6425396825396825,
+      "peak": 0.6085276007652283
     },
     {
       "file": "sfx_artillery_impact.wav",
-      "seconds": 1.0831292517006803,
-      "peak": 0.4357125488382552
+      "event": "artillery_impact",
+      "variant": 0,
+      "seconds": 1.5265759637188208,
+      "peak": 0.5907911658287048
     },
     {
       "file": "sfx_artillery_impact_2.wav",
-      "seconds": 1.0852380952380953,
-      "peak": 0.3550700876430528
+      "event": "artillery_impact",
+      "variant": 1,
+      "seconds": 1.5708843537414967,
+      "peak": 0.6074978113174438
     },
     {
       "file": "sfx_artillery_impact_3.wav",
-      "seconds": 1.0831065759637188,
-      "peak": 0.33401788364076235
+      "event": "artillery_impact",
+      "variant": 2,
+      "seconds": 1.5489115646258504,
+      "peak": 0.5700670480728149
     },
     {
       "file": "sfx_artillery_impact_4.wav",
-      "seconds": 1.0829024943310657,
-      "peak": 0.34976542729184207
+      "event": "artillery_impact",
+      "variant": 3,
+      "seconds": 1.5598185941043083,
+      "peak": 0.5949852466583252
     },
     {
       "file": "sfx_pylon_beam.wav",
-      "seconds": 0.22589569160997733,
-      "peak": 0.24096528323102392
+      "event": "pylon_beam",
+      "variant": 0,
+      "seconds": 0.271859410430839,
+      "peak": 0.39757558703422546
     },
     {
       "file": "sfx_pylon_beam_2.wav",
-      "seconds": 0.2311111111111111,
-      "peak": 0.23455346342314037
+      "event": "pylon_beam",
+      "variant": 1,
+      "seconds": 0.2770068027210884,
+      "peak": 0.3597046434879303
     },
     {
       "file": "sfx_pylon_beam_3.wav",
-      "seconds": 0.23065759637188207,
-      "peak": 0.23867845962822504
+      "event": "pylon_beam",
+      "variant": 2,
+      "seconds": 0.26972789115646256,
+      "peak": 0.39116156101226807
     },
     {
       "file": "sfx_pylon_beam_4.wav",
-      "seconds": 0.22723356009070295,
-      "peak": 0.24079699023471873
+      "event": "pylon_beam",
+      "variant": 3,
+      "seconds": 0.2657596371882086,
+      "peak": 0.3748307526111603
     },
     {
       "file": "sfx_tesla_fire.wav",
-      "seconds": 0.18510204081632653,
-      "peak": 0.32
+      "event": "tesla_fire",
+      "variant": 0,
+      "seconds": 0.20077097505668934,
+      "peak": 0.31151527166366577
     },
     {
       "file": "sfx_tesla_fire_2.wav",
-      "seconds": 0.1909750566893424,
-      "peak": 0.32
+      "event": "tesla_fire",
+      "variant": 1,
+      "seconds": 0.20170068027210886,
+      "peak": 0.3091329038143158
     },
     {
       "file": "sfx_tesla_fire_3.wav",
-      "seconds": 0.18902494331065758,
-      "peak": 0.30290947231761534
+      "event": "tesla_fire",
+      "variant": 2,
+      "seconds": 0.20113378684807257,
+      "peak": 0.29593661427497864
     },
     {
       "file": "sfx_tesla_fire_4.wav",
-      "seconds": 0.18866213151927438,
-      "peak": 0.32
-    },
-    {
-      "file": "sfx_flak_fire.wav",
-      "seconds": 0.1928344671201814,
-      "peak": 0.34
-    },
-    {
-      "file": "sfx_flak_fire_2.wav",
-      "seconds": 0.1920408163265306,
-      "peak": 0.34
-    },
-    {
-      "file": "sfx_flak_fire_3.wav",
-      "seconds": 0.19233560090702947,
-      "peak": 0.34
-    },
-    {
-      "file": "sfx_flak_fire_4.wav",
-      "seconds": 0.19138321995464852,
-      "peak": 0.33999999999999997
-    },
-    {
-      "file": "sfx_flak_land.wav",
-      "seconds": 0.13517006802721088,
-      "peak": 0.20860676093844807
-    },
-    {
-      "file": "sfx_flak_land_2.wav",
-      "seconds": 0.1353514739229025,
-      "peak": 0.20648296704366476
-    },
-    {
-      "file": "sfx_flak_land_3.wav",
-      "seconds": 0.13510204081632654,
-      "peak": 0.19274720263650283
-    },
-    {
-      "file": "sfx_flak_land_4.wav",
-      "seconds": 0.13505668934240364,
-      "peak": 0.20999999999999996
-    },
-    {
-      "file": "sfx_flak_trigger.wav",
-      "seconds": 0.13517006802721088,
-      "peak": 0.29
-    },
-    {
-      "file": "sfx_flak_trigger_2.wav",
-      "seconds": 0.1353968253968254,
-      "peak": 0.2851431449650608
-    },
-    {
-      "file": "sfx_flak_trigger_3.wav",
-      "seconds": 0.13510204081632654,
-      "peak": 0.279862312256919
-    },
-    {
-      "file": "sfx_flak_trigger_4.wav",
-      "seconds": 0.13505668934240364,
-      "peak": 0.29
-    },
-    {
-      "file": "sfx_mod_arc.wav",
-      "seconds": 0.18510204081632653,
-      "peak": 0.32
-    },
-    {
-      "file": "sfx_mod_arc_2.wav",
-      "seconds": 0.1909750566893424,
-      "peak": 0.32
-    },
-    {
-      "file": "sfx_mod_arc_3.wav",
-      "seconds": 0.18902494331065758,
-      "peak": 0.30290947231761534
-    },
-    {
-      "file": "sfx_mod_arc_4.wav",
-      "seconds": 0.18866213151927438,
-      "peak": 0.32
-    },
-    {
-      "file": "sfx_mod_pierce.wav",
-      "seconds": 0.11530612244897959,
-      "peak": 0.2
-    },
-    {
-      "file": "sfx_mod_pierce_2.wav",
-      "seconds": 0.11514739229024944,
-      "peak": 0.2
-    },
-    {
-      "file": "sfx_mod_pierce_3.wav",
-      "seconds": 0.1153514739229025,
-      "peak": 0.18868714593599412
-    },
-    {
-      "file": "sfx_mod_pierce_4.wav",
-      "seconds": 0.11523809523809524,
-      "peak": 0.20000000000000004
-    },
-    {
-      "file": "sfx_mod_explosive.wav",
-      "seconds": 0.30913832199546487,
-      "peak": 0.21401742654538047
-    },
-    {
-      "file": "sfx_mod_explosive_2.wav",
-      "seconds": 0.31551020408163266,
-      "peak": 0.21972681803469432
-    },
-    {
-      "file": "sfx_mod_explosive_3.wav",
-      "seconds": 0.31560090702947846,
-      "peak": 0.19156343070179377
-    },
-    {
-      "file": "sfx_mod_explosive_4.wav",
-      "seconds": 0.3131065759637188,
-      "peak": 0.21695169145773743
-    },
-    {
-      "file": "sfx_mod_corrosive.wav",
-      "seconds": 0.25526077097505667,
-      "peak": 0.2
-    },
-    {
-      "file": "sfx_mod_corrosive_2.wav",
-      "seconds": 0.2551473922902494,
-      "peak": 0.2
-    },
-    {
-      "file": "sfx_mod_corrosive_3.wav",
-      "seconds": 0.25523809523809526,
-      "peak": 0.17934679101815124
-    },
-    {
-      "file": "sfx_mod_corrosive_4.wav",
-      "seconds": 0.2550793650793651,
-      "peak": 0.2
-    },
-    {
-      "file": "sfx_ui_click.wav",
-      "seconds": 0.07650793650793651,
-      "peak": 0.28
-    },
-    {
-      "file": "sfx_defense_place.wav",
-      "seconds": 0.12392290249433106,
-      "peak": 0.28
-    },
-    {
-      "file": "sfx_defense_sell.wav",
-      "seconds": 0.08793650793650794,
-      "peak": 0.28
-    },
-    {
-      "file": "sfx_error_deny.wav",
-      "seconds": 0.15217687074829933,
-      "peak": 0.28
-    },
-    {
-      "file": "sfx_core_hit.wav",
-      "seconds": 0.3821995464852608,
-      "peak": 0.31126804995523694
+      "event": "tesla_fire",
+      "variant": 3,
+      "seconds": 0.20312925170068027,
+      "peak": 0.2982954978942871
     },
     {
       "file": "sfx_slime_pop_acid.wav",
-      "seconds": 0.1935374149659864,
-      "peak": 0.22147776801459923
+      "event": "slime_pop_acid",
+      "variant": 0,
+      "seconds": 0.41045351473922903,
+      "peak": 0.8200000524520874
+    },
+    {
+      "file": "sfx_slime_pop_acid_2.wav",
+      "event": "slime_pop_acid",
+      "variant": 1,
+      "seconds": 0.40002267573696143,
+      "peak": 0.8199999928474426
+    },
+    {
+      "file": "sfx_slime_pop_acid_3.wav",
+      "event": "slime_pop_acid",
+      "variant": 2,
+      "seconds": 0.4253741496598639,
+      "peak": 0.8200000524520874
+    },
+    {
+      "file": "sfx_slime_pop_acid_4.wav",
+      "event": "slime_pop_acid",
+      "variant": 3,
+      "seconds": 0.4287528344671202,
+      "peak": 0.8200000524520874
+    },
+    {
+      "file": "sfx_enemy_move_acid.wav",
+      "event": "enemy_move_acid",
+      "variant": 0,
+      "seconds": 0.22108843537414966,
+      "peak": 0.7878929376602173
+    },
+    {
+      "file": "sfx_enemy_move_acid_2.wav",
+      "event": "enemy_move_acid",
+      "variant": 1,
+      "seconds": 0.22591836734693876,
+      "peak": 0.7845109105110168
+    },
+    {
+      "file": "sfx_enemy_move_acid_3.wav",
+      "event": "enemy_move_acid",
+      "variant": 2,
+      "seconds": 0.23324263038548754,
+      "peak": 0.7818523049354553
+    },
+    {
+      "file": "sfx_enemy_move_acid_4.wav",
+      "event": "enemy_move_acid",
+      "variant": 3,
+      "seconds": 0.22707482993197278,
+      "peak": 0.7721469402313232
+    },
+    {
+      "file": "sfx_ui_click.wav",
+      "event": "ui_click",
+      "variant": 0,
+      "seconds": 0.08351473922902494,
+      "peak": 0.7628589868545532
+    },
+    {
+      "file": "sfx_flak_fire.wav",
+      "event": "flak_fire",
+      "variant": 0,
+      "seconds": 0.18503401360544217,
+      "peak": 0.7585703134536743
+    },
+    {
+      "file": "sfx_flak_fire_2.wav",
+      "event": "flak_fire",
+      "variant": 1,
+      "seconds": 0.1976190476190476,
+      "peak": 0.6895336508750916
+    },
+    {
+      "file": "sfx_flak_fire_3.wav",
+      "event": "flak_fire",
+      "variant": 2,
+      "seconds": 0.18188208616780047,
+      "peak": 0.7072961926460266
+    },
+    {
+      "file": "sfx_flak_fire_4.wav",
+      "event": "flak_fire",
+      "variant": 3,
+      "seconds": 0.1863265306122449,
+      "peak": 0.7470212578773499
+    },
+    {
+      "file": "sfx_flak_land.wav",
+      "event": "flak_land",
+      "variant": 0,
+      "seconds": 0.11058956916099773,
+      "peak": 0.6089603900909424
+    },
+    {
+      "file": "sfx_flak_land_2.wav",
+      "event": "flak_land",
+      "variant": 1,
+      "seconds": 0.11575963718820861,
+      "peak": 0.6680776476860046
+    },
+    {
+      "file": "sfx_flak_land_3.wav",
+      "event": "flak_land",
+      "variant": 2,
+      "seconds": 0.10895691609977325,
+      "peak": 0.6156461238861084
+    },
+    {
+      "file": "sfx_flak_land_4.wav",
+      "event": "flak_land",
+      "variant": 3,
+      "seconds": 0.11043083900226758,
+      "peak": 0.6580632328987122
+    },
+    {
+      "file": "sfx_flak_trigger.wav",
+      "event": "flak_trigger",
+      "variant": 0,
+      "seconds": 0.16612244897959183,
+      "peak": 0.6833071112632751
+    },
+    {
+      "file": "sfx_flak_trigger_2.wav",
+      "event": "flak_trigger",
+      "variant": 1,
+      "seconds": 0.1791156462585034,
+      "peak": 0.5905691385269165
+    },
+    {
+      "file": "sfx_flak_trigger_3.wav",
+      "event": "flak_trigger",
+      "variant": 2,
+      "seconds": 0.16947845804988662,
+      "peak": 0.7858085632324219
+    },
+    {
+      "file": "sfx_flak_trigger_4.wav",
+      "event": "flak_trigger",
+      "variant": 3,
+      "seconds": 0.17131519274376417,
+      "peak": 0.7218153476715088
+    },
+    {
+      "file": "sfx_mod_arc.wav",
+      "event": "mod_arc",
+      "variant": 0,
+      "seconds": 0.13095238095238096,
+      "peak": 0.22691628336906433
+    },
+    {
+      "file": "sfx_mod_arc_2.wav",
+      "event": "mod_arc",
+      "variant": 1,
+      "seconds": 0.13244897959183674,
+      "peak": 0.22418230772018433
+    },
+    {
+      "file": "sfx_mod_arc_3.wav",
+      "event": "mod_arc",
+      "variant": 2,
+      "seconds": 0.13229024943310658,
+      "peak": 0.2226933389902115
+    },
+    {
+      "file": "sfx_mod_arc_4.wav",
+      "event": "mod_arc",
+      "variant": 3,
+      "seconds": 0.13392290249433106,
+      "peak": 0.22382181882858276
+    },
+    {
+      "file": "sfx_mod_pierce.wav",
+      "event": "mod_pierce",
+      "variant": 0,
+      "seconds": 0.11195011337868481,
+      "peak": 0.8199999928474426
+    },
+    {
+      "file": "sfx_mod_pierce_2.wav",
+      "event": "mod_pierce",
+      "variant": 1,
+      "seconds": 0.11045351473922903,
+      "peak": 0.7424855828285217
+    },
+    {
+      "file": "sfx_mod_pierce_3.wav",
+      "event": "mod_pierce",
+      "variant": 2,
+      "seconds": 0.1136281179138322,
+      "peak": 0.746255099773407
+    },
+    {
+      "file": "sfx_mod_pierce_4.wav",
+      "event": "mod_pierce",
+      "variant": 3,
+      "seconds": 0.11192743764172336,
+      "peak": 0.720386803150177
+    },
+    {
+      "file": "sfx_mod_explosive.wav",
+      "event": "mod_explosive",
+      "variant": 0,
+      "seconds": 0.26360544217687076,
+      "peak": 0.35131219029426575
+    },
+    {
+      "file": "sfx_mod_explosive_2.wav",
+      "event": "mod_explosive",
+      "variant": 1,
+      "seconds": 0.275578231292517,
+      "peak": 0.36880239844322205
+    },
+    {
+      "file": "sfx_mod_explosive_3.wav",
+      "event": "mod_explosive",
+      "variant": 2,
+      "seconds": 0.26684807256235826,
+      "peak": 0.35822543501853943
+    },
+    {
+      "file": "sfx_mod_explosive_4.wav",
+      "event": "mod_explosive",
+      "variant": 3,
+      "seconds": 0.25335600907029476,
+      "peak": 0.328757643699646
+    },
+    {
+      "file": "sfx_mod_corrosive.wav",
+      "event": "mod_corrosive",
+      "variant": 0,
+      "seconds": 0.14861678004535148,
+      "peak": 0.8060750365257263
+    },
+    {
+      "file": "sfx_mod_corrosive_2.wav",
+      "event": "mod_corrosive",
+      "variant": 1,
+      "seconds": 0.15564625850340136,
+      "peak": 0.8199999928474426
+    },
+    {
+      "file": "sfx_mod_corrosive_3.wav",
+      "event": "mod_corrosive",
+      "variant": 2,
+      "seconds": 0.1438095238095238,
+      "peak": 0.8200000524520874
+    },
+    {
+      "file": "sfx_mod_corrosive_4.wav",
+      "event": "mod_corrosive",
+      "variant": 3,
+      "seconds": 0.15671201814058958,
+      "peak": 0.8199999928474426
     },
     {
       "file": "sfx_slime_pop_magma.wav",
-      "seconds": 0.1847392290249433,
-      "peak": 0.19921998926468787
+      "event": "slime_pop_magma",
+      "variant": 0,
+      "seconds": 0.46496598639455783,
+      "peak": 0.8199999928474426
+    },
+    {
+      "file": "sfx_slime_pop_magma_2.wav",
+      "event": "slime_pop_magma",
+      "variant": 1,
+      "seconds": 0.4884353741496599,
+      "peak": 0.8200000524520874
+    },
+    {
+      "file": "sfx_slime_pop_magma_3.wav",
+      "event": "slime_pop_magma",
+      "variant": 2,
+      "seconds": 0.43507936507936507,
+      "peak": 0.8199999928474426
+    },
+    {
+      "file": "sfx_slime_pop_magma_4.wav",
+      "event": "slime_pop_magma",
+      "variant": 3,
+      "seconds": 0.4764852607709751,
+      "peak": 0.8199999928474426
     },
     {
       "file": "sfx_slime_pop_void.wav",
-      "seconds": 0.1946031746031746,
-      "peak": 0.18512999195895427
+      "event": "slime_pop_void",
+      "variant": 0,
+      "seconds": 0.40591836734693876,
+      "peak": 0.3467365801334381
+    },
+    {
+      "file": "sfx_slime_pop_void_2.wav",
+      "event": "slime_pop_void",
+      "variant": 1,
+      "seconds": 0.4038775510204082,
+      "peak": 0.35439106822013855
+    },
+    {
+      "file": "sfx_slime_pop_void_3.wav",
+      "event": "slime_pop_void",
+      "variant": 2,
+      "seconds": 0.38335600907029477,
+      "peak": 0.3934270441532135
+    },
+    {
+      "file": "sfx_slime_pop_void_4.wav",
+      "event": "slime_pop_void",
+      "variant": 3,
+      "seconds": 0.40258503401360546,
+      "peak": 0.4641256630420685
+    },
+    {
+      "file": "sfx_enemy_move_magma.wav",
+      "event": "enemy_move_magma",
+      "variant": 0,
+      "seconds": 0.249297052154195,
+      "peak": 0.6238681077957153
+    },
+    {
+      "file": "sfx_enemy_move_magma_2.wav",
+      "event": "enemy_move_magma",
+      "variant": 1,
+      "seconds": 0.2549659863945578,
+      "peak": 0.6343829035758972
+    },
+    {
+      "file": "sfx_enemy_move_magma_3.wav",
+      "event": "enemy_move_magma",
+      "variant": 2,
+      "seconds": 0.23469387755102042,
+      "peak": 0.6057442426681519
+    },
+    {
+      "file": "sfx_enemy_move_magma_4.wav",
+      "event": "enemy_move_magma",
+      "variant": 3,
+      "seconds": 0.2391609977324263,
+      "peak": 0.6180247664451599
+    },
+    {
+      "file": "sfx_enemy_move_void.wav",
+      "event": "enemy_move_void",
+      "variant": 0,
+      "seconds": 0.17210884353741496,
+      "peak": 0.17086753249168396
+    },
+    {
+      "file": "sfx_enemy_move_void_2.wav",
+      "event": "enemy_move_void",
+      "variant": 1,
+      "seconds": 0.16709750566893425,
+      "peak": 0.17318125069141388
+    },
+    {
+      "file": "sfx_enemy_move_void_3.wav",
+      "event": "enemy_move_void",
+      "variant": 2,
+      "seconds": 0.16705215419501135,
+      "peak": 0.17320027947425842
+    },
+    {
+      "file": "sfx_enemy_move_void_4.wav",
+      "event": "enemy_move_void",
+      "variant": 3,
+      "seconds": 0.17206349206349206,
+      "peak": 0.1724119782447815
+    },
+    {
+      "file": "sfx_void_arrive.wav",
+      "event": "void_arrive",
+      "variant": 0,
+      "seconds": 0.1417233560090703,
+      "peak": 0.15197768807411194
+    },
+    {
+      "file": "sfx_void_arrive_2.wav",
+      "event": "void_arrive",
+      "variant": 1,
+      "seconds": 0.13959183673469389,
+      "peak": 0.15012943744659424
+    },
+    {
+      "file": "sfx_void_arrive_3.wav",
+      "event": "void_arrive",
+      "variant": 2,
+      "seconds": 0.14126984126984127,
+      "peak": 0.15257903933525085
+    },
+    {
+      "file": "sfx_void_arrive_4.wav",
+      "event": "void_arrive",
+      "variant": 3,
+      "seconds": 0.1443310657596372,
+      "peak": 0.14989450573921204
+    },
+    {
+      "file": "sfx_enemy_spawn.wav",
+      "event": "enemy_spawn",
+      "variant": 0,
+      "seconds": 0.22249433106575964,
+      "peak": 0.8000317215919495
+    },
+    {
+      "file": "sfx_enemy_spawn_2.wav",
+      "event": "enemy_spawn",
+      "variant": 1,
+      "seconds": 0.21297052154195012,
+      "peak": 0.816425085067749
+    },
+    {
+      "file": "sfx_enemy_spawn_3.wav",
+      "event": "enemy_spawn",
+      "variant": 2,
+      "seconds": 0.2328798185941043,
+      "peak": 0.802717387676239
+    },
+    {
+      "file": "sfx_enemy_spawn_4.wav",
+      "event": "enemy_spawn",
+      "variant": 3,
+      "seconds": 0.20988662131519276,
+      "peak": 0.7830624580383301
+    },
+    {
+      "file": "sfx_defense_place.wav",
+      "event": "defense_place",
+      "variant": 0,
+      "seconds": 0.16575963718820863,
+      "peak": 0.8199999928474426
+    },
+    {
+      "file": "sfx_defense_merge.wav",
+      "event": "defense_merge",
+      "variant": 0,
+      "seconds": 0.23755102040816325,
+      "peak": 0.7095580101013184
+    },
+    {
+      "file": "sfx_defense_sell.wav",
+      "event": "defense_sell",
+      "variant": 0,
+      "seconds": 0.1800907029478458,
+      "peak": 0.8199999928474426
+    },
+    {
+      "file": "sfx_defense_destroy.wav",
+      "event": "defense_destroy",
+      "variant": 0,
+      "seconds": 0.2666893424036281,
+      "peak": 0.7167693972587585
+    },
+    {
+      "file": "sfx_error_deny.wav",
+      "event": "error_deny",
+      "variant": 0,
+      "seconds": 0.1579591836734694,
+      "peak": 0.579249382019043
+    },
+    {
+      "file": "sfx_core_hit.wav",
+      "event": "core_hit",
+      "variant": 0,
+      "seconds": 0.42680272108843537,
+      "peak": 0.6980218887329102
+    },
+    {
+      "file": "sfx_resource_hit.wav",
+      "event": "resource_hit",
+      "variant": 0,
+      "seconds": 0.11480725623582766,
+      "peak": 0.678473711013794
+    },
+    {
+      "file": "sfx_resource_hit_2.wav",
+      "event": "resource_hit",
+      "variant": 1,
+      "seconds": 0.11693877551020408,
+      "peak": 0.6749995946884155
+    },
+    {
+      "file": "sfx_resource_hit_3.wav",
+      "event": "resource_hit",
+      "variant": 2,
+      "seconds": 0.1164625850340136,
+      "peak": 0.7743315100669861
+    },
+    {
+      "file": "sfx_resource_hit_4.wav",
+      "event": "resource_hit",
+      "variant": 3,
+      "seconds": 0.10727891156462585,
+      "peak": 0.6903318762779236
+    },
+    {
+      "file": "sfx_resource_harvest.wav",
+      "event": "resource_harvest",
+      "variant": 0,
+      "seconds": 0.25378684807256235,
+      "peak": 0.8199999928474426
     }
-  ]
+  ],
+  "source_manifest": "python/assets/audio_sources/kenney/sources.json",
+  "movement_default": false
 }

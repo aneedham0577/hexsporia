@@ -1,0 +1,272 @@
+{
+  "turret_fire": {
+    "file": "sfx_turret_fire.wav",
+    "variants": 4,
+    "group": "Weapons",
+    "gain_db": 0.0,
+    "priority": 4,
+    "cooldown": 0.055,
+    "voices": 4
+  },
+  "bullet_hit": {
+    "file": "sfx_bullet_hit.wav",
+    "variants": 4,
+    "group": "Impacts",
+    "gain_db": -3.0,
+    "priority": 3,
+    "cooldown": 0.08,
+    "voices": 2
+  },
+  "artillery_launch": {
+    "file": "sfx_artillery_launch.wav",
+    "variants": 4,
+    "group": "Weapons",
+    "gain_db": 0.0,
+    "priority": 4,
+    "cooldown": 0.12,
+    "voices": 2
+  },
+  "artillery_impact": {
+    "file": "sfx_artillery_impact.wav",
+    "variants": 4,
+    "group": "Impacts",
+    "gain_db": -3.0,
+    "priority": 3,
+    "cooldown": 0.12,
+    "voices": 2
+  },
+  "pylon_beam": {
+    "file": "sfx_pylon_beam.wav",
+    "variants": 4,
+    "group": "Weapons",
+    "gain_db": 0.0,
+    "priority": 4,
+    "cooldown": 0.055,
+    "voices": 3
+  },
+  "tesla_fire": {
+    "file": "sfx_tesla_fire.wav",
+    "variants": 4,
+    "group": "Weapons",
+    "gain_db": 0.0,
+    "priority": 4,
+    "cooldown": 0.055,
+    "voices": 3
+  },
+  "flak_fire": {
+    "file": "sfx_flak_fire.wav",
+    "variants": 4,
+    "group": "Weapons",
+    "gain_db": 0.0,
+    "priority": 4,
+    "cooldown": 0.055,
+    "voices": 3
+  },
+  "flak_land": {
+    "file": "sfx_flak_land.wav",
+    "variants": 4,
+    "group": "Impacts",
+    "gain_db": -3.0,
+    "priority": 3,
+    "cooldown": 0.08,
+    "voices": 2
+  },
+  "flak_trigger": {
+    "file": "sfx_flak_trigger.wav",
+    "variants": 4,
+    "group": "Impacts",
+    "gain_db": -3.0,
+    "priority": 3,
+    "cooldown": 0.08,
+    "voices": 2
+  },
+  "mod_arc": {
+    "file": "sfx_mod_arc.wav",
+    "variants": 4,
+    "group": "Weapons",
+    "gain_db": -9.0,
+    "priority": 1,
+    "cooldown": 0.1,
+    "voices": 2
+  },
+  "mod_pierce": {
+    "file": "sfx_mod_pierce.wav",
+    "variants": 4,
+    "group": "Weapons",
+    "gain_db": -9.0,
+    "priority": 1,
+    "cooldown": 0.1,
+    "voices": 2
+  },
+  "mod_explosive": {
+    "file": "sfx_mod_explosive.wav",
+    "variants": 4,
+    "group": "Weapons",
+    "gain_db": -9.0,
+    "priority": 1,
+    "cooldown": 0.1,
+    "voices": 2
+  },
+  "mod_corrosive": {
+    "file": "sfx_mod_corrosive.wav",
+    "variants": 4,
+    "group": "Weapons",
+    "gain_db": -9.0,
+    "priority": 1,
+    "cooldown": 0.1,
+    "voices": 2
+  },
+  "slime_pop_acid": {
+    "file": "sfx_slime_pop_acid.wav",
+    "variants": 4,
+    "group": "Enemies",
+    "gain_db": -3.0,
+    "priority": 2,
+    "cooldown": 0.1,
+    "voices": 2
+  },
+  "slime_pop_magma": {
+    "file": "sfx_slime_pop_magma.wav",
+    "variants": 4,
+    "group": "Enemies",
+    "gain_db": -3.0,
+    "priority": 2,
+    "cooldown": 0.1,
+    "voices": 2
+  },
+  "slime_pop_void": {
+    "file": "sfx_slime_pop_void.wav",
+    "variants": 4,
+    "group": "Enemies",
+    "gain_db": -3.0,
+    "priority": 2,
+    "cooldown": 0.1,
+    "voices": 2
+  },
+  "enemy_move_acid": {
+    "file": "sfx_enemy_move_acid.wav",
+    "variants": 4,
+    "group": "Movement",
+    "gain_db": -10.0,
+    "priority": 0,
+    "cooldown": 0.25,
+    "voices": 1
+  },
+  "enemy_move_magma": {
+    "file": "sfx_enemy_move_magma.wav",
+    "variants": 4,
+    "group": "Movement",
+    "gain_db": -10.0,
+    "priority": 0,
+    "cooldown": 0.25,
+    "voices": 1
+  },
+  "enemy_move_void": {
+    "file": "sfx_enemy_move_void.wav",
+    "variants": 4,
+    "group": "Movement",
+    "gain_db": -10.0,
+    "priority": 0,
+    "cooldown": 0.25,
+    "voices": 1
+  },
+  "void_arrive": {
+    "file": "sfx_void_arrive.wav",
+    "variants": 4,
+    "group": "Movement",
+    "gain_db": -10.0,
+    "priority": 0,
+    "cooldown": 0.25,
+    "voices": 1
+  },
+  "enemy_spawn": {
+    "file": "sfx_enemy_spawn.wav",
+    "variants": 4,
+    "group": "Enemies",
+    "gain_db": -3.0,
+    "priority": 2,
+    "cooldown": 0.1,
+    "voices": 2
+  },
+  "ui_click": {
+    "file": "sfx_ui_click.wav",
+    "variants": 1,
+    "group": "UI",
+    "gain_db": -2.0,
+    "priority": 6,
+    "cooldown": 0.06,
+    "voices": 3
+  },
+  "defense_place": {
+    "file": "sfx_defense_place.wav",
+    "variants": 1,
+    "group": "UI",
+    "gain_db": -2.0,
+    "priority": 6,
+    "cooldown": 0.06,
+    "voices": 3
+  },
+  "defense_merge": {
+    "file": "sfx_defense_merge.wav",
+    "variants": 1,
+    "group": "UI",
+    "gain_db": -2.0,
+    "priority": 6,
+    "cooldown": 0.06,
+    "voices": 3
+  },
+  "defense_sell": {
+    "file": "sfx_defense_sell.wav",
+    "variants": 1,
+    "group": "UI",
+    "gain_db": -2.0,
+    "priority": 6,
+    "cooldown": 0.06,
+    "voices": 3
+  },
+  "defense_destroy": {
+    "file": "sfx_defense_destroy.wav",
+    "variants": 1,
+    "group": "Actions",
+    "gain_db": -1.0,
+    "priority": 5,
+    "cooldown": 0.14,
+    "voices": 2
+  },
+  "error_deny": {
+    "file": "sfx_error_deny.wav",
+    "variants": 1,
+    "group": "UI",
+    "gain_db": -2.0,
+    "priority": 6,
+    "cooldown": 0.06,
+    "voices": 3
+  },
+  "core_hit": {
+    "file": "sfx_core_hit.wav",
+    "variants": 1,
+    "group": "Actions",
+    "gain_db": 0.0,
+    "priority": 7,
+    "cooldown": 0.14,
+    "voices": 2
+  },
+  "resource_hit": {
+    "file": "sfx_resource_hit.wav",
+    "variants": 4,
+    "group": "Impacts",
+    "gain_db": -3.0,
+    "priority": 3,
+    "cooldown": 0.08,
+    "voices": 2
+  },
+  "resource_harvest": {
+    "file": "sfx_resource_harvest.wav",
+    "variants": 1,
+    "group": "Actions",
+    "gain_db": -1.0,
+    "priority": 5,
+    "cooldown": 0.14,
+    "voices": 2
+  }
+}

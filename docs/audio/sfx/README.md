@@ -1,26 +1,38 @@
-# Restrained weapons and tactile UI
+# Selected SFX palette A
 
-Installed 2026-11-12. Rebuild with `.venv/Scripts/python.exe python/generate_audio.py`, then let Godot reimport the WAV files. Random variation is seeded. Music, defeat and wave cues are preserved; use `--wave-cues` only to explicitly rebuild the existing musical cues.
+Installed after palette A selection on 2026-11-12. The complete library contains 30 defined sound events / 96 WAV files. Existing wave cues and defeat music remain separate and unchanged.
 
-## Sound identities
+## Defense coverage
 
-- Turret: short mechanical report and a quieter dry bullet impact.
-- Artillery: cannon muzzle crack/body, then a separate deeper bomb explosion with a low debris tail.
-- Pylon: compact descending laser shot; no per-target impact sound.
-- Tesla: irregular electrical zap on firing; no target or chain-hit sound stacking.
-- Flak: short scatter discharge, muted spike landing and a distinct compact trigger crunch.
-- Modifiers: quiet arc, pierce, explosive and corrosive layers, subordinate to the weapon identity.
-- UI: low, dry tactile clicks; placement has extra weight, selling a small release, denial a muted double click. Menu buttons use a dedicated click with no hover noise.
-- Gameplay: softened core-hit thud and distinct restrained slime pops.
+- Turret: dry mechanical/kinetic shot and small bullet hit.
+- Artillery: cannon shot and separate heavier bomb explosion.
+- Pylon: electronic laser shot; no per-target impact.
+- Tesla: electrical zap on firing; no per-target/chain-hit sound stacking.
+- Flak: scatter discharge, spike landing and trap-trigger crunch.
+- Merge modifiers: subordinate arc, pierce, explosive and corrosive layers.
 
-60 WAV assets are generated: four variants for thirteen weapon/modifier families, plus eight UI/gameplay files. Retired pylon-hit and tesla-chain assets, registrations and generator entries have been removed.
+Additional families include acid/magma/void deaths, optional movement, void arrival, spawn emergence, placement, merge success, recycling, denial, core damage and resource hit/harvest. `defense_destroy` is a reserved asset: normal selling/reset does not falsely emit a destruction sound, and the current game has no separate defense-damage/destruction event to attach it to.
 
-## Mixing
+All nine original A audition sounds are retained byte-for-byte as their primary WAV variants. Frequent families have four variants with layer-level gain, rate, timing, duration and selected alternate crunch-source changes; common action/UI events have one deliberately consistent version.
 
-Family-specific active RMS targets and peak ceilings replace equal peak normalization. Most shots peak at 0.30-0.36, bullet/spike impacts near 0.21-0.29, UI near 0.28, cannon/explosion at 0.48-0.50 maximum before runtime attenuation. Band limiting and short envelopes reduce high-frequency fatigue and overlapping tails. Existing spatial attenuation, voice caps, retrigger limits, pitch variation and quiet modifier/impact playback remain. UI feedback within 60 ms is combined into one click so button handlers and action feedback do not double-trigger.
+## Optional enemy movement
 
-## Preview
+Pause menu -> Audio -> Enemy movement sounds. Off by default, saved locally in user://audio_settings.cfg. This controls acid/magma motion and void departure/arrival; it does not mute deaths or weapons. Switching off stops movement voices immediately.
 
-`weapon_ui_preview.ogg` plays one sound every 1.5 seconds in this order: turret shot, bullet hit, cannon shot, bomb explosion, laser, tesla zap, flak shot, spike landing, spike trigger, UI click, placement, sell, denial. Preview sounds retain their relative exported levels; runtime applies its existing additional attenuation.
+Acid/magma emit only after meaningful actual travel, outside emergence/shrink/stun states. Void has dedicated phase sounds rather than borrowing the pylon laser. A shared 0.20-second admission interval and two-voice movement cap bound crowds; per-event caps/cooldowns also apply. Offscreen events remain culled and paused gameplay does not emit movement.
 
-`manifest.json` records the preview order, exported filenames, durations and peaks. Native Godot audio/gameplay checks cover loading, button click registration, silent laser/tesla impact payloads, weapon families, phase loops, cue protection and defeat.
+## Mix and runtime policy
+
+`godot/assets/audio/sfx/events.json` centralizes file names, group, gain, priority, cooldown and voice limits. The same generator emits `sound_events.gd`, preloaded by the audio manager so registry data is included as a Godot resource during export. Weapons, Impacts, Enemies, Movement and Actions feed the parent SFX bus; UI remains dry. Parent environmental reverb is reduced to 4% wet. Priority admission can replace lower-priority background voices when the shared pool is full; enemy and movement group caps prevent swarms filling it.
+
+Removed the old blanket -7 dB playback subtraction and repeated -7 dB impact call-site cuts. Modifier levels live in the registry rather than duplicate call-site cuts. Camera zoom attenuation is capped at 6 dB instead of 14 dB. The internal MusicPlayback mix offset is -6 dB beneath the user Music bus; original soundtrack assets and phase-transition timing remain intact. Existing wave cues retain their protected player, fixed pitch and temporary ducking.
+
+## Sources and regeneration
+
+Kenney is source material, not a runtime service, plugin or required synthesizer. Packaged WAV files play normally in Godot; the game never accesses the internet. Sources can be replaced independently of event hooks. The approved A sound character currently uses a small tracked Kenney sample subset, original processing and a synthesized FM electrical layer.
+
+Rebuild with `.venv/Scripts/python.exe python/generate_audio.py` (or `python/compose_sfx_library.py`). `--wave-cues` explicitly regenerates the retained musical cues; otherwise they are protected, as is installed music. Source audio, original CC0 licenses, download provenance and checksums live under `python/assets/audio_sources/kenney/`.
+
+`selected_A_full_preview.ogg` plays turret shot/hit, cannon/explosion, laser, zap, flak shot/landing/trigger, three slime deaths, three optional movement sounds, UI click, placement, merge, recycle, denial, harvest and core hit, one every 1.8 seconds. Movement is included for auditioning despite being disabled in game by default. This preview applies registry gains; runtime also applies caller/zoom adjustments where appropriate.
+
+The manifest describes all exports. Godot checks cover family loading/variants, shot-only energy weapons, movement enable/disable/budget, UI toggle wiring, priority replacement, phase loops, voice caps, wave-cue protection, ducking and defeat. Technical checks do not replace listening during real combat.

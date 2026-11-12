@@ -150,7 +150,9 @@ Wave cues retain fixed pitch, protected playback and brief music ducking. Existi
 
 ## 6. Sound Effects (SFX) Guidelines
 
-The selected effects are muted and distinct: turret mechanical shot/dry hit; artillery cannon blast/deep bomb explosion; pylon laser shot without per-target impacts; tesla electrical zap without chain-hit stacking; flak scatter shot/spike landing/trigger crunch. UI feedback uses low tactile clicks, never high pitched confirmation pings. Core hits and slime pops remain quiet. Per-family RMS/peak limits and band limiting keep repeated combat events restrained. See `docs/audio/sfx/README.md` for the preview and rebuild details.
+**Selected palette A:** dry mechanical shots, readable impacts and distinct electronic/organic materials. Covers turret, artillery, pylon, tesla and flak, plus modifier layers, construction/merge/recycle/denial, enemy deaths and resource feedback. Pylon/tesla remain shot-only. Enemy movement/void phase cues are available but default off via Pause -> Audio; turning them off does not mute deaths.
+
+Use event-specific registry gains and priority/group limits rather than making every asset quiet. Keep transients mostly dry, music at its internal -6 dB mix offset, and zoom attenuation bounded at 6 dB. Movement has a shared cadence/two-voice limit. See `docs/audio/sfx/README.md` for sources, coverage and regeneration. Kenney files are editable source layers under original licenses, not a runtime plugin or service.
 
 All SFX live in `godot/assets/audio/sfx/` and are managed by [`AudioManager`](file:///c:/Users/needhama/Local_Documents/GitHub/hexsporia/godot/assets/scripts/audio_manager.gd):
 * **Polyphonic Voice Limiting**: Concurrency caps prevent audio clipping when dozens of towers fire simultaneously (`MAX_CONCURRENT_VOICES`).

@@ -465,6 +465,20 @@ text = "[table=2]
 [cell][color=#e2e8f0]Step DAG (Debug)[/color] [/cell][cell][color=#fde047]S[/color] (+1) or [color=#fde047]Shift+S[/color] (+10)[/cell]
 [/table]"
 
+[node name="Audio" type="VBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MovementToggle" type="CheckButton" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio"]
+layout_mode = 2
+text = "Enemy movement sounds"
+
+[node name="MovementHelp" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio"]
+layout_mode = 2
+text = "Optional slime movement and teleport sounds.
+Deaths and weapon sounds remain enabled."
+autowrap_mode = 2
+
 [node name="Debug" type="TabBar" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
 visible = false
 layout_mode = 2

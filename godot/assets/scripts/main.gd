@@ -261,8 +261,9 @@ func _merge_defense_instance(coord: Vector2i, donor_type: int) -> void:
 			var donor_attr = DefenseAttributes.create_default(donor_type)
 			var success = d.merge_with(donor_attr)
 			if success:
-				AudioManager.play_sfx("core_hit", 0.08, 1.8, d.global_position)
+				AudioManager.play_sfx("defense_merge", 0.025, 0.0)
 			else:
+				AudioManager.play_sfx("error_deny", 0.0)
 				# Refund cost if already at max tier
 				biomass += GameBalance.DEFENSE_COST
 			break
@@ -465,7 +466,7 @@ func _on_resource_blob_chunk_harvested(_blob: ResourceBlob, amount: int) -> void
 
 func _on_resource_blob_harvested(blob: ResourceBlob, _total_bounty: int) -> void:
 	active_resource_blobs.erase(blob)
-	AudioManager.play_sfx("slime_pop_acid", 0.12, 2.0, blob.global_position)
+	AudioManager.play_sfx("resource_harvest", 0.025, 0.0, blob.global_position)
 	_update_hud_display()
 
 func _on_wave_cleared() -> void:

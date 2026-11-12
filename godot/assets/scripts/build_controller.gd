@@ -115,8 +115,8 @@ func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999, is_seco
 			# If a dock defense card is selected, merge it directly
 			if selected_defense_type != -1:
 				if current_biomass < GameBalance.DEFENSE_COST:
+					AudioManager.play_sfx("error_deny", 0.0)
 					return {"action": "none"}
-				AudioManager.play_sfx("defense_place")
 				return {
 					"action": "merge",
 					"coord": clicked_hex,
@@ -140,6 +140,7 @@ func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999, is_seco
 		if is_secondary or selected_defense_type == -1:
 			return {"action": "none"}
 		if current_biomass < GameBalance.DEFENSE_COST:
+			AudioManager.play_sfx("error_deny", 0.0)
 			return {"action": "none"}
 		if dag.place_defense(clicked_hex, selected_defense_type):
 			AudioManager.play_sfx("defense_place")

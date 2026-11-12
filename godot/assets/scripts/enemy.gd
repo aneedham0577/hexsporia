@@ -176,9 +176,12 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 				enemy.anim_sprite.modulate = Color.WHITE
 
 	func _on_warp_start(enemy: Enemy) -> void:
-		AudioManager.play_sfx("pylon_beam", 0.04, 3.0, enemy.global_position)
+		if enemy.shock_ticks <= 0 and not enemy.is_emerging and not enemy.is_shrinking:
+			AudioManager.play_enemy_movement("slime_void", enemy.global_position)
 
 	func _on_warp_arrive(enemy: Enemy) -> void:
+		if enemy.shock_ticks <= 0 and not enemy.is_emerging and not enemy.is_shrinking:
+			AudioManager.play_sfx("void_arrive", 0.025, 0.0, enemy.global_position)
 		if not enemy.anim_sprite:
 			return
 		enemy.anim_sprite.modulate = Color(3.0, 1.5, 4.0, 1.0)
@@ -186,6 +189,7 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 		t.tween_property(enemy.anim_sprite, "modulate", Color.WHITE, 0.15)
 		t.tween_property(enemy.anim_sprite, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+var _movement_audio_distance: int = 0
 var movement_strategy: MovementStrategy
 
 func _init_movement_strategy() -> void:
@@ -409,6 +413,12 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 		if slowdown_ticks <= 0:
 			slowdown_ratio = 0.0
 
+	# Motion-triggered optional texture, never one sound per simulation tick.
+	if delta_subunits > 0 and shock_ticks <= 0 and not is_emerging and not is_shrinking and slime_type != "slime_void":
+		_movement_audio_distance += delta_subunits
+		if _movement_audio_distance >= GameBalance.MILLITILES_PER_TILE:
+			_movement_audio_distance %= GameBalance.MILLITILES_PER_TILE
+			AudioManager.play_enemy_movement(slime_type, global_position)
 	progress_subunits += delta_subunits
 	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 

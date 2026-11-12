@@ -11,6 +11,34 @@ func _run() -> void:
 		assert(audio._sfx_cache[key].size() == 4, "Missing alternatives: " + key)
 	for key in audio.SFX_FILES:
 		assert(audio._sfx_cache.has(key), "Missing SFX: " + key)
+	# Optional movement is silent when disabled and has a shared two-voice budget.
+	audio.set_enemy_movement_enabled(false, false)
+	var last_move = audio._last_play_time.get("enemy_move_acid", -1.0)
+	audio.play_enemy_movement("slime_acid", Vector2.ZERO)
+	assert(audio._last_play_time.get("enemy_move_acid", -1.0) == last_move)
+	audio.set_enemy_movement_enabled(true, false)
+	for kind in ["slime_acid", "slime_magma", "slime_void"]:
+		audio._last_movement_time = -1.0
+		audio.play_enemy_movement(kind, Vector2.ZERO)
+	var movement_voices: int = 0
+	for player in audio._sfx_pool:
+		if player.playing and player.get_meta("sound_group", "") == "Movement":
+			movement_voices += 1
+	assert(movement_voices == 2, "Movement group exceeded its voice budget")
+	audio.set_enemy_movement_enabled(false, false)
+	for player in audio._sfx_pool:
+		assert(not player.playing, "Disabling movement should stop its active voices")
+	# Fill the pool with background voices; core warnings must be able to replace one.
+	for player in audio._sfx_pool:
+		player.stream = audio._sfx_cache["artillery_impact"][0]
+		player.set_meta("sound_key", "test_background")
+		player.set_meta("sound_group", "Movement")
+		player.set_meta("sound_priority", 0)
+		player.play()
+	audio.play_sfx("core_hit")
+	assert(audio._last_play_time.has("core_hit"), "Important action was dropped behind background voices")
+	for player in audio._sfx_pool:
+		player.stop()
 	var payload_script = load("res://assets/scripts/projectile_payload.gd")
 	assert(payload_script.create_default(0).impact_sound == "bullet_hit")
 	assert(payload_script.create_default(1).impact_sound == "artillery_impact")
@@ -31,6 +59,7 @@ func _run() -> void:
 		var player: AudioStreamPlayer = audio._music_players[index]
 		assert(player.playing and player.stream is AudioStreamOggVorbis)
 		assert(player.stream.loop)
+		assert(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("MusicPlayback")) + 6.0) < 0.01, "Music/SFX balance offset missing")
 		var expected_length: float = 184.615385 if phase == "build" else 137.142857
 		assert(absf(player.stream.get_length() - expected_length) < 0.01, "Wrong soundtrack version")
 		assert(absf(player.stream.loop_offset - float(audio.PHASE_LOOP_OFFSETS[phase])) < 0.001)
