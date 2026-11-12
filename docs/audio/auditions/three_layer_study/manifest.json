@@ -1,0 +1,251 @@
+{
+  "versions": [
+    {
+      "phase": "build",
+      "bpm": 104,
+      "seconds": 39.92307692307692,
+      "progression": [
+        "Dm",
+        "Bb",
+        "F",
+        "C",
+        "Dm",
+        "G",
+        "C",
+        "Dm"
+      ],
+      "motif_cells": [
+        [
+          "D3",
+          "A3",
+          "F3",
+          "A3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "A3"
+        ],
+        [
+          "Bb2",
+          "F3",
+          "D3",
+          "F3"
+        ],
+        [
+          "Bb2",
+          "F3",
+          "D3",
+          "F3"
+        ],
+        [
+          "F3",
+          "C4",
+          "A3",
+          "C4"
+        ],
+        [
+          "F3",
+          "C4",
+          "A3",
+          "C4"
+        ],
+        [
+          "C3",
+          "G3",
+          "E3",
+          "G3"
+        ],
+        [
+          "C3",
+          "G3",
+          "E3",
+          "G3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "A3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "A3"
+        ],
+        [
+          "G2",
+          "D3",
+          "B2",
+          "D3"
+        ],
+        [
+          "G2",
+          "D3",
+          "B2",
+          "D3"
+        ],
+        [
+          "C3",
+          "G3",
+          "E3",
+          "G3"
+        ],
+        [
+          "C3",
+          "G3",
+          "E3",
+          "G3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "D3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "D3"
+        ]
+      ],
+      "melody_notes": 64,
+      "onset_spacing_beats": 1,
+      "note_gate_beats": 0.88,
+      "source_note_length_beats": 1,
+      "musical_layers": [
+        "ambient chords",
+        "gravelly rhythmic chords",
+        "quarter-note motif"
+      ],
+      "gain": 0.8386135088498308
+    },
+    {
+      "phase": "combat",
+      "bpm": 140,
+      "seconds": 30.428571428571427,
+      "progression": [
+        "Dm",
+        "Bb",
+        "F",
+        "C",
+        "Dm",
+        "Gm",
+        "C",
+        "Dm"
+      ],
+      "motif_cells": [
+        [
+          "D3",
+          "A3",
+          "F3",
+          "D3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "D3"
+        ],
+        [
+          "Bb2",
+          "F3",
+          "D3",
+          "Bb2"
+        ],
+        [
+          "Bb2",
+          "F3",
+          "D3",
+          "Bb2"
+        ],
+        [
+          "F3",
+          "C4",
+          "A3",
+          "F3"
+        ],
+        [
+          "F3",
+          "C4",
+          "A3",
+          "F3"
+        ],
+        [
+          "C3",
+          "G3",
+          "E3",
+          "C3"
+        ],
+        [
+          "C3",
+          "G3",
+          "E3",
+          "C3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "D3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "D3"
+        ],
+        [
+          "G2",
+          "D3",
+          "Bb2",
+          "G2"
+        ],
+        [
+          "G2",
+          "D3",
+          "Bb2",
+          "G2"
+        ],
+        [
+          "C3",
+          "G3",
+          "E3",
+          "C3"
+        ],
+        [
+          "C3",
+          "G3",
+          "E3",
+          "C3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "D3"
+        ],
+        [
+          "D3",
+          "A3",
+          "F3",
+          "D3"
+        ]
+      ],
+      "melody_notes": 64,
+      "onset_spacing_beats": 1,
+      "note_gate_beats": 0.88,
+      "source_note_length_beats": 1,
+      "musical_layers": [
+        "ambient chords",
+        "gravelly rhythmic chords",
+        "quarter-note motif"
+      ],
+      "gain": 0.9091846643625332
+    }
+  ],
+  "self_playing_sequence": false
+}

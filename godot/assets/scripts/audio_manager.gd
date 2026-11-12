@@ -9,6 +9,7 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const MUSIC_DIR := "res://assets/audio/music/"
 
 const SFX_FILES := {
+	"ui_click": "sfx_ui_click.wav",
 	"turret_fire": "sfx_turret_fire.wav",
 	"artillery_launch": "sfx_artillery_launch.wav",
 	"artillery_impact": "sfx_artillery_impact.wav",
@@ -36,7 +37,7 @@ const SFX_FILES := {
 	"wave_major": "sfx_wave_major.wav",
 }
 
-const UI_SOUNDS := ["defense_place", "defense_sell", "error_deny"]
+const UI_SOUNDS := ["ui_click", "defense_place", "defense_sell", "error_deny"]
 const CUE_SOUNDS := ["wave_start", "wave_clear", "wave_major"]
 
 var _sfx_cache: Dictionary = {}
@@ -102,6 +103,18 @@ func _ready() -> void:
 	add_child(_cue_player)
 
 	_preload_audio()
+	# Cover menus and dynamically created buttons without hover/ping noise.
+	get_tree().node_added.connect(_register_ui_button)
+	for button in get_tree().root.find_children("*", "BaseButton", true, false):
+		_register_ui_button(button)
+
+func _register_ui_button(node: Node) -> void:
+	if node is BaseButton and not node.pressed.is_connected(_play_ui_click):
+		node.pressed.connect(_play_ui_click)
+
+func _play_ui_click() -> void:
+	play_sfx("ui_click", 0.0, -2.0)
+
 
 func _process(_delta: float) -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("MusicPlayback"), _duck_db)
@@ -150,6 +163,7 @@ const MAX_CONCURRENT_VOICES := {
 	"flak_trigger": 3,
 }
 var _last_play_time: Dictionary = {}
+var _last_ui_feedback: float = -1.0
 const MIN_RETRIGGER_INTERVAL := 0.04 # 40ms minimum cooldown per specific sound key
 
 var _camera_ref: Camera2D = null
@@ -165,6 +179,11 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 		return
 
 	var now: float = Time.get_ticks_msec() / 1000.0
+	# A button may also invoke placement feedback; keep one tactile click per action.
+	if key in UI_SOUNDS and key != "error_deny":
+		if now - _last_ui_feedback < 0.06:
+			return
+		_last_ui_feedback = now
 
 	# 1. Spatial & Viewport Frustum Culling
 	# If a world position is provided and we have an active camera:
@@ -261,13 +280,13 @@ func play_weapon_fire(def_type: int, attr, origin: Vector2) -> void:
 	elif pierce_c != null and pierce_c > 1 and key != "pylon_beam":
 		play_sfx("mod_pierce", 0.02, -10.0, origin)
 
-func start_build_phase_music(fade_time: float = 2.0) -> void:
-	start_phase_music("build", fade_time)
+func start_build_phase_music(fade_time: float = 1.0, pause_delay: float = 0.5) -> void:
+	start_phase_music("build", fade_time, pause_delay)
 
-func start_combat_phase_music(fade_time: float = 2.0) -> void:
-	start_phase_music("combat", fade_time)
+func start_combat_phase_music(fade_time: float = 1.0, pause_delay: float = 0.5) -> void:
+	start_phase_music("combat", fade_time, pause_delay)
 
-func start_phase_music(phase_name: String, fade_time: float = 2.0) -> void:
+func start_phase_music(phase_name: String, fade_time: float = 1.0, pause_delay: float = 0.5) -> void:
 	if not PHASE_TRACKS.has(phase_name):
 		push_warning("Unknown music phase: " + phase_name)
 		return
@@ -275,11 +294,11 @@ func start_phase_music(phase_name: String, fade_time: float = 2.0) -> void:
 	if _current_phase == phase_name and (_music_players[0].playing or _music_players[1].playing):
 		return
 
-	# Each selected stream loops its complete arrangement natively from zero.
-	if play_music(PHASE_TRACKS[phase_name], true, fade_time, 0.0, PHASE_LOOP_OFFSETS[phase_name]):
+	# Fade out current track, insert a brief musical breather pause, then start incoming track
+	if play_music(PHASE_TRACKS[phase_name], true, fade_time, 0.0, PHASE_LOOP_OFFSETS[phase_name], pause_delay):
 		_current_phase = phase_name
 
-func play_music(track_name: String, loop: bool = true, fade_time: float = 2.0, start_at: float = 0.0, loop_start: float = 0.0) -> bool:
+func play_music(track_name: String, loop: bool = true, fade_time: float = 1.0, start_at: float = 0.0, loop_start: float = 0.0, pause_delay: float = 0.0) -> bool:
 	if _current_music_track == track_name and _music_players[_active_player_idx].playing:
 		return true
 
@@ -313,27 +332,34 @@ func play_music(track_name: String, loop: bool = true, fade_time: float = 2.0, s
 
 	incoming_player.stream = stream
 	incoming_player.volume_db = -80.0
-	incoming_player.play(start_at)
 
 	if _music_tween and _music_tween.is_valid():
 		_music_tween.kill()
 
-	if fade_time <= 0.0:
+	if fade_time <= 0.0 and pause_delay <= 0.0:
 		incoming_player.volume_db = 0.0
+		incoming_player.play(start_at)
 		outgoing_player.stop()
 		return true
-	var outgoing_gain: float = db_to_linear(outgoing_player.volume_db) if outgoing_player.playing else 0.0
+
 	_music_tween = create_tween().bind_node(self)
 	_music_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	# Equal-power amplitude gains avoid the deep volume dip of dB interpolation.
-	_music_tween.tween_method(_crossfade_music.bind(incoming_player, outgoing_player, outgoing_gain), 0.0, 1.0, fade_time)
-	_music_tween.tween_callback(outgoing_player.stop)
-	return true
 
-func _crossfade_music(progress: float, incoming: AudioStreamPlayer, outgoing: AudioStreamPlayer, outgoing_gain: float) -> void:
-	incoming.volume_db = linear_to_db(maxf(sin(progress * PI * 0.5), 0.0001))
-	if outgoing.playing:
-		outgoing.volume_db = linear_to_db(maxf(outgoing_gain * cos(progress * PI * 0.5), 0.0001))
+	# 1. Fade out current outgoing track
+	if outgoing_player.playing:
+		_music_tween.tween_property(outgoing_player, "volume_db", -80.0, fade_time)
+		_music_tween.tween_callback(outgoing_player.stop)
+
+	# 2. Add breathing room pause between ending track and beginning next
+	if pause_delay > 0.0:
+		_music_tween.tween_interval(pause_delay)
+
+	# 3. Start incoming track and fade it in
+	_music_tween.tween_callback(func():
+		incoming_player.play(start_at)
+	)
+	_music_tween.tween_property(incoming_player, "volume_db", 0.0, fade_time)
+	return true
 
 func play_defeat() -> void:
 	_current_phase = "defeat"

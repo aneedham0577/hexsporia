@@ -120,52 +120,37 @@ should support exploration and tactical play, with gradual changes in texture.
 
 ### 5.1 Instrument Palette
 
-* **Lead:** sustained triangle-dominant hybrid, gentle attack, light saw content
-  for body, and diffuse reverb. Avoid sharp/brassy foreground leads.
-* **Chord bed:** four continuously running synth voices. Shared notes hold;
-  changing voices move small distances with gentle 120 ms transitions.
-* **Rhythmic synth:** a separate quieter track with short eighth/sixteenth notes.
-  Its attacks must not chop up the long chord bed.
-* **Bass:** rounded low end with a parallel distorted Reese midrange.
-* **Percussion:** restrained mechanical movement in build; stronger kicks,
-  snares, hats, tom fills and metallic accents in combat.
-* **Avoid:** acoustic flute, marimba/celesta/bell leads, cheerful fantasy colors,
-  piercing brass-like synths and a constantly busy main melody.
+* **Ambient chords:** long, mostly clean synth voices; common notes hold across changes.
+* **Gritty chords:** deep, open triads struck once per two-bar chord change. Fast attack, brief hold, long decay/release; no four-times-per-bar retriggering.
+* **Main motif:** low rounded-pulse synth with vibrato and controlled grit; one note per beat in four-note cells following the chords. Section dropouts create space.
+* **Upper accents:** occasional three-note rising/falling answers, with a softer 32 ms attack, rounded saw/triangle blend and restrained distortion. Supporting color, never a competing lead.
+* **Bass:** deep, consistent held roots and a clean mono low end.
+* **Percussion:** restrained steady movement in build; sixteenth-note hats and stronger kick/snare movement in combat.
+* **Avoid:** flute, marimba/celesta/bell leads, cheerful fantasy colors, piercing brass-like synths and self-playing sequence presets.
 
 ### 5.2 Selected Tracks
 
-**Build: Clear Chords — 108 BPM.** Clean, open synth chords over Dm → Bb → F → C,
-with two bars per chord. Longer triangle-hybrid melody notes, gentle percussion
-and quarter-note bass pulses create a spacious build atmosphere.
+**Build - 104 BPM, 3:04.615.** Cinematic ambient chords, deep bass, low four-note motif and softened upper accents. Main harmony: Dm - Bb - F - C - Dm - G - C - Dm.
 
-**Combat: Combat Strike — 148 BPM.** A new repeated-note combat hook with sharp
-rhythmic accents and longer landing notes. Sixteenth-note bass and hats, offset
-shakers and tom fills drive the same clean chord palette. Both tracks develop
-through an answering section, a shifted Em → C → G → D progression, and a return.
-Chords and master have no added saturation; distortion stays in lead and bass.
+**Combat - 140 BPM, 2:17.143.** The same synth family, with a firmer repeated-note motif, stronger drums and sixteenth-note hats. G minor replaces build's G major for a darker turn.
+
+Each has 80 bars: eight-bar intro, sixteen-bar theme, sixteen-bar contrast, eight-bar breakdown, twenty-four-bar return and eight-bar coda. Contrasting passages reorder the motif and harmony. The main line rests during intro, breakdown and coda; upper accents appear selectively.
 
 ### 5.3 Pipeline & Playback
 
-`python/compose_soundtrack.py` runs `python/install_soundtrack.py` to rebuild the
-selected build and combat themes and install runtime assets. The bundled MIDI
-skill writes composition data to MIDI; original synthesis renders the sound.
-No soundfont is required. Source scores and intermediate/lossless renders go to
-ignored `temp/audio/workbench/`.
+`python/compose_soundtrack.py` invokes `python/install_soundtrack.py`, which renders `python/compose_full_length.py` and installs this approved pair. `--reuse-rendered` installs existing approved exports exactly without recomposing. The bundled MIDI generator supplies scores; Pedalboard hosts portable Surge XT for synthesis. No soundfont is required.
 
-Listening masters and previews are in `docs/audio/final/`. Runtime uses only
-`bgm_build_phase.ogg`, `bgm_wave_combat.ogg` and `bgm_defeat.wav`. Each phase Ogg
-loops the complete 28-bar arrangement natively from zero, with its listening
-fade and tail excluded and a short continuation blended at the loop seam. Playback crossfades between phases, without cycling rejected variations
-or playing a long outro every loop. The manifest records tempos and offsets.
+Full-length OGG exports and WAV masters: `docs/audio/full_length/softened_accents/`. Selected listening copies and shorter previews: `docs/audio/final/`. Disposable scores: ignored `temp/audio/full_length_softened_accents/`.
 
-Wave jingles are fixed-pitch D-minor synth cues with protected playback and brief
-music ducking. Unused auditions, duplicate phase intros/WAVs, the unused ambient
-drone and the duplicate defeat SFX have been removed. Generation scripts remain.
-See `docs/audio.md` for rebuild and validation commands.
+Godot uses `bgm_build_phase.ogg`, `bgm_wave_combat.ogg` and the existing `bgm_defeat.wav`. Each phase loops all 80 bars natively from zero, retaining intro and coda. Release/effect tails wrap into the opening, with a 12 ms endpoint treatment. Existing phase changes fade out, pause briefly, then fade in; their timing is preserved. Repeated requests do not restart an active phase.
+
+Wave cues retain fixed pitch, protected playback and brief music ducking. Existing weapon effects and defeat behavior remain. See `docs/audio.md` for installation and verification commands.
 
 ---
 
 ## 6. Sound Effects (SFX) Guidelines
+
+The selected effects are muted and distinct: turret mechanical shot/dry hit; artillery cannon blast/deep bomb explosion; pylon laser shot without per-target impacts; tesla electrical zap without chain-hit stacking; flak scatter shot/spike landing/trigger crunch. UI feedback uses low tactile clicks, never high pitched confirmation pings. Core hits and slime pops remain quiet. Per-family RMS/peak limits and band limiting keep repeated combat events restrained. See `docs/audio/sfx/README.md` for the preview and rebuild details.
 
 All SFX live in `godot/assets/audio/sfx/` and are managed by [`AudioManager`](file:///c:/Users/needhama/Local_Documents/GitHub/hexsporia/godot/assets/scripts/audio_manager.gd):
 * **Polyphonic Voice Limiting**: Concurrency caps prevent audio clipping when dozens of towers fire simultaneously (`MAX_CONCURRENT_VOICES`).

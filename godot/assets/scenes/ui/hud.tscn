@@ -2,53 +2,41 @@
 
 [ext_resource type="Script" path="res://assets/scripts/hud.gd" id="1_hud"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.04, 0.06, 0.09, 0.88)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.2, 0.35, 0.5, 0.7)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[ext_resource type="Texture2D" uid="uid://b53a1yqgayu3y" path="res://assets/sprites/ui/ui_panel_frame.png" id="2_panel"]
+[ext_resource type="Texture2D" uid="uid://dbeteusx0mlbe" path="res://assets/sprites/ui/ui_button_wave.png" id="3_btn_wave"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wave_btn"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.85, 0.25, 0.15, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1.0, 0.6, 0.4, 0.8)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_panel"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+texture = ExtResource("2_panel")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_bg"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_wave_btn"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+texture = ExtResource("3_btn_wave")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_menu_bg"]
 content_margin_left = 18.0
 content_margin_top = 18.0
 content_margin_right = 18.0
 content_margin_bottom = 18.0
-bg_color = Color(0.02, 0.03, 0.05, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.25, 0.45, 0.65, 0.8)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+texture = ExtResource("2_panel")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -246,6 +234,74 @@ bbcode_enabled = true
 text = "Prompt..."
 fit_content = true
 autowrap_mode = 0
+
+[node name="InspectorDock" type="MarginContainer" parent="."]
+visible = false
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -170.0
+offset_right = -16.0
+offset_bottom = 170.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="InspectorDock"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="InspectorDock/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InspectorTitle" type="Label" parent="InspectorDock/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.8, 1.0, 1.0)
+theme_override_font_sizes/font_size = 14
+text = "DEFENSE INSPECTOR"
+horizontal_alignment = 1
+
+[node name="HSeparator1" type="HSeparator" parent="InspectorDock/Panel/VBox"]
+layout_mode = 2
+
+[node name="InspectorStats" type="RichTextLabel" parent="InspectorDock/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Stats..."
+fit_content = true
+autowrap_mode = 0
+
+[node name="HSeparator2" type="HSeparator" parent="InspectorDock/Panel/VBox"]
+layout_mode = 2
+
+[node name="UpgradeNotice" type="RichTextLabel" parent="InspectorDock/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+text = "[color=#94a3b8]Select a card on the left to merge/upgrade.[/color]"
+fit_content = true
+
+[node name="HBoxActions" type="HBoxContainer" parent="InspectorDock/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnSell" type="Button" parent="InspectorDock/Panel/VBox/HBoxActions"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "RECYCLE (+100)"
+
+[node name="BtnCloseInspector" type="Button" parent="InspectorDock/Panel/VBox/HBoxActions"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "CLOSE"
 
 [node name="MainMenuOverlay" type="Control" parent="."]
 process_mode = 3

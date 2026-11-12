@@ -14,6 +14,9 @@ const TEX_FOG: Texture2D = preload("res://assets/sprites/tile_fog/sheet.png")
 const TEX_HOVER_VALID: Texture2D = preload("res://assets/sprites/overlay_hover_valid/sheet.png")
 const TEX_HOVER_INVALID: Texture2D = preload("res://assets/sprites/overlay_hover_invalid/sheet.png")
 const TEX_SELECTION: Texture2D = preload("res://assets/sprites/overlay_selection/sheet.png")
+const TEX_RANGE_RING: Texture2D = preload("res://assets/sprites/ui/ui_range_ring.png")
+const TEX_MIN_RANGE_HAZARD: Texture2D = preload("res://assets/sprites/ui/ui_min_range_hazard.png")
+const TEX_SELECTION_BRACKET: Texture2D = preload("res://assets/sprites/ui/ui_selection_bracket.png")
 
 # Preloaded Animations
 const SF_CORE: SpriteFrames = preload("res://assets/animations/core_nucleus.tres")
@@ -39,8 +42,10 @@ var core_sprite: AnimatedSprite2D = null
 
 # Overlays
 var hover_overlay: Sprite2D = null
-var preview_range_line: Line2D = null
-var preview_min_range_line: Line2D = null
+var selection_bracket: Sprite2D = null
+var preview_range_sprite: Sprite2D = null
+var preview_min_range_sprite: Sprite2D = null
+var selected_defense_coord: Vector2i = Vector2i(-999, -999)
 
 var dag: HexDAG = null
 
@@ -59,21 +64,26 @@ func _setup_overlays() -> void:
 	hover_overlay.z_index = 28
 	add_child(hover_overlay)
 
-	preview_range_line = Line2D.new()
-	preview_range_line.width = 1.5
-	preview_range_line.default_color = Color(1.0, 1.0, 1.0, 0.4)
-	preview_range_line.z_as_relative = false
-	preview_range_line.z_index = 28
-	preview_range_line.visible = false
-	add_child(preview_range_line)
+	selection_bracket = Sprite2D.new()
+	selection_bracket.texture = TEX_SELECTION_BRACKET
+	selection_bracket.visible = false
+	selection_bracket.z_as_relative = false
+	selection_bracket.z_index = 29
+	add_child(selection_bracket)
 
-	preview_min_range_line = Line2D.new()
-	preview_min_range_line.width = 1.5
-	preview_min_range_line.default_color = Color(1.0, 0.25, 0.2, 0.4)
-	preview_min_range_line.z_as_relative = false
-	preview_min_range_line.z_index = 28
-	preview_min_range_line.visible = false
-	add_child(preview_min_range_line)
+	preview_range_sprite = Sprite2D.new()
+	preview_range_sprite.texture = TEX_RANGE_RING
+	preview_range_sprite.visible = false
+	preview_range_sprite.z_as_relative = false
+	preview_range_sprite.z_index = 28
+	add_child(preview_range_sprite)
+
+	preview_min_range_sprite = Sprite2D.new()
+	preview_min_range_sprite.texture = TEX_MIN_RANGE_HAZARD
+	preview_min_range_sprite.visible = false
+	preview_min_range_sprite.z_as_relative = false
+	preview_min_range_sprite.z_index = 28
+	add_child(preview_min_range_sprite)
 
 func clear_board() -> void:
 	if tiles_node:
@@ -228,19 +238,35 @@ func update_hover(coord: Vector2i, selected_defense_type: int, active_defenses: 
 		hover_overlay.visible = false
 		_hide_preview_range()
 
-	# Show range indicator when hovering an existing defense while in build/merge mode
+	# Show range indicator when hovering an existing defense while in build/merge mode, or if selected
 	for d in active_defenses:
 		if is_instance_valid(d):
-			d.set_highlight(d.coord == coord)
+			var is_target = (d.coord == coord and selected_defense_type != -1) or (d.coord == selected_defense_coord)
+			d.set_highlight(is_target)
+
+func set_selected_defense_coord(p_coord: Vector2i, active_defenses: Array = []) -> void:
+	selected_defense_coord = p_coord
+	if selection_bracket:
+		if selected_defense_coord != Vector2i(-999, -999) and dag and dag.nodes.has(selected_defense_coord):
+			selection_bracket.position = HexMath.hex_to_pixel(selected_defense_coord)
+			selection_bracket.visible = true
+		else:
+			selection_bracket.visible = false
+
+	# Immediately update range indicators for selected defense
+	for d in active_defenses:
+		if is_instance_valid(d):
+			var is_target = (d.coord == selected_defense_coord)
+			d.set_highlight(is_target)
 
 func _hide_preview_range() -> void:
-	if preview_range_line:
-		preview_range_line.visible = false
-	if preview_min_range_line:
-		preview_min_range_line.visible = false
+	if preview_range_sprite:
+		preview_range_sprite.visible = false
+	if preview_min_range_sprite:
+		preview_min_range_sprite.visible = false
 
 func _update_preview_range(center_coord: Vector2i, selected_defense_type: int) -> void:
-	if not preview_range_line or selected_defense_type == -1:
+	if not preview_range_sprite or selected_defense_type == -1:
 		_hide_preview_range()
 		return
 
@@ -250,23 +276,20 @@ func _update_preview_range(center_coord: Vector2i, selected_defense_type: int) -
 	var center_pos = HexMath.hex_to_pixel(center_coord)
 	var indicator_radius = HexMath.range_to_indicator_radius(range_tiles)
 
-	preview_range_line.clear_points()
-	for i in range(7):
-		var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
-		var pt = center_pos + Vector2(cos(angle_rad), sin(angle_rad)) * indicator_radius
-		preview_range_line.add_point(pt)
-	preview_range_line.visible = true
+	# UI texture is 256x256, radius is 120px
+	var scale_factor = indicator_radius / 120.0
+	preview_range_sprite.position = center_pos
+	preview_range_sprite.scale = Vector2(scale_factor, scale_factor)
+	preview_range_sprite.visible = true
 
-	if min_range_tiles > 0.0 and preview_min_range_line:
+	if min_range_tiles > 0.0 and preview_min_range_sprite:
 		var min_radius = HexMath.range_to_indicator_radius(min_range_tiles)
-		preview_min_range_line.clear_points()
-		for i in range(7):
-			var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
-			var pt = center_pos + Vector2(cos(angle_rad), sin(angle_rad)) * min_radius
-			preview_min_range_line.add_point(pt)
-		preview_min_range_line.visible = true
-	elif preview_min_range_line:
-		preview_min_range_line.visible = false
+		var min_scale = min_radius / 120.0
+		preview_min_range_sprite.position = center_pos
+		preview_min_range_sprite.scale = Vector2(min_scale, min_scale)
+		preview_min_range_sprite.visible = true
+	elif preview_min_range_sprite:
+		preview_min_range_sprite.visible = false
 
 func flash_core_damage() -> void:
 	if core_sprite:

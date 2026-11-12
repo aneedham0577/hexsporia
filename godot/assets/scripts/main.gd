@@ -93,6 +93,7 @@ func _init_subsystems() -> void:
 	# 4. Build Controller
 	build_controller = BuildController.new()
 	build_controller.selection_changed.connect(_on_selection_changed)
+	build_controller.defense_inspected.connect(_on_defense_inspected)
 	build_controller.start_wave_requested.connect(_on_start_wave_requested)
 	build_controller.reset_board_requested.connect(reset_board)
 	add_child(build_controller)
@@ -106,6 +107,8 @@ func _init_subsystems() -> void:
 	hud.add_biomass_requested.connect(_on_add_biomass_requested)
 	hud.pause_toggled.connect(_on_pause_toggled)
 	hud.game_started.connect(_on_game_started)
+	hud.defense_recycle_requested.connect(_on_defense_recycle_requested)
+	hud.inspector_closed.connect(_on_inspector_closed)
 	add_child(hud)
 
 var is_game_active: bool = false
@@ -216,8 +219,41 @@ func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
 	elif result["action"] == "sell":
 		biomass += result["refund"]
 		_remove_defense_instance(result["coord"])
+	elif result["action"] == "inspect":
+		var target_def: Defense = null
+		for d in active_defenses:
+			if is_instance_valid(d) and d.coord == result["coord"]:
+				target_def = d
+				break
+		if target_def:
+			build_controller.set_inspected(result["coord"], target_def)
 	_update_hud_display()
 	_refresh_hover_overlay()
+
+func _on_defense_inspected(coord: Vector2i, defense: Defense) -> void:
+	if board_view:
+		board_view.set_selected_defense_coord(coord, active_defenses)
+	if hud:
+		if is_instance_valid(defense):
+			hud.open_inspector(coord, defense, build_controller.selected_defense_type)
+		else:
+			hud.close_inspector()
+
+func _on_inspector_closed() -> void:
+	if board_view:
+		board_view.set_selected_defense_coord(Vector2i(-999, -999), active_defenses)
+	if build_controller:
+		build_controller.clear_inspected()
+
+func _on_defense_recycle_requested(coord: Vector2i) -> void:
+	if dag and dag.place_defense(coord, -1):
+		AudioManager.play_sfx("defense_sell")
+		biomass += GameBalance.DEFENSE_COST
+		_remove_defense_instance(coord)
+		if board_view:
+			board_view.set_selected_defense_coord(Vector2i(-999, -999), active_defenses)
+		_update_hud_display()
+		_refresh_hover_overlay()
 
 func _merge_defense_instance(coord: Vector2i, donor_type: int) -> void:
 	for d in active_defenses:
@@ -289,6 +325,15 @@ func _refresh_hover_overlay() -> void:
 func _on_selection_changed(_def_type: int) -> void:
 	_update_hud_display()
 	_refresh_hover_overlay()
+	# If a defense is currently inspected, update inspector with the newly selected donor preview!
+	if build_controller and build_controller.inspected_coord != Vector2i(-999, -999) and hud:
+		var target_def: Defense = null
+		for d in active_defenses:
+			if is_instance_valid(d) and d.coord == build_controller.inspected_coord:
+				target_def = d
+				break
+		if target_def:
+			hud.open_inspector(build_controller.inspected_coord, target_def, build_controller.selected_defense_type)
 
 func _on_add_biomass_requested(amount: int) -> void:
 	biomass += amount
@@ -426,10 +471,11 @@ func _on_resource_blob_harvested(blob: ResourceBlob, _total_bounty: int) -> void
 func _on_wave_cleared() -> void:
 	is_wave_active = false
 	AudioManager.play_sfx("wave_clear")
-	AudioManager.start_build_phase_music(2.0)
+	# Fade out combat music with a pause before introducing build music
+	AudioManager.start_build_phase_music(1.2, 0.8)
 
 	if combat_system:
-		combat_system.clear_all_projectiles_and_hazards()
+		combat_system.clear_ground_hazards()
 
 	# Also reset defense attack states
 	for d in active_defenses:

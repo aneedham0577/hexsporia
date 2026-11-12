@@ -22,10 +22,13 @@ var min_range_px: float = 0.0
 var coord: Vector2i
 var attributes: DefenseAttributes = null
 
+const TEX_RANGE_RING: Texture2D = preload("res://assets/sprites/ui/ui_range_ring.png")
+const TEX_MIN_RANGE_HAZARD: Texture2D = preload("res://assets/sprites/ui/ui_min_range_hazard.png")
+
 @onready var base_sprite: Sprite2D = $BaseSprite
 @onready var head_sprite: AnimatedSprite2D = $HeadSprite
-@onready var range_indicator: Line2D = $RangeIndicator
-var min_range_indicator: Line2D = null
+var range_sprite: Sprite2D = null
+var min_range_sprite: Sprite2D = null
 
 # In-World Level & Archetype Visual Indicators
 var tier_pips_node: Node2D = null
@@ -178,57 +181,55 @@ func _update_merge_visuals() -> void:
 			slot_sprites[slot_idx] = spr
 
 func _setup_range_indicator() -> void:
-	if not range_indicator:
-		return
+	# Range Indicators (Tactical Sprites)
+	if has_node("RangeIndicator"):
+		var old_line = get_node("RangeIndicator")
+		if old_line is Line2D:
+			old_line.visible = false
 
-	range_indicator.z_as_relative = false
-	range_indicator.z_index = 28
-	range_indicator.width = 1.5
-	range_indicator.clear_points()
+	if not range_sprite:
+		range_sprite = Sprite2D.new()
+		range_sprite.texture = TEX_RANGE_RING
+		range_sprite.z_as_relative = false
+		range_sprite.z_index = 28
+		add_child(range_sprite)
 
 	match defense_type:
 		Type.TURRET:
-			range_indicator.default_color = Color(1.0, 0.85, 0.2, 0.9)
+			range_sprite.modulate = Color(1.0, 0.85, 0.2, 0.9)
 		Type.ARTILLERY:
-			range_indicator.default_color = Color(1.0, 0.4, 0.15, 0.9)
+			range_sprite.modulate = Color(1.0, 0.4, 0.15, 0.9)
 		Type.PYLON:
-			range_indicator.default_color = Color(0.3, 0.8, 1.0, 0.9)
+			range_sprite.modulate = Color(0.3, 0.8, 1.0, 0.9)
 		Type.TESLA:
-			range_indicator.default_color = Color(0.75, 0.45, 1.0, 0.9)
+			range_sprite.modulate = Color(0.75, 0.45, 1.0, 0.9)
 		Type.FLAK:
-			range_indicator.default_color = Color(1.0, 0.65, 0.2, 0.9)
+			range_sprite.modulate = Color(1.0, 0.65, 0.2, 0.9)
 
 	var indicator_radius = HexMath.range_to_indicator_radius(range_tiles)
-	for i in range(7):
-		var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
-		var pt = Vector2(cos(angle_rad), sin(angle_rad)) * indicator_radius
-		range_indicator.add_point(pt)
-
-	range_indicator.visible = false
+	var scale_factor = indicator_radius / 120.0
+	range_sprite.scale = Vector2(scale_factor, scale_factor)
+	range_sprite.visible = false
 
 	if min_range_tiles > 0.0:
-		if not min_range_indicator:
-			min_range_indicator = Line2D.new()
-			add_child(min_range_indicator)
-		min_range_indicator.z_as_relative = false
-		min_range_indicator.z_index = 28
-		min_range_indicator.width = 1.5
-		min_range_indicator.default_color = Color(1.0, 0.25, 0.2, 0.75)
-		min_range_indicator.clear_points()
+		if not min_range_sprite:
+			min_range_sprite = Sprite2D.new()
+			min_range_sprite.texture = TEX_MIN_RANGE_HAZARD
+			min_range_sprite.z_as_relative = false
+			min_range_sprite.z_index = 28
+			add_child(min_range_sprite)
 		var min_radius = HexMath.range_to_indicator_radius(min_range_tiles)
-		for i in range(7):
-			var angle_rad = deg_to_rad(60.0 * (i % 6) - 90.0)
-			var pt = Vector2(cos(angle_rad), sin(angle_rad)) * min_radius
-			min_range_indicator.add_point(pt)
-		min_range_indicator.visible = false
-	elif min_range_indicator:
-		min_range_indicator.visible = false
+		var min_scale = min_radius / 120.0
+		min_range_sprite.scale = Vector2(min_scale, min_scale)
+		min_range_sprite.visible = false
+	elif min_range_sprite:
+		min_range_sprite.visible = false
 
 func set_highlight(active: bool) -> void:
-	if range_indicator:
-		range_indicator.visible = active
-	if min_range_indicator:
-		min_range_indicator.visible = active and (min_range_tiles > 0.0)
+	if range_sprite:
+		range_sprite.visible = active
+	if min_range_sprite:
+		min_range_sprite.visible = active and (min_range_tiles > 0.0)
 
 func is_targeting_blob() -> bool:
 	return is_instance_valid(target_entity) and target_entity is ResourceBlob and target_entity.health > 0

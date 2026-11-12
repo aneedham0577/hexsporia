@@ -1,0 +1,63 @@
+{
+  "versions": [
+    {
+      "id": "B2",
+      "bpm": 104,
+      "seconds": 58.38460317460317,
+      "source_sha256": "ac8b6e4773181ade9b4f173babc0c0e81887008566f2c0c812f60c55cd5762c8",
+      "main_melody_change": false,
+      "backing_change": false,
+      "layers": [
+        {
+          "part": "inner_pulse",
+          "notes": 88,
+          "pan": -0.27,
+          "active_rms_before_phase_gain": 0.037
+        },
+        {
+          "part": "answer_line",
+          "notes": 27,
+          "pan": 0.28,
+          "active_rms_before_phase_gain": 0.045
+        },
+        {
+          "part": "upper_accents",
+          "notes": 8,
+          "pan": -0.12,
+          "active_rms_before_phase_gain": 0.024
+        }
+      ],
+      "master_gain": 1.0
+    },
+    {
+      "id": "C2",
+      "bpm": 140,
+      "seconds": 44.142857142857146,
+      "source_sha256": "27e8ae5a19132bbbf995f27ff4b4dd0398221726b99c04941bce280fa4254c55",
+      "main_melody_change": false,
+      "backing_change": false,
+      "layers": [
+        {
+          "part": "inner_pulse",
+          "notes": 88,
+          "pan": -0.27,
+          "active_rms_before_phase_gain": 0.043
+        },
+        {
+          "part": "answer_line",
+          "notes": 33,
+          "pan": 0.28,
+          "active_rms_before_phase_gain": 0.052
+        },
+        {
+          "part": "upper_accents",
+          "notes": 8,
+          "pan": -0.12,
+          "active_rms_before_phase_gain": 0.029
+        }
+      ],
+      "master_gain": 1.0
+    }
+  ],
+  "self_playing_sequences": false
+}

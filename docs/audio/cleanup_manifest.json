@@ -1,0 +1,1483 @@
+{
+  "date": "2026-11-12",
+  "status": "complete",
+  "targets": [
+    {
+      "path": "docs/audio/workbench",
+      "files": 122,
+      "bytes": 129913023,
+      "action": "archived",
+      "archive_path": "docs/audio/archive/2026-11-12/workbench"
+    },
+    {
+      "path": "docs/audio/lmms",
+      "files": 12,
+      "bytes": 1204783,
+      "action": "archived",
+      "archive_path": "docs/audio/archive/2026-11-12/lmms"
+    },
+    {
+      "path": "temp/audio/auditions",
+      "files": 161,
+      "bytes": 309260,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/cinematic_study",
+      "files": 46,
+      "bytes": 37812,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/final",
+      "files": 38,
+      "bytes": 13155444,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/flowing_study",
+      "files": 32,
+      "bytes": 37575,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/lmms_validation",
+      "files": 7,
+      "bytes": 23203829,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/mindustry_reference",
+      "files": 10,
+      "bytes": 8701401,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/reactor_signal_full",
+      "files": 76,
+      "bytes": 87471,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/soft_lead_auditions",
+      "files": 24,
+      "bytes": 29726,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/workbench",
+      "files": 1327,
+      "bytes": 189343529,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/surge_xt/surge-xt-win64-1.3.4-portable-install.zip",
+      "files": 1,
+      "bytes": 301759660,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build-before-combat.json",
+      "files": 1,
+      "bytes": 1070,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_parts_preview.html",
+      "files": 1,
+      "bytes": 959110,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge.json",
+      "files": 1,
+      "bytes": 2009,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge.mid",
+      "files": 1,
+      "bytes": 284,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_bass.json",
+      "files": 1,
+      "bytes": 786,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_bass.mid",
+      "files": 1,
+      "bytes": 136,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_counter.json",
+      "files": 1,
+      "bytes": 1397,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_pad0.json",
+      "files": 1,
+      "bytes": 484,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_pad1.json",
+      "files": 1,
+      "bytes": 484,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_pad2.json",
+      "files": 1,
+      "bytes": 558,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_pad2.mid",
+      "files": 1,
+      "bytes": 107,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_pluck.json",
+      "files": 1,
+      "bytes": 2619,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_bridge_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_bass.json",
+      "files": 1,
+      "bytes": 782,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_bass.mid",
+      "files": 1,
+      "bytes": 136,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_counter.json",
+      "files": 1,
+      "bytes": 1393,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_pad0.json",
+      "files": 1,
+      "bytes": 482,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_pad1.json",
+      "files": 1,
+      "bytes": 481,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_pad2.json",
+      "files": 1,
+      "bytes": 482,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_pad2.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_pluck.json",
+      "files": 1,
+      "bytes": 2615,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_main_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_theme.json",
+      "files": 1,
+      "bytes": 2547,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_factory_afterglow_theme.mid",
+      "files": 1,
+      "bytes": 347,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge.json",
+      "files": 1,
+      "bytes": 2005,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge.mid",
+      "files": 1,
+      "bytes": 284,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_bass.json",
+      "files": 1,
+      "bytes": 782,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_bass.mid",
+      "files": 1,
+      "bytes": 136,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_counter.json",
+      "files": 1,
+      "bytes": 1393,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_pad0.json",
+      "files": 1,
+      "bytes": 480,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_pad1.json",
+      "files": 1,
+      "bytes": 480,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_pad2.json",
+      "files": 1,
+      "bytes": 554,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_pad2.mid",
+      "files": 1,
+      "bytes": 107,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_pluck.json",
+      "files": 1,
+      "bytes": 2615,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_bridge_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_bass.json",
+      "files": 1,
+      "bytes": 778,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_bass.mid",
+      "files": 1,
+      "bytes": 136,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_counter.json",
+      "files": 1,
+      "bytes": 1389,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_pad0.json",
+      "files": 1,
+      "bytes": 478,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_pad1.json",
+      "files": 1,
+      "bytes": 477,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_pad2.json",
+      "files": 1,
+      "bytes": 478,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_pad2.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_pluck.json",
+      "files": 1,
+      "bytes": 2611,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_main_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_theme.json",
+      "files": 1,
+      "bytes": 2543,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_siege_engine_theme.mid",
+      "files": 1,
+      "bytes": 347,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge.json",
+      "files": 1,
+      "bytes": 2005,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge.mid",
+      "files": 1,
+      "bytes": 284,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_bass.json",
+      "files": 1,
+      "bytes": 782,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_bass.mid",
+      "files": 1,
+      "bytes": 136,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_counter.json",
+      "files": 1,
+      "bytes": 1393,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_pad0.json",
+      "files": 1,
+      "bytes": 480,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_pad1.json",
+      "files": 1,
+      "bytes": 480,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_pad2.json",
+      "files": 1,
+      "bytes": 554,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_pad2.mid",
+      "files": 1,
+      "bytes": 107,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_pluck.json",
+      "files": 1,
+      "bytes": 2615,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_bridge_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_bass.json",
+      "files": 1,
+      "bytes": 778,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_bass.mid",
+      "files": 1,
+      "bytes": 136,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_counter.json",
+      "files": 1,
+      "bytes": 1389,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_pad0.json",
+      "files": 1,
+      "bytes": 478,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_pad1.json",
+      "files": 1,
+      "bytes": 477,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_pad2.json",
+      "files": 1,
+      "bytes": 478,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_pad2.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_pluck.json",
+      "files": 1,
+      "bytes": 2611,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_main_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_theme.json",
+      "files": 1,
+      "bytes": 2543,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/build_phase_spore_circuit_theme.mid",
+      "files": 1,
+      "bytes": 347,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/combat-tune-import-output.txt",
+      "files": 1,
+      "bytes": 10785,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/combat-tune-import.log",
+      "files": 1,
+      "bytes": 9686,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/combat-tune-test.log",
+      "files": 1,
+      "bytes": 189,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/final-game-test.log",
+      "files": 1,
+      "bytes": 160,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/final-import-output.txt",
+      "files": 1,
+      "bytes": 14707,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/final-import.log",
+      "files": 1,
+      "bytes": 12384,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/final-soundtrack-import-output.txt",
+      "files": 1,
+      "bytes": 10142,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/final-soundtrack-import.log",
+      "files": 1,
+      "bytes": 9234,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/final-soundtrack-test.log",
+      "files": 1,
+      "bytes": 208,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/game-audio-test.log",
+      "files": 1,
+      "bytes": 160,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/godot-final-import.log",
+      "files": 1,
+      "bytes": 11129,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/godot-import.log",
+      "files": 1,
+      "bytes": 21643,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/godot-integration.log",
+      "files": 1,
+      "bytes": 73,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/godot-runtime.log",
+      "files": 1,
+      "bytes": 73,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/godot-test-verbose.log",
+      "files": 1,
+      "bytes": 41790,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/godot-test.log",
+      "files": 1,
+      "bytes": 189,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/import_selected.log",
+      "files": 1,
+      "bytes": 9032,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/mixer_check.js",
+      "files": 1,
+      "bytes": 9022,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/moody-import-output.txt",
+      "files": 1,
+      "bytes": 17478,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/moody-import.log",
+      "files": 1,
+      "bytes": 14291,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/moody-test.log",
+      "files": 1,
+      "bytes": 189,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/surge_initial_state.bin",
+      "files": 1,
+      "bytes": 67342,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/surge_parameters.txt",
+      "files": 1,
+      "bytes": 66047,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/surge_test_0.wav",
+      "files": 1,
+      "bytes": 352844,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/surge_test_1.wav",
+      "files": 1,
+      "bytes": 352844,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/surge_test_2.wav",
+      "files": 1,
+      "bytes": 352844,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/synth-import-output.txt",
+      "files": 1,
+      "bytes": 10874,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/synth-import.log",
+      "files": 1,
+      "bytes": 9751,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/synth-test.log",
+      "files": 1,
+      "bytes": 674,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/test-verbose-output.txt",
+      "files": 1,
+      "bytes": 42231,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/test_game_audio.gd",
+      "files": 1,
+      "bytes": 1276,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/test_mixer_logic.cjs",
+      "files": 1,
+      "bytes": 2590,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/test_selected_audio.log",
+      "files": 1,
+      "bytes": 208,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/test_selected_game.log",
+      "files": 1,
+      "bytes": 160,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/unit-audio-test.log",
+      "files": 1,
+      "bytes": 208,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/validate_audio.py",
+      "files": 1,
+      "bytes": 1992,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge.json",
+      "files": 1,
+      "bytes": 2313,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge.mid",
+      "files": 1,
+      "bytes": 320,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_bass.json",
+      "files": 1,
+      "bytes": 3237,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_bass.mid",
+      "files": 1,
+      "bytes": 424,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_counter.json",
+      "files": 1,
+      "bytes": 1396,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_pad0.json",
+      "files": 1,
+      "bytes": 485,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_pad1.json",
+      "files": 1,
+      "bytes": 484,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_pad2.json",
+      "files": 1,
+      "bytes": 559,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_pad2.mid",
+      "files": 1,
+      "bytes": 107,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_pluck.json",
+      "files": 1,
+      "bytes": 2618,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_bridge_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_bass.json",
+      "files": 1,
+      "bytes": 3245,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_bass.mid",
+      "files": 1,
+      "bytes": 424,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_counter.json",
+      "files": 1,
+      "bytes": 1398,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_pad0.json",
+      "files": 1,
+      "bytes": 482,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_pad1.json",
+      "files": 1,
+      "bytes": 483,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_pad2.json",
+      "files": 1,
+      "bytes": 484,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_pad2.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_pluck.json",
+      "files": 1,
+      "bytes": 2620,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_main_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_theme.json",
+      "files": 1,
+      "bytes": 3001,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_factory_afterglow_theme.mid",
+      "files": 1,
+      "bytes": 401,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge.json",
+      "files": 1,
+      "bytes": 2308,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge.mid",
+      "files": 1,
+      "bytes": 320,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_bass.json",
+      "files": 1,
+      "bytes": 3232,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_bass.mid",
+      "files": 1,
+      "bytes": 424,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_counter.json",
+      "files": 1,
+      "bytes": 1391,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_pad0.json",
+      "files": 1,
+      "bytes": 480,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_pad1.json",
+      "files": 1,
+      "bytes": 479,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_pad2.json",
+      "files": 1,
+      "bytes": 554,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_pad2.mid",
+      "files": 1,
+      "bytes": 107,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_pluck.json",
+      "files": 1,
+      "bytes": 2613,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_bridge_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_bass.json",
+      "files": 1,
+      "bytes": 3240,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_bass.mid",
+      "files": 1,
+      "bytes": 424,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_counter.json",
+      "files": 1,
+      "bytes": 1393,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_pad0.json",
+      "files": 1,
+      "bytes": 477,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_pad1.json",
+      "files": 1,
+      "bytes": 478,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_pad2.json",
+      "files": 1,
+      "bytes": 479,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_pad2.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_pluck.json",
+      "files": 1,
+      "bytes": 2615,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_main_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_theme.json",
+      "files": 1,
+      "bytes": 2996,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_siege_engine_theme.mid",
+      "files": 1,
+      "bytes": 401,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge.json",
+      "files": 1,
+      "bytes": 2309,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge.mid",
+      "files": 1,
+      "bytes": 320,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_bass.json",
+      "files": 1,
+      "bytes": 3233,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_bass.mid",
+      "files": 1,
+      "bytes": 424,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_counter.json",
+      "files": 1,
+      "bytes": 1392,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_pad0.json",
+      "files": 1,
+      "bytes": 481,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_pad1.json",
+      "files": 1,
+      "bytes": 480,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_pad2.json",
+      "files": 1,
+      "bytes": 555,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_pad2.mid",
+      "files": 1,
+      "bytes": 107,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_pluck.json",
+      "files": 1,
+      "bytes": 2614,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_bridge_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_bass.json",
+      "files": 1,
+      "bytes": 3241,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_bass.mid",
+      "files": 1,
+      "bytes": 424,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_counter.json",
+      "files": 1,
+      "bytes": 1394,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_counter.mid",
+      "files": 1,
+      "bytes": 206,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_pad0.json",
+      "files": 1,
+      "bytes": 478,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_pad0.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_pad1.json",
+      "files": 1,
+      "bytes": 479,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_pad1.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_pad2.json",
+      "files": 1,
+      "bytes": 480,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_pad2.mid",
+      "files": 1,
+      "bytes": 98,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_pluck.json",
+      "files": 1,
+      "bytes": 2616,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_main_pluck.mid",
+      "files": 1,
+      "bytes": 350,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_theme.json",
+      "files": 1,
+      "bytes": 2997,
+      "action": "removed"
+    },
+    {
+      "path": "temp/audio/wave_combat_spore_circuit_theme.mid",
+      "files": 1,
+      "bytes": 401,
+      "action": "removed"
+    }
+  ],
+  "removed_files": 1928,
+  "removed_bytes": 539217540,
+  "protected": {
+    "godot/assets/audio/music/bgm_build_phase.ogg": "afb0a41c34d125da576fa6b80d9e5fb465e7f057e076991ed090720e5783270c",
+    "godot/assets/audio/music/bgm_build_phase.ogg.import": "087c5d3c986b1a6d6cc30d88c9f2fe296f5a244ec8efe9fa2071da68457d2fac",
+    "godot/assets/audio/music/bgm_defeat.wav": "c466846a0cbc4948a245a98cc9e6cf89e2e14912801bfdc53b00acd5f6d3ccbd",
+    "godot/assets/audio/music/bgm_defeat.wav.import": "f3c82a537338e23c63dc846cc21c9315592c7d183427bc3de8be8911b165fea8",
+    "godot/assets/audio/music/bgm_wave_combat.ogg": "c09ce29e3036c4dc08da2c361d816adcae4ef514f9b3fdba26d8a5b74aa311c0",
+    "godot/assets/audio/music/bgm_wave_combat.ogg.import": "d3aa6c90f7161dddc40a422fb6cb2cd4b6aad3e392c701586f4ef970fdd9605d",
+    "godot/assets/audio/music/soundtrack_manifest.json": "cfd076dd2f57d1e247b584f8c52785c7b4e1d63af85e3fba86f9a8a696f6a16b",
+    "godot/assets/audio/sfx/sfx_artillery_impact.wav": "2352d705e9c10da8caa05e74ef6a93631d45b8d3f8ba9365be00eb4048fe461d",
+    "godot/assets/audio/sfx/sfx_artillery_impact.wav.import": "83a3102a6718811dca6e85912a2c93e597f1a8e6dc47a61f3b4a437da734d0f9",
+    "godot/assets/audio/sfx/sfx_artillery_impact_2.wav": "5d4315af1de0837c262a8a300317229bb4945e7db63a2abf30814d670c96dd05",
+    "godot/assets/audio/sfx/sfx_artillery_impact_2.wav.import": "1dd59ecd10c94e2d8fdc6302fc70b2eb71a6bdce2fd7fb74753797982037a3b6",
+    "godot/assets/audio/sfx/sfx_artillery_impact_3.wav": "f59b9c9dc4e14df5d930ac432a5729ca174b2ccd641d68ce65a4254c13489de6",
+    "godot/assets/audio/sfx/sfx_artillery_impact_3.wav.import": "16297e5ebb4230cb5f5d3c6d4f81dad6b409ef34ad9823cbbfa4ab5809f3b247",
+    "godot/assets/audio/sfx/sfx_artillery_impact_4.wav": "567f7e3bb7fb65044923526fa0dca3bc57b95066cb98f0a2b274c33b31df6464",
+    "godot/assets/audio/sfx/sfx_artillery_impact_4.wav.import": "f7c21ca240583c86563327d41e6394c9c94601344f0a84f2b9923e83f29497c7",
+    "godot/assets/audio/sfx/sfx_artillery_launch.wav": "78c4997b5483371f5eda267a02dc59230b1ea2f0a94088ffa7e17760ce173a7b",
+    "godot/assets/audio/sfx/sfx_artillery_launch.wav.import": "ab8c18fbf240614747a8182515795b4fe52c34d9b6e10c0b8cb6328176a3c5cf",
+    "godot/assets/audio/sfx/sfx_artillery_launch_2.wav": "98c87a8d5f70d63ff563275e98a978caa8c0e54b51ba150e6d7fd713f54a5bbb",
+    "godot/assets/audio/sfx/sfx_artillery_launch_2.wav.import": "7f2fd1ef27ffedccbdf3fc1994e43e2a4b9969bf685768fa66c8645edb45672b",
+    "godot/assets/audio/sfx/sfx_artillery_launch_3.wav": "5d0bee62bd2e43c301e47d842c0d804046b8318c492262967a744ccc8f74329f",
+    "godot/assets/audio/sfx/sfx_artillery_launch_3.wav.import": "235a83c62cf1b77f859f63f5881265672190f6276bd595273578553f024bd875",
+    "godot/assets/audio/sfx/sfx_artillery_launch_4.wav": "79b89e805e883656c52baaab04fd5e98da96c920e07eaed4e53ef487b12504ac",
+    "godot/assets/audio/sfx/sfx_artillery_launch_4.wav.import": "fb9cab1f3ce129bef655740bb31b1683a2a5c69403b3fab8d381d58e32997e4c",
+    "godot/assets/audio/sfx/sfx_bullet_hit.wav": "82efd8145099e877d358cfc80e8f5ff300cb7a9af33b207cace21a93fa5849b4",
+    "godot/assets/audio/sfx/sfx_bullet_hit.wav.import": "9752ad9ed23dc503e45dde5e877867e9b3ebd053d05f660fea2a17795e640b38",
+    "godot/assets/audio/sfx/sfx_bullet_hit_2.wav": "919ef0c1ff926f85af913b7785a9004263376b001182b86cbfb9a713150e8b71",
+    "godot/assets/audio/sfx/sfx_bullet_hit_2.wav.import": "b5d74b7071864bd2e5ff259368d65d5483867bc6e1cb8178822e3f215c8aab8a",
+    "godot/assets/audio/sfx/sfx_bullet_hit_3.wav": "d9201ba16d868623f75c60fac1a275b24e909b97ca5c37e542329fbd34f2aad5",
+    "godot/assets/audio/sfx/sfx_bullet_hit_3.wav.import": "5cc1d39ad87996822b4177cebe6edb20daaf6d0b2f049a52b5bae79078d4afdf",
+    "godot/assets/audio/sfx/sfx_bullet_hit_4.wav": "d1923422ab53e989c3d72a843256c52737e4b1f077b2e36c98a22491abb4bc51",
+    "godot/assets/audio/sfx/sfx_bullet_hit_4.wav.import": "2fe7782956f525d8e863b0bce97928de006d3e24ed633fd332f9d9c0b8e7f7e3",
+    "godot/assets/audio/sfx/sfx_core_hit.wav": "be45f725ab9b998b3dffe8362629d31d116066a0b01ca55f0ffcc03f354693c4",
+    "godot/assets/audio/sfx/sfx_core_hit.wav.import": "b017ed97543186dc2e4c0c38c5d1b4a95c505252418b192831bb983921fd8dfb",
+    "godot/assets/audio/sfx/sfx_defense_place.wav": "a2092bc7d7e49642f1f67db9b029e4a3dd5d287f50127e8f211743b7afee4b8c",
+    "godot/assets/audio/sfx/sfx_defense_place.wav.import": "4f069814fca2b771ebbef33c10f354e4c65a630cecef90b03ca29e9585ee5834",
+    "godot/assets/audio/sfx/sfx_defense_sell.wav": "1363736f2b4b3c7042de73881d72215e4ea6235edd8858eb8cad883851cdadcd",
+    "godot/assets/audio/sfx/sfx_defense_sell.wav.import": "31369d0f3fe9ade78b0fcaf0d11b256a3f59e9facdc94357b61f5cb8afd6bfda",
+    "godot/assets/audio/sfx/sfx_error_deny.wav": "facf45ce99f7fa99cd061fd9cabeaea2ad4b9e1165d452a64a314dcfdd9438ab",
+    "godot/assets/audio/sfx/sfx_error_deny.wav.import": "fc390bdda010b996a6d22b8f914dd02864edc01b520d631e85f412a421af689e",
+    "godot/assets/audio/sfx/sfx_flak_fire.wav": "b63d6c1d4eb324863f4dadf8567af405348a562dbe14164dc21a54b50153b5e2",
+    "godot/assets/audio/sfx/sfx_flak_fire.wav.import": "09ad8561a0e4b3d8b4e1a620d4239171a002d44e23ffcccf77c5c876fcc3a6ce",
+    "godot/assets/audio/sfx/sfx_flak_fire_2.wav": "33e2a7af8252b94e24488a08f835e02ae509a9daf04afba69b446e5c743f1242",
+    "godot/assets/audio/sfx/sfx_flak_fire_2.wav.import": "086cecdeebd3320069517ddec0c6b00371d78a56224798937dd2fc144da00342",
+    "godot/assets/audio/sfx/sfx_flak_fire_3.wav": "23512cd47f3d7cbd72614e90d466b615d3bf0435ab4357515c4468fc49534b0b",
+    "godot/assets/audio/sfx/sfx_flak_fire_3.wav.import": "bda64e2768c25f959b1e027c2c7349cfa1b6677870da5e326611de34a411bfb5",
+    "godot/assets/audio/sfx/sfx_flak_fire_4.wav": "9d2449e28b8fe81f8f30d3ef5685b2910c4949ae58f804ea3a04cc8553653755",
+    "godot/assets/audio/sfx/sfx_flak_fire_4.wav.import": "b6e1d748a2aba6c6cff497d95e6f6d785b865b1a0a9ef8e765e3d8f570530475",
+    "godot/assets/audio/sfx/sfx_flak_land.wav": "342874f93531414a9ef605ecacdee745c37590d7ab9a77a4be99d63701e71d50",
+    "godot/assets/audio/sfx/sfx_flak_land.wav.import": "4a82b797ac7b90bae84cedf0710079472bd2d7dff71a1d7ccf941a1f080ca8e4",
+    "godot/assets/audio/sfx/sfx_flak_land_2.wav": "85d0c3a3518eed4a9fe9f03972b70101e018dfb2bd81040422498ca025b4306d",
+    "godot/assets/audio/sfx/sfx_flak_land_2.wav.import": "2a241c36e15b14ed369a1d39b600a1084c89a72be754a29c7ac9d3ae7f8151b4",
+    "godot/assets/audio/sfx/sfx_flak_land_3.wav": "b750cf64374486ceffa68ecfb2d4a8ad6d34d57ca9c5f08b793a58e5378af757",
+    "godot/assets/audio/sfx/sfx_flak_land_3.wav.import": "b817625569442de0fec7cb8c4b85f28cd738899c41c136bf7068f36c5d92f3ab",
+    "godot/assets/audio/sfx/sfx_flak_land_4.wav": "784aff12422d81191e8dad670908fcbff1f2dc4aec2795d7150b2f7de540bcea",
+    "godot/assets/audio/sfx/sfx_flak_land_4.wav.import": "8b99ee2e8a11e6f242c38f70736e8461357bdb44f9c80a6dad961f64684b2a99",
+    "godot/assets/audio/sfx/sfx_flak_trigger.wav": "d9571e0c1e4871bf079f6f621e421958e68dcac1d506fc48dfb04f60ba62d585",
+    "godot/assets/audio/sfx/sfx_flak_trigger.wav.import": "118efe4f3f302a54a75686a874e48a64144ea01c19ea88ecff5d48285b46f608",
+    "godot/assets/audio/sfx/sfx_flak_trigger_2.wav": "588a2448c966557907b967537bca29c73bce1e37cd403781450ce21130756e8b",
+    "godot/assets/audio/sfx/sfx_flak_trigger_2.wav.import": "1c2030b3f152706286478a50808f83e4748b9fac3dff09d6b199ecf738896241",
+    "godot/assets/audio/sfx/sfx_flak_trigger_3.wav": "de34033120ac4118a911ea7c98dc27a3a47753988526f45e80e1009c50dbfa0c",
+    "godot/assets/audio/sfx/sfx_flak_trigger_3.wav.import": "42572b36c874434640c029dbf9c344626650b934f6dbfdb9e7ff92b7de7b32ba",
+    "godot/assets/audio/sfx/sfx_flak_trigger_4.wav": "74eeb84010f761607de78d0677ce3f2a41bd25fa1c86e01767c593a7dd1e41e2",
+    "godot/assets/audio/sfx/sfx_flak_trigger_4.wav.import": "edb77447740ab9266068c62de0def68e1a01285904f1e67226a87982beabb5ad",
+    "godot/assets/audio/sfx/sfx_mod_arc.wav": "f980329657f8326b761069f6fd5e0c46f2acc9504f580eb3fc1ee91284e86061",
+    "godot/assets/audio/sfx/sfx_mod_arc.wav.import": "7c44374b791bbc7cbeac69736c5f2748dc67836894e7c7ec3e7a384d642ee455",
+    "godot/assets/audio/sfx/sfx_mod_arc_2.wav": "5a5e75dd2a5d2b27cf5819cd5e78b22b01569f81960c3c79e31fbc3fadc91505",
+    "godot/assets/audio/sfx/sfx_mod_arc_2.wav.import": "13c1d1750fe155cd2366e5132bf11b78e2bb6f20a29e4f6dac41bb7e68076811",
+    "godot/assets/audio/sfx/sfx_mod_arc_3.wav": "f8b13f5018d0b935ffae0a708ec7975626baff9dd6a2f89fc08c1f353646379f",
+    "godot/assets/audio/sfx/sfx_mod_arc_3.wav.import": "545671c5168d93d5cac6bc1afd2152013b6b1cad081308431d37ed81307bdec8",
+    "godot/assets/audio/sfx/sfx_mod_arc_4.wav": "8b20962d4f3b82c7d98b9fcc8b538ba57fa3de9ad26cf33ab5763172b4a61397",
+    "godot/assets/audio/sfx/sfx_mod_arc_4.wav.import": "2e97615c3759a7845f83e6ed167ce8f54527aa86c83ee01c21366c1d6bef78d8",
+    "godot/assets/audio/sfx/sfx_mod_corrosive.wav": "2a8738577783ae8430be19fbb555afaeeb25a21b16643b996c15782e8e831d79",
+    "godot/assets/audio/sfx/sfx_mod_corrosive.wav.import": "4bb4a218c394651abed727a072f572123409b21d4420e57dcad468ea77ba8529",
+    "godot/assets/audio/sfx/sfx_mod_corrosive_2.wav": "d531a4d03f3d394c07452da9619ee339ab936aac87792b6251e7630b27ca4a80",
+    "godot/assets/audio/sfx/sfx_mod_corrosive_2.wav.import": "2e9ea88e4ec7ca20cb3f5d379976775d6a779dd0a9d14d2732a9f356613b87ac",
+    "godot/assets/audio/sfx/sfx_mod_corrosive_3.wav": "74cc15c6e6b30cfb9be6085b10e86f1ce7c1e0cc9d745e7f6a495369c0b86bd4",
+    "godot/assets/audio/sfx/sfx_mod_corrosive_3.wav.import": "d20f3cdf1fd20b70c4205023a518a7602733c509bd0fb17238a17f7d1394e6dd",
+    "godot/assets/audio/sfx/sfx_mod_corrosive_4.wav": "93aabc57bf9f6f5da508675ab5bdc7415380e6a4e671a4f6289c692f97789421",
+    "godot/assets/audio/sfx/sfx_mod_corrosive_4.wav.import": "336a383d74fe4a9f52b7fca8b579937c1de63af08666b037f1e5ad7c9a12569d",
+    "godot/assets/audio/sfx/sfx_mod_explosive.wav": "87a900d8aca6383bbf0b2a285bef2eb3b7de80c58b50bc449206897c97b9754d",
+    "godot/assets/audio/sfx/sfx_mod_explosive.wav.import": "c5da0e9cd1cec3f2da36b747fde844f811f279ee3f8c37519cb4731d90668b03",
+    "godot/assets/audio/sfx/sfx_mod_explosive_2.wav": "350fd96c052e6cc42919ad2091c6033076310888bffc4bbf0d0e8d78fb85226e",
+    "godot/assets/audio/sfx/sfx_mod_explosive_2.wav.import": "2a77de757cd1538530d58be1073a2e12754a03693a6531ffcb0c1f122747c67e",
+    "godot/assets/audio/sfx/sfx_mod_explosive_3.wav": "88f0204311ffa78d5ee51cd8313bebe862e0386d0910c90cfadf4ffd7c719242",
+    "godot/assets/audio/sfx/sfx_mod_explosive_3.wav.import": "e73fec75d7c7462b57722edc7bcb076f73a3c44c0ef447352ed8a6fbc08044d2",
+    "godot/assets/audio/sfx/sfx_mod_explosive_4.wav": "84953087dd489b158bb63207e7b5013f1ae10555285dc9a90c188b0e23cf425d",
+    "godot/assets/audio/sfx/sfx_mod_explosive_4.wav.import": "a51ca67c1373b8286314664c686d7009baef880268394e171dfb0f903ebdd6b3",
+    "godot/assets/audio/sfx/sfx_mod_pierce.wav": "7f66a1c686ec119274ab846cec575eda87139968129e63b60d89125ed1b3d48c",
+    "godot/assets/audio/sfx/sfx_mod_pierce.wav.import": "372c6ca319a51502c42bd85c8a707d6143a30acdf433c52714d23171feed8d48",
+    "godot/assets/audio/sfx/sfx_mod_pierce_2.wav": "bd841f7efe0fa6c696cbf69439b48dc9a7690c6c0e5ad01f74195addaf5f5fbf",
+    "godot/assets/audio/sfx/sfx_mod_pierce_2.wav.import": "18694e9541c75f73b0dc9105d906e58979db86a84be273700fd4432ec29da6c3",
+    "godot/assets/audio/sfx/sfx_mod_pierce_3.wav": "3b170695a72f34f9b89cf5180e80107092868dbf8a159973c98d7b09053db8cb",
+    "godot/assets/audio/sfx/sfx_mod_pierce_3.wav.import": "4c88a75b560be601c903c841cbbf683ea69b17a1e7504edc4c3203e6aafa6300",
+    "godot/assets/audio/sfx/sfx_mod_pierce_4.wav": "62da46b57f7276b07170edbd226937447af34badfdd1032881fc701f2640686e",
+    "godot/assets/audio/sfx/sfx_mod_pierce_4.wav.import": "5c8bb93b71daa1e140899bfd96c30a1bef5fcea0fb75418e4ec1db07603a1f54",
+    "godot/assets/audio/sfx/sfx_pylon_beam.wav": "dd48cbd3745ed2e6b1cd51129bca61ba3a5bfdaa241e83e4f61dbc0c9cd69f58",
+    "godot/assets/audio/sfx/sfx_pylon_beam.wav.import": "8ddc7bd7fb0174597b0dc25919ba532f61ddd8fe5567b98ef1a4950ad1f59b04",
+    "godot/assets/audio/sfx/sfx_pylon_beam_2.wav": "0be39813ccb9775fb17beb7b0b46f101fc41f469b36b9179f3b2e8223a2a8336",
+    "godot/assets/audio/sfx/sfx_pylon_beam_2.wav.import": "3a4140600083b7aa1f0b4bd3a0525f995a476bb83d47460693b6e27ce3df2f1e",
+    "godot/assets/audio/sfx/sfx_pylon_beam_3.wav": "4b1e3d5efd75bcd488251ad7d0bcc6c19bbff8d309c487e10a11c97118e265a0",
+    "godot/assets/audio/sfx/sfx_pylon_beam_3.wav.import": "334027cb71f507fdb715132323c9eafaa81b6a6bb05df54cd8a62d72e8744163",
+    "godot/assets/audio/sfx/sfx_pylon_beam_4.wav": "94aee1c6a2fc7348fb8a02867a42a38b6bf758ed4dbd0150fbded5f23750ff8c",
+    "godot/assets/audio/sfx/sfx_pylon_beam_4.wav.import": "ac6d4b2477288451a487266b6aa6eb8822cd4700d91b88cf9e8bc23506cbebbb",
+    "godot/assets/audio/sfx/sfx_pylon_hit.wav": "fec0ed0da47404b239d7a61febe10e9b68f53934bc480b3ffc452552316a3669",
+    "godot/assets/audio/sfx/sfx_pylon_hit.wav.import": "4d06edbed08035dea7c2b29c8a807a5cda21058525915f8fceafb9a6aab25f54",
+    "godot/assets/audio/sfx/sfx_pylon_hit_2.wav": "1c4290eb63b33caf84b5b8bd7a2888fe816c5d887f94778900c49c7349f89881",
+    "godot/assets/audio/sfx/sfx_pylon_hit_2.wav.import": "e84c06e56f8d6dba50289ebbfbdb1c3da1032cb247f533d5f2f81b96e34e731e",
+    "godot/assets/audio/sfx/sfx_pylon_hit_3.wav": "b244b6d9e59416ed3b0edf4539d3e931997985a108ac9937e5e91c904adaadb3",
+    "godot/assets/audio/sfx/sfx_pylon_hit_3.wav.import": "57969ab2e0a1f44b787366d943974c0b914f617639fb103c275de6c6c286ee2c",
+    "godot/assets/audio/sfx/sfx_pylon_hit_4.wav": "0eace77aa9b3949cca953a2c58348dc7ca3f2beadd10452476057d2fa0f8491d",
+    "godot/assets/audio/sfx/sfx_pylon_hit_4.wav.import": "20cea12bac3308ade8f59d13788155cddaba966928dfd0aa71db4be3416983db",
+    "godot/assets/audio/sfx/sfx_slime_pop_acid.wav": "aefe86957ade4e98999e84ac87296605b5561a410cdcb83f08e522ad09bf131a",
+    "godot/assets/audio/sfx/sfx_slime_pop_acid.wav.import": "a0be4d964fa5060cae4004e72604e286b93ca1d575042453a119f97fb7938343",
+    "godot/assets/audio/sfx/sfx_slime_pop_magma.wav": "3d7a486f5607c7f3aa42b6a95294ce50649a4525847b1a8123a84b409cd06308",
+    "godot/assets/audio/sfx/sfx_slime_pop_magma.wav.import": "4182250831729ab3b813ed2b565aadeea2a5d60adf3e6ed448fd74820a6b26c6",
+    "godot/assets/audio/sfx/sfx_slime_pop_void.wav": "3642f65d13023b8a32e5b2f4066e00645e16a4ca2078780c45eab9ae4ab2155c",
+    "godot/assets/audio/sfx/sfx_slime_pop_void.wav.import": "3d65eb56d8b80fe73c3f279089026587c458b88fd28022b9eb5c1f3602cd5786",
+    "godot/assets/audio/sfx/sfx_tesla_chain.wav": "1b80b3c8be187d753fecaa0ad950dfb0b7435cab65520753d8fd68503eb084df",
+    "godot/assets/audio/sfx/sfx_tesla_chain.wav.import": "c8d4c7fc1992b7d70cba817e7c0224287a62898b02d9dedcef61e42adcb4043b",
+    "godot/assets/audio/sfx/sfx_tesla_chain_2.wav": "13c6f5dc2f2a5a1775045e87e5cc083c067c726453f92aad5dad0e9b01ce757f",
+    "godot/assets/audio/sfx/sfx_tesla_chain_2.wav.import": "a916d84004979cc7f6e226fc8707bfe6f690ab321cea1dd08b1fc9f6acc2e31a",
+    "godot/assets/audio/sfx/sfx_tesla_chain_3.wav": "b03735d43f20505592f7b935b3cf1a9b965d957d883c6b8f63629d95c2402ee6",
+    "godot/assets/audio/sfx/sfx_tesla_chain_3.wav.import": "22b3bccaea7aebc18d69286ad0b66dd2c67f1b07b92cad79e7a83b4432e408ae",
+    "godot/assets/audio/sfx/sfx_tesla_chain_4.wav": "8ddf2f0135dcc1021361ec9233dd19e5c062131d9f262149f2ee0dde1794ced6",
+    "godot/assets/audio/sfx/sfx_tesla_chain_4.wav.import": "e60ee7ff6660fd643bc861f3c429b7e7ad5d40c727e9c5ade1fbb198b5056945",
+    "godot/assets/audio/sfx/sfx_tesla_fire.wav": "2bd258fcf667001f68b46b9c73ef8ca048acd5c7493aceab86e9f7b28eea6227",
+    "godot/assets/audio/sfx/sfx_tesla_fire.wav.import": "03bacfda6a2c79fe28e068af15624cd1705057ae63d3fd2ccc83c0b979891fa5",
+    "godot/assets/audio/sfx/sfx_tesla_fire_2.wav": "166a0b3991f09cd6d7102ac8bdb7b9e82bc93761baf534e524e453c2403d0c72",
+    "godot/assets/audio/sfx/sfx_tesla_fire_2.wav.import": "ebb3a29648a0787a001ad8d054cbe91d1a565a2341fb8e2cbf1199501bdef4dd",
+    "godot/assets/audio/sfx/sfx_tesla_fire_3.wav": "3ae6e519e57f8362efe480f5656aeb2743bdbcec209ad72cb5eb77915856c318",
+    "godot/assets/audio/sfx/sfx_tesla_fire_3.wav.import": "4c2594af4b786318d40b65d776bf45a797c799968ca0a9ed50af0aa84db3fd2f",
+    "godot/assets/audio/sfx/sfx_tesla_fire_4.wav": "4a6723946412deaaa1f7f680a4e7be4ab1edf2e73a4ffec05b6fdf26df4bfc12",
+    "godot/assets/audio/sfx/sfx_tesla_fire_4.wav.import": "b2446da1172f6a4b523dd9741e4a9473760f1e7cd91c9ea916832ae58b81a8a1",
+    "godot/assets/audio/sfx/sfx_turret_fire.wav": "fc134bb29224d51203b601fe9b51ba6af0ee6bb916674ce60ce36e2387b3dda1",
+    "godot/assets/audio/sfx/sfx_turret_fire.wav.import": "f61cbf31474adc272acc48d5ae684e396d61940cb41b12e4e6fe686ba165a345",
+    "godot/assets/audio/sfx/sfx_turret_fire_2.wav": "495c79b06ae556543deaf25198b8fda3ef70292d422377a6a106851cd600c09d",
+    "godot/assets/audio/sfx/sfx_turret_fire_2.wav.import": "c8fb8f5a7dd8a8c7aad768b06995a79ce354a38fab3da1c740d21960cd3aa1f8",
+    "godot/assets/audio/sfx/sfx_turret_fire_3.wav": "20098c834693b95d2de34db8628e7d79f2b928f69470e7ddb929673109498154",
+    "godot/assets/audio/sfx/sfx_turret_fire_3.wav.import": "68ded25db8293aeb9a1c0e7bd31148ff2f925f84b40cbb21610af0ca47cb8117",
+    "godot/assets/audio/sfx/sfx_turret_fire_4.wav": "6c9b27dd2b5cd60680fdf05c44ee171d58f82f7d3ef7180f0fc7e7719e86974a",
+    "godot/assets/audio/sfx/sfx_turret_fire_4.wav.import": "b34b169e6aa81e83904955657a6da125a5f6c445fcab22c8a9a4a95464d4277a",
+    "godot/assets/audio/sfx/sfx_wave_clear.wav": "60683ee514214a53e65eb474678b351043d4c22243de3da2a1e49058fd024211",
+    "godot/assets/audio/sfx/sfx_wave_clear.wav.import": "329c7765a5a67383e2f49a56cebb9b7ba39c4adcfdbb957e6d746ef545820397",
+    "godot/assets/audio/sfx/sfx_wave_major.wav": "7ee2d6aa0c0a53919688683d65e891ed5f47c1f2ec907870af9981f8d80a6393",
+    "godot/assets/audio/sfx/sfx_wave_major.wav.import": "48dcdaa672b93f40c968b1735baf54cee16598a252cf3620cec8529c254c67f8",
+    "godot/assets/audio/sfx/sfx_wave_start.wav": "8f7eebc710176c15f54439495ab4ed7f79bfbec26fdc6079b11d03cef5ac6936",
+    "godot/assets/audio/sfx/sfx_wave_start.wav.import": "dfa77290fe78331fbe71c51dbe58331b98fffff78d82cc261242a1280f3b0715",
+    "docs/audio/final/build_preview.ogg": "4be302938925ce503f6240dcdd28bf74c3e283f635ba0403f1d747c850b256a5",
+    "docs/audio/final/build_theme.ogg": "a1e72b0ea6b8b6c4b4524c1811ead4a2917b6b09c18546cea54629822f010172",
+    "docs/audio/final/combat_preview.ogg": "00ddf8677f51b8441c84c6729c9525e8af08a32f3a35a8c2bb0d8d5a90ec5b46",
+    "docs/audio/final/combat_theme.ogg": "4436c2e3c1c8a596335876e6a0aa1c4abf4eba98b9eaeff5c0b054b97cb048b3",
+    "docs/audio/final/soundtrack_manifest.json": "cfd076dd2f57d1e247b584f8c52785c7b4e1d63af85e3fba86f9a8a696f6a16b"
+  },
+  "retained_tools": "Extracted portable Surge XT and its user/library data; Python environment; source generators",
+  "scope": "Audio experiments only. No unrelated temp profiles, game code, UI or sprite files.",
+  "documentation_updates": {
+    "docs/audio/final/README.md": {
+      "before_sha256": "3c5ac8d27aaa6a208c01eae173b96ab17da6e6700f6d25249c1c76ee0e8c0a66",
+      "after_sha256": "7801ba3d9dd5a36c8a15142b6b86a979b62e8b0bb8fc81b0d067b87525b95394",
+      "reason": "Update the location of archived comparisons and link the new plan"
+    }
+  },
+  "archived_files": 134,
+  "archived_bytes": 131117806
+}

@@ -108,7 +108,7 @@ static func create_default(base_archetype: int) -> ProjectilePayload:
 			p.pierce_count = 8
 			p.pierce_travel_distance_tiles = 4.2 # Pierces right through the line
 			p.impact_fx = ImpactFxType.NONE
-			p.impact_sound = "pylon_hit"
+			p.impact_sound = "" # Laser identity comes from the shot, not each pierced target.
 
 		3: # TESLA (Arc Lightning)
 			p.delivery = DeliveryType.ELECTRIC_BOLT
@@ -118,7 +118,7 @@ static func create_default(base_archetype: int) -> ProjectilePayload:
 			p.chain_count = 3
 			p.chain_damage = 20
 			p.impact_fx = ImpactFxType.NONE
-			p.impact_sound = "tesla_chain"
+			p.impact_sound = "" # One electrical zap per shot; no repeated target-hit noise.
 			p.status_shock_duration_ticks = 3 # ~0.15s stun stall + white flash
 
 		4: # FLAK (Area Denial Spike Dispenser)

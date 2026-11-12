@@ -11,15 +11,28 @@ func _run() -> void:
 		assert(audio._sfx_cache[key].size() == 4, "Missing alternatives: " + key)
 	for key in audio.SFX_FILES:
 		assert(audio._sfx_cache.has(key), "Missing SFX: " + key)
+	var payload_script = load("res://assets/scripts/projectile_payload.gd")
+	assert(payload_script.create_default(0).impact_sound == "bullet_hit")
+	assert(payload_script.create_default(1).impact_sound == "artillery_impact")
+	assert(payload_script.create_default(2).impact_sound.is_empty(), "Laser should not stack target-hit sounds")
+	assert(payload_script.create_default(3).impact_sound.is_empty(), "Tesla should zap on firing only")
+	assert(payload_script.create_default(4).impact_sound == "flak_land")
+	var button := Button.new()
+	root.add_child(button)
+	button.pressed.emit()
+	assert(audio._last_play_time.has("ui_click"), "UI button did not click")
+	button.queue_free()
 	for phase in ["build", "combat", "build"]:
-		audio.start_phase_music(phase, 0.04)
-		await create_timer(0.15).timeout
+		audio.start_phase_music(phase, 0.04, 0.0)
+		await audio._music_tween.finished
 		assert(audio._current_phase == phase)
 		assert(audio._current_music_track == audio.PHASE_TRACKS[phase])
 		var index: int = audio._active_player_idx
 		var player: AudioStreamPlayer = audio._music_players[index]
 		assert(player.playing and player.stream is AudioStreamOggVorbis)
 		assert(player.stream.loop)
+		var expected_length: float = 184.615385 if phase == "build" else 137.142857
+		assert(absf(player.stream.get_length() - expected_length) < 0.01, "Wrong soundtrack version")
 		assert(absf(player.stream.loop_offset - float(audio.PHASE_LOOP_OFFSETS[phase])) < 0.001)
 		assert(not audio._music_players[1 - index].playing, "Outgoing music did not stop")
 		# Cross the real native loop boundary and verify the configured restart.
@@ -28,17 +41,17 @@ func _run() -> void:
 		assert(player.playing, "Music stopped at loop boundary")
 		var position: float = player.get_playback_position()
 		assert(position >= player.stream.loop_offset - 0.02 and position < player.stream.loop_offset + 1.0, "Loop returned to the wrong point")
-		audio.start_phase_music(phase, 0.04)
+		audio.start_phase_music(phase, 0.04, 0.0)
 		assert(audio._active_player_idx == index, "Repeated phase request restarted music")
+	# Preserve the existing fade-out, breather pause, then fade-in behavior.
+	audio.start_phase_music("combat", 0.04, 0.08)
 	var incoming: AudioStreamPlayer = audio._music_players[audio._active_player_idx]
 	var outgoing: AudioStreamPlayer = audio._music_players[1 - audio._active_player_idx]
-	outgoing.stream = incoming.stream
-	outgoing.play()
-	audio._crossfade_music(0.5, incoming, outgoing, 1.0)
-	var power: float = pow(db_to_linear(incoming.volume_db), 2.0) + pow(db_to_linear(outgoing.volume_db), 2.0)
-	assert(absf(power - 1.0) < 0.001, "Crossfade loses music power at midpoint")
-	outgoing.stop()
-	incoming.volume_db = 0.0
+	assert(not incoming.playing, "Incoming music skipped the phase breather")
+	var transition_started: int = Time.get_ticks_msec()
+	await audio._music_tween.finished
+	assert(Time.get_ticks_msec() - transition_started >= 120, "Phase transition skipped its pause")
+	assert(incoming.playing and not outgoing.playing, "Incoming phase did not start")
 	# Force enough requests to exercise the voice cap rather than retrigger timing.
 	var previous: int = -1
 	for i in range(20):

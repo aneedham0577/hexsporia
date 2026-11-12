@@ -1,0 +1,107 @@
+{
+  "options": {
+    "soft_saw": {
+      "label": "Soft saw ensemble",
+      "mix": [
+        0.7,
+        0,
+        0.3
+      ],
+      "voices": 5,
+      "detune": 9,
+      "attack": 65,
+      "release": 300,
+      "edge": 0.025,
+      "cutoff": 2500
+    },
+    "rounded_pulse": {
+      "label": "Rounded pulse",
+      "mix": [
+        0.1,
+        0.5,
+        0.4
+      ],
+      "voices": 2,
+      "detune": 4,
+      "attack": 30,
+      "release": 190,
+      "edge": 0.025,
+      "cutoff": 2700
+    },
+    "warm_mono": {
+      "label": "Warm mono with grit",
+      "mix": [
+        0.75,
+        0,
+        0.25
+      ],
+      "voices": 1,
+      "detune": 0,
+      "attack": 35,
+      "release": 240,
+      "edge": 0.15,
+      "cutoff": 2300
+    }
+  },
+  "melody_notes_change": true,
+  "lead_transposition_semitones": -12,
+  "melody_rhythm_change": false,
+  "melody_pitch_classes_change": false,
+  "accompaniment_change": false,
+  "versions": [
+    {
+      "id": "B2_soft_saw",
+      "bpm": 104,
+      "seconds": 58.38460317460317,
+      "preview_seconds": 13.846167800453514,
+      "shared_gain": 0.8492751886571924,
+      "matched_active_lead_rms": 0.059177037328481674,
+      "source_sha256": "8a3372a961139c342638535810d83414640a1d4d7c4ab50357eb3f542d847c6b"
+    },
+    {
+      "id": "B2_rounded_pulse",
+      "bpm": 104,
+      "seconds": 58.38460317460317,
+      "preview_seconds": 13.846167800453514,
+      "shared_gain": 0.8492751886571924,
+      "matched_active_lead_rms": 0.059177037328481674,
+      "source_sha256": "8a3372a961139c342638535810d83414640a1d4d7c4ab50357eb3f542d847c6b"
+    },
+    {
+      "id": "B2_warm_mono",
+      "bpm": 104,
+      "seconds": 58.38460317460317,
+      "preview_seconds": 13.846167800453514,
+      "shared_gain": 0.8492751886571924,
+      "matched_active_lead_rms": 0.059177037328481674,
+      "source_sha256": "8a3372a961139c342638535810d83414640a1d4d7c4ab50357eb3f542d847c6b"
+    },
+    {
+      "id": "C2_soft_saw",
+      "bpm": 140,
+      "seconds": 44.142857142857146,
+      "preview_seconds": 13.714285714285714,
+      "shared_gain": 0.9118077541235395,
+      "matched_active_lead_rms": 0.07044701278209686,
+      "source_sha256": "e4ffc081e5f2b4a49ba9f3551a1b45e7058f13b4b1e1b13906c0e785f9ce3eef"
+    },
+    {
+      "id": "C2_rounded_pulse",
+      "bpm": 140,
+      "seconds": 44.142857142857146,
+      "preview_seconds": 13.714285714285714,
+      "shared_gain": 0.9118077541235395,
+      "matched_active_lead_rms": 0.07044701278209686,
+      "source_sha256": "e4ffc081e5f2b4a49ba9f3551a1b45e7058f13b4b1e1b13906c0e785f9ce3eef"
+    },
+    {
+      "id": "C2_warm_mono",
+      "bpm": 140,
+      "seconds": 44.142857142857146,
+      "preview_seconds": 13.714285714285714,
+      "shared_gain": 0.9118077541235395,
+      "matched_active_lead_rms": 0.07044701278209686,
+      "source_sha256": "e4ffc081e5f2b4a49ba9f3551a1b45e7058f13b4b1e1b13906c0e785f9ce3eef"
+    }
+  ]
+}

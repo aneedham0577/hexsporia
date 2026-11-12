@@ -8,6 +8,8 @@ signal reset_board_requested(branches: int)
 signal add_biomass_requested(amount: int)
 signal pause_toggled(is_paused: bool)
 signal game_started()
+signal defense_recycle_requested(coord: Vector2i)
+signal inspector_closed()
 
 # Top Bar
 @onready var spore_health_label: Label = $TopBar/Panel/VBox/CoreHealthLabel
@@ -34,6 +36,16 @@ signal game_started()
 @onready var tooltip_title: Label = $EntityTooltip/Panel/VBox/Title
 @onready var tooltip_stats: RichTextLabel = $EntityTooltip/Panel/VBox/StatsLabel
 @onready var tooltip_action: RichTextLabel = $EntityTooltip/Panel/VBox/ActionPromptLabel
+
+# Selected Defense Inspector Dock
+@onready var inspector_dock: MarginContainer = $InspectorDock
+@onready var inspector_title: Label = $InspectorDock/Panel/VBox/InspectorTitle
+@onready var inspector_stats: RichTextLabel = $InspectorDock/Panel/VBox/InspectorStats
+@onready var inspector_notice: RichTextLabel = $InspectorDock/Panel/VBox/UpgradeNotice
+@onready var btn_sell_defense: Button = $InspectorDock/Panel/VBox/HBoxActions/BtnSell
+@onready var btn_close_inspector: Button = $InspectorDock/Panel/VBox/HBoxActions/BtnCloseInspector
+var inspected_defense_coord: Vector2i = Vector2i(-999, -999)
+var inspected_attributes: DefenseAttributes = null
 
 # Main Menu Overlay
 @onready var main_menu_overlay: Control = $MainMenuOverlay
@@ -76,6 +88,18 @@ func _ready() -> void:
 	if btn_start_wave:
 		btn_start_wave.pressed.connect(func():
 			start_wave_requested.emit()
+		)
+
+	if btn_sell_defense:
+		btn_sell_defense.pressed.connect(func():
+			if inspected_defense_coord != Vector2i(-999, -999):
+				defense_recycle_requested.emit(inspected_defense_coord)
+				close_inspector()
+		)
+
+	if btn_close_inspector:
+		btn_close_inspector.pressed.connect(func():
+			close_inspector()
 		)
 
 	# Main Menu Buttons
@@ -234,11 +258,151 @@ func update_step_count(steps: int, biomass_amount: int = 100) -> void:
 		step_label.text = "STEP: %d  |  BIOMATTER: %d" % [steps, biomass_amount]
 
 # ==============================================================================
+# DEFENSE INSPECTOR & RPG STAT VISUAL METERS
+# ==============================================================================
+
+static func _make_stat_meter(val: float, max_val: float, fill_color: String = "#38bdf8", total_pips: int = 8) -> String:
+	var filled_count = clampi(int(round((val / max_val) * total_pips)), 1, total_pips)
+	var filled_str = "[color=%s]%s[/color]" % [fill_color, "■".repeat(filled_count)]
+	var empty_str = "[color=#475569]%s[/color]" % "□".repeat(total_pips - filled_count)
+	return filled_str + empty_str
+
+static func _format_defense_stats_bbcode(attr: DefenseAttributes) -> String:
+	var tps: float = float(GameBalance.TICKS_PER_SECOND)
+	var lines: Array[String] = []
+
+	# Visual Archetype Badge
+	var badge = ""
+	match attr.base_archetype:
+		Defense.Type.TURRET:
+			badge = "[color=#fef08a][KINETIC CORE][/color]"
+		Defense.Type.ARTILLERY:
+			badge = "[color=#fed7aa][SIEGE CORE][/color]"
+		Defense.Type.PYLON:
+			badge = "[color=#bae6fd][OPTICS CORE][/color]"
+		Defense.Type.TESLA:
+			badge = "[color=#e9d5ff][VOLTAIC CORE][/color]"
+		Defense.Type.FLAK:
+			badge = "[color=#fed7aa][SHRAPNEL CORE][/color]"
+	lines.append(badge)
+
+	# 1. Firepower
+	var total_dmg = attr.damage * attr.burst_count
+	var dmg_meter = _make_stat_meter(float(total_dmg), 200.0, "#fbbf24")
+	if attr.burst_count > 1:
+		lines.append("[b]FIREPOWER:[/b] %s %d [color=#94a3b8](%dx%d)[/color]" % [dmg_meter, total_dmg, attr.damage, attr.burst_count])
+	else:
+		lines.append("[b]FIREPOWER:[/b] %s %d" % [dmg_meter, total_dmg])
+
+	# 2. Cadence (attacks per second)
+	var cadence: float = tps / float(max(1, attr.inter_burst_cooldown_ticks))
+	var cad_meter = _make_stat_meter(cadence, 6.0, "#34d399")
+	lines.append("[b]CADENCE:  [/b] %s %.1f/s" % [cad_meter, cadence])
+
+	# 3. Range
+	var rng_meter = _make_stat_meter(attr.range_tiles, 8.0, "#38bdf8")
+	var min_rng_txt = " [color=#f87171](Min %.1f)[/color]" % attr.min_range_tiles if attr.min_range_tiles > 0.0 else ""
+	lines.append("[b]RANGE:    [/b] %s %.1f%s" % [rng_meter, attr.range_tiles, min_rng_txt])
+
+	# Special Modules / Payloads
+	var payload = attr.create_projectile_payload()
+	if payload.pierce_count > 1:
+		lines.append("[color=#c084fc]• Piercing Beam: %d targets[/color]" % payload.pierce_count)
+	if payload.chain_count > 0:
+		lines.append("[color=#38bdf8]• Voltaic Arc: jumps %d targets[/color]" % payload.chain_count)
+	if payload.status_shock_duration_ticks > 0:
+		lines.append("[color=#e0e7ff]• Shock Paralyze: 0.15s freeze[/color]")
+	if payload.aoe_radius_tiles > 0.0:
+		lines.append("[color=#fb923c]• Explosive Blast: %d dmg (%.1f tiles)[/color]" % [payload.aoe_damage, payload.aoe_radius_tiles])
+	if payload.ground_hazard_type == "caltrop_spike":
+		lines.append("[color=#f59e0b]• Caltrop Field: %d trap dmg[/color]" % payload.ground_hazard_damage)
+	elif payload.ground_hazard_ticks > 0:
+		lines.append("[color=#ef4444]• Ground Hazard: %.1fs burn[/color]" % (float(payload.ground_hazard_ticks) / tps))
+
+	return "\n".join(lines)
+
+func open_inspector(coord: Vector2i, defense: Defense, donor_type: int = -1) -> void:
+	if not inspector_dock or not is_instance_valid(defense) or defense.attributes == null:
+		close_inspector()
+		return
+
+	inspected_defense_coord = coord
+	inspected_attributes = defense.attributes
+
+	inspector_title.text = "TIER %d: %s" % [inspected_attributes.merge_level, inspected_attributes.hybrid_title]
+	match inspected_attributes.base_archetype:
+		Defense.Type.TURRET:
+			inspector_title.modulate = Color(1.0, 0.85, 0.35, 1.0)
+		Defense.Type.ARTILLERY:
+			inspector_title.modulate = Color(1.0, 0.5, 0.2, 1.0)
+		Defense.Type.PYLON:
+			inspector_title.modulate = Color(0.3, 0.85, 1.0, 1.0)
+		Defense.Type.TESLA:
+			inspector_title.modulate = Color(0.75, 0.45, 1.0, 1.0)
+		Defense.Type.FLAK:
+			inspector_title.modulate = Color(1.0, 0.65, 0.2, 1.0)
+
+	inspector_stats.text = _format_defense_stats_bbcode(inspected_attributes)
+
+	# Format upgrade notice / preview
+	var preview_lines: Array[String] = []
+	if donor_type != -1:
+		if inspected_attributes.merge_level >= 3:
+			preview_lines.append("[color=#ef4444][b]MAX TIER REACHED (Tier 3 Apex)[/b][/color]")
+		else:
+			var dummy_attr = DefenseAttributes.create_default(inspected_attributes.base_archetype)
+			dummy_attr.donor_1 = inspected_attributes.donor_1
+			dummy_attr.donor_2 = inspected_attributes.donor_2
+			dummy_attr.merge_level = inspected_attributes.merge_level
+			var donor_dummy = DefenseAttributes.create_default(donor_type)
+			dummy_attr.merge_donor(donor_dummy)
+			var cur_p = inspected_attributes.create_projectile_payload()
+			var next_p = dummy_attr.create_projectile_payload()
+
+			preview_lines.append("[color=#fde047][b]Click Tower To Upgrade (100 Biomass):[/b][/color]")
+			preview_lines.append("[color=#38bdf8]-> %s (Tier %d)[/color]" % [dummy_attr.hybrid_title, dummy_attr.merge_level])
+			if dummy_attr.burst_count > inspected_attributes.burst_count:
+				preview_lines.append("[color=#4ade80]+ Volley: %d -> %d shots![/color]" % [inspected_attributes.burst_count, dummy_attr.burst_count])
+			if dummy_attr.damage > inspected_attributes.damage:
+				preview_lines.append("[color=#4ade80]+ Damage: %d -> %d[/color]" % [inspected_attributes.damage, dummy_attr.damage])
+			if dummy_attr.range_tiles > inspected_attributes.range_tiles:
+				preview_lines.append("[color=#4ade80]+ Range: %.1f -> %.1f tiles[/color]" % [inspected_attributes.range_tiles, dummy_attr.range_tiles])
+			if next_p.aoe_radius_tiles > cur_p.aoe_radius_tiles:
+				preview_lines.append("[color=#4ade80]+ AoE Blast: %.1f tiles (%d dmg)[/color]" % [next_p.aoe_radius_tiles, next_p.aoe_damage])
+			if next_p.chain_count > cur_p.chain_count:
+				preview_lines.append("[color=#4ade80]+ Voltaic Chain: %d jumps[/color]" % next_p.chain_count)
+			if next_p.status_shock_duration_ticks > cur_p.status_shock_duration_ticks:
+				preview_lines.append("[color=#4ade80]+ Shock Stun: 0.15s paralyze[/color]")
+			if next_p.pierce_count > cur_p.pierce_count:
+				preview_lines.append("[color=#4ade80]+ Pierce count: %d targets[/color]" % next_p.pierce_count)
+			if cur_p.ground_hazard_type != "caltrop_spike" and next_p.ground_hazard_type == "caltrop_spike":
+				preview_lines.append("[color=#4ade80]+ Deploys Caltrop Spikes![/color]")
+	else:
+		preview_lines.append("[color=#94a3b8]Select a defense card on the left dock to preview merge upgrade.[/color]")
+
+	inspector_notice.text = "\n".join(preview_lines)
+	inspector_dock.visible = true
+	# Hide general hover tooltip if inspector is open
+	if entity_tooltip:
+		entity_tooltip.visible = false
+
+func close_inspector() -> void:
+	if not inspector_dock or not inspector_dock.visible:
+		return
+	inspected_defense_coord = Vector2i(-999, -999)
+	inspected_attributes = null
+	inspector_dock.visible = false
+	inspector_closed.emit()
+
+# ==============================================================================
 # HOVER TOOLTIPS (DEFENSES, ENEMIES, RESOURCE BLOBS/SPORES)
 # ==============================================================================
 
 func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void:
 	if not entity_tooltip or attr == null:
+		return
+	# If inspector dock is already open, suppress the floating hover tooltip to prevent visual clutter
+	if inspector_dock and inspector_dock.visible:
 		return
 
 	var title_text = "TIER %d: %s" % [attr.merge_level, attr.hybrid_title]
@@ -246,45 +410,17 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 
 	match attr.base_archetype:
 		Defense.Type.TURRET:
-			tooltip_title.modulate = Color(1.0, 0.85, 0.35, 1.0) # Amber
+			tooltip_title.modulate = Color(1.0, 0.85, 0.35, 1.0)
 		Defense.Type.ARTILLERY:
-			tooltip_title.modulate = Color(1.0, 0.5, 0.2, 1.0)   # Orange
+			tooltip_title.modulate = Color(1.0, 0.5, 0.2, 1.0)
 		Defense.Type.PYLON:
-			tooltip_title.modulate = Color(0.3, 0.85, 1.0, 1.0)  # Cyan
+			tooltip_title.modulate = Color(0.3, 0.85, 1.0, 1.0)
 		Defense.Type.TESLA:
-			tooltip_title.modulate = Color(0.75, 0.45, 1.0, 1.0) # Violet
+			tooltip_title.modulate = Color(0.75, 0.45, 1.0, 1.0)
 		Defense.Type.FLAK:
-			tooltip_title.modulate = Color(1.0, 0.65, 0.2, 1.0)  # Amber-Bronze
+			tooltip_title.modulate = Color(1.0, 0.65, 0.2, 1.0)
 
-	var tps: float = float(GameBalance.TICKS_PER_SECOND)
-	var lines: Array[String] = []
-
-	if attr.burst_count > 1:
-		lines.append("[b]Burst Volley:[/b] %d shots (delay %d ticks)" % [attr.burst_count, attr.intra_burst_ticks])
-		lines.append("[b]Reload Cooldown:[/b] %.1fs (%d ticks)" % [float(attr.inter_burst_cooldown_ticks) / tps, attr.inter_burst_cooldown_ticks])
-		lines.append("[b]Damage Per Shot:[/b] %d ([color=#fbbf24]%d total volley[/color])" % [attr.damage, attr.damage * attr.burst_count])
-	else:
-		var cadence: float = tps / float(max(1, attr.inter_burst_cooldown_ticks))
-		lines.append("[b]Damage:[/b] %d" % attr.damage)
-		lines.append("[b]Cadence:[/b] %.1f/s (%d ticks)" % [cadence, attr.inter_burst_cooldown_ticks])
-
-	lines.append("[b]Range:[/b] %.1f tiles%s" % [attr.range_tiles, " (Min: %.1f)" % attr.min_range_tiles if attr.min_range_tiles > 0.0 else ""])
-
-	var payload = attr.create_projectile_payload()
-	if payload.pierce_count > 1:
-		lines.append("[color=#c084fc][b]Piercing Lance:[/b] %d targets[/color]" % payload.pierce_count)
-	if payload.chain_count > 0:
-		lines.append("[color=#38bdf8][b]Tesla Chain:[/b] jumps to %d targets[/color]" % payload.chain_count)
-	if payload.status_shock_duration_ticks > 0:
-		lines.append("[color=#e0e7ff][b]Shock Stun:[/b] 0.15s paralyzing freeze[/color]")
-	if payload.aoe_radius_tiles > 0.0:
-		lines.append("[color=#fb923c][b]AoE Blast:[/b] %d dmg (%.1f tiles)[/color]" % [payload.aoe_damage, payload.aoe_radius_tiles])
-	if payload.ground_hazard_type == "caltrop_spike":
-		lines.append("[color=#f59e0b][b]Area Denial:[/b] seeds lingering caltrop spike traps (%d dmg)[/color]" % payload.ground_hazard_damage)
-	elif payload.ground_hazard_ticks > 0:
-		lines.append("[color=#ef4444][b]Crater Hazard:[/b] %.1fs ground burn[/color]" % (float(payload.ground_hazard_ticks) / tps))
-
-	tooltip_stats.text = "\n".join(lines)
+	tooltip_stats.text = _format_defense_stats_bbcode(attr)
 
 	# Merge preview prompt
 	var preview_lines: Array[String] = []
@@ -292,14 +428,13 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 		if attr.merge_level >= 3:
 			preview_lines.append("[color=#ef4444][b]MAX TIER REACHED (Tier 3 Apex)[/b][/color]")
 		else:
-			# Simulate next tier outcome
 			var dummy_attr = DefenseAttributes.create_default(attr.base_archetype)
 			dummy_attr.donor_1 = attr.donor_1
 			dummy_attr.donor_2 = attr.donor_2
 			dummy_attr.merge_level = attr.merge_level
 			var donor_dummy = DefenseAttributes.create_default(donor_type)
 			dummy_attr.merge_donor(donor_dummy)
-
+			var payload = attr.create_projectile_payload()
 			var next_payload = dummy_attr.create_projectile_payload()
 
 			preview_lines.append("[color=#fde047][b]Upgrade to Tier %d: %s (100 Biomass):[/b][/color]" % [dummy_attr.merge_level, dummy_attr.hybrid_title])
@@ -320,9 +455,7 @@ func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void
 			if payload.ground_hazard_type != "caltrop_spike" and next_payload.ground_hazard_type == "caltrop_spike":
 				preview_lines.append("+ Deploys lingering caltrop spike traps!")
 	else:
-		preview_lines.append("[color=#94a3b8]Select a defense on the left to merge into this tower.[/color]")
-
-	preview_lines.append("[color=#cbd5e1][Shift+Click / RMB: Sell & Refund 100 Biomatter][/color]")
+		preview_lines.append("[color=#94a3b8]Click to select/inspect tower. Shift+Click to recycle.[/color]")
 
 	tooltip_action.text = "\n".join(preview_lines)
 	entity_tooltip.visible = true

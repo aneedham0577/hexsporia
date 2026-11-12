@@ -1,28 +1,19 @@
 # Selected soundtrack
 
-**Build — Clear Chords, 108 BPM.** Clean, open synth chords, long triangle-hybrid
-melody notes, sparse percussion and quarter-note bass pulses. Full listening
-version: about 65 seconds.
+Approved full-length softened-accent pair, installed on 2026-11-12.
 
-**Combat — Combat Strike, 148 BPM.** A dedicated repeated-note combat melody,
-sixteenth-note bass and hats, offset shakers, stronger drums and tom fills.
-Clear accents and longer landing notes keep the hook audible. Full listening
-version: about 48 seconds.
+- Build: 104 BPM, 80 bars, 3:04.615. Expansive ambient chords, struck gritty triads, rounded-pulse motif, deep held bass and restrained percussion.
+- Combat: 140 BPM, 80 bars, 2:17.143. Darker modal harmony, stronger kick/snare movement and sixteenth-note hats, with the same synth family.
 
-Both develop through Dm → Bb → F → C, a shifted Em → C → G → D section, and a
-final return. Chords and master have no added saturation. The theme OGG files
-preserve the selected listening renders exactly; previews are shorter auditions.
+Both include intro, theme, contrast, breakdown, return and coda. Occasional softened three-note rising/falling accents answer the main motif. Full arrangement details and lossless WAV masters are in [the source folder](../full_length/softened_accents/README.md).
+
+`build_theme.ogg` and `combat_theme.ogg` exactly match the approved full-length OGG exports and installed game tracks. `*_preview.ogg` are 40-second listening excerpts with a two-second fade, never runtime assets.
 
 ## Playback
 
-Godot uses `bgm_build_phase.ogg` and `bgm_wave_combat.ogg`. Each loops all 28 bars
-from zero, excluding the listening fade/tail. A 120 ms continuation blend at the
-loop head avoids an abrupt waveform seam without shortening the musical cycle.
-Runtime lengths are about 62.2 seconds for build and 45.4 seconds for combat.
+Godot uses `bgm_build_phase.ogg` and `bgm_wave_combat.ogg`, each looping all 80 bars natively from zero. Release/effect tails are wrapped into the opening and endpoints receive a 12 ms smoothing treatment. There is no fade to silence on a runtime loop.
 
-Build plays on startup and after wave clear; combat starts with a wave. Phase
-changes crossfade. Protected wave cues, music ducking and defeat audio remain.
-Rejected auditions do not rotate into playback.
+Existing transitions fade out, pause briefly, then fade in. Build plays on startup/after wave clear; combat starts with a wave. Protected cues, music ducking, existing effects and defeat audio remain unchanged.
 
 ## Rebuild and backup
 
@@ -30,9 +21,6 @@ Rejected auditions do not rotate into playback.
 .venv/Scripts/python.exe python/compose_soundtrack.py
 ```
 
-This regenerates the selected chill build and Combat Strike, then installs them.
-`--reuse-rendered` reinstalls the retained masters here without recomposing.
-Generation scripts use the bundled MIDI skill and original synthesis; no
-soundfont is required. MIDI/intermediate files go to `temp/audio/workbench/`.
-The manifest records tempo, loop lengths, seam treatment and source hashes.
-Earlier standalone comparisons remain in `docs/audio/workbench/`.
+This renders `python/compose_full_length.py` with portable Surge XT through Pedalboard, then installs the selected pair. Add `--reuse-rendered` to install approved exports without recomposing. The bundled MIDI skill supplies score generation; no soundfont is required. Intermediate compositions go to ignored `temp/audio/full_length_softened_accents/`. The full generator works without previous audition WAV caches.
+
+The manifest records arrangement sections, tempos, duration, loop offsets and matching source/installed hashes. Earlier Clear Chords/Combat Strike generators and historical auditions remain available as prior work; they are no longer the active soundtrack pipeline.

@@ -43,20 +43,20 @@ func clear() -> void:
 			p.visual_node.queue_free()
 	active_projectiles.clear()
 
-## Despawns all projectiles (in-flight shells/bullets/lances) and grounded hazards (spikes) when a wave concludes
-func clear_all_projectiles_and_hazards() -> void:
+## Clears all grounded caltrop spikes and hazards after a wave, while letting in-flight shots play out
+func clear_ground_hazards() -> void:
+	var remaining: Array[SimProjectile] = []
 	for p in active_projectiles:
-		if is_instance_valid(p.visual_node):
-			p.visual_node.queue_free()
-	active_projectiles.clear()
-
-	# Also purge any transient visual nodes/lines remaining in effects_node
-	if is_instance_valid(effects_node):
-		for child in effects_node.get_children():
-			# Do not purge resource blobs/spores which are managed by main
-			if child is ResourceBlob:
-				continue
-			child.queue_free()
+		if p.ticks_remaining > 0:
+			# Keep in-flight shells, bullets, and laser beams active so they finish their flight
+			remaining.append(p)
+		else:
+			# Despawn landed spike traps & ground hazards
+			if is_instance_valid(p.visual_node):
+				var tw = create_tween().bind_node(p.visual_node)
+				tw.tween_property(p.visual_node, "modulate:a", 0.0, 0.25)
+				tw.tween_callback(p.visual_node.queue_free)
+	active_projectiles = remaining
 
 func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	var remaining: Array[SimProjectile] = []
@@ -305,7 +305,6 @@ func _resolve_chain_lightning(origin_pos: Vector2, dmg: int, max_chains: int, pa
 
 		if best_tgt:
 			hit_ids[best_tgt.get_instance_id()] = true
-			AudioManager.play_sfx("tesla_chain", 0.025, -9.0, best_tgt.global_position)
 			best_tgt.take_damage(dmg)
 			if payload.status_shock_duration_ticks > 0:
 				best_tgt.apply_shock(payload.status_shock_duration_ticks)
@@ -363,8 +362,10 @@ func _spawn_procedural_lightning_arc(from_pos: Vector2, to_pos: Vector2) -> void
 
 	# 1. Outer electric violet/cyan halo glow
 	var outer = Line2D.new()
-	outer.width = 3.6
-	outer.default_color = Color(0.7, 0.4, 2.5, 0.85)
+	outer.width = 5.2
+	outer.default_color = Color(0.7, 0.4, 2.5, 0.9)
+	outer.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	outer.end_cap_mode = Line2D.LINE_CAP_ROUND
 	for pt in points:
 		outer.add_point(pt)
 	outer.z_index = 48
@@ -372,16 +373,19 @@ func _spawn_procedural_lightning_arc(from_pos: Vector2, to_pos: Vector2) -> void
 
 	# 2. Inner pure white high-voltage core
 	var core = Line2D.new()
-	core.width = 1.4
+	core.width = 2.0
 	core.default_color = Color(1.0, 1.0, 1.0, 1.0)
+	core.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	core.end_cap_mode = Line2D.LINE_CAP_ROUND
 	for pt in points:
 		core.add_point(pt)
 	core.z_index = 49
 	effects_node.add_child(core)
 
+	var duration = 0.20 / (time_scale if time_scale > 0.0 else 1.0)
 	var tw = create_tween().bind_node(outer)
-	tw.tween_property(core, "modulate:a", 0.0, 0.12)
-	tw.parallel().tween_property(outer, "modulate:a", 0.0, 0.16)
+	tw.tween_property(core, "modulate:a", 0.0, duration * 0.75)
+	tw.parallel().tween_property(outer, "modulate:a", 0.0, duration)
 	tw.tween_callback(core.queue_free)
 	tw.tween_callback(outer.queue_free)
 
@@ -471,21 +475,25 @@ func _spawn_ballistic_bullet(origin: Vector2, target: Vector2, payload: Projecti
 	tween.tween_callback(bullet.queue_free)
 
 func _spawn_piercing_lance(origin: Vector2, target: Vector2, payload: ProjectilePayload, _attr: DefenseAttributes = null) -> void:
-	# Continuous energy beam: an inner bright core and an outer energetic halo
+	# Continuous energy beam lance with inner core and glowing halo
 	var outer_beam = Line2D.new()
-	outer_beam.width = 4.2 * payload.projectile_scale.x
-	outer_beam.default_color = Color(0.4, 1.8, 2.6, 0.85)
+	outer_beam.width = 5.6 * payload.projectile_scale.x
+	outer_beam.default_color = Color(0.2, 0.85, 1.0, 0.9)
+	outer_beam.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	outer_beam.end_cap_mode = Line2D.LINE_CAP_ROUND
 	if payload.projectile_modulate != Color.WHITE:
 		outer_beam.default_color = payload.projectile_modulate
-		outer_beam.default_color.a = 0.85
+		outer_beam.default_color.a = 0.9
 	outer_beam.add_point(origin)
 	outer_beam.add_point(target)
 	outer_beam.z_index = 44
 	effects_node.add_child(outer_beam)
 
 	var inner_beam = Line2D.new()
-	inner_beam.width = 1.6 * payload.projectile_scale.x
+	inner_beam.width = 2.2 * payload.projectile_scale.x
 	inner_beam.default_color = Color(1.0, 1.0, 1.0, 1.0)
+	inner_beam.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	inner_beam.end_cap_mode = Line2D.LINE_CAP_ROUND
 	inner_beam.add_point(origin)
 	inner_beam.add_point(target)
 	inner_beam.z_index = 45
@@ -497,9 +505,9 @@ func _spawn_piercing_lance(origin: Vector2, target: Vector2, payload: Projectile
 
 	# Beam sustains intensely, then rapidly dissolves
 	var tw = create_tween().bind_node(outer_beam)
-	tw.tween_interval(duration * 0.6)
-	tw.parallel().tween_property(outer_beam, "modulate:a", 0.0, duration * 0.4)
-	tw.parallel().tween_property(inner_beam, "modulate:a", 0.0, duration * 0.4)
+	tw.tween_interval(duration * 0.5)
+	tw.parallel().tween_property(outer_beam, "modulate:a", 0.0, duration * 0.5)
+	tw.parallel().tween_property(inner_beam, "modulate:a", 0.0, duration * 0.5)
 	tw.tween_callback(outer_beam.queue_free)
 	tw.tween_callback(inner_beam.queue_free)
 

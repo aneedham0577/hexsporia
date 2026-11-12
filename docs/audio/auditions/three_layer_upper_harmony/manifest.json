@@ -1,0 +1,44 @@
+{
+  "versions": [
+    {
+      "phase": "build",
+      "bpm": 104,
+      "seconds": 39.92306122448979,
+      "upper_notes": 36,
+      "original_parts_changed": false,
+      "upper_sections_bars": [
+        [
+          4,
+          8
+        ],
+        [
+          10,
+          14
+        ]
+      ],
+      "tail_seconds": 0.25,
+      "shared_output_gain": 1.0,
+      "source_sha256": "b8b03fd2252b38502ffdd359b252548f65d94518e7adb4744079904700d4c353"
+    },
+    {
+      "phase": "combat",
+      "bpm": 140,
+      "seconds": 30.428571428571427,
+      "upper_notes": 36,
+      "original_parts_changed": false,
+      "upper_sections_bars": [
+        [
+          4,
+          8
+        ],
+        [
+          10,
+          14
+        ]
+      ],
+      "tail_seconds": 0.25,
+      "shared_output_gain": 1.0,
+      "source_sha256": "aa9072dfd741f589a1fe40bcbcb2175970cf192d828aa45fe035d42a08d1951b"
+    }
+  ]
+}

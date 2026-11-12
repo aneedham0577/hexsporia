@@ -1,0 +1,4 @@
+# Local historical generated exports; reproducible source stays in python/.
+*
+!.gitignore
+!README.md
