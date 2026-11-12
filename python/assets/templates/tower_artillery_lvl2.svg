@@ -1,28 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <radialGradient id="artilleryBaseGrad" cx="50%" cy="45%" r="55%">
+    <radialGradient id="artilleryBaseGrad" cx="50%" cy="50%" r="55%">
       <stop offset="0%" stop-color="#44403c" />
       <stop offset="60%" stop-color="#292524" />
       <stop offset="100%" stop-color="#141211" />
     </radialGradient>
-    <radialGradient id="artBoreL2" cx="50%" cy="42%" r="52%">
-      <stop offset="0%" stop-color="#fef08a" />
+    <radialGradient id="artBoreL2" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
       <stop offset="35%" stop-color="#f97316" />
-      <stop offset="80%" stop-color="#1c1917" />
+      <stop offset="100%" stop-color="#9a3412" />
     </radialGradient>
   </defs>
 
-  <!-- Level 2: Heavy Long-Barrel Mortar with Hydraulic Elevation Struts -->
-  <circle cx="32" cy="34" r="16" fill="url(#artilleryBaseGrad)" stroke="#0c0a09" stroke-width="2.0"/>
-  <!-- Hydraulic Elevation Rams -->
-  <line x1="20" y1="42" x2="44" y2="42" stroke="#78716c" stroke-width="2.6" stroke-linecap="round"/>
-  <rect x="20" y="24" width="24" height="13" rx="3" fill="#292524" stroke="#57534e" stroke-width="1.6"/>
-  <!-- Extended Reinforced Siege Barrel Tube -->
-  <path d="M 22 25 L 24 10 L 26 8 L 38 8 L 40 10 L 42 25 Z" fill="#292524" stroke="#44403c" stroke-width="1.6"/>
-  <rect x="23" y="16" width="18" height="3" rx="1" fill="#78716c" stroke="#1c1917" stroke-width="0.8"/>
-  <!-- Fluted Muzzle Ring -->
-  <ellipse cx="32" cy="9" rx="10.5" ry="5.5" fill="#44403c" stroke="#1c1917" stroke-width="1.6"/>
-  <ellipse cx="32" cy="9" rx="7.5" ry="4" fill="url(#artBoreL2)" stroke="#ea580c" stroke-width="1.0"/>
-  <circle cx="32" cy="9" r="2.8" fill="#f97316"/>
-  <circle cx="31.2" cy="8.2" r="1.0" fill="#ffffff"/>
+  <!-- Level 2: Heavy Reinforced Top-Down Long Cannon Barrel -->
+  <g id="cannon_assembly">
+    <!-- Double Muzzle Brake -->
+    <rect x="25" y="0" width="14" height="6" rx="1.5" fill="#57534e" stroke="#1c1917" stroke-width="1.4"/>
+    <rect x="27" y="6" width="10" height="2" fill="#292524"/>
+    <rect x="26" y="8" width="12" height="4" rx="1" fill="#44403c" stroke="#1c1917" stroke-width="1.2"/>
+    <!-- Heavy Barrel Tube with Fluting -->
+    <rect x="27.5" y="12" width="9" height="24" rx="2" fill="#292524" stroke="#0c0a09" stroke-width="1.6"/>
+    <line x1="32" y1="12" x2="32" y2="34" stroke="#ea580c" stroke-width="1.4"/>
+    <!-- Reinforced Breech Housing with Side Elevation Struts -->
+    <rect x="23" y="24" width="18" height="12" rx="2.5" fill="#44403c" stroke="#1c1917" stroke-width="1.5"/>
+    <circle cx="21" cy="30" r="2.2" fill="#78716c" stroke="#0c0a09" stroke-width="1.0"/>
+    <circle cx="43" cy="30" r="2.2" fill="#78716c" stroke="#0c0a09" stroke-width="1.0"/>
+  </g>
+
+  <!-- Swiveling Turret Base Pod -->
+  <circle cx="32" cy="36" r="15.5" fill="url(#artilleryBaseGrad)" stroke="#0c0a09" stroke-width="2.0"/>
+  <circle cx="32" cy="36" r="10.5" fill="#1c1917" stroke="#44403c" stroke-width="1.3"/>
+
+  <!-- Sensor Core -->
+  <circle id="heat_core" cx="32" cy="36" r="5" fill="url(#artBoreL2)" stroke="#ea580c" stroke-width="1.2"/>
+  <circle cx="30.5" cy="34.5" r="1.5" fill="#ffffff" opacity="0.95"/>
 </svg>

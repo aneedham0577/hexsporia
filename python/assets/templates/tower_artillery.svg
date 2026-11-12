@@ -1,53 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <radialGradient id="blasterChassis" cx="50%" cy="45%" r="55%">
+    <radialGradient id="artilleryBase" cx="50%" cy="50%" r="55%">
       <stop offset="0%" stop-color="#44403c" />
-      <stop offset="60%" stop-color="#292524" />
+      <stop offset="65%" stop-color="#292524" />
       <stop offset="100%" stop-color="#141211" />
     </radialGradient>
-    <radialGradient id="mortarBore" cx="50%" cy="42%" r="52%">
-      <stop offset="0%" stop-color="#451a03" />
-      <stop offset="50%" stop-color="#1c1917" />
-      <stop offset="100%" stop-color="#0a0a0a" />
-    </radialGradient>
-    <radialGradient id="blastCharge" cx="45%" cy="40%" r="55%">
+    <radialGradient id="artilleryCore" cx="40%" cy="40%" r="60%">
       <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="30%" stop-color="#fef08a" />
-      <stop offset="65%" stop-color="#f97316" />
-      <stop offset="100%" stop-color="#b91c1c" />
+      <stop offset="35%" stop-color="#fb923c" />
+      <stop offset="100%" stop-color="#c2410c" />
     </radialGradient>
   </defs>
 
-  <!-- Heavy Rotating Mortar Base Ring -->
-  <circle cx="32" cy="33" r="16" fill="url(#blasterChassis)" stroke="#0c0a09" stroke-width="2"/>
-
-  <!-- Rear Hydraulics / Reinforcement Struts -->
-  <line x1="24" y1="42" x2="40" y2="42" stroke="#57534e" stroke-width="2.2" stroke-linecap="round"/>
-  <line x1="27" y1="46" x2="37" y2="46" stroke="#44403c" stroke-width="1.8" stroke-linecap="round"/>
-
-  <!-- Elevating Mortar Tube Assembly (Short, high-angle barrel facing skyward) -->
+  <!-- Heavy Long Cannon Barrel (Pointing Straight Forward at 0 deg, Recoilable along y) -->
   <g id="cannon_assembly" transform="translate(0, 0)">
-    <!-- Heavy Mortar Breech Block -->
-    <rect x="22" y="24" width="20" height="12" rx="3" fill="#292524" stroke="#57534e" stroke-width="1.6"/>
-    <!-- Side Pivot Trunnions (mounting pins for vertical elevation) -->
-    <circle cx="21" cy="30" r="2.4" fill="#78716c" stroke="#1c1917" stroke-width="1.0"/>
-    <circle cx="43" cy="30" r="2.4" fill="#78716c" stroke="#1c1917" stroke-width="1.0"/>
+    <!-- Heavy Double Muzzle Brake -->
+    <rect x="25" y="1" width="14" height="6" rx="1.5" fill="#57534e" stroke="#1c1917" stroke-width="1.4"/>
+    <rect x="27" y="7" width="10" height="2" fill="#292524"/>
+    <rect x="26" y="9" width="12" height="4" rx="1" fill="#44403c" stroke="#1c1917" stroke-width="1.2"/>
+    
+    <!-- Long Heavy Steel Barrel -->
+    <rect x="27.5" y="13" width="9" height="23" rx="2" fill="#292524" stroke="#0c0a09" stroke-width="1.6"/>
+    <line x1="32" y1="13" x2="32" y2="34" stroke="#44403c" stroke-width="1.5"/>
 
-    <!-- Stubby Heavy Mortar Barrel Tube -->
-    <path d="M 23 26 L 24 16 L 26 14 L 38 14 L 40 16 L 41 26 Z" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
+    <!-- Reinforced Breech Collar / Heat Shield -->
+    <rect x="24" y="24" width="16" height="12" rx="2.5" fill="#44403c" stroke="#1c1917" stroke-width="1.5"/>
+    <line x1="26" y1="30" x2="38" y2="30" stroke="#f97316" stroke-width="1.5" opacity="0.8"/>
 
-    <!-- Heavy Reinforced Muzzle Ring Collar (pointing steep upward) -->
-    <ellipse cx="32" cy="15" rx="10" ry="5.5" fill="#44403c" stroke="#1c1917" stroke-width="1.5"/>
-
-    <!-- Deep Mortar Bore / Cannon Barrel Opening -->
-    <ellipse cx="32" cy="15" rx="7.5" ry="4" fill="url(#mortarBore)" stroke="#ea580c" stroke-width="1.0"/>
-
-    <!-- Glowing Chamber Ready-State / Heat Core in Bore -->
-    <circle id="heat_core" cx="32" cy="15" r="2.6" fill="url(#blastCharge)"/>
-    <circle cx="31.2" cy="14.2" r="0.9" fill="#ffffff" opacity="0.95"/>
-
-    <!-- Muzzle Fire Ejection Burst (Violent flash when firing skyward) -->
-    <ellipse id="muzzle_burst" cx="32" cy="11" rx="13" ry="8" fill="#fef08a" opacity="0.0"/>
-    <polygon id="muzzle_spikes" points="32,0 24,12 32,9 40,12" fill="#f97316" opacity="0.0"/>
+    <!-- Muzzle Fire Flash -->
+    <polygon id="muzzle_burst" points="32,-10 24,1 32,-3 40,1" fill="#fef08a" opacity="0.0"/>
+    <polygon id="muzzle_spikes" points="32,-14 22,2 32,-5 42,2" fill="#f97316" opacity="0.0"/>
   </g>
+
+  <!-- Swiveling Artillery Heavy Turret Base (Standard Top-Down Circular Pod) -->
+  <circle cx="32" cy="36" r="15" fill="url(#artilleryBase)" stroke="#0c0a09" stroke-width="2"/>
+  <circle cx="32" cy="36" r="10" fill="#1c1917" stroke="#44403c" stroke-width="1.4"/>
+
+  <!-- Heavy Recoil Chamber Core Sensor -->
+  <circle id="heat_core" cx="32" cy="36" r="5" fill="url(#artilleryCore)" stroke="#ea580c" stroke-width="1.2"/>
+  <circle cx="30.5" cy="34.5" r="1.5" fill="#ffffff" opacity="0.95"/>
 </svg>

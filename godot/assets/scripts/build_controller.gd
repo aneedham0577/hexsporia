@@ -130,15 +130,13 @@ func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999, is_seco
 					"coord": clicked_hex
 				}
 
-	# Clicking ground: place defense
+	# Clicking ground: place defense or inspect empty foundation
 	elif node.type == HexDAG.NodeType.GROUND:
-		# If we had a defense inspected and clicked empty ground, clear inspection
-		if inspected_coord != Vector2i(-999, -999) and selected_defense_type == -1:
-			clear_inspected()
-			return {"action": "none"}
-
 		if is_secondary or selected_defense_type == -1:
-			return {"action": "none"}
+			return {
+				"action": "inspect_tile",
+				"coord": clicked_hex
+			}
 		if current_biomass < GameBalance.DEFENSE_COST:
 			AudioManager.play_sfx("error_deny", 0.0)
 			return {"action": "none"}
@@ -150,6 +148,13 @@ func try_click_hex(clicked_hex: Vector2i, current_biomass: int = 999999, is_seco
 				"defense_type": selected_defense_type,
 				"cost": GameBalance.DEFENSE_COST
 			}
+
+	# Clicking Core, Spawner, or Path: inspect tile details
+	elif node.type in [HexDAG.NodeType.CORE, HexDAG.NodeType.SPAWNER, HexDAG.NodeType.PATH]:
+		return {
+			"action": "inspect_tile",
+			"coord": clicked_hex
+		}
 
 	elif inspected_coord != Vector2i(-999, -999):
 		clear_inspected()

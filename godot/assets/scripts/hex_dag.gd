@@ -318,7 +318,7 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 			var child_type = cur_type
 			# When splitting into multiple branches, one branch keeps cur_type while the other child rolls a new type
 			if targets.size() > 1 and t_idx > 0:
-				var other_types = [0, 1, 2]
+				var other_types = [0, 1, 2, 3, 4]
 				other_types.erase(cur_type)
 				child_type = other_types.pick_random()
 			new_spawner_candidates.append({"coord": next_sp, "parents": [old_sp], "spawner_type": child_type})

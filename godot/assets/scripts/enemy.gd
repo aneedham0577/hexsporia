@@ -315,7 +315,12 @@ func is_damageable() -> bool:
 func take_damage(amount: int) -> void:
 	if not is_damageable():
 		return
-	health -= amount
+
+	var stats = GameBalance.SLIME_BASE_STATS.get(slime_type, {})
+	var flat_armor: int = stats.get("flat_armor", 0)
+	var final_amount: int = maxi(1, amount - flat_armor) if flat_armor > 0 else amount
+
+	health -= final_amount
 
 	if health <= 0:
 		died.emit(self)

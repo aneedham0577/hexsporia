@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://b1sp0r3e88l02"]
+
+[ext_resource type="PackedScene" uid="uid://b2krb2btwn06k" path="res://assets/scenes/entities/base_enemy.tscn" id="1_base"]
+[ext_resource type="SpriteFrames" path="res://assets/animations/slime_spore.tres" id="2_spore"]
+
+[node name="BaseEnemySpore" unique_id=421257194 instance=ExtResource("1_base")]
+
+[node name="Sprite" parent="." index="0" unique_id=2075354161]
+sprite_frames = ExtResource("2_spore")
+frame_progress = 0.0

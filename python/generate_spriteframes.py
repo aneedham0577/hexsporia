@@ -187,7 +187,7 @@ def generate_standard_spriteframes(sprite_dir, out_dir):
         return None
 
     # Skip slime spawn sheets and base slime sheets (combined by generate_slime_spriteframes)
-    if name.endswith("_spawn") or name in ["slime_acid", "slime_magma", "slime_void"]:
+    if name.endswith("_spawn") or name in ["slime_acid", "slime_magma", "slime_void", "slime_crystal", "slime_spore"]:
         return None
 
     meta_path = os.path.join(sprite_dir, "meta.json")
@@ -262,7 +262,7 @@ def main():
         generate_tower_spriteframes(tower, sprites_dir, out_dir)
 
     # 3. Combined Slime assets (default + spawn)
-    for slime in ["slime_acid", "slime_magma", "slime_void"]:
+    for slime in ["slime_acid", "slime_magma", "slime_void", "slime_crystal", "slime_spore"]:
         generate_slime_spriteframes(slime, sprites_dir, out_dir)
 
 if __name__ == "__main__":

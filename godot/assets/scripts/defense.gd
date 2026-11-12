@@ -381,8 +381,8 @@ func _seed_area_denial_spikes(dag: HexDAG = null) -> void:
 				var node_px = HexMath.hex_to_pixel(coord_key)
 				var d = global_position.distance_to(node_px)
 				if d >= min_range_px and d <= range_px:
-					# Subtle tight scatter directly along the path lane (+/- 3.5px)
-					var jitter = Vector2(randf_range(-3.5, 3.5), randf_range(-3.5, 3.5))
+					# Tightly align spikes strictly to path center (+/- 1.0px jitter)
+					var jitter = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0))
 					candidates.append(node_px + jitter)
 
 		if not candidates.is_empty():

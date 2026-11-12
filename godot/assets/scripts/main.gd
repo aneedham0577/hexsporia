@@ -24,6 +24,8 @@ const ENEMY_SCENES: Dictionary = {
 	"slime_acid": preload("res://assets/scenes/entities/enemies/acid_slime.tscn"),
 	"slime_magma": preload("res://assets/scenes/entities/enemies/magma_slime.tscn"),
 	"slime_void": preload("res://assets/scenes/entities/enemies/void_slime.tscn"),
+	"slime_crystal": preload("res://assets/scenes/entities/enemies/crystal_slime.tscn"),
+	"slime_spore": preload("res://assets/scenes/entities/enemies/spore_slime.tscn"),
 }
 const SF_SPORE: SpriteFrames = preload("res://assets/animations/tile_spore.tres")
 
@@ -107,6 +109,10 @@ func _init_subsystems() -> void:
 	hud.add_biomass_requested.connect(_on_add_biomass_requested)
 	hud.pause_toggled.connect(_on_pause_toggled)
 	hud.game_started.connect(_on_game_started)
+	hud.restart_run_requested.connect(_on_restart_run_requested)
+	hud.save_and_quit_requested.connect(_on_save_and_quit_requested)
+	hud.resume_run_requested.connect(_on_resume_run_requested)
+	hud.quit_to_menu_requested.connect(_on_quit_to_menu_requested)
 	hud.defense_recycle_requested.connect(_on_defense_recycle_requested)
 	hud.inspector_closed.connect(_on_inspector_closed)
 	add_child(hud)
@@ -114,6 +120,13 @@ func _init_subsystems() -> void:
 var is_game_active: bool = false
 func _on_game_started() -> void:
 	is_game_active = true
+	tiles_node.visible = true
+	connectors_node.visible = true
+	defenses_node.visible = true
+	enemies_node.visible = true
+	effects_node.visible = true
+	if board_view:
+		board_view.visible = true
 	get_tree().paused = false
 
 func _init_game(num_branches: int) -> void:
@@ -128,6 +141,15 @@ func _init_game(num_branches: int) -> void:
 
 	rebuild_board()
 	_update_hud_display()
+	# Hide world graph in main menu until player clicks start
+	if not is_game_active:
+		tiles_node.visible = false
+		connectors_node.visible = false
+		defenses_node.visible = false
+		enemies_node.visible = false
+		effects_node.visible = false
+		if board_view:
+			board_view.visible = false
 
 func _process(delta: float) -> void:
 	var ticks_to_run = tick_manager.update(delta)
@@ -227,6 +249,12 @@ func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
 				break
 		if target_def:
 			build_controller.set_inspected(result["coord"], target_def)
+	elif result["action"] == "inspect_tile":
+		var node = dag.get_node(result["coord"])
+		if node and hud:
+			build_controller.set_inspected(result["coord"], null)
+			var s_type = dag.spawner_types.get(result["coord"], 0)
+			hud.open_tile_inspector(result["coord"], node, s_type)
 	_update_hud_display()
 	_refresh_hover_overlay()
 
@@ -294,21 +322,6 @@ func _on_hex_hovered(hover_hex: Vector2i) -> void:
 
 		if hovered_blob:
 			hud.show_resource_blob_tooltip(hovered_blob)
-			return
-
-		# 3. Enemies on or near this hex tile
-		var hovered_enemy: Enemy = null
-		var hex_center_px = HexMath.hex_to_pixel(hover_hex)
-		var best_enemy_dist: float = 22.0 # Proximity threshold in pixels
-		for e in active_enemies:
-			if is_instance_valid(e) and not e.is_queued_for_deletion():
-				var d = e.global_position.distance_to(hex_center_px)
-				if d < best_enemy_dist:
-					best_enemy_dist = d
-					hovered_enemy = e
-
-		if hovered_enemy:
-			hud.show_enemy_tooltip(hovered_enemy)
 			return
 
 		hud.hide_tooltip()
@@ -422,6 +435,23 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 func _on_enemy_died(enemy: Enemy) -> void:
 	combat_system.spawn_enemy_death_fx(enemy)
 
+	# If enemy has split_on_death (e.g. slime_spore), spawn mini runner spores
+	var stats = GameBalance.SLIME_BASE_STATS.get(enemy.slime_type, {})
+	if stats.get("split_on_death", false) and enemy.level >= 2:
+		var split_count = 2
+		for i in range(split_count):
+			var sub_subunits = maxi(0, enemy.progress_subunits - (i * 200))
+			_spawn_enemy_instance(
+				"slime_spore",
+				enemy.current_node,
+				enemy.target_node,
+				1, # mini level 1
+				sub_subunits,
+				true,
+				enemy.spawn_distance,
+				enemy.spawn_seed + i + 1
+			)
+
 func _on_start_wave_requested() -> void:
 	if is_wave_active:
 		return
@@ -501,6 +531,71 @@ func _on_wave_cleared() -> void:
 
 func _on_game_over() -> void:
 	AudioManager.play_defeat()
+	get_tree().paused = true
+	if hud:
+		var wave_num = maxi(1, dag.step_count) if dag else 1
+		hud.show_defeat_screen(wave_num, biomass)
+
+func _on_restart_run_requested() -> void:
+	SaveManager.delete_save_file()
+	get_tree().paused = false
+	reset_board(1)
+	core_health = core_max_health
+	biomass = GameBalance.STARTING_BIOMATTER
+	_update_hud_display()
+	AudioManager.start_build_phase_music(1.0)
+
+func _on_save_and_quit_requested() -> void:
+	var def_list: Array = []
+	for d in active_defenses:
+		if is_instance_valid(d):
+			def_list.append({
+				"coord_x": d.coord.x,
+				"coord_y": d.coord.y,
+				"type": d.defense_type,
+				"merge_level": d.attributes.merge_level if d.attributes else 1
+			})
+	var state = {
+		"wave": maxi(1, dag.step_count) if dag else 1,
+		"biomass": biomass,
+		"core_health": core_health,
+		"defenses": def_list
+	}
+	SaveManager.save_game(state)
+	_on_quit_to_menu_requested()
+
+func _on_resume_run_requested() -> void:
+	var state = SaveManager.load_game()
+	if state.is_empty():
+		return
+	biomass = state.get("biomass", GameBalance.STARTING_BIOMATTER)
+	core_health = state.get("core_health", core_max_health)
+	var wave_num = state.get("wave", 1)
+	if dag:
+		dag.step_count = wave_num
+	var defs = state.get("defenses", [])
+	for d_data in defs:
+		var c = Vector2i(d_data.get("coord_x", 0), d_data.get("coord_y", 0))
+		var t = d_data.get("type", 0)
+		if dag and dag.nodes.has(c):
+			dag.place_defense(c, t)
+	rebuild_board()
+	_update_hud_display()
+	AudioManager.start_build_phase_music(1.0)
+
+func _on_quit_to_menu_requested() -> void:
+	is_game_active = false
+	get_tree().paused = true
+	tiles_node.visible = false
+	connectors_node.visible = false
+	defenses_node.visible = false
+	enemies_node.visible = false
+	effects_node.visible = false
+	if board_view:
+		board_view.visible = false
+	if hud and hud.main_menu_overlay:
+		hud.main_menu_overlay.visible = true
+	reset_board(1)
 
 func rebuild_board() -> void:
 	if board_view:

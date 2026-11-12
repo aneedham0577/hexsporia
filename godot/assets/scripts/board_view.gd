@@ -24,6 +24,8 @@ const SF_SPAWNERS: Dictionary = {
 	GameBalance.SpawnerType.ACID: preload("res://assets/animations/spawner_acid.tres"),
 	GameBalance.SpawnerType.MAGMA: preload("res://assets/animations/spawner_magma.tres"),
 	GameBalance.SpawnerType.VOID: preload("res://assets/animations/spawner_void.tres"),
+	GameBalance.SpawnerType.CRYSTAL: preload("res://assets/animations/spawner_crystal.tres"),
+	GameBalance.SpawnerType.SPORE: preload("res://assets/animations/spawner_spore.tres"),
 }
 const SF_CONNECTOR: SpriteFrames = preload("res://assets/animations/path_connector.tres")
 const SF_CENTER: SpriteFrames = preload("res://assets/animations/path_seg_center.tres")
@@ -278,6 +280,21 @@ func _update_preview_range(center_coord: Vector2i, selected_defense_type: int) -
 
 	# UI texture is 256x256, radius is 120px
 	var scale_factor = indicator_radius / 120.0
+	# Selected defense type palette modulate colors
+	match selected_defense_type:
+		0: # Turret
+			preview_range_sprite.modulate = Color(1.0, 0.85, 0.2, 0.9)
+		1: # Artillery
+			preview_range_sprite.modulate = Color(1.0, 0.4, 0.15, 0.9)
+		2: # Pylon
+			preview_range_sprite.modulate = Color(0.3, 0.8, 1.0, 0.9)
+		3: # Tesla
+			preview_range_sprite.modulate = Color(0.75, 0.45, 1.0, 0.9)
+		4: # Flak
+			preview_range_sprite.modulate = Color(1.0, 0.65, 0.2, 0.9)
+		_:
+			preview_range_sprite.modulate = Color.WHITE
+
 	preview_range_sprite.position = center_pos
 	preview_range_sprite.scale = Vector2(scale_factor, scale_factor)
 	preview_range_sprite.visible = true

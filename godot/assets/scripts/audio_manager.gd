@@ -69,9 +69,10 @@ var _last_variant: Dictionary = {}
 var _duck_tween: Tween
 var _duck_db: float = 0.0
 const PHASE_TRACKS := {
-	"build": "bgm_build_phase.ogg",
-	"combat": "bgm_wave_combat.ogg",
+	"build": ["bgm_build_1.ogg", "bgm_build_2.ogg", "bgm_build_3.ogg"],
+	"combat": ["bgm_combat_1.ogg", "bgm_combat_2.ogg", "bgm_combat_3.ogg"],
 }
+var _phase_track_indices: Dictionary = {"build": 0, "combat": 0}
 const PHASE_LOOP_OFFSETS := {
 	"build": 0.0,
 	"combat": 0.0,
@@ -277,7 +278,7 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 	for candidate in pool:
 		if candidate.playing and candidate.get_meta("sound_group", "") == group:
 			group_voices += 1
-	var group_cap: int = 2 if group == "Movement" else (4 if group == "Enemies" else POOL_SIZE)
+	var group_cap: int = 2 if group == "Movement" else (2 if group == "Enemies" else POOL_SIZE)
 	if voices >= int(settings.get("voices", MAX_CONCURRENT_VOICES.get(key, 2))) or group_voices >= group_cap:
 		return
 	if player == null:
@@ -308,7 +309,17 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 	# Route UI clicks to dry UI bus, game actions to reverbed SFX bus
 	player.bus = &"UI" if key in UI_SOUNDS else StringName(group)
 	player.stream = variants[selected]
-	player.volume_db = volume_db + zoom_vol_mod + float(settings.get("gain_db", 0.0))
+	
+	# Density-adaptive throttling: if many sounds are playing, duck impacts and death pops
+	var density_attenuation_db: float = 0.0
+	var active_sound_count: int = 0
+	for candidate in pool:
+		if candidate.playing:
+			active_sound_count += 1
+	if active_sound_count > 6 and (group == "Impacts" or group == "Enemies"):
+		density_attenuation_db = -4.5
+		
+	player.volume_db = volume_db + zoom_vol_mod + density_attenuation_db + float(settings.get("gain_db", 0.0))
 	var variance: float = minf(pitch_variance, 0.035)
 	player.pitch_scale = randf_range(1.0 - variance, 1.0 + variance)
 	player.play()
@@ -353,7 +364,7 @@ func start_build_phase_music(fade_time: float = 1.0, pause_delay: float = 0.0) -
 func start_combat_phase_music(fade_time: float = 1.0, pause_delay: float = 0.0) -> void:
 	start_phase_music("combat", fade_time, pause_delay)
 
-func start_phase_music(phase_name: String, fade_time: float = 1.0, pause_delay: float = 0.0) -> void:
+func start_phase_music(phase_name: String, fade_time: float = 1.0, _pause_delay: float = 0.0) -> void:
 	if not PHASE_TRACKS.has(phase_name):
 		push_warning("Unknown music phase: " + phase_name)
 		return
@@ -364,9 +375,13 @@ func start_phase_music(phase_name: String, fade_time: float = 1.0, pause_delay: 
 	if incoming_player == null:
 		return
 
-	# Preload / assign stream if needed
-	var track_name: String = PHASE_TRACKS[phase_name]
-	if incoming_player.stream == null:
+	# Select track variation for this phase
+	var track_list: Array = PHASE_TRACKS[phase_name]
+	var current_idx: int = _phase_track_indices.get(phase_name, 0)
+	var track_name: String = track_list[current_idx % track_list.size()]
+	_phase_track_indices[phase_name] = (current_idx + 1) % track_list.size()
+
+	if incoming_player.stream == null or incoming_player.get_meta("loaded_track", "") != track_name:
 		var path: String = MUSIC_DIR + track_name
 		if not _music_cache.has(track_name):
 			if ResourceLoader.exists(path):
@@ -381,6 +396,7 @@ func start_phase_music(phase_name: String, fade_time: float = 1.0, pause_delay: 
 		elif stream is AudioStreamWAV:
 			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		incoming_player.stream = stream
+		incoming_player.set_meta("loaded_track", track_name)
 
 	_current_phase = phase_name
 

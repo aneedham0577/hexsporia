@@ -243,6 +243,14 @@ func _trigger_modular_impact_payloads(p: SimProjectile, impact_pos: Vector2, act
 		_resolve_chain_lightning(impact_pos, p.payload.chain_damage, p.payload.chain_count, p.payload, active_enemies)
 
 func _spawn_ground_spike_hazard(pos: Vector2, payload: ProjectilePayload) -> void:
+	# Check if an existing caltrop spike is already deployed on this hex tile to stack hits!
+	var snap_radius = 12.0
+	for p in active_projectiles:
+		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
+			if p.target_pos.distance_to(pos) <= snap_radius:
+				p.pierce_remaining = mini(p.pierce_remaining + 1, 3) # Stack up to 3 triggers
+				return
+
 	var hazard_sim = SimProjectile.new()
 	hazard_sim.payload = payload
 	hazard_sim.ticks_remaining = 0
@@ -328,11 +336,12 @@ func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy])
 				if e.global_position.distance_to(p.target_pos) <= trigger_radius:
 					_apply_hit_to_target(e, p.payload, p.target_pos)
 					AudioManager.play_sfx("flak_trigger", 0.025, 0.0, p.target_pos)
-					p.pierce_remaining = 0
-					p.ground_hazard_ticks = 0
-					if is_instance_valid(p.visual_node):
-						p.visual_node.queue_free()
-						p.visual_node = null
+					p.pierce_remaining -= 1
+					if p.pierce_remaining <= 0:
+						p.ground_hazard_ticks = 0
+						if is_instance_valid(p.visual_node):
+							p.visual_node.queue_free()
+							p.visual_node = null
 					return
 		return
 
@@ -514,20 +523,14 @@ func _spawn_piercing_lance(origin: Vector2, target: Vector2, payload: Projectile
 	tw.tween_callback(inner_beam.queue_free)
 
 func _spawn_parabolic_shell(origin: Vector2, target: Vector2, payload: ProjectilePayload) -> void:
-	var shadow = Sprite2D.new()
-	shadow.texture = TEX_SHADOW
-	shadow.position = origin
-	shadow.z_as_relative = false
-	shadow.z_index = 21
-	effects_node.add_child(shadow)
-
+	# Straight high-speed kinetic heavy shell flight (pure top-down direct line, no parabolic height arc)
 	var shell = Sprite2D.new()
 	shell.texture = TEX_SHELL
 	shell.position = origin
 	var flight_dir = (target - origin).normalized()
 	shell.rotation = flight_dir.angle() + PI / 2.0
 	shell.z_as_relative = false
-	shell.z_index = 50
+	shell.z_index = 45
 	shell.modulate = payload.projectile_modulate
 	effects_node.add_child(shell)
 
@@ -535,26 +538,9 @@ func _spawn_parabolic_shell(origin: Vector2, target: Vector2, payload: Projectil
 	if time_scale > 0.0:
 		duration /= time_scale
 
-	var peak_elevation = payload.arc_elevation
-
-	var tween_shadow = create_tween().bind_node(shadow)
-	tween_shadow.tween_property(shadow, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
-
 	var tween_shell = create_tween().bind_node(shell)
-	tween_shell.tween_method(func(progress: float):
-		if not is_instance_valid(shell):
-			return
-		var linear_pos = origin.lerp(target, progress)
-		var arc_offset = 4.0 * peak_elevation * progress * (1.0 - progress)
-		shell.position = Vector2(linear_pos.x, linear_pos.y - arc_offset)
-
-		var flight_dx = target.x - origin.x
-		var flight_dy = (target.y - origin.y) - 4.0 * peak_elevation * (1.0 - 2.0 * progress)
-		shell.rotation = atan2(flight_dy, flight_dx) + PI / 2.0
-	, 0.0, 1.0, duration).set_trans(Tween.TRANS_LINEAR)
-
+	tween_shell.tween_property(shell, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
 	tween_shell.tween_callback(shell.queue_free)
-	tween_shell.tween_callback(shadow.queue_free)
 
 func _spawn_electric_bolt(origin: Vector2, target: Vector2, _payload: ProjectilePayload) -> void:
 	# Full-length procedural lightning discharge directly from origin to target
@@ -617,44 +603,33 @@ func _spawn_explosion(impact_pos: Vector2, radius_tiles: float = 0.95) -> void:
 	blast_node.z_index = 45
 	effects_node.add_child(blast_node)
 
-	# 1. High-contrast central fireball flash that rapidly flares and fades
-	var flash = Sprite2D.new()
-	flash.texture = TEX_BULLET
-	flash.modulate = Color(3.0, 2.4, 1.2, 1.0)
-	flash.scale = Vector2(0.5, 0.5)
-	blast_node.add_child(flash)
+	# 1. Custom Pixel-Art Explosion Animated Sprite (8-frame bespoke fireball detonation)
+	var anim_spr = AnimatedSprite2D.new()
+	anim_spr.sprite_frames = SF_EXPLOSION
+	anim_spr.autoplay = "default"
+	# At 32x32 native, scale to cover the blast radius with crisp nearest-neighbor sampling
+	var spr_scale = (target_radius_px * 2.2) / 32.0
+	anim_spr.scale = Vector2(spr_scale, spr_scale)
+	anim_spr.play("default")
+	blast_node.add_child(anim_spr)
 
 	# 2. Expanding blast shockwave ring
 	var ring = Line2D.new()
-	ring.width = 2.2
-	ring.default_color = Color(2.5, 1.2, 0.3, 0.9)
+	ring.width = 1.8
+	ring.default_color = Color(2.5, 1.2, 0.3, 0.8)
 	var num_pts = 16
 	for i in range(num_pts + 1):
 		var a = float(i) * TAU / float(num_pts)
 		ring.add_point(Vector2(cos(a), sin(a)) * (target_radius_px * 0.25))
 	blast_node.add_child(ring)
 
-	# 3. Dynamic asymmetric shrapnel streaks radiating outward
-	var streaks: Array[Line2D] = []
-	for k in range(5):
-		var angle = randf_range(0.0, TAU)
-		var length = randf_range(target_radius_px * 0.6, target_radius_px * 1.1)
-		var s = Line2D.new()
-		s.width = randf_range(1.2, 2.0)
-		s.default_color = Color(2.8, 1.4, 0.4, 0.95)
-		s.add_point(Vector2(cos(angle), sin(angle)) * (target_radius_px * 0.2))
-		s.add_point(Vector2(cos(angle), sin(angle)) * length)
-		blast_node.add_child(s)
-		streaks.append(s)
+	var duration = 0.35 / (time_scale if time_scale > 0.0 else 1.0)
+	anim_spr.speed_scale = (8.0 / duration) / 10.0 # Match animation speed to duration
 
-	var duration = 0.22 / (time_scale if time_scale > 0.0 else 1.0)
 	var tw = create_tween().bind_node(blast_node)
-	tw.tween_property(flash, "scale", Vector2(target_radius_px * 0.12, target_radius_px * 0.12), duration * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(flash, "modulate:a", 0.0, duration * 0.5)
-	tw.parallel().tween_property(ring, "scale", Vector2(3.5, 3.5), duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(ring, "scale", Vector2(3.8, 3.8), duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(ring, "modulate:a", 0.0, duration)
-	for s in streaks:
-		tw.parallel().tween_property(s, "modulate:a", 0.0, duration * 0.85)
+	tw.parallel().tween_property(anim_spr, "modulate:a", 0.0, duration * 0.25).set_delay(duration * 0.75)
 
 	tw.tween_callback(blast_node.queue_free)
 

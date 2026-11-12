@@ -8,6 +8,10 @@ signal reset_board_requested(branches: int)
 signal add_biomass_requested(amount: int)
 signal pause_toggled(is_paused: bool)
 signal game_started()
+signal resume_run_requested()
+signal save_and_quit_requested()
+signal restart_run_requested()
+signal quit_to_menu_requested()
 signal defense_recycle_requested(coord: Vector2i)
 signal inspector_closed()
 
@@ -47,7 +51,82 @@ signal inspector_closed()
 var inspected_defense_coord: Vector2i = Vector2i(-999, -999)
 var inspected_attributes: DefenseAttributes = null
 
-# Main Menu Overlay
+# Defeat / Game Over Overlay
+var defeat_overlay: Control = null
+var defeat_stats_label: Label = null
+var btn_restart_run: Button = null
+var btn_defeat_quit: Button = null
+
+func show_defeat_screen(wave: int, biomass_harvested: int) -> void:
+	if not defeat_overlay:
+		_create_defeat_overlay()
+	if defeat_stats_label:
+		defeat_stats_label.text = "WAVES SURVIVED: %d\nTOTAL BIOMASS ACCUMULATED: %d\n\nCORE HEART INTEGRITY COMPROMISED." % [wave - 1, biomass_harvested]
+	if defeat_overlay:
+		defeat_overlay.visible = true
+
+func hide_defeat_screen() -> void:
+	if defeat_overlay:
+		defeat_overlay.visible = false
+
+func _create_defeat_overlay() -> void:
+	defeat_overlay = Control.new()
+	defeat_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	defeat_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	
+	var bg = ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.04, 0.05, 0.08, 0.88)
+	defeat_overlay.add_child(bg)
+	
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	defeat_overlay.add_child(center)
+	
+	var panel = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(360, 240)
+	center.add_child(panel)
+	
+	var vbox = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 16)
+	panel.add_child(vbox)
+	
+	var title = Label.new()
+	title.text = "REACTOR COMPROMISED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color(0.95, 0.25, 0.25))
+	title.add_theme_font_size_override("font_size", 20)
+	vbox.add_child(title)
+	
+	defeat_stats_label = Label.new()
+	defeat_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	defeat_stats_label.add_theme_color_override("font_color", Color(0.85, 0.9, 0.95))
+	defeat_stats_label.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(defeat_stats_label)
+	
+	var hbox = HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 12)
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_child(hbox)
+	
+	btn_restart_run = Button.new()
+	btn_restart_run.text = " [ RESTART RUN ] "
+	btn_restart_run.pressed.connect(func():
+		hide_defeat_screen()
+		restart_run_requested.emit()
+	)
+	hbox.add_child(btn_restart_run)
+	
+	btn_defeat_quit = Button.new()
+	btn_defeat_quit.text = " [ QUIT TO MENU ] "
+	btn_defeat_quit.pressed.connect(func():
+		hide_defeat_screen()
+		quit_to_menu_requested.emit()
+	)
+	hbox.add_child(btn_defeat_quit)
+	
+	add_child(defeat_overlay)
+	defeat_overlay.visible = false
 @onready var main_menu_overlay: Control = $MainMenuOverlay
 @onready var btn_start_game: Button = $MainMenuOverlay/Center/Panel/VBox/BtnStartGame
 @onready var btn_open_how_to_play: Button = $MainMenuOverlay/Center/Panel/VBox/BtnOpenHowToPlay
@@ -107,7 +186,15 @@ func _ready() -> void:
 
 	# Main Menu Buttons
 	if btn_start_game:
-		btn_start_game.pressed.connect(_on_start_game_pressed)
+		if SaveManager.has_save_file():
+			btn_start_game.text = " [ RESUME RUN ] "
+			btn_start_game.pressed.connect(func():
+				_on_start_game_pressed()
+				resume_run_requested.emit()
+			)
+		else:
+			btn_start_game.text = " [ NEW RUN ] "
+			btn_start_game.pressed.connect(_on_start_game_pressed)
 	if btn_open_how_to_play:
 		btn_open_how_to_play.pressed.connect(func():
 			if main_menu_overlay:
@@ -153,6 +240,17 @@ func _ready() -> void:
 			add_biomass_requested.emit(500)
 		)
 
+	# Save & Quit Button in Pause Menu
+	var btn_save_quit = Button.new()
+	btn_save_quit.text = " [ SAVE & QUIT RUN ] "
+	btn_save_quit.pressed.connect(func():
+		toggle_pause()
+		save_and_quit_requested.emit()
+	)
+	if btn_close_pause and btn_close_pause.get_parent():
+		btn_close_pause.get_parent().add_child(btn_save_quit)
+		btn_close_pause.get_parent().move_child(btn_save_quit, 0)
+
 	update_selection(-1)
 
 func _on_start_game_pressed() -> void:
@@ -184,14 +282,27 @@ func toggle_pause() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
+			# 1. If pause menu is currently open, close it and resume play
+			if pause_menu_overlay and pause_menu_overlay.visible:
+				toggle_pause()
+				get_viewport().set_input_as_handled()
+				return
+			# 2. If inspector dock is open, close it
+			if inspector_dock and inspector_dock.visible:
+				close_inspector()
+				get_viewport().set_input_as_handled()
+				return
+			# 3. If a defense was selected from menu, clear it
 			if selected_type != -1:
 				select_defense(-1)
 				get_viewport().set_input_as_handled()
 				return
+			# 4. If game hasn't started yet, close menu overlay
 			if not has_started:
 				_on_close_pause_pressed()
 				get_viewport().set_input_as_handled()
 				return
+			# 5. Otherwise open pause menu
 			if has_started:
 				toggle_pause()
 				get_viewport().set_input_as_handled()
@@ -324,6 +435,88 @@ static func _format_defense_stats_bbcode(attr: DefenseAttributes) -> String:
 
 	return "\n".join(lines)
 
+func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: int = 0) -> void:
+	if not inspector_dock:
+		return
+	inspected_defense_coord = coord
+	inspected_attributes = null
+
+	if node.type == HexDAG.NodeType.CORE:
+		inspector_title.text = "REACTOR CORE HEART"
+		inspector_title.modulate = Color(0.3, 0.9, 1.0, 1.0)
+		var lines: Array[String] = [
+			"[b]STATUS:[/b] [color=#4ade80]OPERATIONAL[/color]",
+			"[b]COORDINATES:[/b] (0, 0)",
+			"[b]ROLE:[/b] Main power generator. Defend from all converging biological threats.",
+			"[color=#ef4444]If Reactor reaches 0 HP, game is lost.[/color]"
+		]
+		inspector_stats.text = "\n".join(lines)
+		inspector_notice.text = "[color=#94a3b8]Construct and merge defenses along flanking nodes to protect the core.[/color]"
+		if btn_sell_defense:
+			btn_sell_defense.visible = false
+		inspector_dock.visible = true
+	elif node.type == HexDAG.NodeType.SPAWNER:
+		var type_name: String = "ACID SPAWNER"
+		var color: Color = Color(0.4, 0.9, 0.3)
+		var traits: String = "Spawns corrosive runners. Fast movement speed."
+		if spawner_type == GameBalance.SpawnerType.MAGMA:
+			type_name = "MAGMA SPAWNER"
+			color = Color(1.0, 0.5, 0.2)
+			traits = "Spawns dense volcanic tanks. High durability and resistance."
+		elif spawner_type == GameBalance.SpawnerType.VOID:
+			type_name = "VOID SPAWNER"
+			color = Color(0.8, 0.4, 1.0)
+			traits = "Spawns phase-shifter organisms capable of warping past defense lines."
+		elif spawner_type == GameBalance.SpawnerType.CRYSTAL:
+			type_name = "CRYSTAL SPAWNER"
+			color = Color(0.2, 0.7, 1.0)
+			traits = "Spawns heavy armored crystalline juggernauts with flat kinetic damage reduction."
+		elif spawner_type == GameBalance.SpawnerType.SPORE:
+			type_name = "SPORE SPAWNER"
+			color = Color(0.9, 0.8, 0.2)
+			traits = "Spawns high-speed vibrating spore runners that rapidly split upon defeat."
+
+		inspector_title.text = type_name
+		inspector_title.modulate = color
+		var lines: Array[String] = [
+			"[b]COORDINATES:[/b] (%d, %d)" % [coord.x, coord.y],
+			"[b]STATUS:[/b] [color=#f87171]ACTIVE INCUBATOR[/color]",
+			"[b]BIOLOGICAL TRAIT:[/b] %s" % traits
+		]
+		inspector_stats.text = "\n".join(lines)
+		inspector_notice.text = "[color=#fde047]Enemies emerge periodically from this vector during active combat waves.[/color]"
+		if btn_sell_defense:
+			btn_sell_defense.visible = false
+		inspector_dock.visible = true
+	elif node.type == HexDAG.NodeType.GROUND:
+		inspector_title.text = "EMPTY FOUNDATION HEX"
+		inspector_title.modulate = Color(0.7, 0.8, 0.9, 1.0)
+		var lines: Array[String] = [
+			"[b]COORDINATES:[/b] (%d, %d)" % [coord.x, coord.y],
+			"[b]TERRAIN:[/b] Stable Hex Bedrock",
+			"[b]BUILD COST:[/b] 100 Biomass",
+			"[color=#38bdf8]Select a defense type below or from the dock to construct.[/color]"
+		]
+		inspector_stats.text = "\n".join(lines)
+		inspector_notice.text = "[color=#4ade80]Press 1-5 or click a tower on the left to place on this tile.[/color]"
+		if btn_sell_defense:
+			btn_sell_defense.visible = false
+		inspector_dock.visible = true
+	elif node.type == HexDAG.NodeType.PATH:
+		inspector_title.text = "BIOLOGICAL TRAIL"
+		inspector_title.modulate = Color(0.6, 0.6, 0.7, 1.0)
+		var lines: Array[String] = [
+			"[b]COORDINATES:[/b] (%d, %d)" % [coord.x, coord.y],
+			"[b]TERRAIN:[/b] Invasive Slime Trail",
+			"[b]USAGE:[/b] Path traversed by biological enemies.",
+			"[color=#f59e0b]Flak Cannons deploy Area-Denial Spike Traps along this lane.[/color]"
+		]
+		inspector_stats.text = "\n".join(lines)
+		inspector_notice.text = "[color=#94a3b8]Cannot build towers directly on active enemy path vectors.[/color]"
+		if btn_sell_defense:
+			btn_sell_defense.visible = false
+		inspector_dock.visible = true
+
 func open_inspector(coord: Vector2i, defense: Defense, donor_type: int = -1) -> void:
 	if not inspector_dock or not is_instance_valid(defense) or defense.attributes == null:
 		close_inspector()
@@ -362,29 +555,40 @@ func open_inspector(coord: Vector2i, defense: Defense, donor_type: int = -1) -> 
 			var cur_p = inspected_attributes.create_projectile_payload()
 			var next_p = dummy_attr.create_projectile_payload()
 
-			preview_lines.append("[color=#fde047][b]Click Tower To Upgrade (100 Biomass):[/b][/color]")
-			preview_lines.append("[color=#38bdf8]-> %s (Tier %d)[/color]" % [dummy_attr.hybrid_title, dummy_attr.merge_level])
-			if dummy_attr.burst_count > inspected_attributes.burst_count:
-				preview_lines.append("[color=#4ade80]+ Volley: %d -> %d shots![/color]" % [inspected_attributes.burst_count, dummy_attr.burst_count])
-			if dummy_attr.damage > inspected_attributes.damage:
-				preview_lines.append("[color=#4ade80]+ Damage: %d -> %d[/color]" % [inspected_attributes.damage, dummy_attr.damage])
-			if dummy_attr.range_tiles > inspected_attributes.range_tiles:
-				preview_lines.append("[color=#4ade80]+ Range: %.1f -> %.1f tiles[/color]" % [inspected_attributes.range_tiles, dummy_attr.range_tiles])
+			preview_lines.append("[color=#fde047][b]UPGRADE PREVIEW (100 Biomass):[/b][/color]")
+			preview_lines.append("[color=#38bdf8]-> %s (Tier %d)[/color]\n" % [dummy_attr.hybrid_title, dummy_attr.merge_level])
+			
+			var stat_diffs: Array[String] = []
+			if dummy_attr.damage != inspected_attributes.damage:
+				var diff = dummy_attr.damage - inspected_attributes.damage
+				var sign_str = "+%d" % diff if diff > 0 else "%d" % diff
+				stat_diffs.append("  • [b]Damage:[/b]    %d -> [color=#4ade80]%d (%s)[/color]" % [inspected_attributes.damage, dummy_attr.damage, sign_str])
+			if dummy_attr.burst_count != inspected_attributes.burst_count:
+				var diff = dummy_attr.burst_count - inspected_attributes.burst_count
+				var sign_str = "+%d" % diff if diff > 0 else "%d" % diff
+				stat_diffs.append("  • [b]Volley:[/b]    %d -> [color=#4ade80]%d (%s shots)[/color]" % [inspected_attributes.burst_count, dummy_attr.burst_count, sign_str])
+			if abs(dummy_attr.range_tiles - inspected_attributes.range_tiles) > 0.05:
+				var diff = dummy_attr.range_tiles - inspected_attributes.range_tiles
+				var sign_str = "+%.1f" % diff if diff > 0 else "%.1f" % diff
+				stat_diffs.append("  • [b]Range:[/b]     %.1f -> [color=#4ade80]%.1f (%s tiles)[/color]" % [inspected_attributes.range_tiles, dummy_attr.range_tiles, sign_str])
 			if next_p.aoe_radius_tiles > cur_p.aoe_radius_tiles:
-				preview_lines.append("[color=#4ade80]+ AoE Blast: %.1f tiles (%d dmg)[/color]" % [next_p.aoe_radius_tiles, next_p.aoe_damage])
+				stat_diffs.append("  • [b]AoE Blast:[/b] [color=#4ade80]%.1f tiles (%d dmg)[/color]" % [next_p.aoe_radius_tiles, next_p.aoe_damage])
 			if next_p.chain_count > cur_p.chain_count:
-				preview_lines.append("[color=#4ade80]+ Voltaic Chain: %d jumps[/color]" % next_p.chain_count)
+				stat_diffs.append("  • [b]Chain Arc:[/b]  [color=#4ade80]%d jumps[/color]" % next_p.chain_count)
 			if next_p.status_shock_duration_ticks > cur_p.status_shock_duration_ticks:
-				preview_lines.append("[color=#4ade80]+ Shock Stun: 0.15s paralyze[/color]")
+				stat_diffs.append("  • [b]Shock Stun:[/b] [color=#4ade80]0.15s paralyze[/color]")
 			if next_p.pierce_count > cur_p.pierce_count:
-				preview_lines.append("[color=#4ade80]+ Pierce count: %d targets[/color]" % next_p.pierce_count)
+				stat_diffs.append("  • [b]Pierce:[/b]     [color=#4ade80]%d targets[/color]" % next_p.pierce_count)
 			if cur_p.ground_hazard_type != "caltrop_spike" and next_p.ground_hazard_type == "caltrop_spike":
-				preview_lines.append("[color=#4ade80]+ Deploys Caltrop Spikes![/color]")
+				stat_diffs.append("  • [b]Spikes:[/b]     [color=#4ade80]Caltrop Spike Trap Field[/color]")
+			preview_lines.append("\n".join(stat_diffs))
 	else:
 		preview_lines.append("[color=#94a3b8]Select a defense card on the left dock to preview merge upgrade.[/color]")
 
 	inspector_notice.text = "\n".join(preview_lines)
 	inspector_dock.visible = true
+	if btn_sell_defense:
+		btn_sell_defense.visible = true
 	# Hide general hover tooltip if inspector is open
 	if entity_tooltip:
 		entity_tooltip.visible = false

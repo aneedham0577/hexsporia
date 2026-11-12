@@ -82,7 +82,9 @@ static func distribute_spawner_threat(spawners: Array[Vector2i], dist_map: Dicti
 const ARCHETYPE_COUNT_RANGES: Dictionary = {
 	SpawnerType.MAGMA: Vector2i(2, 5),   # Heavy hitters with escorts
 	SpawnerType.ACID: Vector2i(6, 12),   # Solid escort squads
-	SpawnerType.VOID: Vector2i(10, 20)   # High-density fast swarms
+	SpawnerType.VOID: Vector2i(10, 20),  # High-density fast swarms
+	SpawnerType.CRYSTAL: Vector2i(2, 4), # Heavy armored crystal vanguard
+	SpawnerType.SPORE: Vector2i(12, 24)  # High-volume spore runners
 }
 
 ## Partitions a spawner's total level budget into N slimes of uniform level
@@ -112,7 +114,9 @@ const IN_CLUSTER_SPACING_SECONDS: float = 0.35 # Rapid succession spacing within
 const CLUSTER_SIZE_RANGE: Dictionary = {
 	SpawnerType.MAGMA: Vector2i(1, 2),
 	SpawnerType.ACID: Vector2i(2, 3),
-	SpawnerType.VOID: Vector2i(3, 5)
+	SpawnerType.VOID: Vector2i(3, 5),
+	SpawnerType.CRYSTAL: Vector2i(1, 2),
+	SpawnerType.SPORE: Vector2i(4, 6)
 }
 
 ## Base Biomatter bounty awarded per level when killed at 100% distance from core
@@ -126,18 +130,22 @@ static func get_enemy_current_bounty(level: int, current_dist: float, spawn_dist
 	var ratio = clampf(current_dist / spawn_dist, 0.15, 1.0)
 	return maxi(2, int(round(max_bounty * ratio)))
 
-const SLIME_TYPES: Array[String] = ["slime_acid", "slime_magma", "slime_void"]
+const SLIME_TYPES: Array[String] = ["slime_acid", "slime_magma", "slime_void", "slime_crystal", "slime_spore"]
 
 enum SpawnerType {
 	ACID = 0,
 	MAGMA = 1,
-	VOID = 2
+	VOID = 2,
+	CRYSTAL = 3,
+	SPORE = 4
 }
 
 const SPAWNER_TYPE_NAMES: Dictionary = {
 	SpawnerType.ACID: "slime_acid",
 	SpawnerType.MAGMA: "slime_magma",
-	SpawnerType.VOID: "slime_void"
+	SpawnerType.VOID: "slime_void",
+	SpawnerType.CRYSTAL: "slime_crystal",
+	SpawnerType.SPORE: "slime_spore"
 }
 
 const SLIME_BASE_STATS: Dictionary = {
@@ -155,6 +163,18 @@ const SLIME_BASE_STATS: Dictionary = {
 		"speed": 1.10,
 		"base_hp": 75,          # Slightly increased from 60
 		"core_damage": 15
+	},
+	"slime_crystal": {
+		"speed": 0.65,          # Slow, heavily armored tank
+		"base_hp": 180,
+		"core_damage": 30,
+		"flat_armor": 4         # Takes -4 damage from kinetic bullet hits
+	},
+	"slime_spore": {
+		"speed": 1.30,          # Fast swarm runner
+		"base_hp": 45,
+		"core_damage": 8,
+		"split_on_death": true  # Spawns mini-spores upon defeat
 	}
 }
 

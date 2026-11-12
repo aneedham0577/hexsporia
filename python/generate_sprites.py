@@ -39,6 +39,8 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
     "spawner_acid": (32, 32),
     "spawner_magma": (32, 32),
     "spawner_void": (32, 32),
+    "spawner_crystal": (32, 32),
+    "spawner_spore": (32, 32),
 
     # Path Connectors & Hubs
     "path_connector": (32, 32),
@@ -88,6 +90,12 @@ ASSET_SIZES: Dict[str, Tuple[int, int]] = {
     "slime_void": (32, 32),
     "slime_void_spawn": (32, 32),
     "slime_void_pop": (32, 32),
+    "slime_crystal": (32, 32),
+    "slime_crystal_spawn": (32, 32),
+    "slime_crystal_pop": (32, 32),
+    "slime_spore": (32, 32),
+    "slime_spore_spawn": (32, 32),
+    "slime_spore_pop": (32, 32),
     "slime_pop": (32, 32),
     "explosion": (32, 32),
     "projectile_bullet": (16, 16),
@@ -200,6 +208,35 @@ def eval_spawner_void(t: float, root: ET.Element) -> str:
     if tendril2 is not None:
         tendril2.attrib["transform"] = f"rotate({rot2:.1f} 32 32)"
 
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_spawner_crystal(t: float, root: ET.Element) -> str:
+    dash_offset = int(t * 16)
+    glow_pulse = 3.0 + 1.2 * math.sin(2 * math.pi * t)
+    ring = root.find(".//*[@id='ring']")
+    if ring is not None:
+        ring.attrib["stroke-dashoffset"] = str(dash_offset)
+    glow = root.find(".//*[@id='glow']")
+    if glow is not None:
+        glow.attrib["r"] = f"{glow_pulse:.1f}"
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_spawner_spore(t: float, root: ET.Element) -> str:
+    dash_offset = int(t * 12)
+    ring = root.find(".//*[@id='ring']")
+    if ring is not None:
+        ring.attrib["stroke-dashoffset"] = str(dash_offset)
+    p1 = root.find(".//*[@id='pod1']")
+    if p1 is not None:
+        p1.attrib["r"] = f"{3.0 + 0.8 * math.sin(2 * math.pi * t):.1f}"
+    p2 = root.find(".//*[@id='pod2']")
+    if p2 is not None:
+        p2.attrib["r"] = f"{2.8 + 0.7 * math.sin(2 * math.pi * (t + 0.33)):.1f}"
+    p3 = root.find(".//*[@id='pod3']")
+    if p3 is not None:
+        p3.attrib["r"] = f"{3.0 + 0.8 * math.sin(2 * math.pi * (t + 0.66)):.1f}"
     return ET.tostring(root, encoding="unicode")
 
 
@@ -980,6 +1017,53 @@ def eval_slime_void(t: float, root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
+def eval_slime_crystal(t: float, root: ET.Element) -> str:
+    # Slow, ponderous tread with subtle chitin flexing
+    cycle_t = (2 * t) % 1.0
+    s_val = math.sin(2 * math.pi * cycle_t - math.pi / 2.0)
+    base_scale = 0.58
+    sy = (1.0 + 0.12 * s_val) * base_scale
+    sx = (1.0 - 0.08 * s_val) * base_scale
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        carrier.attrib["transform"] = f"translate(32 32) scale({sx:.3f} {sy:.3f}) translate(-32 -32)"
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_slime_spore(t: float, root: ET.Element) -> str:
+    # Rapid vibration and high-speed surging
+    cycle_t = (3 * t) % 1.0
+    s_val = math.sin(2 * math.pi * cycle_t - math.pi / 2.0)
+    wobble = 5.0 * math.sin(6 * math.pi * t)
+    base_scale = 0.50
+    sy = (1.0 + 0.30 * s_val) * base_scale
+    sx = (1.0 - 0.22 * s_val) * base_scale
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        carrier.attrib["transform"] = f"translate(32 32) scale({sx:.3f} {sy:.3f}) rotate({wobble:.2f}) translate(-32 -32)"
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_slime_crystal_spawn(t: float, root: ET.Element) -> str:
+    p = t ** 0.8
+    scale = p * 0.58
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        carrier.attrib["transform"] = f"translate(32 32) scale({scale:.3f}) translate(-32 -32)"
+        carrier.attrib["opacity"] = f"{p:.2f}"
+    return ET.tostring(root, encoding="unicode")
+
+
+def eval_slime_spore_spawn(t: float, root: ET.Element) -> str:
+    p = t ** 0.8
+    scale = p * 0.50
+    carrier = root.find(".//*[@id='slime_carrier']")
+    if carrier is not None:
+        carrier.attrib["transform"] = f"translate(32 32) scale({scale:.3f}) translate(-32 -32)"
+        carrier.attrib["opacity"] = f"{p:.2f}"
+    return ET.tostring(root, encoding="unicode")
+
+
 def eval_slime_pop(t: float, root: ET.Element) -> str:
     # 0.0 to 1.0 single-cycle explosion/pop
     # Core rapidly expands then dissolves before reaching frame boundary (radius <= 24)
@@ -1095,23 +1179,38 @@ def eval_slime_void_pop(t: float, root: ET.Element) -> str:
 
 def eval_explosion(t: float, root: ET.Element) -> str:
     # 0.0 to 1.0 single-cycle artillery blast explosion
-    # Rapid fireball expansion and shockwave followed by smoke dissipation
-    if t < 0.45:
-        # Expanding flash and core fireball
-        p = t / 0.45
-        core_r = 6.0 + 17.0 * (p ** 0.6)
+    # Phase 1: High-intensity white/yellow nuclear flash core
+    # Phase 2: High-pressure expanding fireball with shockwave ring
+    # Phase 3: Dark turbulent smoke billows and settling fiery shrapnel
+    if t < 0.25:
+        # Initial nuclear core flash
+        p = t / 0.25
+        core_r = 4.0 + 16.0 * (p ** 0.5)
         core_op = 1.0
-        ring_r = 7.0 + 18.0 * (p ** 0.7)
-        ring_op = 0.95 - 0.3 * p
+        ring_r = 5.0 + 19.0 * (p ** 0.6)
+        ring_op = 0.95
         smoke_op = 0.0
+    elif t < 0.60:
+        # Fireball expansion and shockwave
+        p = (t - 0.25) / 0.35
+        core_r = 20.0 + 8.0 * (p ** 0.8)
+        core_op = max(0.0, 1.0 - p * 0.7)
+        ring_r = 24.0 + 7.0 * p
+        ring_op = max(0.0, 0.95 - p * 1.2)
+        smoke_r = 12.0 + 14.0 * (p ** 0.7)
+        smoke_op = min(0.85, p * 1.5)
+        smoke = root.find(".//*[@id='exp_smoke']")
+        if smoke is not None:
+            smoke.attrib["r"] = f"{smoke_r:.1f}"
+            smoke.attrib["opacity"] = f"{smoke_op:.2f}"
     else:
-        # Fireball cools into expanding smoke cloud and dissolves
-        p = (t - 0.45) / 0.55
-        core_r = 23.0 + 3.0 * p
-        core_op = max(0.0, 1.0 - p * 1.5)
-        ring_r = 25.0 + 2.0 * p
-        ring_op = max(0.0, 0.65 - p * 1.5)
-        smoke_r = 14.0 + 10.0 * (p ** 0.7)
+        # Smoke billow dissipation and debris cooling
+        p = (t - 0.60) / 0.40
+        core_r = 28.0 + 2.0 * p
+        core_op = max(0.0, 0.30 * (1.0 - p))
+        ring_r = 31.0
+        ring_op = 0.0
+        smoke_r = 26.0 + 5.0 * p
         smoke_op = max(0.0, 0.85 * (1.0 - p))
         smoke = root.find(".//*[@id='exp_smoke']")
         if smoke is not None:
@@ -1128,14 +1227,14 @@ def eval_explosion(t: float, root: ET.Element) -> str:
         ring.attrib["r"] = f"{ring_r:.1f}"
         ring.attrib["opacity"] = f"{ring_op:.2f}"
 
-    # Debris / flame clumps expanding outwards
+    # Debris / flame clumps expanding outwards with physics deceleration
     debris = [
         ("eblast1", 0.0, -1.0), ("eblast2", 0.7, -0.7), ("eblast3", 1.0, 0.0),
         ("eblast4", 0.7, 0.7), ("eblast5", 0.0, 1.0), ("eblast6", -0.7, 0.7),
         ("eblast7", -1.0, 0.0), ("eblast8", -0.7, -0.7),
     ]
-    deb_dist = 6.0 + 20.0 * (1.0 - (1.0 - t) ** 1.9)
-    deb_op = max(0.0, 1.0 - (t / 0.70)) ** 1.3
+    deb_dist = 4.0 + 26.0 * (1.0 - (1.0 - t) ** 2.2)
+    deb_op = max(0.0, 1.0 - (t / 0.85)) ** 1.5
     for did, dx, dy in debris:
         d = root.find(f".//*[@id='{did}']")
         if d is not None:
@@ -1343,6 +1442,8 @@ ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "spawner_acid": eval_spawner_acid,
     "spawner_magma": eval_spawner_magma,
     "spawner_void": eval_spawner_void,
+    "spawner_crystal": eval_spawner_crystal,
+    "spawner_spore": eval_spawner_spore,
     "path_connector": eval_path_connector,
     "path_seg_center": eval_path_seg_center,
     "tower_turret_idle": eval_tower_turret_idle,
@@ -1360,6 +1461,12 @@ ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "slime_void": eval_slime_void,
     "slime_void_spawn": eval_slime_void_spawn,
     "slime_void_pop": eval_slime_void_pop,
+    "slime_crystal": eval_slime_crystal,
+    "slime_crystal_spawn": eval_slime_crystal_spawn,
+    "slime_crystal_pop": eval_slime_pop,
+    "slime_spore": eval_slime_spore,
+    "slime_spore_spawn": eval_slime_spore_spawn,
+    "slime_spore_pop": eval_slime_pop,
     "slime_pop": eval_slime_pop,
     "explosion": eval_explosion,
     "part_foundation_standard": eval_part_foundation_standard,
@@ -1435,7 +1542,7 @@ class SpriteGenerator:
 
         # Map variant names (e.g. tower_turret_attack, slime_acid_spawn) back to their base template
         template_name = name
-        for prefix in ["tower_turret", "tower_artillery", "tower_pylon", "slime_acid", "slime_magma", "slime_void"]:
+        for prefix in ["tower_turret", "tower_artillery", "tower_pylon", "slime_acid", "slime_magma", "slime_void", "slime_crystal", "slime_spore"]:
             if name.startswith(prefix) and not name.endswith("_pop"):
                 template_name = prefix
                 break

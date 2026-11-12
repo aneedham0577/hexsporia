@@ -1,9 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Heavy Hexagonal Recoil Foundation Plate for Explosion Blaster -->
-  <polygon points="32,6 54.52,19 54.52,45 32,58 9.48,45 9.48,19" fill="#141211" stroke="#44403c" stroke-width="2"/>
-  <!-- Hydraulic Shock Absorbers -->
-  <rect x="13" y="24" width="5" height="16" rx="2" fill="#78716c" stroke="#292524" stroke-width="1.2"/>
-  <rect x="46" y="24" width="5" height="16" rx="2" fill="#78716c" stroke="#292524" stroke-width="1.2"/>
-  <circle cx="15.5" cy="32" r="1.5" fill="#f59e0b"/>
-  <circle cx="48.5" cy="32" r="1.5" fill="#f59e0b"/>
+  <!-- Heavy Hexagonal Recoil Foundation Platform -->
+  <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#141211" stroke="#44403c" stroke-width="2.5"/>
+  <polygon points="32,9 51,21 51,43 32,55 13,43 13,21" fill="#292524" stroke="#1c1917" stroke-width="1.5"/>
+
+  <!-- Heavy Steel Outriggers & Hydraulic Ground Anchors -->
+  <polygon points="8,18 2,14 2,24 8,28" fill="#57534e" stroke="#0c0a09" stroke-width="1.2"/>
+  <polygon points="56,18 62,14 62,24 56,28" fill="#57534e" stroke="#0c0a09" stroke-width="1.2"/>
+  <polygon points="8,46 2,50 2,40 8,36" fill="#57534e" stroke="#0c0a09" stroke-width="1.2"/>
+  <polygon points="56,46 62,50 62,40 56,36" fill="#57534e" stroke="#0c0a09" stroke-width="1.2"/>
+
+  <!-- Hydraulic Recoil Shock Cylinder Struts -->
+  <rect x="15" y="24" width="6" height="16" rx="2" fill="#78716c" stroke="#141211" stroke-width="1.2"/>
+  <rect x="43" y="24" width="6" height="16" rx="2" fill="#78716c" stroke="#141211" stroke-width="1.2"/>
+  <circle cx="18" cy="32" r="1.8" fill="#ea580c"/>
+  <circle cx="46" cy="32" r="1.8" fill="#ea580c"/>
+
+  <!-- Heavy Center Turntable Race -->
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#57534e" stroke-width="2.0"/>
+  <circle cx="32" cy="32" r="14" fill="none" stroke="#ea580c" stroke-width="1.0" opacity="0.7"/>
 </svg>
