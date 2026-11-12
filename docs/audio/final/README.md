@@ -23,4 +23,4 @@ Existing transitions fade out, pause briefly, then fade in. Build plays on start
 
 This renders `python/compose_full_length.py` with portable Surge XT through Pedalboard, then installs the selected pair. Add `--reuse-rendered` to install approved exports without recomposing. The bundled MIDI skill supplies score generation; no soundfont is required. Intermediate compositions go to ignored `temp/audio/full_length_softened_accents/`. The full generator works without previous audition WAV caches.
 
-The manifest records arrangement sections, tempos, duration, loop offsets and matching source/installed hashes. Earlier Clear Chords/Combat Strike generators and historical auditions remain available as prior work; they are no longer the active soundtrack pipeline.
+The manifest records arrangement sections, tempos, duration, loop offsets and matching source/installed hashes. Earlier Clear Chords/Combat Strike generators remain as source backups; superseded audition exports were removed in the approved asset cleanup. They are no longer the active soundtrack pipeline.

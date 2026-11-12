@@ -38,6 +38,9 @@ def export_asset_sheet(
     For static sprites: sheet.png is a 1x1 frame (width x height), frames=1.
     For animated sprites: sheet.png is a horizontal strip (N*width x height), frames=N.
     """
+    retired = set(json.loads((Path(__file__).parent / "retired_sprites.json").read_text(encoding="utf-8")))
+    if asset_name in retired:
+        return
     out_dir.mkdir(parents=True, exist_ok=True)
     fw, fh = frame_size
     n_frames = len(svg_list)

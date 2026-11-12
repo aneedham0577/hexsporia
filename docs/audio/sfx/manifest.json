@@ -117,26 +117,6 @@
       "peak": 0.24079699023471873
     },
     {
-      "file": "sfx_pylon_hit.wav",
-      "seconds": 0.22589569160997733,
-      "peak": 0.24096528323102392
-    },
-    {
-      "file": "sfx_pylon_hit_2.wav",
-      "seconds": 0.2311111111111111,
-      "peak": 0.23455346342314037
-    },
-    {
-      "file": "sfx_pylon_hit_3.wav",
-      "seconds": 0.23065759637188207,
-      "peak": 0.23867845962822504
-    },
-    {
-      "file": "sfx_pylon_hit_4.wav",
-      "seconds": 0.22723356009070295,
-      "peak": 0.24079699023471873
-    },
-    {
       "file": "sfx_tesla_fire.wav",
       "seconds": 0.18510204081632653,
       "peak": 0.32
@@ -153,26 +133,6 @@
     },
     {
       "file": "sfx_tesla_fire_4.wav",
-      "seconds": 0.18866213151927438,
-      "peak": 0.32
-    },
-    {
-      "file": "sfx_tesla_chain.wav",
-      "seconds": 0.18510204081632653,
-      "peak": 0.32
-    },
-    {
-      "file": "sfx_tesla_chain_2.wav",
-      "seconds": 0.1909750566893424,
-      "peak": 0.32
-    },
-    {
-      "file": "sfx_tesla_chain_3.wav",
-      "seconds": 0.18902494331065758,
-      "peak": 0.30290947231761534
-    },
-    {
-      "file": "sfx_tesla_chain_4.wav",
       "seconds": 0.18866213151927438,
       "peak": 0.32
     },

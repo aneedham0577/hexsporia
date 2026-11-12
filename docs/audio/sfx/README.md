@@ -13,7 +13,7 @@ Installed 2026-11-12. Rebuild with `.venv/Scripts/python.exe python/generate_aud
 - UI: low, dry tactile clicks; placement has extra weight, selling a small release, denial a muted double click. Menu buttons use a dedicated click with no hover noise.
 - Gameplay: softened core-hit thud and distinct restrained slime pops.
 
-68 WAV assets are generated: four variants for fifteen weapon/modifier families, plus eight UI/gameplay files. Legacy pylon-hit and tesla-chain assets remain loadable for compatibility but are no longer triggered by projectile impacts/chains.
+60 WAV assets are generated: four variants for thirteen weapon/modifier families, plus eight UI/gameplay files. Retired pylon-hit and tesla-chain assets, registrations and generator entries have been removed.
 
 ## Mixing
 

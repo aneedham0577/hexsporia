@@ -7,7 +7,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	var audio = root.get_node("AudioManager")
-	for key in ["turret_fire", "artillery_launch", "artillery_impact", "pylon_beam", "tesla_fire", "tesla_chain", "flak_fire", "flak_land", "flak_trigger", "bullet_hit", "pylon_hit", "mod_arc", "mod_pierce", "mod_explosive", "mod_corrosive"]:
+	for key in ["turret_fire", "artillery_launch", "artillery_impact", "pylon_beam", "tesla_fire", "flak_fire", "flak_land", "flak_trigger", "bullet_hit", "mod_arc", "mod_pierce", "mod_explosive", "mod_corrosive"]:
 		assert(audio._sfx_cache[key].size() == 4, "Missing alternatives: " + key)
 	for key in audio.SFX_FILES:
 		assert(audio._sfx_cache.has(key), "Missing SFX: " + key)

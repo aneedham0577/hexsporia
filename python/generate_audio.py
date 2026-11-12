@@ -37,12 +37,12 @@ def weapon(key, variant=0):
         hit(tone(.9,90*pitch,30,6,.35),.8)
         hit(noise(1.05,seed+1,40,850,5),.85,.018)
         hit(noise(.45,seed+2,350,2700,13),.25,.08)
-    elif key in ('pylon_beam','pylon_hit'):
+    elif key in ('pylon_beam',):
         peak=.3;target=.06;cutoff=4300
         hit(tone(.21,1250*pitch,320,23,.16),.65)
         hit(tone(.15,1820*pitch,490,30),.16)
         hit(noise(.04,seed,1100,4500,85),.09)
-    elif key in ('tesla_fire','tesla_chain','mod_arc'):
+    elif key in ('tesla_fire','mod_arc'):
         peak=.32;target=.06;cutoff=4200
         # Fast irregular crackle plus a frequency-modulated electrical discharge.
         t=np.arange(round(.17*SR))/SR
@@ -132,8 +132,8 @@ def main():
     protected=list(OUT.parent.joinpath('music').glob('*'))
     if not args.wave_cues:protected+=list(OUT.glob('sfx_wave_*.wav'))
     before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in protected if p.is_file()}
-    keys=['turret_fire','bullet_hit','artillery_launch','artillery_impact','pylon_beam','pylon_hit',
-          'tesla_fire','tesla_chain','flak_fire','flak_land','flak_trigger','mod_arc','mod_pierce','mod_explosive','mod_corrosive']
+    keys=['turret_fire','bullet_hit','artillery_launch','artillery_impact','pylon_beam',
+          'tesla_fire','flak_fire','flak_land','flak_trigger','mod_arc','mod_pierce','mod_explosive','mod_corrosive']
     singles=['ui_click','defense_place','defense_sell','error_deny','core_hit','slime_pop_acid','slime_pop_magma','slime_pop_void']
     entries=[]
     for key in keys+singles:

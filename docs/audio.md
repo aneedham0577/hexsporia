@@ -31,4 +31,4 @@ Godot --headless --path godot --script res://tests/test_audio_game.gd
 
 Checks cover installed track lengths, SFX assets, fade/pause/fade transitions, native loop boundaries/restart offsets, repeated phase requests, voice caps, protected cues, ducking and defeat.
 
-Historical audition and LMMS material is retained under `docs/audio/archive/2026-11-12/`. See [cleanup record](audio/CLEANUP.md); no further cleanup was part of this installation.
+Obsolete auditions, historical LMMS/audio exports, temporary renders and retired hit sounds were removed after approval on 2026-11-12. Selected OGG/WAV masters and their generators remain. See [asset cleanup](ASSET_CLEANUP.md) for the inventory and preserved assets.

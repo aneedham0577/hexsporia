@@ -114,7 +114,10 @@ def main():
     print(f"Output: {SPRITES_OUT_DIR}\n")
 
     compiled_count = 0
+    retired = set(json.loads((PROJECT_ROOT / "python/retired_sprites.json").read_text(encoding="utf-8")))
     for asset_name in ALL_TARGET_SPRITES:
+        if asset_name in retired:
+            continue
         svg_file = TEMPLATES_DIR / f"{asset_name}.svg"
         if not svg_file.exists():
             print(f"[ERROR] Template missing: {svg_file}")

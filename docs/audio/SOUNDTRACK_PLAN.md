@@ -8,7 +8,7 @@ The planning stages below record the exploration that led here; their earlier st
 
 
 Status: first audition round rendered, 2026-11-12. Six new studies are in
-`docs/audio/auditions/round1/`; none is selected or installed. Read `LESSONS.md`
+the former `docs/audio/auditions/round1/` folder (removed after final selection); those studies were not installed. Read `LESSONS.md`
 before composing. The structure below remains the direction for later refinement.
 
 ## Creative brief
