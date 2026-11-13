@@ -143,7 +143,7 @@ static func resolve_composite(attr: DefenseAttributes) -> Dictionary:
 		"id": "mount_" + str(attr.base_archetype) + "_lvl" + str(lvl),
 		"path": mount_path,
 		"z_index": 20,
-		"hframes": 20
+		"hframes": 1, # Foundations stay locked — never idle-animate the tile.
 	}
 
 	# 2. Center Swivel Head: Directly anchored by the Base Archetype across Levels 1 -> 2 -> 3
@@ -153,7 +153,7 @@ static func resolve_composite(attr: DefenseAttributes) -> Dictionary:
 		"id": "head_" + str(attr.base_archetype) + "_lvl" + str(lvl),
 		"path": head_path,
 		"z_index": 23,
-		"hframes": 20
+		"hframes": 20, # Soft centered pulse strip only.
 	}
 
 	# 3. Left Module (Donor 1): 2 Levels (L1 for Tier 2 defense, L2 for Tier 3 defense)
@@ -164,7 +164,7 @@ static func resolve_composite(attr: DefenseAttributes) -> Dictionary:
 			"id": "mod_left_" + str(attr.donor_1) + "_lvl" + str(mod_lvl),
 			"path": left_tex,
 			"z_index": 24,
-			"hframes": 20
+			"hframes": 1,
 		}
 
 	# 4. Right Module (Donor 2): 1 Level (Displayed only at Tier 3 max merge)
@@ -173,7 +173,7 @@ static func resolve_composite(attr: DefenseAttributes) -> Dictionary:
 			"id": "mod_right_" + str(attr.donor_2) + "_lvl1",
 			"path": MODULE_RIGHT_TEXTURES[attr.donor_2],
 			"z_index": 24,
-			"hframes": 20
+			"hframes": 1,
 		}
 
 	return result

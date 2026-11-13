@@ -39,10 +39,26 @@ var num_branches: int = 1
 var allow_splits: bool = true
 var split_chance: float = 0.30
 var merge_chance: float = 0.25
+var map_rng: RandomNumberGenerator = null
 
 func _init(p_num_branches: int = 1):
 	num_branches = p_num_branches
-	reset(num_branches)
+
+
+func set_map_rng(rng: RandomNumberGenerator) -> void:
+	map_rng = rng
+
+
+var _fallback_map_rng: RandomNumberGenerator = null
+
+
+func _map_rng() -> RandomNumberGenerator:
+	if map_rng != null:
+		return map_rng
+	if _fallback_map_rng == null:
+		_fallback_map_rng = RandomNumberGenerator.new()
+		_fallback_map_rng.seed = 0
+	return _fallback_map_rng
 
 func clear() -> void:
 	nodes.clear()
@@ -141,7 +157,7 @@ func reset(p_num_branches: int = 1) -> void:
 	set_node(core, HexNode.new(core, NodeType.CORE))
 
 	var start_dirs: Array[Vector2i] = []
-	var base_offset = randi() % 6
+	var base_offset = _map_rng().randi() % 6
 	if num_branches == 1:
 		start_dirs = [HexMath.DIRECTIONS[base_offset]]
 	elif num_branches == 2:
@@ -260,7 +276,7 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 		var old_dist = dist_from_core.get(old_sp, 1)
 		var cur_r = HexMath.hex_distance(old_sp, core)
 		var is_explorer = (old_sp == explorer)
-		var cur_type = spawner_types.get(old_sp, randi() % 3)
+		var cur_type = spawner_types.get(old_sp, _map_rng().randi() % 3)
 
 		if stuck_spawners.has(old_sp):
 			new_spawner_candidates.append({"coord": old_sp, "parents": [old_sp], "spawner_type": cur_type})
@@ -275,7 +291,7 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 
 		# Fork check for explorer
 		var fork_pair: Array = []
-		if is_explorer and allow_splits and can_split and (spawner_snapshot.size() < max_allowed) and (randf() < split_chance):
+		if is_explorer and allow_splits and can_split and (spawner_snapshot.size() < max_allowed) and (_map_rng().randf() < split_chance):
 			if valid_cands.size() >= 2:
 				for i in range(valid_cands.size()):
 					for j in range(i + 1, valid_cands.size()):
@@ -303,7 +319,7 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 				var w = _score_candidate(c, cur_r, is_explorer)
 				weights.append(w)
 				total_weight += w
-			var roll = randf() * total_weight
+			var roll = _map_rng().randf() * total_weight
 			var chosen = valid_cands[0]
 			var accum = 0.0
 			for idx in range(valid_cands.size()):
@@ -320,7 +336,7 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 			if targets.size() > 1 and t_idx > 0:
 				var other_types = [0, 1, 2, 3, 4]
 				other_types.erase(cur_type)
-				child_type = other_types.pick_random()
+				child_type = other_types[_map_rng().randi() % other_types.size()]
 			new_spawner_candidates.append({"coord": next_sp, "parents": [old_sp], "spawner_type": child_type})
 			newly_revealed.append(next_sp)
 			dist_from_core[next_sp] = maxi(dist_from_core.get(next_sp, old_dist + 1), old_dist + 1)
@@ -355,3 +371,100 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 		update_boundary(newly_revealed)
 
 	return true
+
+
+func serialize() -> Dictionary:
+	var node_list: Array = []
+	for coord in nodes.keys():
+		var n: HexNode = nodes[coord]
+		node_list.append({
+			"coord_x": coord.x,
+			"coord_y": coord.y,
+			"type": n.type,
+			"sub_type": n.sub_type,
+			"is_stuck": n.is_stuck,
+		})
+
+	var edge_list: Array = []
+	for from_c in dag.keys():
+		for to_c in dag[from_c]:
+			edge_list.append({
+				"from_x": from_c.x,
+				"from_y": from_c.y,
+				"to_x": to_c.x,
+				"to_y": to_c.y,
+			})
+
+	var st_list: Array = []
+	for sp in spawner_types.keys():
+		st_list.append({"coord_x": sp.x, "coord_y": sp.y, "type": spawner_types[sp]})
+
+	var dist_list: Array = []
+	for c in dist_from_core.keys():
+		dist_list.append({"coord_x": c.x, "coord_y": c.y, "dist": dist_from_core[c]})
+
+	var spawner_coords: Array = []
+	for sp in spawners:
+		spawner_coords.append({"coord_x": sp.x, "coord_y": sp.y})
+
+	return {
+		"core_x": core.x,
+		"core_y": core.y,
+		"nodes": node_list,
+		"edges": edge_list,
+		"spawner_types": st_list,
+		"dist_from_core": dist_list,
+		"spawners": spawner_coords,
+		"step_count": step_count,
+		"num_branches": num_branches,
+	}
+
+
+func deserialize(data: Dictionary) -> void:
+	clear()
+	num_branches = int(data.get("num_branches", 1))
+	step_count = int(data.get("step_count", 0))
+	core = Vector2i(int(data.get("core_x", 0)), int(data.get("core_y", 0)))
+
+	for entry in data.get("nodes", []):
+		var coord = Vector2i(int(entry.get("coord_x", 0)), int(entry.get("coord_y", 0)))
+		var ntype: NodeType = int(entry.get("type", NodeType.GROUND)) as NodeType
+		var sub: int = int(entry.get("sub_type", 0))
+		var node = HexNode.new(coord, ntype, sub)
+		node.is_stuck = bool(entry.get("is_stuck", false))
+		nodes[coord] = node
+		if ntype == NodeType.SPAWNER and node.is_stuck:
+			stuck_spawners[coord] = true
+
+	for entry in data.get("spawner_types", []):
+		var sp = Vector2i(int(entry.get("coord_x", 0)), int(entry.get("coord_y", 0)))
+		spawner_types[sp] = int(entry.get("type", 0))
+
+	spawners.clear()
+	for entry in data.get("spawners", []):
+		var sp = Vector2i(int(entry.get("coord_x", 0)), int(entry.get("coord_y", 0)))
+		if not spawners.has(sp):
+			spawners.append(sp)
+
+	for entry in data.get("dist_from_core", []):
+		var c = Vector2i(int(entry.get("coord_x", 0)), int(entry.get("coord_y", 0)))
+		dist_from_core[c] = int(entry.get("dist", 0))
+
+	dag.clear()
+	outward_dag.clear()
+	for entry in data.get("edges", []):
+		var from_c = Vector2i(int(entry.get("from_x", 0)), int(entry.get("from_y", 0)))
+		var to_c = Vector2i(int(entry.get("to_x", 0)), int(entry.get("to_y", 0)))
+		if not dag.has(from_c):
+			dag[from_c] = []
+		if not dag[from_c].has(to_c):
+			dag[from_c].append(to_c)
+		if not outward_dag.has(to_c):
+			outward_dag[to_c] = []
+		if not outward_dag[to_c].has(from_c):
+			outward_dag[to_c].append(from_c)
+
+	var revealed: Array = []
+	for c in nodes.keys():
+		revealed.append(c)
+	update_boundary(revealed)

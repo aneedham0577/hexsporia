@@ -10,13 +10,6 @@ const TEX_GROUND: Texture2D = preload("res://assets/sprites/tile_ground/sheet.pn
 const TEX_PATH: Texture2D = preload("res://assets/sprites/tile_path/sheet.png")
 const TEX_FOG: Texture2D = preload("res://assets/sprites/tile_fog/sheet.png")
 
-# Preloaded Overlay Textures
-const TEX_HOVER_VALID: Texture2D = preload("res://assets/sprites/overlay_hover_valid/sheet.png")
-const TEX_HOVER_INVALID: Texture2D = preload("res://assets/sprites/overlay_hover_invalid/sheet.png")
-const TEX_SELECTION: Texture2D = preload("res://assets/sprites/overlay_selection/sheet.png")
-const TEX_RANGE_RING: Texture2D = preload("res://assets/sprites/ui/ui_range_ring.png")
-const TEX_MIN_RANGE_HAZARD: Texture2D = preload("res://assets/sprites/ui/ui_min_range_hazard.png")
-const TEX_SELECTION_BRACKET: Texture2D = preload("res://assets/sprites/ui/ui_selection_bracket.png")
 
 # Preloaded Animations
 const SF_CORE: SpriteFrames = preload("res://assets/animations/core_nucleus.tres")
@@ -42,11 +35,12 @@ var center_sprites: Dictionary = {}      # Vector2i -> AnimatedSprite2D
 var spawner_sprites: Dictionary = {}     # Vector2i -> AnimatedSprite2D
 var core_sprite: AnimatedSprite2D = null
 
-# Overlays
-var hover_overlay: Sprite2D = null
-var selection_bracket: Sprite2D = null
-var preview_range_sprite: Sprite2D = null
-var preview_min_range_sprite: Sprite2D = null
+# Overlays — PNG outline sprites (no fill) + procedural range band
+const TEX_HOVER: Texture2D = preload("res://assets/sprites/overlay_hover_valid/sheet.png")
+const TEX_SELECT: Texture2D = preload("res://assets/sprites/overlay_selection/sheet.png")
+var hover_outline: Sprite2D = null
+var selection_outline: Sprite2D = null
+var preview_range_sprite: RangeRingDrawer = null
 var selected_defense_coord: Vector2i = Vector2i(-999, -999)
 
 var dag: HexDAG = null
@@ -59,33 +53,30 @@ func setup(p_dag: HexDAG, p_tiles_node: Node2D, p_connectors_node: Node2D) -> vo
 	_setup_overlays()
 
 func _setup_overlays() -> void:
-	hover_overlay = Sprite2D.new()
-	hover_overlay.texture = TEX_HOVER_VALID
-	hover_overlay.visible = false
-	hover_overlay.z_as_relative = false
-	hover_overlay.z_index = 28
-	add_child(hover_overlay)
+	# Sit between defense ground mount (~40) and head/modules (~45). Absolute z.
+	z_as_relative = false
+	z_index = 0
+	hover_outline = Sprite2D.new()
+	hover_outline.texture = TEX_HOVER
+	hover_outline.visible = false
+	hover_outline.z_as_relative = false
+	hover_outline.z_index = 41
+	HexMath.apply_art_scale(hover_outline)
+	add_child(hover_outline)
 
-	selection_bracket = Sprite2D.new()
-	selection_bracket.texture = TEX_SELECTION_BRACKET
-	selection_bracket.visible = false
-	selection_bracket.z_as_relative = false
-	selection_bracket.z_index = 29
-	add_child(selection_bracket)
+	selection_outline = Sprite2D.new()
+	selection_outline.texture = TEX_SELECT
+	selection_outline.visible = false
+	selection_outline.z_as_relative = false
+	selection_outline.z_index = 42
+	HexMath.apply_art_scale(selection_outline)
+	add_child(selection_outline)
 
-	preview_range_sprite = Sprite2D.new()
-	preview_range_sprite.texture = TEX_RANGE_RING
+	preview_range_sprite = RangeRingDrawer.new()
 	preview_range_sprite.visible = false
 	preview_range_sprite.z_as_relative = false
-	preview_range_sprite.z_index = 28
+	preview_range_sprite.z_index = 35
 	add_child(preview_range_sprite)
-
-	preview_min_range_sprite = Sprite2D.new()
-	preview_min_range_sprite.texture = TEX_MIN_RANGE_HAZARD
-	preview_min_range_sprite.visible = false
-	preview_min_range_sprite.z_as_relative = false
-	preview_min_range_sprite.z_index = 28
-	add_child(preview_min_range_sprite)
 
 func clear_board() -> void:
 	if tiles_node:
@@ -115,24 +106,40 @@ func sync_board() -> void:
 		if not fog_sprites.has(fog_c):
 			var tile = Sprite2D.new()
 			tile.texture = TEX_FOG
+			HexMath.apply_art_scale(tile)
 			tile.position = HexMath.hex_to_pixel(fog_c)
 			tiles_node.add_child(tile)
 			fog_sprites[fog_c] = tile
 
-	# 2. Base Ground & Path Tiles
+	# 2. Base Ground & Path Tiles (also prune stale tiles from a previous board)
+	for coord in tile_sprites.keys():
+		if not dag.nodes.has(coord):
+			tile_sprites[coord].queue_free()
+			tile_sprites.erase(coord)
+
 	for coord in dag.nodes.keys():
 		var node = dag.nodes[coord]
 		var desired_tex = TEX_PATH if (node.type == HexDAG.NodeType.PATH or node.type == HexDAG.NodeType.CORE) else TEX_GROUND
 		if not tile_sprites.has(coord):
 			var tile = Sprite2D.new()
 			tile.texture = desired_tex
+			HexMath.apply_art_scale(tile)
 			tile.position = HexMath.hex_to_pixel(coord)
 			tiles_node.add_child(tile)
 			tile_sprites[coord] = tile
 		elif tile_sprites[coord].texture != desired_tex:
 			tile_sprites[coord].texture = desired_tex
 
-	# 3. Path Connectors between nodes
+	# 3. Path Connectors between nodes (prune edges not in current DAG)
+	var live_edges: Dictionary = {}
+	for u in dag.dag.keys():
+		for v in dag.dag[u]:
+			live_edges[Vector4i(u.x, u.y, v.x, v.y)] = true
+	for edge_key in connector_sprites.keys():
+		if not live_edges.has(edge_key):
+			connector_sprites[edge_key].queue_free()
+			connector_sprites.erase(edge_key)
+
 	for u in dag.dag.keys():
 		for v in dag.dag[u]:
 			var edge_key = Vector4i(u.x, u.y, v.x, v.y)
@@ -145,6 +152,7 @@ func sync_board() -> void:
 				var conn = AnimatedSprite2D.new()
 				conn.sprite_frames = SF_CONNECTOR
 				conn.animation = "default"
+				HexMath.apply_art_scale(conn)
 				conn.position = mid
 				conn.rotation_degrees = angle_deg
 				conn.play()
@@ -156,6 +164,7 @@ func sync_board() -> void:
 		var c_spr = AnimatedSprite2D.new()
 		c_spr.sprite_frames = SF_CORE
 		c_spr.animation = "default"
+		HexMath.apply_art_scale(c_spr)
 		c_spr.position = HexMath.hex_to_pixel(dag.core)
 		c_spr.z_as_relative = true
 		c_spr.z_index = 2
@@ -163,7 +172,13 @@ func sync_board() -> void:
 		connectors_node.add_child(c_spr)
 		core_sprite = c_spr
 
-	# 5. Centers (for PATH nodes)
+	# 5. Centers (for PATH nodes) — prune centers that are no longer PATH
+	for coord in center_sprites.keys():
+		var keep: bool = dag.nodes.has(coord) and dag.nodes[coord].type == HexDAG.NodeType.PATH
+		if not keep:
+			center_sprites[coord].queue_free()
+			center_sprites.erase(coord)
+
 	for coord in dag.nodes.keys():
 		var node = dag.nodes[coord]
 		if node.type == HexDAG.NodeType.PATH:
@@ -174,6 +189,7 @@ func sync_board() -> void:
 				var center_spr = AnimatedSprite2D.new()
 				center_spr.sprite_frames = SF_CENTER
 				center_spr.animation = "default"
+				HexMath.apply_art_scale(center_spr)
 				center_spr.position = HexMath.hex_to_pixel(coord)
 				center_spr.z_as_relative = true
 				center_spr.z_index = 2
@@ -190,6 +206,7 @@ func sync_board() -> void:
 			var sp_spr = AnimatedSprite2D.new()
 			sp_spr.sprite_frames = sf
 			sp_spr.animation = "default"
+			HexMath.apply_art_scale(sp_spr)
 			sp_spr.position = HexMath.hex_to_pixel(coord)
 			sp_spr.z_as_relative = true
 			sp_spr.z_index = 2
@@ -205,67 +222,110 @@ func sync_board() -> void:
 			spawner_sprites[coord].queue_free()
 			spawner_sprites.erase(coord)
 
-func update_hover(coord: Vector2i, selected_defense_type: int, active_defenses: Array) -> void:
-	if not hover_overlay or dag == null:
+func update_hover(coord: Vector2i, highlighted_type: int, active_defenses: Array, selected_tile: Vector2i = Vector2i(-999, -999)) -> void:
+	## Dotted hover outline only. Range preview attaches to selected tile + type.
+	if not hover_outline or dag == null:
 		return
 
-	# If no defense is selected, hide all overlays and preview ranges
-	if selected_defense_type == -1:
-		hover_overlay.visible = false
+	hover_outline.position = HexMath.hex_to_pixel(coord)
+	var node = dag.get_node(coord)
+	# Hide hover outline on the already-selected tile (selection outline owns it)
+	if selected_tile != Vector2i(-999, -999) and coord == selected_tile:
+		hover_outline.visible = false
+	elif node != null:
+		hover_outline.visible = true
+		hover_outline.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	elif dag.cached_boundary.has(coord):
+		# Fog frontier is hoverable / selectable (info only)
+		hover_outline.visible = true
+		hover_outline.modulate = Color(0.85, 0.9, 1.0, 0.95)
+	else:
+		hover_outline.visible = false
+
+	_apply_selection_range(selected_tile, highlighted_type, active_defenses)
+
+func set_selected_defense_coord(p_coord: Vector2i, active_defenses: Array = []) -> void:
+	# Deselect must clear range immediately (don't wait for context slide / next hover).
+	if p_coord == Vector2i(-999, -999):
+		clear_selection_overlays(active_defenses)
+		return
+	selected_defense_coord = p_coord
+	var on_board := dag != null and (dag.nodes.has(selected_defense_coord) or dag.cached_boundary.has(selected_defense_coord))
+	if selection_outline:
+		if on_board:
+			selection_outline.position = HexMath.hex_to_pixel(selected_defense_coord)
+			selection_outline.modulate = Color(1.0, 1.0, 1.0, 1.0)
+			selection_outline.visible = true
+		else:
+			selection_outline.visible = false
+	if dag and dag.nodes.has(selected_defense_coord):
+		var node = dag.get_node(selected_defense_coord)
+		if node and node.type == HexDAG.NodeType.DEFENSE:
+			_hide_preview_range()
+			for d in active_defenses:
+				if is_instance_valid(d):
+					d.set_highlight(d.coord == selected_defense_coord)
+		elif node and node.type == HexDAG.NodeType.GROUND:
+			for d in active_defenses:
+				if is_instance_valid(d):
+					d.set_highlight(false)
+		else:
+			_hide_preview_range()
+			for d in active_defenses:
+				if is_instance_valid(d):
+					d.set_highlight(false)
+	else:
+		_hide_preview_range()
+		for d in active_defenses:
+			if is_instance_valid(d):
+				d.set_highlight(false)
+
+func clear_selection_overlays(active_defenses: Array = []) -> void:
+	## Instant clear — call on deselect/sell before any UI tween.
+	selected_defense_coord = Vector2i(-999, -999)
+	if selection_outline:
+		selection_outline.visible = false
+	_hide_preview_range()
+	for d in active_defenses:
+		if is_instance_valid(d):
+			d.set_highlight(false)
+
+func _apply_selection_range(selected_tile: Vector2i, highlighted_type: int, active_defenses: Array) -> void:
+	var has_selection := selected_tile != Vector2i(-999, -999) and dag != null and dag.nodes.has(selected_tile)
+	if not has_selection:
 		_hide_preview_range()
 		for d in active_defenses:
 			if is_instance_valid(d):
 				d.set_highlight(false)
 		return
 
-	hover_overlay.position = HexMath.hex_to_pixel(coord)
-	var node = dag.get_node(coord)
-
-	if node != null:
-		hover_overlay.visible = true
-		if node.type == HexDAG.NodeType.GROUND:
-			hover_overlay.texture = TEX_HOVER_VALID
-			_update_preview_range(coord, selected_defense_type)
-		elif node.type == HexDAG.NodeType.DEFENSE:
-			hover_overlay.texture = TEX_SELECTION
-			_hide_preview_range()
-		else:
-			hover_overlay.texture = TEX_HOVER_INVALID
-			_hide_preview_range()
-	elif dag.cached_boundary.has(coord):
-		hover_overlay.visible = true
-		hover_overlay.texture = TEX_HOVER_INVALID
+	var sel_node = dag.get_node(selected_tile)
+	if sel_node == null:
 		_hide_preview_range()
+		for d in active_defenses:
+			if is_instance_valid(d):
+				d.set_highlight(false)
+		return
+
+	if sel_node.type == HexDAG.NodeType.GROUND and highlighted_type >= 0:
+		_update_preview_range(selected_tile, highlighted_type)
+		for d in active_defenses:
+			if is_instance_valid(d):
+				d.set_highlight(false)
+	elif sel_node.type == HexDAG.NodeType.DEFENSE:
+		_hide_preview_range()
+		for d in active_defenses:
+			if is_instance_valid(d):
+				d.set_highlight(d.coord == selected_tile)
 	else:
-		hover_overlay.visible = false
 		_hide_preview_range()
-
-	# Show range indicator when hovering an existing defense while in build/merge mode, or if selected
-	for d in active_defenses:
-		if is_instance_valid(d):
-			var is_target = (d.coord == coord and selected_defense_type != -1) or (d.coord == selected_defense_coord)
-			d.set_highlight(is_target)
-
-func set_selected_defense_coord(p_coord: Vector2i, active_defenses: Array = []) -> void:
-	selected_defense_coord = p_coord
-	if selection_bracket:
-		if selected_defense_coord != Vector2i(-999, -999) and dag and dag.nodes.has(selected_defense_coord):
-			selection_bracket.position = HexMath.hex_to_pixel(selected_defense_coord)
-			selection_bracket.visible = true
-		else:
-			selection_bracket.visible = false
-
-	# Immediately update range indicators for selected defense
-	for d in active_defenses:
-		if is_instance_valid(d):
-			var is_target = (d.coord == selected_defense_coord)
-			d.set_highlight(is_target)
+		for d in active_defenses:
+			if is_instance_valid(d):
+				d.set_highlight(false)
 
 func _hide_preview_range() -> void:
 	if preview_range_sprite:
 		preview_range_sprite.visible = false
-	if preview_min_range_sprite:
-		preview_min_range_sprite.visible = false
 
 func _update_preview_range(center_coord: Vector2i, selected_defense_type: int) -> void:
 	if not preview_range_sprite or selected_defense_type == -1:
@@ -277,36 +337,26 @@ func _update_preview_range(center_coord: Vector2i, selected_defense_type: int) -
 
 	var center_pos = HexMath.hex_to_pixel(center_coord)
 	var indicator_radius = HexMath.range_to_indicator_radius(range_tiles)
-
-	# UI texture is 256x256, radius is 120px
-	var scale_factor = indicator_radius / 120.0
-	# Selected defense type palette modulate colors
+	var inner_radius := 0.0
+	if min_range_tiles > 0.0:
+		inner_radius = HexMath.range_to_indicator_radius(min_range_tiles)
+	var col := Color(0.4, 0.85, 1.0, 0.9)
 	match selected_defense_type:
-		0: # Turret
-			preview_range_sprite.modulate = Color(1.0, 0.85, 0.2, 0.9)
-		1: # Artillery
-			preview_range_sprite.modulate = Color(1.0, 0.4, 0.15, 0.9)
-		2: # Pylon
-			preview_range_sprite.modulate = Color(0.3, 0.8, 1.0, 0.9)
-		3: # Tesla
-			preview_range_sprite.modulate = Color(0.75, 0.45, 1.0, 0.9)
-		4: # Flak
-			preview_range_sprite.modulate = Color(1.0, 0.65, 0.2, 0.9)
-		_:
-			preview_range_sprite.modulate = Color.WHITE
+		0:
+			col = Color(1.0, 0.85, 0.2, 0.9)
+		1:
+			col = Color(1.0, 0.4, 0.15, 0.9)
+		2:
+			col = Color(0.05, 0.9, 0.55, 0.9)
+		3:
+			col = Color(0.75, 0.45, 1.0, 0.9)
+		4:
+			col = Color(0.96, 0.62, 0.04, 0.9)
 
 	preview_range_sprite.position = center_pos
-	preview_range_sprite.scale = Vector2(scale_factor, scale_factor)
+	# Annular band: valid range only (artillery deadzone not tinted)
+	preview_range_sprite.configure(indicator_radius, col, false, inner_radius)
 	preview_range_sprite.visible = true
-
-	if min_range_tiles > 0.0 and preview_min_range_sprite:
-		var min_radius = HexMath.range_to_indicator_radius(min_range_tiles)
-		var min_scale = min_radius / 120.0
-		preview_min_range_sprite.position = center_pos
-		preview_min_range_sprite.scale = Vector2(min_scale, min_scale)
-		preview_min_range_sprite.visible = true
-	elif preview_min_range_sprite:
-		preview_min_range_sprite.visible = false
 
 func flash_core_damage() -> void:
 	if core_sprite:

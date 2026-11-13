@@ -21,6 +21,12 @@
   <!-- Swiveling Turret Dome -->
   <circle cx="32" cy="32" r="14" fill="url(#turretDomeL1)" stroke="#0f172a" stroke-width="1.8"/>
   <circle cx="32" cy="32" r="9.5" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
-  <circle cx="32" cy="32" r="5.2" fill="url(#turretCoreGrad)" stroke="#bae6fd" stroke-width="1.2"/>
-  <circle cx="30.5" cy="30.5" r="1.6" fill="#ffffff" opacity="0.9"/>
+  
+
+  
+
+  <g id="core_orb">
+    <circle cx="32.0" cy="32.0" r="5.2" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.2"/>
+    <circle cx="30.5" cy="30.5" r="1.6" fill="#ffffff" opacity="0.95"/>
+  </g>
 </svg>

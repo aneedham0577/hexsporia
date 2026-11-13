@@ -22,13 +22,10 @@ var min_range_px: float = 0.0
 var coord: Vector2i
 var attributes: DefenseAttributes = null
 
-const TEX_RANGE_RING: Texture2D = preload("res://assets/sprites/ui/ui_range_ring.png")
-const TEX_MIN_RANGE_HAZARD: Texture2D = preload("res://assets/sprites/ui/ui_min_range_hazard.png")
-
 @onready var base_sprite: Sprite2D = $BaseSprite
 @onready var head_sprite: AnimatedSprite2D = $HeadSprite
-var range_sprite: Sprite2D = null
-var min_range_sprite: Sprite2D = null
+var range_sprite: RangeRingDrawer = null
+var min_range_sprite: RangeRingDrawer = null
 
 # In-World Level & Archetype Visual Indicators
 var tier_pips_node: Node2D = null
@@ -48,14 +45,33 @@ var shots_fired_in_burst: int = 0
 var current_intra_burst_delay: int = 0
 var is_in_active_burst: bool = false
 var is_attacking: bool = false
+var combat_rng: RandomNumberGenerator = null
+var seed_burst_anchor: Node2D = null
+
+## Ambient life: modular part sheets are horizontal strips (hframes); cycle them as idle.
+const IDLE_PART_FPS: float = 10.0
+const IDLE_SCAN_MIN_SEC: float = 3.0
+const IDLE_SCAN_MAX_SEC: float = 6.5
+const AIM_ALIGN_RAD: float = 0.18 # ~10° — fire once the barrel is close enough
+var _part_anim_accum: float = 0.0
+var _idle_scan_cd: float = 0.0
+## Visual track subject (may be inside inner deadzone). Firing uses engagement band only.
+var track_entity: Node2D = null
 
 func _process(delta: float) -> void:
-	if is_instance_valid(target_entity) or is_attacking:
-		# Smooth visual interpolation towards target angle for sub-tick frame rendering
-		if head_pivot:
-			head_pivot.rotation = lerp_angle(head_pivot.rotation, target_angle_rad, 18.0 * delta)
-		elif head_sprite:
-			head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, 18.0 * delta)
+	_update_idle_presence(delta)
+
+	# Smooth visual interpolation towards aim / idle heading
+	var turning_to_track := is_instance_valid(track_entity) or is_instance_valid(target_entity) or is_attacking
+	var turn_rate := 18.0
+	if defense_type == Type.FLAK and turning_to_track:
+		turn_rate = 7.5 # Deliberate slew onto path seeds / enemies
+	elif not turning_to_track:
+		turn_rate = 3.2
+	if head_pivot:
+		head_pivot.rotation = lerp_angle(head_pivot.rotation, target_angle_rad, turn_rate * delta)
+	elif head_sprite:
+		head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, turn_rate * delta)
 
 	# Smooth recoil decay across the entire rotating head assembly (turret head + outrigger modules)
 	if current_barrel_recoil > 0.0:
@@ -65,6 +81,46 @@ func _process(delta: float) -> void:
 			head_pivot.position = Vector2(0.0, current_barrel_recoil).rotated(head_pivot.rotation)
 	elif head_pivot and head_pivot.position != Vector2.ZERO:
 		head_pivot.position = Vector2.ZERO
+
+func _is_combat_engaged() -> bool:
+	return is_attacking or is_instance_valid(target_entity) or is_instance_valid(track_entity)
+
+func _in_outer_range(d: float) -> bool:
+	return d <= range_px + 0.01
+
+func _in_engagement_band(d: float) -> bool:
+	## Outside inner deadzone, inside outer reach — the only band that may open fire.
+	return d <= range_px + 0.01 and d >= min_range_px - 0.01
+
+func _aim_aligned() -> bool:
+	var cur := 0.0
+	if head_pivot:
+		cur = head_pivot.rotation
+	elif head_sprite:
+		cur = head_sprite.rotation
+	return absf(angle_difference(cur, target_angle_rad)) <= AIM_ALIGN_RAD
+
+func _update_idle_presence(delta: float) -> void:
+	# Only the center head pulses. Foundations / modules stay frozen.
+	_part_anim_accum += delta
+	var frame_dur := 1.0 / IDLE_PART_FPS
+	if _part_anim_accum >= frame_dur:
+		var steps := int(_part_anim_accum / frame_dur)
+		_part_anim_accum = fmod(_part_anim_accum, frame_dur)
+		var head_spr: Sprite2D = slot_sprites.get(DefensePartRegistry.Slot.CENTER_HEAD)
+		if is_instance_valid(head_spr) and head_spr.hframes > 1:
+			head_spr.frame = (head_spr.frame + steps) % head_spr.hframes
+
+	if _is_combat_engaged():
+		_idle_scan_cd = maxf(_idle_scan_cd, IDLE_SCAN_MIN_SEC * 0.5)
+		return
+
+	# Same idle scan as every other defense: pick a random heading every few seconds.
+	_idle_scan_cd -= delta
+	if _idle_scan_cd > 0.0:
+		return
+	_idle_scan_cd = randf_range(IDLE_SCAN_MIN_SEC, IDLE_SCAN_MAX_SEC)
+	target_angle_rad = randf() * TAU
 
 func setup(p_coord: Vector2i, p_type: int, p_attr: DefenseAttributes = null) -> void:
 	coord = p_coord
@@ -87,6 +143,10 @@ func setup(p_coord: Vector2i, p_type: int, p_attr: DefenseAttributes = null) -> 
 		elif head_sprite.sprite_frames.has_animation("default"):
 			head_sprite.frame = 15
 			head_sprite.stop()
+
+	# Stagger idle scans so a field of towers doesn't twitch in lockstep.
+	_idle_scan_cd = randf_range(0.4, IDLE_SCAN_MAX_SEC)
+	_part_anim_accum = randf() * (1.0 / IDLE_PART_FPS)
 
 	_setup_range_indicator()
 	_update_merge_visuals()
@@ -157,6 +217,9 @@ func _update_merge_visuals() -> void:
 			continue
 
 		if is_instance_valid(existing_spr) and existing_spr.get_meta("part_id", "") == def["id"]:
+			existing_spr.hframes = def["hframes"]
+			if existing_spr.hframes <= 1:
+				existing_spr.frame = 0
 			continue
 
 		if is_instance_valid(existing_spr):
@@ -167,7 +230,8 @@ func _update_merge_visuals() -> void:
 			spr.name = "Part_" + def["id"]
 			spr.texture = load(def["path"])
 			spr.hframes = def["hframes"]
-			spr.frame = 0
+			spr.frame = (randi() % def["hframes"]) if def["hframes"] > 1 else 0
+			HexMath.apply_art_scale(spr)
 			spr.z_index = def["z_index"]
 			spr.set_meta("part_id", def["id"])
 
@@ -180,56 +244,49 @@ func _update_merge_visuals() -> void:
 
 			slot_sprites[slot_idx] = spr
 
+func _archetype_range_color() -> Color:
+	match defense_type:
+		Type.TURRET:
+			return Color(1.0, 0.85, 0.2, 0.9)
+		Type.ARTILLERY:
+			return Color(1.0, 0.4, 0.15, 0.9)
+		Type.PYLON:
+			return Color(0.05, 0.9, 0.55, 0.9)
+		Type.TESLA:
+			return Color(0.75, 0.45, 1.0, 0.9)
+		Type.FLAK:
+			return Color(0.96, 0.62, 0.04, 0.9)
+	return Color(0.4, 0.85, 1.0, 0.9)
+
 func _setup_range_indicator() -> void:
-	# Range Indicators (Tactical Sprites)
 	if has_node("RangeIndicator"):
 		var old_line = get_node("RangeIndicator")
 		if old_line is Line2D:
 			old_line.visible = false
 
 	if not range_sprite:
-		range_sprite = Sprite2D.new()
-		range_sprite.texture = TEX_RANGE_RING
+		range_sprite = RangeRingDrawer.new()
 		range_sprite.z_as_relative = false
 		range_sprite.z_index = 28
 		add_child(range_sprite)
 
-	match defense_type:
-		Type.TURRET:
-			range_sprite.modulate = Color(1.0, 0.85, 0.2, 0.9)
-		Type.ARTILLERY:
-			range_sprite.modulate = Color(1.0, 0.4, 0.15, 0.9)
-		Type.PYLON:
-			range_sprite.modulate = Color(0.3, 0.8, 1.0, 0.9)
-		Type.TESLA:
-			range_sprite.modulate = Color(0.75, 0.45, 1.0, 0.9)
-		Type.FLAK:
-			range_sprite.modulate = Color(1.0, 0.65, 0.2, 0.9)
-
 	var indicator_radius = HexMath.range_to_indicator_radius(range_tiles)
-	var scale_factor = indicator_radius / 120.0
-	range_sprite.scale = Vector2(scale_factor, scale_factor)
+	var inner_radius := 0.0
+	if min_range_tiles > 0.0:
+		inner_radius = HexMath.range_to_indicator_radius(min_range_tiles)
+	# Single annular band — valid engagement range only (no inner deadzone tint)
+	range_sprite.configure(indicator_radius, _archetype_range_color(), false, inner_radius)
 	range_sprite.visible = false
 
-	if min_range_tiles > 0.0:
-		if not min_range_sprite:
-			min_range_sprite = Sprite2D.new()
-			min_range_sprite.texture = TEX_MIN_RANGE_HAZARD
-			min_range_sprite.z_as_relative = false
-			min_range_sprite.z_index = 28
-			add_child(min_range_sprite)
-		var min_radius = HexMath.range_to_indicator_radius(min_range_tiles)
-		var min_scale = min_radius / 120.0
-		min_range_sprite.scale = Vector2(min_scale, min_scale)
-		min_range_sprite.visible = false
-	elif min_range_sprite:
+	# Legacy min-range sprite unused (kept null / hidden)
+	if min_range_sprite:
 		min_range_sprite.visible = false
 
 func set_highlight(active: bool) -> void:
 	if range_sprite:
 		range_sprite.visible = active
 	if min_range_sprite:
-		min_range_sprite.visible = active and (min_range_tiles > 0.0)
+		min_range_sprite.visible = false
 
 func is_targeting_blob() -> bool:
 	return is_instance_valid(target_entity) and target_entity is ResourceBlob and target_entity.health > 0
@@ -247,12 +304,15 @@ func _transition_to_idle() -> void:
 	is_in_active_burst = false
 	shots_fired_in_burst = 0
 	current_intra_burst_delay = 0
+	_release_seed_burst_anchor()
 
 func _is_target_valid(tgt) -> bool:
 	if not is_instance_valid(tgt):
 		return false
 	if tgt is Object and tgt.is_queued_for_deletion():
 		return false
+	if seed_burst_anchor != null and tgt == seed_burst_anchor:
+		return true
 	if tgt is Enemy:
 		return tgt.is_damageable() and tgt.health > 0
 	if tgt is ResourceBlob:
@@ -274,74 +334,112 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG
 					is_in_active_burst = false
 					current_inter_burst_cooldown = attributes.inter_burst_cooldown_ticks
 					shots_fired_in_burst = 0
+					_release_seed_burst_anchor()
 				else:
 					current_intra_burst_delay = attributes.intra_burst_ticks
 			else:
 				# Target died mid-burst; acquire new target or end burst
 				is_in_active_burst = false
 				current_inter_burst_cooldown = attributes.inter_burst_cooldown_ticks
+				_release_seed_burst_anchor()
 		return
 
 	# 2. Inter-burst cooldown recovery
 	if current_inter_burst_cooldown > 0:
 		current_inter_burst_cooldown -= 1
 
-	# 3. Maintain or acquire target
-	if target_entity:
-		var cur_d = global_position.distance_to(target_entity.global_position)
-		if not _is_target_valid(target_entity) \
-		or cur_d > range_px \
-		or cur_d < min_range_px:
-			target_entity = null
-			current_lock_on_ticks = 0
-		elif target_entity is ResourceBlob:
-			# Preempt blob if any enemy enters range
-			for e in enemies:
-				if _is_target_valid(e):
-					var ed = global_position.distance_to(e.global_position)
-					if ed >= min_range_px and ed <= range_px:
-						target_entity = null
-						current_lock_on_ticks = 0
-						break
+	# 3. Visual track (outer range) vs fire target (engagement band only).
+	# Keep following units inside the inner deadzone; do not open fire on them.
+	_refresh_track_and_fire_targets(enemies, blobs)
 
-	if not target_entity:
-		current_lock_on_ticks = 0
-		var best_dist = range_px
-		for e in enemies:
-			if not _is_target_valid(e):
-				continue
-			var d = global_position.distance_to(e.global_position)
-			if d >= min_range_px and d <= best_dist:
-				best_dist = d
-				target_entity = e
-
-		if not target_entity and not blobs.is_empty():
-			best_dist = range_px
-			for b in blobs:
-				if not _is_target_valid(b):
-					continue
-				var d = global_position.distance_to(b.global_position)
-				if d >= min_range_px and d <= best_dist:
-					best_dist = d
-					target_entity = b
-
-	# Flak Area-Denial Spike Dispenser:
-	# If no enemy or blob is in range, Flak seeds path tiles around it ONLY during active combat waves!
-	if not target_entity and defense_type == Type.FLAK and is_wave_active and current_inter_burst_cooldown <= 0:
+	# Flak Area-Denial: pick a path seed and slew onto it (fires after aim+lock, not instantly).
+	if not is_instance_valid(track_entity) and not is_instance_valid(target_entity) \
+	and defense_type == Type.FLAK and is_wave_active and current_inter_burst_cooldown <= 0:
 		_seed_area_denial_spikes(dag)
 
-	# 4. Aim and trigger burst
-	if target_entity:
-		var aim_angle = (target_entity.global_position - global_position).angle()
+	# 4. Stay aimed/locked on track through the inner deadzone; only the shot is gated.
+	if is_instance_valid(track_entity):
+		var aim_angle = (track_entity.global_position - global_position).angle()
 		target_angle_rad = aim_angle + PI / 2.0
 		current_lock_on_ticks += 1
 
-		if current_lock_on_ticks >= attributes.targeting_ticks and current_inter_burst_cooldown <= 0:
-			_start_burst(target_entity)
+		var can_fire := _in_engagement_band(global_position.distance_to(track_entity.global_position))
+		if can_fire \
+		and current_lock_on_ticks >= attributes.targeting_ticks \
+		and current_inter_burst_cooldown <= 0 \
+		and _aim_aligned():
+			_start_burst(track_entity)
 	else:
 		current_lock_on_ticks = 0
 		if is_attacking:
 			_transition_to_idle()
+
+func _refresh_track_and_fire_targets(enemies: Array, blobs: Array) -> void:
+	# Sticky track: keep the current subject while they remain valid inside outer range,
+	# even when they cross into the inner deadzone (aim holds; fire stays gated).
+	if is_instance_valid(track_entity):
+		if track_entity == seed_burst_anchor:
+			for e in enemies:
+				if not _is_target_valid(e):
+					continue
+				if _in_outer_range(global_position.distance_to(e.global_position)):
+					_release_seed_burst_anchor()
+					break
+		else:
+			var td = global_position.distance_to(track_entity.global_position)
+			if not _is_target_valid(track_entity) or not _in_outer_range(td):
+				track_entity = null
+				target_entity = null
+				current_lock_on_ticks = 0
+			elif track_entity is ResourceBlob:
+				for e in enemies:
+					if not _is_target_valid(e):
+						continue
+					if _in_outer_range(global_position.distance_to(e.global_position)):
+						track_entity = null
+						target_entity = null
+						current_lock_on_ticks = 0
+						break
+
+	if not is_instance_valid(track_entity):
+		current_lock_on_ticks = 0
+		# Prefer a fireable (engagement-band) contact; otherwise track closest in outer range.
+		var best_engage: Node2D = null
+		var best_engage_d := range_px
+		var best_outer: Node2D = null
+		var best_outer_d := range_px
+		for e in enemies:
+			if not _is_target_valid(e):
+				continue
+			var d = global_position.distance_to(e.global_position)
+			if not _in_outer_range(d):
+				continue
+			if d < best_outer_d:
+				best_outer_d = d
+				best_outer = e
+			if _in_engagement_band(d) and d < best_engage_d:
+				best_engage_d = d
+				best_engage = e
+
+		if best_engage == null and not blobs.is_empty():
+			for b in blobs:
+				if not _is_target_valid(b):
+					continue
+				var d = global_position.distance_to(b.global_position)
+				if not _in_outer_range(d):
+					continue
+				if d < best_outer_d:
+					best_outer_d = d
+					best_outer = b
+				if _in_engagement_band(d) and d < best_engage_d:
+					best_engage_d = d
+					best_engage = b
+
+		track_entity = best_engage if best_engage != null else best_outer
+
+	# Stay "targeted" on the track subject for the whole outer reach.
+	# Firing is separately gated by engagement band in update_combat.
+	target_entity = track_entity if is_instance_valid(track_entity) else null
 
 func _start_burst(target: Node2D) -> void:
 	is_attacking = true
@@ -357,6 +455,7 @@ func _start_burst(target: Node2D) -> void:
 		is_in_active_burst = false
 		current_inter_burst_cooldown = attributes.inter_burst_cooldown_ticks
 		shots_fired_in_burst = 0
+		_release_seed_burst_anchor()
 	else:
 		current_intra_burst_delay = attributes.intra_burst_ticks
 
@@ -366,45 +465,83 @@ func _dispatch_single_shot(target: Node2D) -> void:
 	var forward_dir = Vector2.UP.rotated(target_angle_rad)
 	var shoot_origin = global_position + forward_dir * 14.0
 
-	projectile_fired.emit(shoot_origin, target.global_position, defense_type, damage, target, attributes)
+	var target_ref: Node2D = target if not (target == seed_burst_anchor) else null
+	projectile_fired.emit(shoot_origin, target.global_position, defense_type, damage, target_ref, attributes)
+
+func _rng_unit() -> float:
+	if combat_rng != null:
+		return combat_rng.randf()
+	return randf()
+
+func _path_perpendicular_jitter(dag: HexDAG, coord_key: Vector2i, node_px: Vector2) -> Vector2:
+	var along: Vector2 = HexMath.hex_to_pixel(dag.core) - node_px
+	if dag.dag.has(coord_key):
+		var kids: Array = dag.dag[coord_key]
+		if not kids.is_empty():
+			along = HexMath.hex_to_pixel(kids[0]) - node_px
+	if along.length_squared() < 0.01:
+		along = global_position - node_px
+	if along.length_squared() < 0.01:
+		along = Vector2.RIGHT
+	var perp := Vector2(-along.y, along.x).normalized()
+	var jitter_mag := _rng_unit() * 3.0 - 1.5
+	return perp * jitter_mag
+
+func _pick_weighted_path_seed(candidates: Array) -> Vector2:
+	var total_w: float = 0.0
+	for c in candidates:
+		total_w += c["weight"]
+	var roll: float = _rng_unit() * total_w
+	for c in candidates:
+		roll -= c["weight"]
+		if roll <= 0.0:
+			return c["pos"]
+	return candidates[candidates.size() - 1]["pos"]
+
+func _release_seed_burst_anchor() -> void:
+	if target_entity == seed_burst_anchor:
+		target_entity = null
+	if track_entity == seed_burst_anchor:
+		track_entity = null
+	if is_instance_valid(seed_burst_anchor):
+		seed_burst_anchor.queue_free()
+	seed_burst_anchor = null
 
 func _seed_area_denial_spikes(dag: HexDAG = null) -> void:
-	var seed_target_pos: Vector2 = Vector2.ZERO
-	var found_path_tile = false
+	if dag == null or dag.nodes.is_empty() or is_in_active_burst:
+		return
+	if is_instance_valid(seed_burst_anchor):
+		return # Already slewing onto / holding a seed aim point.
 
-	# 1. Prefer targeting active path tiles within firing radius (strictly PATH, excluding CORE and SPAWNERS)
-	if dag != null and not dag.nodes.is_empty():
-		var candidates: Array[Vector2] = []
-		for coord_key in dag.nodes.keys():
-			var node_info = dag.nodes[coord_key]
-			if node_info.type == HexDAG.NodeType.PATH:
-				var node_px = HexMath.hex_to_pixel(coord_key)
-				var d = global_position.distance_to(node_px)
-				if d >= min_range_px and d <= range_px:
-					# Tightly align spikes strictly to path center (+/- 1.0px jitter)
-					var jitter = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0))
-					candidates.append(node_px + jitter)
+	var candidates: Array = []
+	for coord_key in dag.nodes.keys():
+		var node_info = dag.nodes[coord_key]
+		if node_info.type != HexDAG.NodeType.PATH:
+			continue
+		var node_px = HexMath.hex_to_pixel(coord_key)
+		var d = global_position.distance_to(node_px)
+		if not _in_engagement_band(d):
+			continue
+		var dist_core: int = dag.dist_from_core.get(coord_key, 999)
+		var jitter = _path_perpendicular_jitter(dag, coord_key, node_px)
+		candidates.append({
+			"pos": node_px + jitter,
+			"weight": 1.0 / float(dist_core + 1)
+		})
 
-		if not candidates.is_empty():
-			seed_target_pos = candidates[randi() % candidates.size()]
-			found_path_tile = true
-
-	# 2. If no valid path tiles are in active range, do not shoot into empty wilderness
-	if not found_path_tile:
+	if candidates.is_empty():
 		return
 
-	# Aim turret head directly at the target location
+	var seed_target_pos: Vector2 = _pick_weighted_path_seed(candidates)
+
+	# Soft aim only — barrel eases toward the seed; fire waits for lock + alignment.
 	var aim_angle = (seed_target_pos - global_position).angle()
 	target_angle_rad = aim_angle + PI / 2.0
-	if head_pivot:
-		head_pivot.rotation = target_angle_rad
-	elif head_sprite:
-		head_sprite.rotation = target_angle_rad
 
-	is_attacking = true
-	current_barrel_recoil = 2.5
-	current_inter_burst_cooldown = attributes.inter_burst_cooldown_ticks
-
-	var forward_dir = Vector2.UP.rotated(target_angle_rad)
-	var shoot_origin = global_position + forward_dir * 14.0
-	projectile_fired.emit(shoot_origin, seed_target_pos, defense_type, damage, null, attributes)
+	seed_burst_anchor = Node2D.new()
+	seed_burst_anchor.name = "FlakSeedBurstAnchor"
+	add_child(seed_burst_anchor)
+	seed_burst_anchor.global_position = seed_target_pos
+	track_entity = seed_burst_anchor
+	target_entity = seed_burst_anchor
+	current_lock_on_ticks = 0

@@ -173,9 +173,14 @@ func _apply_chassis_donor(donor_type: int) -> void:
 		3: # TESLA: Capacitor coils
 			damage += 16
 			rotation_speed += 1.5
-		4: # FLAK: Multiplex chambers
-			burst_count += 2
-			damage += 10
+		4: # FLAK: Multiplex chambers — turn single-shot into a volley; smaller bump if already bursting
+			if burst_count <= 1:
+				burst_count += 2
+			else:
+				burst_count += 1
+			damage += 8
+			if intra_burst_ticks <= 0:
+				intra_burst_ticks = 2
 
 ## Creates the complete declarative ProjectilePayload for a shot fired by this defense.
 ## Base defines delivery physics & core payload; donors declaratively enrich the payload.
@@ -285,4 +290,5 @@ func merge_donor(donor: DefenseAttributes) -> bool:
 
 	merge_level += 1
 	recalculate()
+	damage += GameBalance.MERGE_BONUS_DAMAGE
 	return true

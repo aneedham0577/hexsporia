@@ -6,6 +6,8 @@
       <stop offset="100%" stop-color="#0f172a" />
     </radialGradient>
   </defs>
+  <g id="recenter_pivot" transform="translate(0, -2.000)">
+
 
   <!-- Level 2: Quad Scatter Flak Barrels with Louvered Recoil Brakes -->
   <!-- Outer Barrels -->
@@ -26,5 +28,11 @@
   <!-- Swiveling Flak Base -->
   <circle cx="32" cy="34" r="15" fill="url(#flakDomeL2)" stroke="#0f172a" stroke-width="1.8"/>
   <circle cx="32" cy="34" r="10.5" fill="#0f172a" stroke="#d97706" stroke-width="1.4"/>
-  <circle cx="32" cy="34" r="5.0" fill="#f59e0b" stroke="#ffffff" stroke-width="1.0"/>
+  
+
+  <g id="core_orb">
+    <polygon points="32.00,28.60 35.82,30.18 37.40,34.00 35.82,37.82 32.00,39.40 28.18,37.82 26.60,34.00 28.18,30.18" fill="#f59e0b" stroke="#ffffff" stroke-width="0.9"/>
+    <circle cx="32.0" cy="34.0" r="1.8" fill="#fef08a"/>
+  </g>
+  </g>
 </svg>

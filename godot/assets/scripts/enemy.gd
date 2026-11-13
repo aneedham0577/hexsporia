@@ -17,6 +17,7 @@ var progress: float = 0.0      # Float representation (0.0 to 1.0) for visual in
 var current_angle: float = 0.0
 var target_angle: float = 0.0
 var health: int = 100
+var flat_armor: int = 0
 var subunits_per_tick: int = 50 # Computed from speed: (speed * 1000) / TICKS_PER_SECOND
 var step_rate: float = 1.0      # Animation playback rate based on speed
 
@@ -101,7 +102,7 @@ class InchwormMovementStrategy extends MovementStrategy:
 
 		# Coiling squash (preparing to surge) vs elongated stretch along motion vector
 		var stretch = sin(2.0 * PI * step_phase) * 0.22
-		enemy.anim_sprite.scale = Vector2(1.0 + stretch, 1.0 - stretch)
+		enemy._set_art_pose(1.0 + stretch, 1.0 - stretch)
 
 ## Void slime strategy:
 ## Frequent long-distance dimensional warps (~0.9s between warps).
@@ -163,13 +164,13 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 			var smear_t = float(warp_phase) / float(WARP_DASH_TICKS)
 			var stretch_x = lerpf(0.6, 1.8, sin(PI * smear_t))
 			var stretch_y = lerpf(1.3, 0.5, sin(PI * smear_t))
-			enemy.anim_sprite.scale = Vector2(stretch_y, stretch_x)
+			enemy._set_art_pose(stretch_y, stretch_x)
 			enemy.anim_sprite.modulate = Color(2.5, 0.5, 3.5, 0.75)
 		else:
 			# Charging idle: subtle spectral breathing / shimmer
 			var charge_progress = float(tick_counter) / float(warp_interval_ticks)
 			var pulse = sin(charge_progress * 16.0) * 0.08 * charge_progress
-			enemy.anim_sprite.scale = Vector2(1.0 - pulse, 1.0 + pulse)
+			enemy._set_art_pose(1.0 - pulse, 1.0 + pulse)
 			if charge_progress > 0.75:
 				enemy.anim_sprite.modulate = Color(1.5, 0.8, 2.0, 1.0)
 			else:
@@ -187,7 +188,7 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 		enemy.anim_sprite.modulate = Color(3.0, 1.5, 4.0, 1.0)
 		var t = enemy.create_tween().bind_node(enemy.anim_sprite)
 		t.tween_property(enemy.anim_sprite, "modulate", Color.WHITE, 0.15)
-		t.tween_property(enemy.anim_sprite, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(enemy.anim_sprite, "scale", enemy._art_base_scale, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 var _movement_audio_distance: int = 0
 var movement_strategy: MovementStrategy
@@ -201,6 +202,12 @@ func _init_movement_strategy() -> void:
 
 @onready var anim_sprite: AnimatedSprite2D = $Sprite
 var hit_tween: Tween = null
+## Hex-fit scale measured from texture frame size (independent of authored px / DPI).
+var _art_base_scale: Vector2 = Vector2.ONE
+
+func _set_art_pose(sx: float = 1.0, sy: float = 1.0) -> void:
+	if anim_sprite:
+		anim_sprite.scale = Vector2(_art_base_scale.x * sx, _art_base_scale.y * sy)
 
 func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int = 1, start_subunits: int = 0, is_merged_spawn: bool = false, p_spawn_dist: float = 1.0, p_spawn_seed: int = 0) -> void:
 	slime_type = p_type
@@ -216,6 +223,7 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	var stats = GameBalance.SLIME_BASE_STATS.get(slime_type, {"speed": 1.0, "base_hp": 60})
 	speed = stats.get("speed", 1.0)
 	var base_hp = stats.get("base_hp", 60)
+	flat_armor = stats.get("flat_armor", 0)
 
 	# Discrete integer millitiles traveled per tick: e.g. speed 1.0 * 1000 / 20 = 50 mTiles/tick
 	subunits_per_tick = maxi(1, int(round((speed * float(GameBalance.MILLITILES_PER_TILE)) / float(GameBalance.TICKS_PER_SECOND))))
@@ -227,6 +235,8 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	health = max_health
 	base_scale = GameBalance.get_enemy_visual_scale(health)
 	scale = Vector2(base_scale, base_scale)
+	if anim_sprite:
+		_art_base_scale = HexMath.apply_art_scale(anim_sprite)
 
 	if is_merged_spawn:
 		is_emerging = false
@@ -279,6 +289,7 @@ func merge_with(other: Enemy) -> void:
 	var stats = GameBalance.SLIME_BASE_STATS.get(slime_type, {"speed": 1.0, "base_hp": 60})
 	speed = stats.get("speed", 1.0)
 	var base_hp = stats.get("base_hp", 60)
+	flat_armor = stats.get("flat_armor", 0)
 
 	max_health = GameBalance.get_enemy_max_hp(base_hp, level)
 	health = maxi(1, int(round(avg_prop * float(max_health))))
@@ -312,13 +323,13 @@ func is_damageable() -> bool:
 		return false
 	return true
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: int, is_kinetic: bool = false) -> void:
 	if not is_damageable():
 		return
 
-	var stats = GameBalance.SLIME_BASE_STATS.get(slime_type, {})
-	var flat_armor: int = stats.get("flat_armor", 0)
-	var final_amount: int = maxi(1, amount - flat_armor) if flat_armor > 0 else amount
+	var final_amount: int = amount
+	if is_kinetic and flat_armor > 0:
+		final_amount = maxi(1, amount - flat_armor)
 
 	health -= final_amount
 
@@ -341,11 +352,11 @@ func take_damage(amount: int) -> void:
 		anim_sprite.modulate = Color(2.6, 0.4, 0.4, 1.0)
 		hit_tween.tween_property(anim_sprite, "modulate", Color.WHITE, 0.12)
 
-		# Multi-phase gelatinous ripple / wobble
-		anim_sprite.scale = Vector2(1.36, 0.70)
+		# Multi-phase gelatinous ripple / wobble (poses are relative to hex-fit _art_base_scale)
+		_set_art_pose(1.36, 0.70)
 		var t_squash = create_tween()
-		t_squash.tween_property(anim_sprite, "scale", Vector2(0.85, 1.18), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		t_squash.tween_property(anim_sprite, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t_squash.tween_property(anim_sprite, "scale", Vector2(_art_base_scale.x * 0.85, _art_base_scale.y * 1.18), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t_squash.tween_property(anim_sprite, "scale", _art_base_scale, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 		# Scale the entire node towards its new base_scale with an overshoot punch
 		var t_node = create_tween()
@@ -361,7 +372,7 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	if is_shrinking:
 		shrink_progress += tick_delta / 0.55
 		var factor = max(0.0, 1.0 - pow(shrink_progress, 1.6))
-		anim_sprite.scale = Vector2(factor, factor)
+		_set_art_pose(factor, factor)
 		anim_sprite.modulate.a = max(0.0, 1.0 - shrink_progress)
 		if shrink_progress >= 1.0:
 			queue_free()

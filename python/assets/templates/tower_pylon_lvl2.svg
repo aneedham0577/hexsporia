@@ -12,6 +12,8 @@
       <stop offset="100%" stop-color="#047857" />
     </radialGradient>
   </defs>
+  <g id="recenter_pivot" transform="translate(0, -2.000)">
+
 
   <!-- Level 2: Extended Dual Accelerator Rings with Symmetrical Shroud Pincers -->
   <path d="M 24 33 L 27 6 L 32 2 L 37 6 L 40 33 Z" fill="#1e293b" stroke="#334155" stroke-width="1.6"/>
@@ -28,5 +30,9 @@
   <circle cx="32" cy="34" r="15" fill="url(#pylonGradL2)" stroke="#0f172a" stroke-width="1.8"/>
   <circle cx="32" cy="34" r="10.5" fill="#0f172a" stroke="#10b981" stroke-width="1.4"/>
   <polygon points="32,23 39,34 32,45 25,34" fill="url(#lensGradL2)" stroke="#a7f3d0" stroke-width="1.2"/>
-  <circle cx="32" cy="34" r="2.8" fill="#ffffff"/>
+  <g id="core_orb">
+    <polygon points="32.00,26.20 39.80,34.00 32.00,41.80 24.20,34.00" fill="#34d399" stroke="#a7f3d0" stroke-width="1.2"/>
+    <circle cx="32.0" cy="34.0" r="2.8" fill="#ffffff"/>
+  </g>
+</g>
 </svg>

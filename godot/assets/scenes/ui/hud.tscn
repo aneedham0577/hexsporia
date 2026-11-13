@@ -1,15 +1,16 @@
 [gd_scene format=3 uid="uid://de4u2w8b6tud1"]
 
 [ext_resource type="Script" path="res://assets/scripts/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://assets/scripts/menu_backdrop.gd" id="4_menu_bg"]
 
 [ext_resource type="Texture2D" uid="uid://b53a1yqgayu3y" path="res://assets/sprites/ui/ui_panel_frame.png" id="2_panel"]
 [ext_resource type="Texture2D" uid="uid://dbeteusx0mlbe" path="res://assets/sprites/ui/ui_button_wave.png" id="3_btn_wave"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxFlat_panel"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
 texture = ExtResource("2_panel")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
@@ -17,10 +18,10 @@ texture_margin_right = 8.0
 texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxFlat_wave_btn"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 texture = ExtResource("3_btn_wave")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
@@ -45,10 +46,10 @@ script = ExtResource("1_hud")
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -280.0
+offset_left = -340.0
 offset_top = 10.0
-offset_right = 280.0
-offset_bottom = 74.0
+offset_right = 340.0
+offset_bottom = 86.0
 grow_horizontal = 2
 
 [node name="Panel" type="PanelContainer" parent="TopBar"]
@@ -57,17 +58,17 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="VBox" type="VBoxContainer" parent="TopBar/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 alignment = 1
 
 [node name="CoreHealthLabel" type="Label" parent="TopBar/Panel/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "CORE: 100% | ACTIVE SPAWNERS: 1"
 horizontal_alignment = 1
 
 [node name="CoreHealthBar" type="ProgressBar" parent="TopBar/Panel/VBox"]
-custom_minimum_size = Vector2(300, 7)
+custom_minimum_size = Vector2(280, 7)
 layout_mode = 2
 size_flags_horizontal = 4
 value = 100.0
@@ -75,7 +76,7 @@ show_percentage = false
 
 [node name="HBoxStatus" type="HBoxContainer" parent="TopBar/Panel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="WaveLabel" type="Label" parent="TopBar/Panel/VBox/HBoxStatus"]
@@ -90,218 +91,153 @@ theme_override_colors/font_color = Color(0.65, 0.78, 0.9, 0.85)
 theme_override_font_sizes/font_size = 12
 text = "STEP: 0  |  BIOMATTER: 100"
 
+[node name="BtnStartWave" type="Button" parent="TopBar/Panel/VBox/HBoxStatus"]
+custom_minimum_size = Vector2(150, 36)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
+theme_override_font_sizes/font_size = 12
+text = "START WAVE"
+
 [node name="TopLeftControls" type="MarginContainer" parent="."]
 offset_left = 16.0
 offset_top = 12.0
 offset_right = 160.0
-offset_bottom = 44.0
+offset_bottom = 48.0
 
 [node name="BtnMenu" type="Button" parent="TopLeftControls"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-focus_mode = 0
-text = "[ESC] MENU / PAUSE"
+text = "[ESC] MENU"
 
-[node name="DefenseDock" type="MarginContainer" parent="."]
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 16.0
-offset_top = -140.0
-offset_right = 186.0
-offset_bottom = 140.0
-grow_vertical = 2
-
-[node name="Panel" type="PanelContainer" parent="DefenseDock"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="VBox" type="VBoxContainer" parent="DefenseDock/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="DockTitle" type="Label" parent="DefenseDock/Panel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.8, 1.0, 0.9)
-theme_override_font_sizes/font_size = 12
-text = "BUILD DEFENSES"
-horizontal_alignment = 1
-
-[node name="HSeparator" type="HSeparator" parent="DefenseDock/Panel/VBox"]
-layout_mode = 2
-
-[node name="BtnTurret" type="Button" parent="DefenseDock/Panel/VBox"]
-custom_minimum_size = Vector2(146, 38)
-layout_mode = 2
-focus_mode = 0
-text = "[1] Turret (100)"
-
-[node name="BtnArtillery" type="Button" parent="DefenseDock/Panel/VBox"]
-custom_minimum_size = Vector2(146, 38)
-layout_mode = 2
-focus_mode = 0
-text = "[2] Artillery (100)"
-
-[node name="BtnPylon" type="Button" parent="DefenseDock/Panel/VBox"]
-custom_minimum_size = Vector2(146, 38)
-layout_mode = 2
-focus_mode = 0
-text = "[3] Pylon (100)"
-
-[node name="BtnTesla" type="Button" parent="DefenseDock/Panel/VBox"]
-custom_minimum_size = Vector2(146, 38)
-layout_mode = 2
-focus_mode = 0
-text = "[4] Tesla (100)"
-
-[node name="BtnFlak" type="Button" parent="DefenseDock/Panel/VBox"]
-custom_minimum_size = Vector2(146, 38)
-layout_mode = 2
-focus_mode = 0
-text = "[5] Flak (100)"
-
-[node name="HSeparator2" type="HSeparator" parent="DefenseDock/Panel/VBox"]
-layout_mode = 2
-
-[node name="BtnDeselect" type="Button" parent="DefenseDock/Panel/VBox"]
-custom_minimum_size = Vector2(146, 30)
-layout_mode = 2
-focus_mode = 0
-theme_override_colors/font_color = Color(0.7, 0.75, 0.8, 0.8)
-theme_override_font_sizes/font_size = 11
-text = "[ESC] Deselect"
-
-[node name="BottomCenterBar" type="MarginContainer" parent="."]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -110.0
-offset_top = -66.0
-offset_right = 110.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="BtnStartWave" type="Button" parent="BottomCenterBar"]
-custom_minimum_size = Vector2(210, 44)
-layout_mode = 2
-focus_mode = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
-text = "[ENTER] START WAVE 1"
-
-[node name="EntityTooltip" type="MarginContainer" parent="."]
-visible = false
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -310.0
-offset_top = 12.0
-offset_right = -16.0
-offset_bottom = 240.0
-grow_horizontal = 0
-
-[node name="Panel" type="PanelContainer" parent="EntityTooltip"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="VBox" type="VBoxContainer" parent="EntityTooltip/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="Title" type="Label" parent="EntityTooltip/Panel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1.0, 0.88, 0.4, 1.0)
-theme_override_font_sizes/font_size = 14
-text = "ENTITY NAME"
-
-[node name="HSeparator1" type="HSeparator" parent="EntityTooltip/Panel/VBox"]
-layout_mode = 2
-
-[node name="StatsLabel" type="RichTextLabel" parent="EntityTooltip/Panel/VBox"]
-layout_mode = 2
-theme_override_font_sizes/normal_font_size = 12
-bbcode_enabled = true
-text = "Stats..."
-fit_content = true
-autowrap_mode = 0
-
-[node name="ActionPromptLabel" type="RichTextLabel" parent="EntityTooltip/Panel/VBox"]
-layout_mode = 2
-theme_override_font_sizes/normal_font_size = 12
-bbcode_enabled = true
-text = "Prompt..."
-fit_content = true
-autowrap_mode = 0
-
-[node name="InspectorDock" type="MarginContainer" parent="."]
-visible = false
+[node name="ContextRail" type="MarginContainer" parent="."]
 anchors_preset = 6
 anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -310.0
-offset_top = -170.0
+offset_left = -320.0
+offset_top = -280.0
 offset_right = -16.0
-offset_bottom = 170.0
+offset_bottom = 200.0
 grow_horizontal = 0
 grow_vertical = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
 
-[node name="Panel" type="PanelContainer" parent="InspectorDock"]
+[node name="Panel" type="PanelContainer" parent="ContextRail"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBox" type="VBoxContainer" parent="InspectorDock/Panel"]
+[node name="VBox" type="VBoxContainer" parent="ContextRail/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="InspectorTitle" type="Label" parent="InspectorDock/Panel/VBox"]
+[node name="HeaderHBox" type="HBoxContainer" parent="ContextRail/Panel/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InspectorTitle" type="Label" parent="ContextRail/Panel/VBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.4, 0.8, 1.0, 1.0)
-theme_override_font_sizes/font_size = 14
-text = "DEFENSE INSPECTOR"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+text = "CONTEXT"
+vertical_alignment = 1
+clip_text = true
 
-[node name="HSeparator1" type="HSeparator" parent="InspectorDock/Panel/VBox"]
+[node name="BtnCloseInspector" type="Button" parent="ContextRail/Panel/VBox/HeaderHBox"]
+custom_minimum_size = Vector2(44, 36)
 layout_mode = 2
+size_flags_horizontal = 0
+text = " X "
 
-[node name="InspectorStats" type="RichTextLabel" parent="InspectorDock/Panel/VBox"]
+[node name="InspectorStats" type="RichTextLabel" parent="ContextRail/Panel/VBox"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 12
+size_flags_vertical = 0
+theme_override_font_sizes/normal_font_size = 11
 bbcode_enabled = true
-text = "Stats..."
+text = "Select a hex."
 fit_content = true
-autowrap_mode = 0
+scroll_active = false
 
-[node name="HSeparator2" type="HSeparator" parent="InspectorDock/Panel/VBox"]
+[node name="StatsBars" type="VBoxContainer" parent="ContextRail/Panel/VBox"]
+visible = false
 layout_mode = 2
+theme_override_constants/separation = 2
 
-[node name="UpgradeNotice" type="RichTextLabel" parent="InspectorDock/Panel/VBox"]
+[node name="UpgradeNotice" type="RichTextLabel" parent="ContextRail/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_override_font_sizes/normal_font_size = 11
 bbcode_enabled = true
-text = "[color=#94a3b8]Select a card on the left to merge/upgrade.[/color]"
-fit_content = true
+text = ""
+fit_content = false
+scroll_active = false
 
-[node name="HBoxActions" type="HBoxContainer" parent="InspectorDock/Panel/VBox"]
+[node name="TypePicker" type="HBoxContainer" parent="ContextRail/Panel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
+alignment = 1
 
-[node name="BtnSell" type="Button" parent="InspectorDock/Panel/VBox/HBoxActions"]
-custom_minimum_size = Vector2(0, 32)
+[node name="BtnTurret" type="Button" parent="ContextRail/Panel/VBox/TypePicker"]
+custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 0
+text = "1"
+
+[node name="BtnArtillery" type="Button" parent="ContextRail/Panel/VBox/TypePicker"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "2"
+
+[node name="BtnPylon" type="Button" parent="ContextRail/Panel/VBox/TypePicker"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "3"
+
+[node name="BtnTesla" type="Button" parent="ContextRail/Panel/VBox/TypePicker"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "4"
+
+[node name="BtnFlak" type="Button" parent="ContextRail/Panel/VBox/TypePicker"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "5"
+
+[node name="BtnConfirm" type="Button" parent="ContextRail/Panel/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
+text = "CONFIRM"
+
+[node name="BtnSell" type="Button" parent="ContextRail/Panel/VBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+disabled = true
+modulate = Color(1, 1, 1, 0)
+mouse_filter = 2
 text = "RECYCLE (+100)"
 
-[node name="BtnCloseInspector" type="Button" parent="InspectorDock/Panel/VBox/HBoxActions"]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-text = "CLOSE"
+[node name="BuildBar" type="MarginContainer" parent="."]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -100.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
 
 [node name="MainMenuOverlay" type="Control" parent="."]
 process_mode = 3
@@ -312,14 +248,26 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="DarkBackdrop" type="ColorRect" parent="MainMenuOverlay"]
+[node name="MenuBackdrop" type="Control" parent="MainMenuOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.015, 0.02, 0.035, 0.92)
+mouse_filter = 2
+script = ExtResource("4_menu_bg")
+
+[node name="DarkBackdrop" type="ColorRect" parent="MainMenuOverlay"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.03, 0.05, 0.15)
 
 [node name="Center" type="CenterContainer" parent="MainMenuOverlay"]
 layout_mode = 1
@@ -330,50 +278,67 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="MainMenuOverlay/Center"]
-custom_minimum_size = Vector2(440, 360)
+custom_minimum_size = Vector2(460, 420)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_menu_bg")
 
 [node name="VBox" type="VBoxContainer" parent="MainMenuOverlay/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 alignment = 1
+
+[node name="LogoTexture" type="TextureRect" parent="MainMenuOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 1
+clip_contents = true
 
 [node name="GameTitle" type="Label" parent="MainMenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.85, 1.0, 1.0)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "HEXSPORIA"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="MainMenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 0.8)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "PROCEDURAL HEX DEFENSE & MUTATION"
 horizontal_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="MainMenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
 
+[node name="BtnResumeRun" type="Button" parent="MainMenuOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
+text = "RESUME RUN"
+
 [node name="BtnStartGame" type="Button" parent="MainMenuOverlay/Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-focus_mode = 0
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
-text = "START GAME"
+text = "NEW RUN"
 
 [node name="BtnOpenHowToPlay" type="Button" parent="MainMenuOverlay/Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-focus_mode = 0
-text = "HOW TO PLAY & CONTROLS"
+text = "OPTIONS"
 
 [node name="BtnQuitGame" type="Button" parent="MainMenuOverlay/Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-focus_mode = 0
 text = "QUIT"
 
 [node name="PauseMenuOverlay" type="Control" parent="."]
@@ -404,11 +369,12 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="PauseMenuOverlay/Center"]
-custom_minimum_size = Vector2(520, 440)
+custom_minimum_size = Vector2(520, 500)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_menu_bg")
 
 [node name="VBox" type="VBoxContainer" parent="PauseMenuOverlay/Center/Panel"]
+custom_minimum_size = Vector2(0, 480)
 layout_mode = 2
 theme_override_constants/separation = 12
 
@@ -424,135 +390,132 @@ text = "PAUSED"
 
 [node name="BtnClose" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/HeaderHBox"]
 layout_mode = 2
-focus_mode = 0
 text = " [X] RESUME "
 
+[node name="TabHint" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.65, 0.75, 0.9)
+theme_override_font_sizes/font_size = 11
+text = "Q / E  to switch tabs ·  ← →  move within tab"
+horizontal_alignment = 1
+
 [node name="Tabs" type="TabContainer" parent="PauseMenuOverlay/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 360)
 layout_mode = 2
 size_flags_vertical = 3
-focus_mode = 0
 
-[node name="Controls" type="TabBar" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
+[node name="Controls" type="ScrollContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
 layout_mode = 2
+horizontal_scroll_mode = 0
 
-[node name="Margin" type="MarginContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Controls"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="ControlsPad" type="MarginContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Controls"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 12
 
-[node name="RichTextLabel" type="RichTextLabel" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Controls/Margin"]
+[node name="ControlsRoot" type="VBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Controls/ControlsPad"]
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 12
-bbcode_enabled = true
-text = "[table=2]
-[cell][b][color=#38bdf8]ACTION[/color][/b]      [/cell][cell][b][color=#38bdf8]KEYBIND / INPUT[/color][/b][/cell]
-[cell][color=#e2e8f0]Place / Merge[/color]    [/cell][cell][color=#fde047]Left Click / Gamepad A[/color][/cell]
-[cell][color=#e2e8f0]Sell / Refund[/color]    [/cell][cell][color=#fde047]Shift + Click / Right Click[/color][/cell]
-[cell][color=#e2e8f0]Select Towers[/color]    [/cell][cell][color=#fde047]1, 2, 3[/color] (Turret, Artillery, Pylon)[/cell]
-[cell][color=#e2e8f0]Cycle Defense[/color]    [/cell][cell][color=#fde047]Q / E[/color] or [color=#fde047]LB / RB[/color][/cell]
-[cell][color=#e2e8f0]Deselect[/color]         [/cell][cell][color=#fde047]ESC[/color] (or click selected button)[/cell]
-[cell][color=#e2e8f0]Start Next Wave[/color]  [/cell][cell][color=#4ade80]ENTER[/color] (or click button)[/cell]
-[cell][color=#e2e8f0]Pan Camera[/color]       [/cell][cell][color=#fde047]Middle Click / RMB Drag[/color][/cell]
-[cell][color=#e2e8f0]Zoom Camera[/color]      [/cell][cell][color=#fde047]Mouse Wheel / Gamepad Triggers[/color][/cell]
-[cell][color=#e2e8f0]Recenter View[/color]    [/cell][cell][color=#fde047]R[/color] or [color=#fde047]Right Stick Click[/color][/cell]
-[cell][color=#e2e8f0]Step DAG (Debug)[/color] [/cell][cell][color=#fde047]S[/color] (+1) or [color=#fde047]Shift+S[/color] (+10)[/cell]
-[/table]"
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
 
-[node name="Audio" type="VBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
+[node name="Audio" type="ScrollContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="AudioPad" type="MarginContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="AudioInner" type="VBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/AudioPad"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 16
 
-[node name="MovementToggle" type="CheckButton" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio"]
+[node name="MovementToggle" type="CheckButton" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner"]
 layout_mode = 2
+focus_mode = 2
 text = "Enemy movement sounds"
 
-[node name="MovementHelp" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio"]
+[node name="MovementHelp" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner"]
 layout_mode = 2
 text = "Optional slime movement and teleport sounds.
 Deaths and weapon sounds remain enabled."
 autowrap_mode = 2
 
-[node name="Debug" type="TabBar" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
+[node name="Debug" type="ScrollContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs"]
 visible = false
 layout_mode = 2
+horizontal_scroll_mode = 0
 
-[node name="Margin" type="MarginContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="DebugPad" type="MarginContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 12
 
-[node name="VBox" type="VBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin"]
+[node name="DebugInner" type="VBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="SpeedLabel" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+[node name="SpeedLabel" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.9, 1.0, 0.95)
 theme_override_font_sizes/font_size = 12
 text = "SIMULATION SPEED: 1.0x (20 TPS)"
 
-[node name="TickRateSlider" type="HSlider" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+[node name="TickRateSlider" type="HSlider" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-focus_mode = 0
 min_value = 0.5
 max_value = 10.0
 step = 0.5
 value = 1.0
 
-[node name="HSeparator" type="HSeparator" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+[node name="HSeparator" type="HSeparator" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
 
-[node name="BoardResetLabel" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+[node name="BoardResetLabel" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "RESET BOARD BRANCHES:"
 
-[node name="HBoxReset" type="HBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+[node name="HBoxReset" type="HBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="BtnReset1" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset"]
+[node name="BtnReset1" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset"]
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 0
 text = "1 Branch"
 
-[node name="BtnReset2" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset"]
+[node name="BtnReset2" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset"]
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 0
 text = "2 Branches"
 
-[node name="BtnReset3" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset"]
+[node name="BtnReset3" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset"]
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 0
 text = "3 Branches"
 
-[node name="HSeparator2" type="HSeparator" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+[node name="HSeparator2" type="HSeparator" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
 
-[node name="BtnAddBiomass" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+[node name="BtnAddBiomass" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
-focus_mode = 0
 text = "+500 Biomatter"
 
-[node name="LabelStepTip" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox"]
+[node name="LabelStepTip" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.75, 0.85, 0.8)
 theme_override_font_sizes/font_size = 11

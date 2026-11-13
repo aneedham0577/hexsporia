@@ -1,6 +1,13 @@
 import os
 import json
 import re
+import sys
+from pathlib import Path
+
+_PYTHON_DIR = Path(__file__).resolve().parent
+if str(_PYTHON_DIR) not in sys.path:
+    sys.path.insert(0, str(_PYTHON_DIR))
+from sprite_config import FRAME_PX
 
 def get_texture_uid(import_path):
     if not os.path.exists(import_path):
@@ -48,20 +55,33 @@ def generate_tower_spriteframes(tower_name, sprites_dir, out_dir):
         lines.append(f'[ext_resource type="Texture2D" path="{idle_rel}" id="2_idle"]')
     lines.append('')
     
+    def _frame_size(sheet_dir):
+        meta_path = os.path.join(sheet_dir, "meta.json")
+        fw = fh = FRAME_PX
+        if os.path.exists(meta_path):
+            with open(meta_path, "r", encoding="utf-8") as f:
+                meta = json.load(f)
+            fw = int(meta.get("frame_width", FRAME_PX))
+            fh = int(meta.get("frame_height", FRAME_PX))
+        return fw, fh
+
+    atk_fw, atk_fh = _frame_size(attack_dir)
+    idle_fw, idle_fh = _frame_size(idle_dir)
+
     # 20 attack frames (10 FPS, 2.0s total)
     for i in range(20):
-        x = i * 32
+        x = i * atk_fw
         lines.append(f'[sub_resource type="AtlasTexture" id="AtlasTexture_atk_{i:02d}"]')
         lines.append('atlas = ExtResource("1_attack")')
-        lines.append(f'region = Rect2({x}, 0, 32, 32)')
+        lines.append(f'region = Rect2({x}, 0, {atk_fw}, {atk_fh})')
         lines.append('')
-        
+
     # 20 idle frames (10 FPS, 2.0s total)
     for i in range(20):
-        x = i * 32
+        x = i * idle_fw
         lines.append(f'[sub_resource type="AtlasTexture" id="AtlasTexture_idle_{i:02d}"]')
         lines.append('atlas = ExtResource("2_idle")')
-        lines.append(f'region = Rect2({x}, 0, 32, 32)')
+        lines.append(f'region = Rect2({x}, 0, {idle_fw}, {idle_fh})')
         lines.append('')
         
     lines.append('[resource]')
@@ -132,30 +152,38 @@ def generate_slime_spriteframes(slime_name, sprites_dir, out_dir):
     # Walk frames (20 frames @ 10 FPS = 2.0s)
     walk_meta_path = os.path.join(walk_dir, "meta.json")
     num_walk_frames = 20
+    walk_fw = walk_fh = FRAME_PX
     if os.path.exists(walk_meta_path):
         with open(walk_meta_path, "r", encoding="utf-8") as f:
-            num_walk_frames = json.load(f).get("frames", 20)
+            walk_meta = json.load(f)
+        num_walk_frames = int(walk_meta.get("frames", 20))
+        walk_fw = int(walk_meta.get("frame_width", FRAME_PX))
+        walk_fh = int(walk_meta.get("frame_height", FRAME_PX))
 
     for i in range(num_walk_frames):
-        x = i * 32
+        x = i * walk_fw
         lines.append(f'[sub_resource type="AtlasTexture" id="AtlasTexture_walk_{i:02d}"]')
         lines.append('atlas = ExtResource("1_walk")')
-        lines.append(f'region = Rect2({x}, 0, 32, 32)')
+        lines.append(f'region = Rect2({x}, 0, {walk_fw}, {walk_fh})')
         lines.append('')
 
     # Spawn frames (10 frames @ 10 FPS = 1.0s)
     num_spawn_frames = 10
     if has_spawn:
         spawn_meta_path = os.path.join(spawn_dir, "meta.json")
+        spw_fw = spw_fh = FRAME_PX
         if os.path.exists(spawn_meta_path):
             with open(spawn_meta_path, "r", encoding="utf-8") as f:
-                num_spawn_frames = json.load(f).get("frames", 10)
+                spawn_meta = json.load(f)
+            num_spawn_frames = spawn_meta.get("frames", 10)
+            spw_fw = int(spawn_meta.get("frame_width", FRAME_PX))
+            spw_fh = int(spawn_meta.get("frame_height", FRAME_PX))
 
         for i in range(num_spawn_frames):
-            x = i * 32
+            x = i * spw_fw
             lines.append(f'[sub_resource type="AtlasTexture" id="AtlasTexture_spw_{i:02d}"]')
             lines.append('atlas = ExtResource("2_spawn")')
-            lines.append(f'region = Rect2({x}, 0, 32, 32)')
+            lines.append(f'region = Rect2({x}, 0, {spw_fw}, {spw_fh})')
             lines.append('')
 
     lines.append('[resource]')
@@ -205,8 +233,8 @@ def generate_standard_spriteframes(sprite_dir, out_dir):
     if name.endswith("_pop") or name == "slime_pop" or name == "explosion":
         loop = False
         
-    fw = meta.get("frame_width", 32)
-    fh = meta.get("frame_height", 32)
+    fw = meta.get("frame_width", FRAME_PX)
+    fh = meta.get("frame_height", FRAME_PX)
     sheet_rel = f"res://assets/sprites/{name}/sheet.png"
     import_path = os.path.join(sprite_dir, "sheet.png.import")
     uid = get_texture_uid(import_path)

@@ -1,0 +1,14 @@
+{
+  "name": "ui_logo_hexsporia",
+  "image": "sheet.png",
+  "frame_width": 256,
+  "frame_height": 256,
+  "sheet_width": 2048,
+  "sheet_height": 256,
+  "frames": 8,
+  "hframes": 8,
+  "vframes": 1,
+  "fps": 8.0,
+  "duration": 1.0,
+  "loop": true
+}

@@ -7,20 +7,29 @@ Compiles:
 into godot/assets/sprites/
 """
 
+import copy
 import json
+import math
+import sys
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+_PYTHON_DIR = Path(__file__).resolve().parent
+if str(_PYTHON_DIR) not in sys.path:
+    sys.path.insert(0, str(_PYTHON_DIR))
 
 try:
     import resvg_py
 except ImportError:
-    import sys
-    venv_path = Path(__file__).resolve().parent.parent / ".venv" / "Lib" / "site-packages"
+    venv_path = PROJECT_ROOT / ".venv" / "Lib" / "site-packages"
     if venv_path.exists():
         sys.path.insert(0, str(venv_path))
     import resvg_py
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from sprite_config import frame_size as config_frame_size
+
 TEMPLATES_DIR = PROJECT_ROOT / "python" / "assets" / "templates"
 SPRITES_OUT_DIR = PROJECT_ROOT / "godot" / "assets" / "sprites"
 
@@ -84,7 +93,32 @@ ALL_TARGET_SPRITES = [
     "part_module_flak_r_lvl1",
 ]
 
-def build_horizontal_strip_svg(svg_content: str, frames: int = 20, frame_size: tuple = (32, 32)) -> str:
+def _set_core_orb_brightness(root: ET.Element, intensity: float) -> None:
+    """Pulse only the tagged center core — never the chassis / foundation."""
+    for el in root.iter():
+        if el.get("id") == "core_orb":
+            # Keep a visible floor so the orb never disappears mid-cycle.
+            el.set("opacity", f"{max(0.35, min(1.0, intensity)):.3f}")
+            return
+
+
+def build_horizontal_strip_svg(
+    svg_content: str,
+    frames: int = 20,
+    frame_size: tuple = None,
+    motion: str = "none",
+) -> str:
+    """Build a horizontal sheet.
+
+    motion:
+      - "none": identical static frames (foundations / modules)
+      - "core_pulse": brightness pulse on id=\"core_orb\" only (center heads)
+    """
+    if frame_size is None:
+        frame_size = config_frame_size()
+    # Ensure default SVG namespace doesn't break tostring round-trips awkwardly.
+    if 'xmlns="http://www.w3.org/2000/svg"' not in svg_content and "<svg" in svg_content:
+        svg_content = svg_content.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
     root = ET.fromstring(svg_content)
     vb = root.attrib.get("viewBox", "0 0 64 64")
     vb_parts = [float(p) for p in vb.replace(",", " ").split()]
@@ -97,8 +131,14 @@ def build_horizontal_strip_svg(svg_content: str, frames: int = 20, frame_size: t
     comp_vb_h = src_h
 
     inner_elements = []
-    children_str = "".join(ET.tostring(child, encoding="unicode") for child in root)
     for i in range(frames):
+        frame_root = copy.deepcopy(root)
+        if motion == "core_pulse":
+            t = float(i) / float(max(1, frames))
+            # Soft brightness cycle on the center orb only.
+            intensity = 0.55 + 0.45 * (0.5 + 0.5 * math.sin(t * math.tau))
+            _set_core_orb_brightness(frame_root, intensity)
+        children_str = "".join(ET.tostring(child, encoding="unicode") for child in frame_root)
         inner_elements.append(
             f'<g transform="translate({i * src_w}, 0)">\n'
             f'{children_str}\n</g>'
@@ -107,6 +147,13 @@ def build_horizontal_strip_svg(svg_content: str, frames: int = 20, frame_size: t
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{sheet_w}" height="{sheet_h}" viewBox="0 0 {comp_vb_w} {comp_vb_h}">
 {''.join(inner_elements)}
 </svg>"""
+
+
+def _strip_motion_for_asset(asset_name: str) -> tuple[str, int]:
+    """Foundations/modules stay frozen; heads get a core-orb brightness strip."""
+    if asset_name.startswith("tower_"):
+        return "core_pulse", 20
+    return "none", 1
 
 def main():
     print(f"=== Compiling Modular Defense Sprites & Head Progression ===")
@@ -124,33 +171,47 @@ def main():
             continue
 
         svg_content = svg_file.read_text(encoding="utf-8")
-        strip_svg = build_horizontal_strip_svg(svg_content, frames=20, frame_size=(32, 32))
+        fw, fh = config_frame_size()
+        motion, frames = _strip_motion_for_asset(asset_name)
+        strip_svg = build_horizontal_strip_svg(
+            svg_content, frames=frames, frame_size=(fw, fh), motion=motion
+        )
 
         out_asset_dir = SPRITES_OUT_DIR / asset_name
         out_asset_dir.mkdir(parents=True, exist_ok=True)
 
-        png_bytes = resvg_py.svg_to_bytes(strip_svg, width=640, height=32)
-        (out_asset_dir / "sheet.png").write_bytes(png_bytes)
+        sheet_w = frames * fw
+        sheet_h = fh
+        png_bytes = resvg_py.svg_to_bytes(strip_svg, width=sheet_w, height=sheet_h)
+        sheet_path = out_asset_dir / "sheet.png"
+        for attempt in range(8):
+            try:
+                sheet_path.write_bytes(png_bytes)
+                break
+            except OSError:
+                if attempt >= 7:
+                    raise
+                time.sleep(0.35 * (attempt + 1))
 
         meta_data = {
             "name": asset_name,
             "image": "sheet.png",
-            "frame_width": 32,
-            "frame_height": 32,
-            "sheet_width": 640,
-            "sheet_height": 32,
-            "frames": 20,
-            "hframes": 20,
+            "frame_width": fw,
+            "frame_height": fh,
+            "sheet_width": sheet_w,
+            "sheet_height": sheet_h,
+            "frames": frames,
+            "hframes": frames,
             "vframes": 1,
             "fps": 10.0,
-            "duration": 2.0,
-            "loop": True,
+            "duration": 2.0 if frames > 1 else 0.0,
+            "loop": frames > 1,
             "godot_hints": {
-                "hframes": 20,
+                "hframes": frames,
                 "vframes": 1,
                 "frame": 0,
-                "speed_scale": 10.0
-            }
+                "speed_scale": 10.0 if frames > 1 else 1.0,
+            },
         }
         (out_asset_dir / "meta.json").write_text(json.dumps(meta_data, indent=2), encoding="utf-8")
 

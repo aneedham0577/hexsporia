@@ -17,6 +17,7 @@ signal expired(blob: ResourceBlob)
 var anim_sprite: AnimatedSprite2D
 var hit_tween: Tween = null
 var base_scale: float = 1.0
+var _art_base_scale: Vector2 = Vector2.ONE
 var harvested_amount: int = 0
 
 func setup(p_coord: Vector2i, p_max_hp: int = 200, p_bounty: int = 100, frames: SpriteFrames = null) -> void:
@@ -36,8 +37,9 @@ func setup(p_coord: Vector2i, p_max_hp: int = 200, p_bounty: int = 100, frames: 
 	if frames:
 		anim_sprite.sprite_frames = frames
 		anim_sprite.animation = "default"
+		_art_base_scale = HexMath.apply_art_scale(anim_sprite)
 		anim_sprite.play()
-	
+
 	# Gentle ambient pulse
 	_start_ambient_pulse()
 	_update_visual_scale()
@@ -90,8 +92,8 @@ func take_damage(amount: int) -> void:
 		hit_tween = create_tween().set_parallel(true)
 		anim_sprite.modulate = Color(2.5, 2.5, 1.2, 1.0)
 		hit_tween.tween_property(anim_sprite, "modulate", Color.WHITE, 0.10)
-		anim_sprite.scale = Vector2(1.25, 0.80)
-		hit_tween.tween_property(anim_sprite, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		anim_sprite.scale = Vector2(_art_base_scale.x * 1.25, _art_base_scale.y * 0.80)
+		hit_tween.tween_property(anim_sprite, "scale", _art_base_scale, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _play_harvest_shrink() -> void:
 	if hit_tween and hit_tween.is_valid():

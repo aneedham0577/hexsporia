@@ -11,6 +11,8 @@
       <stop offset="100%" stop-color="#0284c7" />
     </radialGradient>
   </defs>
+  <g id="recenter_pivot" transform="translate(0, -2.000)">
+
 
   <!-- Level 2: Extended Heavy Twin Barrels with Multi-Port Muzzle Brakes & Recoil Sleeves -->
   <!-- Left Barrel Assembly -->
@@ -42,6 +44,13 @@
   <!-- Swiveling Turret Dome with Status Accents -->
   <circle cx="32" cy="34" r="14.5" fill="url(#turretDomeL2)" stroke="#0f172a" stroke-width="1.8"/>
   <circle cx="32" cy="34" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
-  <circle cx="32" cy="34" r="5.5" fill="url(#turretCoreGradL2)" stroke="#bae6fd" stroke-width="1.2"/>
-  <circle cx="30.5" cy="32.5" r="1.8" fill="#ffffff" opacity="0.95"/>
+  
+
+  
+
+  <g id="core_orb">
+    <circle cx="32.0" cy="34.0" r="5.5" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.2"/>
+    <circle cx="30.5" cy="32.5" r="1.6" fill="#ffffff" opacity="0.95"/>
+  </g>
+  </g>
 </svg>

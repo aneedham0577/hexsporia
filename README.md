@@ -45,15 +45,19 @@ Only required if you want to generate or modify sprites from the SVG templates.
 
 ## Controls
 
-| Action | Keyboard / Mouse | Controller |
-| :--- | :--- | :--- |
-| Move / Select Tile | Mouse hover | Left Stick / D-Pad |
-| Place Defense | Left Click | A |
-| Cycle Defenses | `Q` / `E` or keys `1`-`3` | `LB` / `RB` |
-| Pan Camera | Middle / Right Mouse Drag | Right Stick |
-| Zoom Camera | Mouse Wheel | `LT` / `RT` |
-| Advance Growth Step | `Space` / `Enter` (`+Shift` x10, `+Ctrl` x100) | X |
-| Reset Board | `Ctrl + 1`, `Ctrl + 2`, `Ctrl + 3` | Back / Select |
+Primary loop is one finger / one action at a time: **tap tile → pick type → Confirm**. Mouse, hotkeys, and chords are convenience only.
+
+| Action | Keyboard / Mouse | Controller | Touch |
+| :--- | :--- | :--- | :--- |
+| Select tile | Click / Space on hover | A on cursor | Tap hex |
+| Choose tower type | Context icons / `1`–`5` / `Q` `E` | `LB` / `RB` | Context icons |
+| Place or Merge | Confirm in right context | A again on selected tile / Confirm | Tap Confirm |
+| Deselect | Context X / Esc | B | Tap X |
+| Recycle tower | Recycle in context (Shift+click optional) | Recycle button / Y | Recycle button |
+| Start Wave | Top bar / Enter (when no Confirm) | X | Top Start Wave |
+| Pan / Zoom | MMB·RMB / wheel | Right stick / `LT` `RT` | Drag / pinch |
+| Recenter | `R` | Right Stick Click | — |
+| Pause / Menu | Esc (when nothing selected) | Start | Menu button |
 
 ## License
 

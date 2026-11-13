@@ -22,8 +22,9 @@ PROJECT_ROOT = CURRENT_DIR.parent
 if str(CURRENT_DIR) not in sys.path:
     sys.path.insert(0, str(CURRENT_DIR))
 
-from export_sprites import export_all, DEFAULT_FPS, DEFAULT_DURATION, DEFAULT_SIZE
+from export_sprites import export_all, DEFAULT_FPS, DEFAULT_DURATION
 import generate_spriteframes
+import sprite_config
 
 
 def main():
@@ -55,8 +56,17 @@ def main():
     parser.add_argument(
         "--size",
         type=int,
-        default=DEFAULT_SIZE[0],
-        help=f"Tile resolution in px (default {DEFAULT_SIZE[0]})",
+        default=None,
+        help=f"Frame resolution in px (default: sprite_config.FRAME_PX={sprite_config.FRAME_PX}). Persists + syncs Godot.",
+    )
+    parser.add_argument(
+        "--filter",
+        choices=["nearest", "point", "linear", "smooth"],
+        default=None,
+        help=(
+            "Godot canvas texture filter for scaled art: nearest/point or linear/smooth "
+            f"(default: sprite_config.TEXTURE_FILTER={sprite_config.TEXTURE_FILTER}). Persists + syncs Godot."
+        ),
     )
     parser.add_argument(
         "--duration",
@@ -78,20 +88,31 @@ def main():
 
     args = parser.parse_args()
 
+    # Knobs: --size / --filter persist to sprite_config and sync Godot.
+    if args.size is not None:
+        sprite_config.set_frame_px(args.size)
+    if args.filter is not None:
+        sprite_config.set_texture_filter(args.filter)
+    if args.size is None and args.filter is None:
+        sprite_config.sync_godot()
+    frame_px = sprite_config.FRAME_PX
+    tex_filter = sprite_config.TEXTURE_FILTER
+
     start_time = time.perf_counter()
     print("==================================================")
     print("   HexDefense Unified Asset Exporter Pipeline     ")
     print("==================================================")
     print(f"Templates:     {args.templates.resolve()}")
     print(f"Godot Sprites: {args.godot_sprites.resolve()}")
-    print(f"Settings:      {args.size}x{args.size}px | {args.duration:.1f}s cycle | {args.fps:.1f} FPS\n")
+    print(f"Settings:      {frame_px}x{frame_px}px | filter={tex_filter} | {args.duration:.1f}s cycle | {args.fps:.1f} FPS")
+    print(f"Config:        python/sprite_config.py FRAME_PX={frame_px} TEXTURE_FILTER={tex_filter}\n")
 
     # Step 1: Export to Godot Sprites
     print("[1/3] Rendering Sprites to Godot...")
     code = export_all(
         templates_dir=args.templates,
         output_dir=args.godot_sprites,
-        size=(args.size, args.size),
+        size=(frame_px, frame_px),
         duration=args.duration,
         fps=args.fps,
     )
@@ -105,7 +126,7 @@ def main():
         export_all(
             templates_dir=args.templates,
             output_dir=args.python_sprites,
-            size=(args.size, args.size),
+            size=(frame_px, frame_px),
             duration=args.duration,
             fps=args.fps,
         )

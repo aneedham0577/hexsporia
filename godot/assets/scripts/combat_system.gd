@@ -30,6 +30,12 @@ const TEX_TESLA: Texture2D = preload("res://assets/sprites/projectile_tesla/shee
 const TEX_FLAK: Texture2D = preload("res://assets/sprites/projectile_flak/sheet.png")
 const TEX_SHADOW: Texture2D = preload("res://assets/sprites/shadow_ellipse/sheet.png")
 
+## Projectile sprites fill most of a 256 frame — fit to a fraction of a hex, not the full tile.
+const PROJ_BULLET_HEX: float = 0.35
+const PROJ_SHELL_HEX: float = 0.45
+const PROJ_PELLET_HEX: float = 0.35
+const PROJ_SPIKE_HEX: float = 0.40
+
 var effects_node: Node2D
 var active_projectiles: Array[SimProjectile] = []
 var time_scale: float = 1.0
@@ -44,6 +50,16 @@ func clear() -> void:
 	active_projectiles.clear()
 
 ## Clears all grounded caltrop spikes and hazards after a wave, while letting in-flight shots play out
+func get_spike_counts() -> Dictionary:
+	var counts: Dictionary = {}
+	for p in active_projectiles:
+		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
+			var hx: Vector2i = HexMath.pixel_to_hex(p.target_pos)
+			var stacks: int = int(counts.get(hx, 0)) + p.pierce_remaining
+			counts[hx] = stacks
+	return counts
+
+
 func clear_ground_hazards() -> void:
 	var remaining: Array[SimProjectile] = []
 	for p in active_projectiles:
@@ -128,7 +144,10 @@ func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int
 			_spawn_electric_bolt(origin, target, payload)
 
 		ProjectilePayload.DeliveryType.SCATTER_PELLET:
-			var spread = Vector2(randf_range(-10.0, 10.0), randf_range(-10.0, 10.0))
+			var spread_mag: float = 10.0
+			if is_instance_valid(target_ref) and not target_ref.is_queued_for_deletion():
+				spread_mag = 6.0
+			var spread = Vector2(randf_range(-spread_mag, spread_mag), randf_range(-spread_mag, spread_mag))
 			sim_p.target_pos = target + spread
 			sim_p.visual_node = _spawn_scatter_pellet(origin, sim_p.target_pos, payload)
 
@@ -144,7 +163,7 @@ func _resolve_pierce_sweep(p: SimProjectile, active_enemies: Array[Enemy], activ
 		if is_instance_valid(e) and not e.is_queued_for_deletion() and not p.already_hit.has(e.get_instance_id()):
 			if _dist_point_to_segment(e.global_position, p.origin_pos, p.target_pos) <= sweep_radius:
 				p.already_hit[e.get_instance_id()] = true
-				_apply_hit_to_target(e, p.payload, e.global_position)
+				_apply_hit_to_target(e, p.payload, e.global_position, _payload_is_kinetic(p.payload))
 				p.pierce_remaining -= 1
 
 				# Trigger modular payloads (spikes, chain arcs, AoE) immediately at this enemy's hit location!
@@ -192,7 +211,7 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 	# 2. Execute Declarative Payload Pipeline
 	if hit_target != null:
 		p.already_hit[hit_target.get_instance_id()] = true
-		_apply_hit_to_target(hit_target, p.payload, hit_pos)
+		_apply_hit_to_target(hit_target, p.payload, hit_pos, _payload_is_kinetic(p.payload))
 		p.pierce_remaining -= 1
 		# Clean up in-flight visual pellet if it hit directly
 		if is_instance_valid(p.visual_node):
@@ -220,8 +239,11 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 					p.visual_node = _spawn_ground_spike(hit_pos, p.payload)
 				else:
 					p.visual_node.z_index = 22
+					var land_scale := HexMath.art_scale_for_px(
+						HexMath.canvas_item_frame_px(p.visual_node as CanvasItem), PROJ_SPIKE_HEX, PROJ_SPIKE_HEX
+					)
 					var t = create_tween().bind_node(p.visual_node)
-					t.tween_property(p.visual_node, "scale", Vector2(0.85, 0.85), 0.1)
+					t.tween_property(p.visual_node, "scale", land_scale, 0.1)
 
 func _trigger_modular_impact_payloads(p: SimProjectile, impact_pos: Vector2, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	# 1. Area of Effect (Explosion) Resolution
@@ -262,10 +284,18 @@ func _spawn_ground_spike_hazard(pos: Vector2, payload: ProjectilePayload) -> voi
 	active_projectiles.append(hazard_sim)
 	AudioManager.play_sfx("flak_land", 0.025, 0.0, pos)
 
-func _apply_hit_to_target(target: Node2D, payload: ProjectilePayload, hit_pos: Vector2) -> void:
+func _payload_is_kinetic(payload: ProjectilePayload) -> bool:
+	match payload.delivery:
+		ProjectilePayload.DeliveryType.BALLISTIC_BULLET, ProjectilePayload.DeliveryType.SCATTER_PELLET:
+			return true
+	return false
+
+func _apply_hit_to_target(target: Node2D, payload: ProjectilePayload, hit_pos: Vector2, is_kinetic: bool = false) -> void:
 	if not is_instance_valid(target) or target.is_queued_for_deletion():
 		return
-	if target.has_method("take_damage"):
+	if target is Enemy:
+		target.take_damage(payload.direct_damage, is_kinetic)
+	elif target.has_method("take_damage"):
 		target.take_damage(payload.direct_damage)
 
 	_spawn_impact_fx(hit_pos, payload.impact_fx)
@@ -287,7 +317,7 @@ func _apply_aoe_damage(pos: Vector2, payload: ProjectilePayload, active_enemies:
 	for e in active_enemies:
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
 			if e.global_position.distance_to(pos) <= blast_radius:
-				e.take_damage(payload.aoe_damage)
+				e.take_damage(payload.aoe_damage, false)
 				if payload.status_slow_ticks > 0:
 					e.apply_slowdown(payload.status_slow_ratio, payload.status_slow_ticks)
 				if payload.status_shock_duration_ticks > 0:
@@ -315,7 +345,7 @@ func _resolve_chain_lightning(origin_pos: Vector2, dmg: int, max_chains: int, pa
 
 		if best_tgt:
 			hit_ids[best_tgt.get_instance_id()] = true
-			best_tgt.take_damage(dmg)
+			best_tgt.take_damage(dmg, false)
 			if payload.status_shock_duration_ticks > 0:
 				best_tgt.apply_shock(payload.status_shock_duration_ticks)
 
@@ -334,7 +364,7 @@ func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy])
 		for e in active_enemies:
 			if is_instance_valid(e) and not e.is_queued_for_deletion():
 				if e.global_position.distance_to(p.target_pos) <= trigger_radius:
-					_apply_hit_to_target(e, p.payload, p.target_pos)
+					_apply_hit_to_target(e, p.payload, p.target_pos, _payload_is_kinetic(p.payload))
 					AudioManager.play_sfx("flak_trigger", 0.025, 0.0, p.target_pos)
 					p.pierce_remaining -= 1
 					if p.pierce_remaining <= 0:
@@ -350,7 +380,7 @@ func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy])
 		for e in active_enemies:
 			if is_instance_valid(e) and not e.is_queued_for_deletion():
 				if e.global_position.distance_to(p.target_pos) <= hazard_radius:
-					e.take_damage(maxi(1, int(round(float(p.payload.direct_damage) * 0.20))))
+					e.take_damage(maxi(1, int(round(float(p.payload.direct_damage) * 0.20))), false)
 
 # ==============================================================================
 # PROCEDURAL GRAPHICS & IMPACT VISUALS
@@ -434,13 +464,17 @@ func _spawn_impact_fx(pos: Vector2, fx_type: ProjectilePayload.ImpactFxType) -> 
 			var spark = Sprite2D.new()
 			spark.texture = TEX_BULLET
 			spark.position = pos
-			spark.scale = Vector2(0.7, 0.7)
+			HexMath.apply_art_scale(spark, PROJ_BULLET_HEX * 0.85, PROJ_BULLET_HEX * 0.85)
 			spark.modulate = Color(2.5, 2.0, 0.8, 1.0)
 			spark.z_index = 45
 			effects_node.add_child(spark)
 
 			var tw = create_tween().bind_node(spark)
-			tw.tween_property(spark, "scale", Vector2(1.5, 1.5), 0.08)
+			tw.tween_property(
+				spark, "scale",
+				HexMath.art_scale_for_px(HexMath.canvas_item_frame_px(spark), PROJ_BULLET_HEX * 1.6, PROJ_BULLET_HEX * 1.6),
+				0.08
+			)
 			tw.parallel().tween_property(spark, "modulate:a", 0.0, 0.08)
 			tw.tween_callback(spark.queue_free)
 
@@ -474,7 +508,9 @@ func _spawn_ballistic_bullet(origin: Vector2, target: Vector2, payload: Projecti
 	bullet.z_as_relative = false
 	bullet.z_index = 42
 	bullet.modulate = payload.projectile_modulate
-	bullet.scale = payload.projectile_scale
+	var sx := (payload.projectile_scale.x if payload.projectile_scale.length_squared() > 0.0001 else 1.0) * PROJ_BULLET_HEX
+	var sy := (payload.projectile_scale.y if payload.projectile_scale.length_squared() > 0.0001 else 1.0) * PROJ_BULLET_HEX
+	HexMath.apply_art_scale(bullet, sx, sy)
 	effects_node.add_child(bullet)
 
 	var duration = float(payload.flight_ticks) * GameBalance.TICK_DELTA
@@ -523,7 +559,6 @@ func _spawn_piercing_lance(origin: Vector2, target: Vector2, payload: Projectile
 	tw.tween_callback(inner_beam.queue_free)
 
 func _spawn_parabolic_shell(origin: Vector2, target: Vector2, payload: ProjectilePayload) -> void:
-	# Straight high-speed kinetic heavy shell flight (pure top-down direct line, no parabolic height arc)
 	var shell = Sprite2D.new()
 	shell.texture = TEX_SHELL
 	shell.position = origin
@@ -532,15 +567,41 @@ func _spawn_parabolic_shell(origin: Vector2, target: Vector2, payload: Projectil
 	shell.z_as_relative = false
 	shell.z_index = 45
 	shell.modulate = payload.projectile_modulate
+	var sx := (payload.projectile_scale.x if payload.projectile_scale.length_squared() > 0.0001 else 1.0) * PROJ_SHELL_HEX
+	var sy := (payload.projectile_scale.y if payload.projectile_scale.length_squared() > 0.0001 else 1.0) * PROJ_SHELL_HEX
+	var base_scale: Vector2 = HexMath.apply_art_scale(shell, sx, sy)
 	effects_node.add_child(shell)
+
+	var shadow: Sprite2D = null
+	if TEX_SHADOW != null:
+		shadow = Sprite2D.new()
+		shadow.texture = TEX_SHADOW
+		shadow.position = origin
+		HexMath.apply_art_scale(shadow, PROJ_SHELL_HEX * 0.55, PROJ_SHELL_HEX * 0.35)
+		shadow.modulate = Color(0.0, 0.0, 0.0, 0.35)
+		shadow.z_as_relative = false
+		shadow.z_index = 21
+		effects_node.add_child(shadow)
 
 	var duration = float(payload.flight_ticks) * GameBalance.TICK_DELTA
 	if time_scale > 0.0:
 		duration /= time_scale
 
-	var tween_shell = create_tween().bind_node(shell)
-	tween_shell.tween_property(shell, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
-	tween_shell.tween_callback(shell.queue_free)
+	var arc_elev: float = payload.arc_elevation if payload.arc_elevation > 0.0 else 24.0
+	var peak_scale: float = 1.0 + arc_elev / 28.0
+	var half_dur: float = duration * 0.5
+
+	var xy_tween = create_tween().bind_node(shell)
+	xy_tween.set_parallel(true)
+	xy_tween.tween_property(shell, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
+	if shadow != null:
+		xy_tween.tween_property(shadow, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
+		xy_tween.tween_callback(shadow.queue_free).set_delay(duration)
+	xy_tween.tween_callback(shell.queue_free).set_delay(duration)
+
+	var arc_tween = create_tween().bind_node(shell)
+	arc_tween.tween_property(shell, "scale", base_scale * peak_scale, half_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	arc_tween.tween_property(shell, "scale", base_scale, half_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func _spawn_electric_bolt(origin: Vector2, target: Vector2, _payload: ProjectilePayload) -> void:
 	# Full-length procedural lightning discharge directly from origin to target
@@ -555,6 +616,7 @@ func _spawn_scatter_pellet(origin: Vector2, target: Vector2, payload: Projectile
 	pellet.z_as_relative = false
 	pellet.z_index = 44
 	pellet.modulate = payload.projectile_modulate
+	HexMath.apply_art_scale(pellet, PROJ_PELLET_HEX, PROJ_PELLET_HEX)
 	effects_node.add_child(pellet)
 
 	var duration = float(maxi(1, payload.flight_ticks)) * GameBalance.TICK_DELTA
@@ -571,7 +633,8 @@ func _spawn_ground_spike(pos: Vector2, payload: ProjectilePayload) -> Node2D:
 	spike.texture = TEX_FLAK
 	spike.position = pos
 	spike.rotation = randf_range(0.0, TAU)
-	spike.scale = Vector2(0.85, 0.85)
+	# Caltrops are small path hazards (~40% of a hex), not full-tile sprites.
+	HexMath.apply_art_scale(spike, PROJ_SPIKE_HEX, PROJ_SPIKE_HEX)
 	spike.z_as_relative = false
 	spike.z_index = 22
 	spike.modulate = payload.projectile_modulate
@@ -607,9 +670,13 @@ func _spawn_explosion(impact_pos: Vector2, radius_tiles: float = 0.95) -> void:
 	var anim_spr = AnimatedSprite2D.new()
 	anim_spr.sprite_frames = SF_EXPLOSION
 	anim_spr.autoplay = "default"
-	# At 32x32 native, scale to cover the blast radius with crisp nearest-neighbor sampling
-	var spr_scale = (target_radius_px * 2.2) / 32.0
+	# Fit explosion frames to blast radius from actual texture size (not authored px density).
+	var frame_px := HexMath.canvas_item_frame_px(anim_spr)
+	if frame_px <= 1.0:
+		frame_px = HexMath.SPRITE_FRAME_PX
+	var spr_scale = (target_radius_px * 2.2) / frame_px
 	anim_spr.scale = Vector2(spr_scale, spr_scale)
+	HexMath.apply_art_texture_filter(anim_spr)
 	anim_spr.play("default")
 	blast_node.add_child(anim_spr)
 
@@ -649,6 +716,8 @@ func spawn_enemy_death_fx(enemy: Enemy) -> void:
 	var pop = AnimatedSprite2D.new()
 	pop.sprite_frames = pop_sf
 	pop.animation = "default"
+	var pop_scale := HexMath.apply_art_scale(pop)
+	pop.scale = Vector2(pop_scale.x * enemy.scale.x, pop_scale.y * enemy.scale.y)
 	pop.position = enemy.position
 	pop.rotation_degrees = randf_range(0.0, 360.0)
 	effects_node.add_child(pop)

@@ -12,6 +12,8 @@
       <stop offset="100%" stop-color="#6b21a8" />
     </radialGradient>
   </defs>
+  <g id="recenter_pivot" transform="translate(0, -3.000)">
+
 
   <!-- Level 3: Heavy Faraday Sphere Cage with High-Frequency Arc Probes -->
   <!-- Outer Radial Electrode Spikes -->
@@ -32,6 +34,13 @@
   <!-- Swiveling Tesla Base & Armored Cage -->
   <circle cx="32" cy="35" r="16.5" fill="url(#teslaGradL3)" stroke="#090514" stroke-width="2.2"/>
   <circle cx="32" cy="35" r="12" fill="#1e1035" stroke="#e9d5ff" stroke-width="1.6"/>
-  <circle cx="32" cy="35" r="7.0" fill="url(#sparkOrbL3)" stroke="#ffffff" stroke-width="1.4"/>
-  <circle cx="30" cy="33" r="2.2" fill="#ffffff"/>
+  
+
+  
+
+  <g id="core_orb">
+    <polygon points="32.00,27.40 34.26,32.74 39.60,35.00 34.26,37.26 32.00,42.60 29.74,37.26 24.40,35.00 29.74,32.74" fill="#c084fc" stroke="#e9d5ff" stroke-width="1.2"/>
+    <circle cx="30.5" cy="33.5" r="1.6" fill="#ffffff"/>
+  </g>
+  </g>
 </svg>

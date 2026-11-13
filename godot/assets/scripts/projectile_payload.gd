@@ -88,7 +88,7 @@ static func create_default(base_archetype: int) -> ProjectilePayload:
 		1: # ARTILLERY (Heavy Mortar)
 			p.delivery = DeliveryType.PARABOLIC_SHELL
 			p.can_pierce = false # Parabolic siege ordnance impacts the ground and detonates
-			p.flight_ticks = 20
+			p.flight_ticks = 13
 			p.arc_elevation = 30.0
 			p.direct_damage = 140
 			p.pierce_count = 1

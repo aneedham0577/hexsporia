@@ -1,7 +1,8 @@
 class_name HUD
 extends CanvasLayer
 
-signal defense_selected(type_index: int)
+signal defense_selected(type_index: int) ## highlighted type only
+signal confirm_action_requested()
 signal start_wave_requested()
 signal time_scale_changed(new_scale: float)
 signal reset_board_requested(branches: int)
@@ -14,54 +15,123 @@ signal restart_run_requested()
 signal quit_to_menu_requested()
 signal defense_recycle_requested(coord: Vector2i)
 signal inspector_closed()
+signal board_nav_mode_changed(enabled: bool)
 
-# Top Bar
+const WEAPON_NAMES := ["TURRET", "ARTILLERY", "PYLON", "TESLA", "FLAK"]
+const WEAPON_ROLES := [
+	"Kinetic DPS — single-target vulcan",
+	"Siege lob — AoE mortar with min range",
+	"Pierce beam — lane clear optics",
+	"Chain shock — voltaic crowd control",
+	"Shrapnel + path traps — swarm denial",
+]
+const TOWER_SHEETS := [
+	"res://assets/sprites/tower_turret_lvl1/sheet.png",
+	"res://assets/sprites/tower_artillery_lvl1/sheet.png",
+	"res://assets/sprites/tower_pylon_lvl1/sheet.png",
+	"res://assets/sprites/tower_tesla_lvl1/sheet.png",
+	"res://assets/sprites/tower_flak_lvl1/sheet.png",
+]
+
+const CONTEXT_HIDDEN_X := 340.0
+const CONTEXT_VISIBLE_X := -16.0
+const STAT_BAR_LABELS := [
+	"FIREPOWER", "CADENCE", "RANGE", "MIN RANGE",
+	"PIERCE", "CHAIN", "BLAST", "CALTROPS",
+]
+
 @onready var spore_health_label: Label = $TopBar/Panel/VBox/CoreHealthLabel
 @onready var spore_health_bar: ProgressBar = $TopBar/Panel/VBox/CoreHealthBar
 @onready var wave_label: Label = $TopBar/Panel/VBox/HBoxStatus/WaveLabel
 @onready var step_label: Label = $TopBar/Panel/VBox/HBoxStatus/StepLabel
-
-# Menu / Pause Button
+@onready var btn_start_wave: Button = $TopBar/Panel/VBox/HBoxStatus/BtnStartWave
 @onready var btn_menu: Button = $TopLeftControls/BtnMenu
 
-# Side Defense Dock
-@onready var btn_turret: Button = $DefenseDock/Panel/VBox/BtnTurret
-@onready var btn_artillery: Button = $DefenseDock/Panel/VBox/BtnArtillery
-@onready var btn_pylon: Button = $DefenseDock/Panel/VBox/BtnPylon
-@onready var btn_tesla: Button = $DefenseDock/Panel/VBox/BtnTesla
-@onready var btn_flak: Button = $DefenseDock/Panel/VBox/BtnFlak
-@onready var btn_deselect: Button = $DefenseDock/Panel/VBox/BtnDeselect
+@onready var type_picker: HBoxContainer = $ContextRail/Panel/VBox/TypePicker
+@onready var btn_turret: Button = $ContextRail/Panel/VBox/TypePicker/BtnTurret
+@onready var btn_artillery: Button = $ContextRail/Panel/VBox/TypePicker/BtnArtillery
+@onready var btn_pylon: Button = $ContextRail/Panel/VBox/TypePicker/BtnPylon
+@onready var btn_tesla: Button = $ContextRail/Panel/VBox/TypePicker/BtnTesla
+@onready var btn_flak: Button = $ContextRail/Panel/VBox/TypePicker/BtnFlak
+@onready var build_bar: MarginContainer = $BuildBar
 
-# Bottom Wave Starter
-@onready var btn_start_wave: Button = $BottomCenterBar/BtnStartWave
+@onready var context_rail: MarginContainer = $ContextRail
+@onready var inspector_dock: MarginContainer = $ContextRail
+@onready var inspector_title: Label = $ContextRail/Panel/VBox/HeaderHBox/InspectorTitle
+@onready var inspector_stats: RichTextLabel = $ContextRail/Panel/VBox/InspectorStats
+@onready var stats_bars: VBoxContainer = $ContextRail/Panel/VBox/StatsBars
+@onready var inspector_notice: RichTextLabel = $ContextRail/Panel/VBox/UpgradeNotice
+@onready var btn_confirm: Button = $ContextRail/Panel/VBox/BtnConfirm
+@onready var btn_sell_defense: Button = $ContextRail/Panel/VBox/BtnSell
+@onready var btn_close_inspector: Button = $ContextRail/Panel/VBox/HeaderHBox/BtnCloseInspector
 
-# Unified Tooltip
-@onready var entity_tooltip: MarginContainer = $EntityTooltip
-@onready var tooltip_title: Label = $EntityTooltip/Panel/VBox/Title
-@onready var tooltip_stats: RichTextLabel = $EntityTooltip/Panel/VBox/StatsLabel
-@onready var tooltip_action: RichTextLabel = $EntityTooltip/Panel/VBox/ActionPromptLabel
-
-# Selected Defense Inspector Dock
-@onready var inspector_dock: MarginContainer = $InspectorDock
-@onready var inspector_title: Label = $InspectorDock/Panel/VBox/InspectorTitle
-@onready var inspector_stats: RichTextLabel = $InspectorDock/Panel/VBox/InspectorStats
-@onready var inspector_notice: RichTextLabel = $InspectorDock/Panel/VBox/UpgradeNotice
-@onready var btn_sell_defense: Button = $InspectorDock/Panel/VBox/HBoxActions/BtnSell
-@onready var btn_close_inspector: Button = $InspectorDock/Panel/VBox/HBoxActions/BtnCloseInspector
 var inspected_defense_coord: Vector2i = Vector2i(-999, -999)
 var inspected_attributes: DefenseAttributes = null
+var _context_open: bool = false
+var _confirm_enabled: bool = false
+var _spike_counts: Dictionary = {}
+var current_biomass: int = 0
+var selected_type: int = 0
+var _context_mode: String = "none" # ground | defense | info
+var _stat_bar_rows: Array[StatCompareBar] = []
 
-# Defeat / Game Over Overlay
 var defeat_overlay: Control = null
 var defeat_stats_label: Label = null
 var btn_restart_run: Button = null
 var btn_defeat_quit: Button = null
 
-func show_defeat_screen(wave: int, biomass_harvested: int) -> void:
+@onready var main_menu_overlay: Control = $MainMenuOverlay
+@onready var main_menu_center: Control = $MainMenuOverlay/Center
+@onready var btn_start_game: Button = $MainMenuOverlay/Center/Panel/VBox/BtnStartGame
+@onready var btn_resume_run: Button = $MainMenuOverlay/Center/Panel/VBox/BtnResumeRun
+@onready var btn_open_how_to_play: Button = $MainMenuOverlay/Center/Panel/VBox/BtnOpenHowToPlay
+@onready var btn_quit_game: Button = $MainMenuOverlay/Center/Panel/VBox/BtnQuitGame
+@onready var logo_texture: TextureRect = $MainMenuOverlay/Center/Panel/VBox/LogoTexture
+
+@onready var pause_menu_overlay: Control = $PauseMenuOverlay
+@onready var pause_dark_backdrop: ColorRect = $PauseMenuOverlay/DarkBackdrop
+@onready var pause_title: Label = $PauseMenuOverlay/Center/Panel/VBox/HeaderHBox/Title
+@onready var btn_close_pause: Button = $PauseMenuOverlay/Center/Panel/VBox/HeaderHBox/BtnClose
+@onready var pause_tabs: TabContainer = $PauseMenuOverlay/Center/Panel/VBox/Tabs
+var btn_save_quit: Button = null
+var options_from_menu: bool = false
+var _pause_focusables: Array[Control] = []
+@onready var tick_rate_label: Label = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/SpeedLabel
+@onready var tick_rate_slider: HSlider = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/TickRateSlider
+@onready var btn_reset_1: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset1
+@onready var btn_reset_2: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset2
+@onready var btn_reset_3: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset3
+@onready var btn_add_biomass: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/BtnAddBiomass
+
+var buttons: Array[Button] = []
+var is_paused: bool = false
+var has_started: bool = false
+var run_seed_display: int = 0
+var _menu_buttons_wired: bool = false
+var _context_tween: Tween = null
+var _ui_nav_enabled: bool = false
+var board_focus_proxy: Control = null
+var _logo_frames: Array[Texture2D] = []
+var _logo_frame_i: int = 0
+var _logo_frame_timer: float = 0.0
+const LOGO_FPS := 8.0
+const LOGO_FRAMES_PATH := "res://assets/animations/ui_logo_hexsporia.tres"
+
+func show_defeat_screen(stats: Dictionary) -> void:
 	if not defeat_overlay:
 		_create_defeat_overlay()
+	var wave = int(stats.get("wave", 1))
+	var biomass_harvested = int(stats.get("biomass", 0))
+	var kills = int(stats.get("kills", 0))
+	var peak_defenses = int(stats.get("peak_defenses", 0))
+	var run_time = float(stats.get("run_time", 0.0))
+	var seed_val = int(stats.get("run_seed", run_seed_display))
+	var mins = int(run_time / 60.0)
+	var secs = int(run_time) % 60
 	if defeat_stats_label:
-		defeat_stats_label.text = "WAVES SURVIVED: %d\nTOTAL BIOMASS ACCUMULATED: %d\n\nCORE HEART INTEGRITY COMPROMISED." % [wave - 1, biomass_harvested]
+		defeat_stats_label.text = "WAVES SURVIVED: %d\nENEMIES DISSOLVED: %d\nBIOMASS ACCUMULATED: %d\nPEAK DEFENSES: %d\nRUN TIME: %02d:%02d\nSEED: %d\n\nCORE HEART INTEGRITY COMPROMISED." % [
+			maxi(0, wave - 1), kills, biomass_harvested, peak_defenses, mins, secs, seed_val
+		]
 	if defeat_overlay:
 		defeat_overlay.visible = true
 
@@ -73,153 +143,93 @@ func _create_defeat_overlay() -> void:
 	defeat_overlay = Control.new()
 	defeat_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	defeat_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-	
 	var bg = ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.04, 0.05, 0.08, 0.88)
 	defeat_overlay.add_child(bg)
-	
 	var center = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	defeat_overlay.add_child(center)
-	
 	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(360, 240)
+	panel.custom_minimum_size = Vector2(420, 320)
 	center.add_child(panel)
-	
 	var vbox = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 16)
 	panel.add_child(vbox)
-	
 	var title = Label.new()
-	title.text = "REACTOR COMPROMISED"
+	title.text = "REACTOR COMPROMISED — SIGNAL LOST"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", Color(0.95, 0.25, 0.25))
-	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_font_size_override("font_size", 18)
 	vbox.add_child(title)
-	
 	defeat_stats_label = Label.new()
 	defeat_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	defeat_stats_label.add_theme_color_override("font_color", Color(0.85, 0.9, 0.95))
 	defeat_stats_label.add_theme_font_size_override("font_size", 13)
 	vbox.add_child(defeat_stats_label)
-	
 	var hbox = HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 12)
 	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	vbox.add_child(hbox)
-	
 	btn_restart_run = Button.new()
 	btn_restart_run.text = " [ RESTART RUN ] "
+	btn_restart_run.custom_minimum_size = Vector2(0, 44)
 	btn_restart_run.pressed.connect(func():
 		hide_defeat_screen()
 		restart_run_requested.emit()
 	)
 	hbox.add_child(btn_restart_run)
-	
 	btn_defeat_quit = Button.new()
 	btn_defeat_quit.text = " [ QUIT TO MENU ] "
+	btn_defeat_quit.custom_minimum_size = Vector2(0, 44)
 	btn_defeat_quit.pressed.connect(func():
 		hide_defeat_screen()
 		quit_to_menu_requested.emit()
 	)
 	hbox.add_child(btn_defeat_quit)
-	
 	add_child(defeat_overlay)
 	defeat_overlay.visible = false
-@onready var main_menu_overlay: Control = $MainMenuOverlay
-@onready var btn_start_game: Button = $MainMenuOverlay/Center/Panel/VBox/BtnStartGame
-@onready var btn_open_how_to_play: Button = $MainMenuOverlay/Center/Panel/VBox/BtnOpenHowToPlay
-@onready var btn_quit_game: Button = $MainMenuOverlay/Center/Panel/VBox/BtnQuitGame
-
-# Pause Menu Overlay
-@onready var pause_menu_overlay: Control = $PauseMenuOverlay
-@onready var btn_close_pause: Button = $PauseMenuOverlay/Center/Panel/VBox/HeaderHBox/BtnClose
-@onready var pause_tabs: TabContainer = $PauseMenuOverlay/Center/Panel/VBox/Tabs
-@onready var tick_rate_label: Label = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/SpeedLabel
-@onready var tick_rate_slider: HSlider = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/TickRateSlider
-@onready var btn_reset_1: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset/BtnReset1
-@onready var btn_reset_2: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset/BtnReset2
-@onready var btn_reset_3: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/HBoxReset/BtnReset3
-@onready var btn_add_biomass: Button = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/Margin/VBox/BtnAddBiomass
-
-var buttons: Array[Button] = []
-var selected_type: int = -1 # -1 = None / Deselected
-var is_paused: bool = false
-var has_started: bool = false
 
 func _ready() -> void:
-	var movement_toggle: CheckButton = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/MovementToggle
+	# Must keep processing while tree is paused so ESC can unpause / menus stay live.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+	var movement_toggle: CheckButton = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner/MovementToggle
 	movement_toggle.set_pressed_no_signal(AudioManager.enemy_movement_enabled)
 	movement_toggle.toggled.connect(func(enabled: bool): AudioManager.set_enemy_movement_enabled(enabled))
+
 	buttons = [btn_turret, btn_artillery, btn_pylon, btn_tesla, btn_flak]
+	_setup_tower_icons()
 	for i in range(buttons.size()):
 		var idx = i
-		buttons[i].pressed.connect(func():
-			if selected_type == idx:
-				select_defense(-1)
-			else:
-				select_defense(idx)
-		)
-
-	if btn_deselect:
-		btn_deselect.pressed.connect(func():
-			select_defense(-1)
-		)
+		buttons[i].pressed.connect(func(): select_defense(idx))
 
 	if btn_start_wave:
-		btn_start_wave.pressed.connect(func():
-			start_wave_requested.emit()
-		)
-
+		btn_start_wave.pressed.connect(func(): start_wave_requested.emit())
+	if btn_confirm:
+		btn_confirm.pressed.connect(func(): confirm_action_requested.emit())
 	if btn_sell_defense:
 		btn_sell_defense.pressed.connect(func():
 			if inspected_defense_coord != Vector2i(-999, -999):
 				defense_recycle_requested.emit(inspected_defense_coord)
 				close_inspector()
 		)
-
 	if btn_close_inspector:
-		btn_close_inspector.pressed.connect(func():
-			close_inspector()
-		)
+		btn_close_inspector.pressed.connect(func(): close_inspector())
 
-	# Main Menu Buttons
-	if btn_start_game:
-		if SaveManager.has_save_file():
-			btn_start_game.text = " [ RESUME RUN ] "
-			btn_start_game.pressed.connect(func():
-				_on_start_game_pressed()
-				resume_run_requested.emit()
-			)
-		else:
-			btn_start_game.text = " [ NEW RUN ] "
-			btn_start_game.pressed.connect(_on_start_game_pressed)
-	if btn_open_how_to_play:
-		btn_open_how_to_play.pressed.connect(func():
-			if main_menu_overlay:
-				main_menu_overlay.visible = false
-			if pause_menu_overlay:
-				pause_menu_overlay.visible = true
-				if btn_close_pause:
-					btn_close_pause.text = " [X] BACK "
-				if pause_tabs:
-					pause_tabs.current_tab = 0
-		)
-	if btn_quit_game:
-		btn_quit_game.pressed.connect(func():
-			get_tree().quit()
-		)
+	_setup_board_focus_proxy()
+	_setup_focus_neighbors()
+	_setup_main_menu_buttons()
+	_try_load_logo()
+	focus_board()
+	set_process(true)
 
-	# Pause Menu Buttons
 	if btn_menu:
 		btn_menu.pressed.connect(toggle_pause)
 	if btn_close_pause:
 		btn_close_pause.pressed.connect(_on_close_pause_pressed)
-
 	if tick_rate_slider:
 		tick_rate_slider.value_changed.connect(_on_tick_rate_slider_changed)
-
 	if btn_reset_1:
 		btn_reset_1.pressed.connect(func():
 			reset_board_requested.emit(1)
@@ -236,13 +246,11 @@ func _ready() -> void:
 			toggle_pause()
 		)
 	if btn_add_biomass:
-		btn_add_biomass.pressed.connect(func():
-			add_biomass_requested.emit(500)
-		)
+		btn_add_biomass.pressed.connect(func(): add_biomass_requested.emit(500))
 
-	# Save & Quit Button in Pause Menu
-	var btn_save_quit = Button.new()
+	btn_save_quit = Button.new()
 	btn_save_quit.text = " [ SAVE & QUIT RUN ] "
+	btn_save_quit.custom_minimum_size = Vector2(0, 40)
 	btn_save_quit.pressed.connect(func():
 		toggle_pause()
 		save_and_quit_requested.emit()
@@ -251,62 +259,426 @@ func _ready() -> void:
 		btn_close_pause.get_parent().add_child(btn_save_quit)
 		btn_close_pause.get_parent().move_child(btn_save_quit, 0)
 
-	update_selection(-1)
+	if pause_tabs and not pause_tabs.tab_changed.is_connected(_on_pause_tab_changed):
+		pause_tabs.tab_changed.connect(_on_pause_tab_changed)
+	_setup_stat_bars()
+	_rebuild_controls_panel()
+	_collect_pause_focusables()
+	_wire_pause_focus_chain()
+	update_selection(0)
+	_set_recycle_slot(false)
+	_set_stats_bars_visible(false)
+	_set_context_visible(false, true)
+	_set_play_chrome_visible(false)
+
+func _setup_tower_icons() -> void:
+	for i in range(mini(buttons.size(), TOWER_SHEETS.size())):
+		if not ResourceLoader.exists(TOWER_SHEETS[i]):
+			continue
+		var tex: Texture2D = load(TOWER_SHEETS[i])
+		if tex == null:
+			continue
+		var atlas := AtlasTexture.new()
+		atlas.atlas = tex
+		atlas.region = Rect2(0, 0, int(HexMath.SPRITE_FRAME_PX), int(HexMath.SPRITE_FRAME_PX))
+		buttons[i].icon = atlas
+		buttons[i].expand_icon = true
+		buttons[i].add_theme_constant_override("icon_max_width", 36)
+		buttons[i].text = ""
+
+func _setup_main_menu_buttons() -> void:
+	var has_save := SaveManager.has_save_file()
+	if btn_resume_run:
+		btn_resume_run.visible = has_save
+	if btn_start_game:
+		btn_start_game.text = "NEW RUN"
+	if _menu_buttons_wired:
+		return
+	_menu_buttons_wired = true
+	if btn_resume_run:
+		btn_resume_run.pressed.connect(_on_resume_pressed)
+	if btn_start_game:
+		btn_start_game.pressed.connect(_on_start_game_pressed)
+	if btn_open_how_to_play:
+		btn_open_how_to_play.pressed.connect(open_options_from_main_menu)
+	if btn_quit_game:
+		btn_quit_game.pressed.connect(func(): get_tree().quit())
+
+func _on_resume_pressed() -> void:
+	_on_start_game_pressed()
+	resume_run_requested.emit()
+
+func _try_load_logo() -> void:
+	if not logo_texture:
+		return
+	_logo_frames.clear()
+	# Prefer frame-animated SpriteFrames strip (core pulse + tendril chase)
+	if ResourceLoader.exists(LOGO_FRAMES_PATH):
+		var sf = load(LOGO_FRAMES_PATH)
+		if sf is SpriteFrames and sf.has_animation("default"):
+			var n: int = sf.get_frame_count("default")
+			for i in range(n):
+				var tex: Texture2D = sf.get_frame_texture("default", i)
+				if tex:
+					_logo_frames.append(tex)
+			if not _logo_frames.is_empty():
+				_logo_frame_i = 0
+				_logo_frame_timer = 0.0
+				logo_texture.texture = _logo_frames[0]
+				HexMath.apply_art_texture_filter(logo_texture)
+				logo_texture.visible = true
+				return
+	# Fallback: still PNG
+	var path := "res://assets/sprites/ui/ui_logo_hexsporia.png"
+	if ResourceLoader.exists(path):
+		var res = load(path)
+		if res is Texture2D:
+			logo_texture.texture = res
+			HexMath.apply_art_texture_filter(logo_texture)
+			logo_texture.visible = true
+			return
+	logo_texture.visible = false
+
+func _process(delta: float) -> void:
+	if _logo_frames.is_empty() or logo_texture == null:
+		return
+	if main_menu_overlay == null or not main_menu_overlay.visible:
+		return
+	if main_menu_center and not main_menu_center.visible:
+		return
+	_logo_frame_timer += delta
+	var frame_dur := 1.0 / LOGO_FPS
+	while _logo_frame_timer >= frame_dur:
+		_logo_frame_timer -= frame_dur
+		_logo_frame_i = (_logo_frame_i + 1) % _logo_frames.size()
+		logo_texture.texture = _logo_frames[_logo_frame_i]
+
+func _setup_board_focus_proxy() -> void:
+	board_focus_proxy = Control.new()
+	board_focus_proxy.name = "BoardFocusProxy"
+	board_focus_proxy.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board_focus_proxy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_focus_proxy.focus_mode = Control.FOCUS_ALL
+	board_focus_proxy.z_index = -1
+	add_child(board_focus_proxy)
+	move_child(board_focus_proxy, 0)
+	board_focus_proxy.focus_entered.connect(func():
+		if has_started and not is_paused and not _context_open:
+			board_nav_mode_changed.emit(true)
+	)
+
+func _play_focusables() -> Array[Control]:
+	var out: Array[Control] = []
+	if btn_menu:
+		out.append(btn_menu)
+	if btn_start_wave:
+		out.append(btn_start_wave)
+	for b in buttons:
+		if b:
+			out.append(b)
+	if btn_close_inspector:
+		out.append(btn_close_inspector)
+	if btn_confirm:
+		out.append(btn_confirm)
+	if btn_sell_defense and btn_sell_defense.modulate.a > 0.5:
+		out.append(btn_sell_defense)
+	return out
+
+func _link_focus(a: Control, b: Control, dir: String) -> void:
+	## dir: left/right/up/down from a → b (and reverse opposite)
+	if a == null or b == null:
+		return
+	match dir:
+		"left":
+			a.focus_neighbor_left = a.get_path_to(b)
+			b.focus_neighbor_right = b.get_path_to(a)
+		"right":
+			a.focus_neighbor_right = a.get_path_to(b)
+			b.focus_neighbor_left = b.get_path_to(a)
+		"up":
+			a.focus_neighbor_top = a.get_path_to(b)
+			b.focus_neighbor_bottom = b.get_path_to(a)
+		"down":
+			a.focus_neighbor_bottom = a.get_path_to(b)
+			b.focus_neighbor_top = b.get_path_to(a)
+
+func _setup_focus_neighbors() -> void:
+	## Play chrome: Menu ↔ Start Wave. Context column: X → types → Confirm → Recycle.
+	_link_focus(btn_menu, btn_start_wave, "right")
+	_link_focus(btn_start_wave, btn_close_inspector, "down")
+	_link_focus(btn_close_inspector, buttons[0] if buttons.size() > 0 else null, "down")
+
+	for i in range(buttons.size()):
+		if buttons[i] == null:
+			continue
+		if i > 0 and buttons[i - 1]:
+			_link_focus(buttons[i - 1], buttons[i], "right")
+		buttons[i].focus_neighbor_top = buttons[i].get_path_to(btn_close_inspector) if btn_close_inspector else NodePath()
+		buttons[i].focus_neighbor_bottom = buttons[i].get_path_to(btn_confirm) if btn_confirm else NodePath()
+		buttons[i].focus_next = buttons[i].get_path_to(buttons[(i + 1) % buttons.size()])
+		buttons[i].focus_previous = buttons[i].get_path_to(buttons[(i - 1 + buttons.size()) % buttons.size()])
+
+	if buttons.size() > 0 and buttons[0] and btn_confirm:
+		_link_focus(buttons[0], btn_confirm, "down")
+	_link_focus(btn_confirm, btn_sell_defense, "down")
+	if btn_close_inspector and btn_start_wave:
+		btn_close_inspector.focus_neighbor_left = btn_close_inspector.get_path_to(btn_start_wave)
+	if btn_confirm and buttons.size() > 0 and buttons[2]:
+		btn_confirm.focus_neighbor_top = btn_confirm.get_path_to(buttons[2])
+
+	# Main menu vertical stack
+	var menu_chain: Array[Control] = []
+	if btn_resume_run:
+		menu_chain.append(btn_resume_run)
+	if btn_start_game:
+		menu_chain.append(btn_start_game)
+	if btn_open_how_to_play:
+		menu_chain.append(btn_open_how_to_play)
+	if btn_quit_game:
+		menu_chain.append(btn_quit_game)
+	for i in range(menu_chain.size()):
+		var mcur = menu_chain[i]
+		if i > 0:
+			_link_focus(menu_chain[i - 1], mcur, "down")
+		mcur.focus_next = mcur.get_path_to(menu_chain[(i + 1) % menu_chain.size()])
+		mcur.focus_previous = mcur.get_path_to(menu_chain[(i - 1 + menu_chain.size()) % menu_chain.size()])
+
+	_wire_pause_focus_chain()
+
+func set_ui_nav_enabled(enabled: bool) -> void:
+	_ui_nav_enabled = enabled
+	for c in _play_focusables():
+		c.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+	if board_focus_proxy:
+		board_focus_proxy.focus_mode = Control.FOCUS_ALL if not enabled else Control.FOCUS_NONE
+
+func focus_board() -> void:
+	set_ui_nav_enabled(false)
+	board_nav_mode_changed.emit(true)
+	if board_focus_proxy and is_instance_valid(board_focus_proxy):
+		board_focus_proxy.grab_focus()
+	else:
+		var focus_owner = get_viewport().gui_get_focus_owner()
+		if focus_owner:
+			focus_owner.release_focus()
+
+func focus_context_or_build() -> void:
+	set_ui_nav_enabled(true)
+	board_nav_mode_changed.emit(false)
+	# Prefer Confirm when actionable, else X / first type button
+	call_deferred("_grab_context_focus")
+
+func _grab_context_focus() -> void:
+	if not _ui_nav_enabled:
+		return
+	# Prefer type row when placing/merging so arrows move between icons naturally
+	if type_picker and type_picker.visible and buttons.size() > 0 and buttons[selected_type]:
+		buttons[selected_type].grab_focus()
+	elif btn_confirm and btn_confirm.visible and not btn_confirm.disabled:
+		btn_confirm.grab_focus()
+	elif btn_close_inspector and btn_close_inspector.visible:
+		btn_close_inspector.grab_focus()
+	elif btn_start_wave:
+		btn_start_wave.grab_focus()
+
+func _set_play_chrome_visible(vis: bool) -> void:
+	if has_node("TopBar"):
+		$TopBar.visible = vis
+	# Bottom BuildBar retired — types live in context TypePicker only.
+	if build_bar:
+		build_bar.visible = false
+	if btn_menu:
+		btn_menu.get_parent().visible = vis
+	if not vis:
+		_set_context_visible(false, true)
+
+func _set_type_picker_visible(vis: bool) -> void:
+	if type_picker:
+		type_picker.visible = vis
+
+func _set_context_visible(vis: bool, instant: bool = false) -> void:
+	if not context_rail:
+		return
+	_context_open = vis
+	context_rail.visible = true
+	var target_right := CONTEXT_VISIBLE_X if vis else CONTEXT_HIDDEN_X
+	# Keep left edge consistent width (~288px)
+	var width := absf(context_rail.offset_right - context_rail.offset_left)
+	if width < 10.0:
+		width = 288.0
+	var target_left := target_right - width
+	if instant:
+		context_rail.offset_right = target_right
+		context_rail.offset_left = target_left
+		context_rail.visible = vis
+		return
+	if _context_tween and _context_tween.is_valid():
+		_context_tween.kill()
+	_context_tween = create_tween()
+	_context_tween.set_parallel(true)
+	_context_tween.tween_property(context_rail, "offset_right", target_right, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_context_tween.tween_property(context_rail, "offset_left", target_left, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if not vis:
+		_context_tween.chain().tween_callback(func(): context_rail.visible = false)
 
 func _on_start_game_pressed() -> void:
 	has_started = true
+	options_from_menu = false
+	if pause_menu_overlay:
+		pause_menu_overlay.visible = false
+	if main_menu_center:
+		main_menu_center.visible = true
 	if main_menu_overlay:
 		main_menu_overlay.visible = false
+	_set_play_chrome_visible(true)
+	focus_board()
 	game_started.emit()
 
 func _on_close_pause_pressed() -> void:
-	if not has_started:
-		# Return back to main menu
-		if pause_menu_overlay:
-			pause_menu_overlay.visible = false
-		if main_menu_overlay:
-			main_menu_overlay.visible = true
+	if options_from_menu or not has_started:
+		close_options_to_main_menu()
 	else:
 		toggle_pause()
 
+func open_options_from_main_menu() -> void:
+	options_from_menu = true
+	is_paused = false
+	if main_menu_center:
+		main_menu_center.visible = false
+	# Keep MainMenuOverlay (and MenuBackdrop) visible under Options.
+	if main_menu_overlay:
+		main_menu_overlay.visible = true
+	_apply_pause_chrome()
+	if pause_menu_overlay:
+		pause_menu_overlay.visible = true
+	if pause_tabs:
+		pause_tabs.current_tab = 0
+	_collect_pause_focusables()
+	_wire_pause_focus_chain()
+	await get_tree().process_frame
+	_focus_pause_default()
+
+func close_options_to_main_menu() -> void:
+	options_from_menu = false
+	is_paused = false
+	if pause_menu_overlay:
+		pause_menu_overlay.visible = false
+	if main_menu_center:
+		main_menu_center.visible = true
+	if main_menu_overlay:
+		main_menu_overlay.visible = true
+	_setup_main_menu_buttons()
+	await get_tree().process_frame
+	if btn_resume_run and btn_resume_run.visible:
+		btn_resume_run.grab_focus()
+	elif btn_start_game:
+		btn_start_game.grab_focus()
+
+func _apply_pause_chrome() -> void:
+	if pause_title:
+		pause_title.text = "OPTIONS" if options_from_menu else "PAUSED"
+	if btn_close_pause:
+		btn_close_pause.text = " [X] BACK " if options_from_menu else " [X] RESUME "
+	if btn_save_quit:
+		btn_save_quit.visible = not options_from_menu
+	if pause_dark_backdrop:
+		pause_dark_backdrop.visible = not options_from_menu
+
 func toggle_pause() -> void:
+	if options_from_menu:
+		close_options_to_main_menu()
+		return
 	if not has_started:
 		return
 	is_paused = !is_paused
+	options_from_menu = false
 	if pause_menu_overlay:
-		pause_menu_overlay.visible = is_paused
-		if btn_close_pause:
-			btn_close_pause.text = " [X] RESUME "
+		if is_paused:
+			_apply_pause_chrome()
+			pause_menu_overlay.visible = true
+			if pause_tabs:
+				pause_tabs.current_tab = 0
+			_collect_pause_focusables()
+			_wire_pause_focus_chain()
+			await get_tree().process_frame
+			_focus_pause_default()
+		else:
+			pause_menu_overlay.visible = false
+			if _context_open:
+				focus_context_or_build()
+			else:
+				focus_board()
 	pause_toggled.emit(is_paused)
 
+func _pause_cycle_tab(delta: int) -> void:
+	if pause_tabs == null:
+		return
+	var n := pause_tabs.get_tab_count()
+	if n <= 0:
+		return
+	pause_tabs.current_tab = (pause_tabs.current_tab + delta + n) % n
+	_collect_pause_focusables()
+	_wire_pause_focus_chain()
+
+func show_main_menu() -> void:
+	has_started = false
+	is_paused = false
+	options_from_menu = false
+	if pause_menu_overlay:
+		pause_menu_overlay.visible = false
+	if main_menu_overlay:
+		main_menu_overlay.visible = true
+	if main_menu_center:
+		main_menu_center.visible = true
+	_setup_main_menu_buttons()
+	force_clear_context()
+	_set_play_chrome_visible(false)
+	_logo_frame_i = 0
+	_logo_frame_timer = 0.0
+	if not _logo_frames.is_empty() and logo_texture:
+		logo_texture.texture = _logo_frames[0]
+	if btn_resume_run and btn_resume_run.visible:
+		btn_resume_run.grab_focus()
+	elif btn_start_game:
+		btn_start_game.grab_focus()
+
+func _input(event: InputEvent) -> void:
+	## Catch tab cycling before Control focus steals Left/Right.
+	if pause_menu_overlay == null or not pause_menu_overlay.visible:
+		return
+	if not event.is_pressed() or event.is_echo():
+		return
+	if _handle_pause_nav(event):
+		get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			# 1. If pause menu is currently open, close it and resume play
-			if pause_menu_overlay and pause_menu_overlay.visible:
-				toggle_pause()
-				get_viewport().set_input_as_handled()
-				return
-			# 2. If inspector dock is open, close it
-			if inspector_dock and inspector_dock.visible:
-				close_inspector()
-				get_viewport().set_input_as_handled()
-				return
-			# 3. If a defense was selected from menu, clear it
-			if selected_type != -1:
-				select_defense(-1)
-				get_viewport().set_input_as_handled()
-				return
-			# 4. If game hasn't started yet, close menu overlay
-			if not has_started:
-				_on_close_pause_pressed()
-				get_viewport().set_input_as_handled()
-				return
-			# 5. Otherwise open pause menu
-			if has_started:
-				toggle_pause()
-				get_viewport().set_input_as_handled()
-				return
+	var pause_open := pause_menu_overlay != null and pause_menu_overlay.visible
+
+	# ESC / back
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
+		if pause_open:
+			_on_close_pause_pressed()
+			get_viewport().set_input_as_handled()
+			return
+		if _context_open and has_started and not is_paused:
+			close_inspector()
+			get_viewport().set_input_as_handled()
+			return
+		if not has_started:
+			return
+		toggle_pause()
+		get_viewport().set_input_as_handled()
+		return
+	# Gamepad B = deselect context (not while paused)
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:
+		if pause_open:
+			_on_close_pause_pressed()
+			get_viewport().set_input_as_handled()
+			return
+		if _context_open and has_started and not is_paused:
+			close_inspector()
+			get_viewport().set_input_as_handled()
+			return
 
 func _on_tick_rate_slider_changed(val: float) -> void:
 	if tick_rate_label:
@@ -315,19 +687,22 @@ func _on_tick_rate_slider_changed(val: float) -> void:
 	time_scale_changed.emit(val)
 
 func select_defense(idx: int) -> void:
-	if selected_type != idx and idx != -1:
-		AudioManager.play_sfx("ui_click", 0.0, 0.0)
-	selected_type = idx
+	selected_type = clampi(idx, 0, 4)
 	update_selection(selected_type)
 	defense_selected.emit(selected_type)
+	_refresh_confirm_for_highlight()
 
 func update_selection(idx: int) -> void:
-	selected_type = idx
+	selected_type = clampi(idx, 0, 4)
 	for i in range(buttons.size()):
 		if i == selected_type:
 			buttons[i].modulate = Color(1.25, 1.25, 0.45, 1.0)
 		else:
-			buttons[i].modulate = Color(0.85, 0.85, 0.9, 0.85)
+			buttons[i].modulate = Color(0.85, 0.85, 0.9, 0.9)
+
+func set_biomass(amount: int) -> void:
+	current_biomass = amount
+	_refresh_confirm_for_highlight()
 
 func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 	if not spore_health_bar or not spore_health_label:
@@ -339,30 +714,26 @@ func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 		spore_health_label.text = "CORE: %d%% | ACTIVE SPAWNERS: %d" % [pct, spore_count]
 	else:
 		spore_health_label.text = "CORE DESTROYED!"
-
 	if pct > 60:
 		spore_health_bar.modulate = Color(0.2, 0.9, 1.0, 1.0)
-		spore_health_label.modulate = Color(0.9, 1.0, 1.0, 1.0)
 	elif pct > 25:
 		spore_health_bar.modulate = Color(1.0, 0.8, 0.2, 1.0)
-		spore_health_label.modulate = Color(1.0, 0.85, 0.4, 1.0)
 	else:
 		spore_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
-		spore_health_label.modulate = Color(1.0, 0.3, 0.3, 1.0)
 
 func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 0, enemies_active: int = 0) -> void:
 	if not wave_label or not btn_start_wave:
 		return
 	if is_active:
-		wave_label.text = "WAVE %d ACTIVE [INCOMING: %d | FOES: %d]" % [wave_num, remaining_spawns, enemies_active]
+		wave_label.text = "WAVE %d [IN: %d | FOES: %d]" % [wave_num, remaining_spawns, enemies_active]
 		wave_label.modulate = Color(1.0, 0.4, 0.4, 1.0)
 		btn_start_wave.disabled = true
-		btn_start_wave.text = "WAVE %d RUNNING" % wave_num
+		btn_start_wave.text = "WAVE RUNNING"
 	else:
-		wave_label.text = "BUILD PHASE - PREPARE FOR WAVE %d" % wave_num
+		wave_label.text = "BUILD — WAVE %d" % wave_num
 		wave_label.modulate = Color(0.4, 1.0, 0.6, 1.0)
 		btn_start_wave.disabled = false
-		btn_start_wave.text = "[ENTER] START WAVE %d" % wave_num
+		btn_start_wave.text = "START WAVE %d" % wave_num
 
 func update_core_health(current: int, max_hp: int) -> void:
 	update_spore_health(current, max_hp, 1)
@@ -370,22 +741,48 @@ func update_core_health(current: int, max_hp: int) -> void:
 func update_step_count(steps: int, biomass_amount: int = 100) -> void:
 	if step_label:
 		step_label.text = "STEP: %d  |  BIOMATTER: %d" % [steps, biomass_amount]
+	set_biomass(biomass_amount)
 
-# ==============================================================================
-# DEFENSE INSPECTOR & RPG STAT VISUAL METERS
-# ==============================================================================
+func set_spike_counts(counts: Dictionary) -> void:
+	_spike_counts = counts
 
-static func _make_stat_meter(val: float, max_val: float, fill_color: String = "#38bdf8", total_pips: int = 8) -> String:
-	var filled_count = clampi(int(round((val / max_val) * total_pips)), 1, total_pips)
-	var filled_str = "[color=%s]%s[/color]" % [fill_color, "■".repeat(filled_count)]
-	var empty_str = "[color=#475569]%s[/color]" % "□".repeat(total_pips - filled_count)
+func is_confirm_available() -> bool:
+	return _context_open and _confirm_enabled and btn_confirm and btn_confirm.visible and not btn_confirm.disabled
+
+static func _make_stat_bar(val: float, max_val: float, fill_color: String = "#38bdf8", total_pips: int = 10) -> String:
+	var filled_count = clampi(int(round((val / max(0.001, max_val)) * total_pips)), 0, total_pips)
+	filled_count = maxi(filled_count, 1 if val > 0.0 else 0)
+	var filled_str = "[color=%s]%s[/color]" % [fill_color, "█".repeat(filled_count)]
+	var empty_str = "[color=#334155]%s[/color]" % "░".repeat(total_pips - filled_count)
 	return filled_str + empty_str
 
-static func _format_defense_stats_bbcode(attr: DefenseAttributes) -> String:
+static func _fmt_delta(cur: float, nxt: float, as_int: bool = false) -> String:
+	if is_equal_approx(cur, nxt):
+		return ("%.0f" % cur) if as_int else ("%.1f" % cur)
+	var arrow := "[color=#4ade80]→ %s[/color]" % (("%.0f" % nxt) if as_int else ("%.1f" % nxt))
+	var base := ("%.0f" % cur) if as_int else ("%.1f" % cur)
+	return "%s %s" % [base, arrow]
+
+static func _stat_row(label: String, cur: float, nxt: float, max_val: float, color: String, as_int: bool = false) -> String:
+	var show_preview := not is_equal_approx(cur, nxt)
+	var bar_cur = _make_stat_bar(cur, max_val, color)
+	var value_txt = _fmt_delta(cur, nxt, as_int)
+	if show_preview:
+		var bar_nxt = _make_stat_bar(nxt, max_val, "#86efac")
+		return "[b]%s[/b]\n%s  %s\n[color=#64748b]after[/color] %s" % [label, bar_cur, value_txt, bar_nxt]
+	return "[b]%s[/b]  %s  %s" % [label, bar_cur, value_txt]
+
+static func _preview_merged_attributes(attr: DefenseAttributes, donor_type: int) -> DefenseAttributes:
+	var dummy = DefenseAttributes.create_default(attr.base_archetype)
+	dummy.donor_1 = attr.donor_1
+	dummy.donor_2 = attr.donor_2
+	dummy.merge_level = attr.merge_level
+	dummy.merge_donor(DefenseAttributes.create_default(donor_type))
+	return dummy
+
+static func _format_defense_stats_bbcode(attr: DefenseAttributes, preview: DefenseAttributes = null) -> String:
 	var tps: float = float(GameBalance.TICKS_PER_SECOND)
 	var lines: Array[String] = []
-
-	# Visual Archetype Badge
 	var badge = ""
 	match attr.base_archetype:
 		Defense.Type.TURRET:
@@ -399,132 +796,111 @@ static func _format_defense_stats_bbcode(attr: DefenseAttributes) -> String:
 		Defense.Type.FLAK:
 			badge = "[color=#fed7aa][SHRAPNEL CORE][/color]"
 	lines.append(badge)
-
-	# 1. Firepower
-	var total_dmg = attr.damage * attr.burst_count
-	var dmg_meter = _make_stat_meter(float(total_dmg), 200.0, "#fbbf24")
-	if attr.burst_count > 1:
-		lines.append("[b]FIREPOWER:[/b] %s %d [color=#94a3b8](%dx%d)[/color]" % [dmg_meter, total_dmg, attr.damage, attr.burst_count])
-	else:
-		lines.append("[b]FIREPOWER:[/b] %s %d" % [dmg_meter, total_dmg])
-
-	# 2. Cadence (attacks per second)
-	var cadence: float = tps / float(max(1, attr.inter_burst_cooldown_ticks))
-	var cad_meter = _make_stat_meter(cadence, 6.0, "#34d399")
-	lines.append("[b]CADENCE:  [/b] %s %.1f/s" % [cad_meter, cadence])
-
-	# 3. Range
-	var rng_meter = _make_stat_meter(attr.range_tiles, 8.0, "#38bdf8")
-	var min_rng_txt = " [color=#f87171](Min %.1f)[/color]" % attr.min_range_tiles if attr.min_range_tiles > 0.0 else ""
-	lines.append("[b]RANGE:    [/b] %s %.1f%s" % [rng_meter, attr.range_tiles, min_rng_txt])
-
-	# Special Modules / Payloads
+	var cur_dmg := float(attr.damage * attr.burst_count)
+	var nxt_dmg := cur_dmg
+	var cur_cad := tps / float(max(1, attr.inter_burst_cooldown_ticks))
+	var nxt_cad := cur_cad
+	var cur_rng := attr.range_tiles
+	var nxt_rng := cur_rng
+	if preview:
+		nxt_dmg = float(preview.damage * preview.burst_count)
+		nxt_cad = tps / float(max(1, preview.inter_burst_cooldown_ticks))
+		nxt_rng = preview.range_tiles
+	lines.append(_stat_row("FIREPOWER", cur_dmg, nxt_dmg, 220.0, "#fbbf24", true))
+	lines.append(_stat_row("CADENCE /s", cur_cad, nxt_cad, 6.0, "#34d399", false))
+	var min_txt := ""
+	if attr.min_range_tiles > 0.0:
+		min_txt = "\n[color=#94a3b8]min range %.1f[/color]" % attr.min_range_tiles
+	lines.append(_stat_row("RANGE", cur_rng, nxt_rng, 8.0, "#38bdf8", false) + min_txt)
 	var payload = attr.create_projectile_payload()
+	var extras: Array[String] = []
 	if payload.pierce_count > 1:
-		lines.append("[color=#c084fc]• Piercing Beam: %d targets[/color]" % payload.pierce_count)
+		extras.append("Pierce %d" % payload.pierce_count)
 	if payload.chain_count > 0:
-		lines.append("[color=#38bdf8]• Voltaic Arc: jumps %d targets[/color]" % payload.chain_count)
-	if payload.status_shock_duration_ticks > 0:
-		lines.append("[color=#e0e7ff]• Shock Paralyze: 0.15s freeze[/color]")
+		extras.append("Chain %d" % payload.chain_count)
 	if payload.aoe_radius_tiles > 0.0:
-		lines.append("[color=#fb923c]• Explosive Blast: %d dmg (%.1f tiles)[/color]" % [payload.aoe_damage, payload.aoe_radius_tiles])
+		extras.append("Blast %d@%.1f" % [payload.aoe_damage, payload.aoe_radius_tiles])
 	if payload.ground_hazard_type == "caltrop_spike":
-		lines.append("[color=#f59e0b]• Caltrop Field: %d trap dmg[/color]" % payload.ground_hazard_damage)
-	elif payload.ground_hazard_ticks > 0:
-		lines.append("[color=#ef4444]• Ground Hazard: %.1fs burn[/color]" % (float(payload.ground_hazard_ticks) / tps))
-
+		extras.append("Caltrops %d" % payload.ground_hazard_damage)
+	if not extras.is_empty():
+		lines.append("[color=#94a3b8]%s[/color]" % " · ".join(extras))
 	return "\n".join(lines)
 
 func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: int = 0) -> void:
-	if not inspector_dock:
-		return
 	inspected_defense_coord = coord
 	inspected_attributes = null
+	_set_recycle_slot(false)
+	_set_stats_bars_visible(false)
+	_context_mode = "info"
 
 	if node.type == HexDAG.NodeType.CORE:
-		inspector_title.text = "REACTOR CORE HEART"
+		_set_type_picker_visible(false)
+		inspector_title.text = "REACTOR CORE"
 		inspector_title.modulate = Color(0.3, 0.9, 1.0, 1.0)
-		var lines: Array[String] = [
-			"[b]STATUS:[/b] [color=#4ade80]OPERATIONAL[/color]",
-			"[b]COORDINATES:[/b] (0, 0)",
-			"[b]ROLE:[/b] Main power generator. Defend from all converging biological threats.",
-			"[color=#ef4444]If Reactor reaches 0 HP, game is lost.[/color]"
-		]
-		inspector_stats.text = "\n".join(lines)
-		inspector_notice.text = "[color=#94a3b8]Construct and merge defenses along flanking nodes to protect the core.[/color]"
-		if btn_sell_defense:
-			btn_sell_defense.visible = false
-		inspector_dock.visible = true
+		inspector_stats.text = "[b]STATUS:[/b] OPERATIONAL\nDefend the core from converging threats."
+		inspector_notice.text = ""
+		_set_confirm(false)
 	elif node.type == HexDAG.NodeType.SPAWNER:
-		var type_name: String = "ACID SPAWNER"
-		var color: Color = Color(0.4, 0.9, 0.3)
-		var traits: String = "Spawns corrosive runners. Fast movement speed."
+		_set_type_picker_visible(false)
+		var type_name := "ACID SPAWNER"
+		var color := Color(0.4, 0.9, 0.3)
 		if spawner_type == GameBalance.SpawnerType.MAGMA:
 			type_name = "MAGMA SPAWNER"
 			color = Color(1.0, 0.5, 0.2)
-			traits = "Spawns dense volcanic tanks. High durability and resistance."
 		elif spawner_type == GameBalance.SpawnerType.VOID:
 			type_name = "VOID SPAWNER"
 			color = Color(0.8, 0.4, 1.0)
-			traits = "Spawns phase-shifter organisms capable of warping past defense lines."
 		elif spawner_type == GameBalance.SpawnerType.CRYSTAL:
 			type_name = "CRYSTAL SPAWNER"
 			color = Color(0.2, 0.7, 1.0)
-			traits = "Spawns heavy armored crystalline juggernauts with flat kinetic damage reduction."
 		elif spawner_type == GameBalance.SpawnerType.SPORE:
 			type_name = "SPORE SPAWNER"
 			color = Color(0.9, 0.8, 0.2)
-			traits = "Spawns high-speed vibrating spore runners that rapidly split upon defeat."
-
 		inspector_title.text = type_name
 		inspector_title.modulate = color
-		var lines: Array[String] = [
-			"[b]COORDINATES:[/b] (%d, %d)" % [coord.x, coord.y],
-			"[b]STATUS:[/b] [color=#f87171]ACTIVE INCUBATOR[/color]",
-			"[b]BIOLOGICAL TRAIT:[/b] %s" % traits
-		]
-		inspector_stats.text = "\n".join(lines)
-		inspector_notice.text = "[color=#fde047]Enemies emerge periodically from this vector during active combat waves.[/color]"
-		if btn_sell_defense:
-			btn_sell_defense.visible = false
-		inspector_dock.visible = true
+		inspector_stats.text = "[b]COORD:[/b] (%d, %d)\n[b]STATUS:[/b] ACTIVE INCUBATOR" % [coord.x, coord.y]
+		inspector_notice.text = "[color=#fde047]Enemies emerge here during waves.[/color]"
+		_set_confirm(false)
 	elif node.type == HexDAG.NodeType.GROUND:
-		inspector_title.text = "EMPTY FOUNDATION HEX"
+		_context_mode = "ground"
+		_set_type_picker_visible(true)
+		inspector_title.text = "EMPTY FOUNDATION"
 		inspector_title.modulate = Color(0.7, 0.8, 0.9, 1.0)
-		var lines: Array[String] = [
-			"[b]COORDINATES:[/b] (%d, %d)" % [coord.x, coord.y],
-			"[b]TERRAIN:[/b] Stable Hex Bedrock",
-			"[b]BUILD COST:[/b] 100 Biomass",
-			"[color=#38bdf8]Select a defense type below or from the dock to construct.[/color]"
-		]
-		inspector_stats.text = "\n".join(lines)
-		inspector_notice.text = "[color=#4ade80]Press 1-5 or click a tower on the left to place on this tile.[/color]"
-		if btn_sell_defense:
-			btn_sell_defense.visible = false
-		inspector_dock.visible = true
+		_refresh_confirm_for_highlight()
 	elif node.type == HexDAG.NodeType.PATH:
+		_set_type_picker_visible(false)
+		var spike_n = int(_spike_counts.get(coord, 0))
 		inspector_title.text = "BIOLOGICAL TRAIL"
-		inspector_title.modulate = Color(0.6, 0.6, 0.7, 1.0)
-		var lines: Array[String] = [
-			"[b]COORDINATES:[/b] (%d, %d)" % [coord.x, coord.y],
-			"[b]TERRAIN:[/b] Invasive Slime Trail",
-			"[b]USAGE:[/b] Path traversed by biological enemies.",
-			"[color=#f59e0b]Flak Cannons deploy Area-Denial Spike Traps along this lane.[/color]"
-		]
-		inspector_stats.text = "\n".join(lines)
-		inspector_notice.text = "[color=#94a3b8]Cannot build towers directly on active enemy path vectors.[/color]"
-		if btn_sell_defense:
-			btn_sell_defense.visible = false
-		inspector_dock.visible = true
+		inspector_title.modulate = Color(0.65, 0.75, 0.85, 1.0)
+		inspector_stats.text = "[b]COORD:[/b] (%d, %d)\n[b]FLAK SPIKES:[/b] %d / 3" % [coord.x, coord.y, spike_n]
+		inspector_notice.text = "[color=#94a3b8]Cannot build on path.[/color]"
+		_set_confirm(false)
+
+	_set_context_visible(true)
+
+func open_fog_inspector(coord: Vector2i) -> void:
+	inspected_defense_coord = coord
+	inspected_attributes = null
+	_context_mode = "info"
+	_set_type_picker_visible(false)
+	_set_recycle_slot(false)
+	_set_stats_bars_visible(false)
+	inspector_title.text = "FOG FRONTIER"
+	inspector_title.modulate = Color(0.55, 0.7, 0.85, 1.0)
+	inspector_stats.text = "[b]COORD:[/b] (%d, %d)\nUnexplored hex — expands as the colony grows." % [coord.x, coord.y]
+	inspector_notice.text = "[color=#94a3b8]Cannot build here yet.[/color]"
+	_set_confirm(false)
+	_set_context_visible(true)
 
 func open_inspector(coord: Vector2i, defense: Defense, donor_type: int = -1) -> void:
-	if not inspector_dock or not is_instance_valid(defense) or defense.attributes == null:
+	if not is_instance_valid(defense) or defense.attributes == null:
 		close_inspector()
 		return
-
+	_context_mode = "defense"
+	_set_type_picker_visible(true)
 	inspected_defense_coord = coord
 	inspected_attributes = defense.attributes
-
+	var use_donor := donor_type if donor_type >= 0 else selected_type
 	inspector_title.text = "TIER %d: %s" % [inspected_attributes.merge_level, inspected_attributes.hybrid_title]
 	match inspected_attributes.base_archetype:
 		Defense.Type.TURRET:
@@ -537,200 +913,356 @@ func open_inspector(coord: Vector2i, defense: Defense, donor_type: int = -1) -> 
 			inspector_title.modulate = Color(0.75, 0.45, 1.0, 1.0)
 		Defense.Type.FLAK:
 			inspector_title.modulate = Color(1.0, 0.65, 0.2, 1.0)
+	_fill_merge_preview(use_donor)
+	_set_recycle_slot(true)
+	_refresh_confirm_for_highlight()
+	_set_context_visible(true)
 
-	inspector_stats.text = _format_defense_stats_bbcode(inspected_attributes)
+func _fill_merge_preview(donor_type: int) -> void:
+	if inspected_attributes == null:
+		inspector_notice.text = ""
+		_set_stats_bars_visible(false)
+		return
+	if inspected_attributes.merge_level >= 3:
+		_apply_defense_stats_display(inspected_attributes, null)
+		inspector_notice.text = "[color=#ef4444][b]MAX TIER REACHED[/b][/color]"
+		return
+	var preview = _preview_merged_attributes(inspected_attributes, donor_type)
+	_apply_defense_stats_display(inspected_attributes, preview)
+	inspector_notice.text = "[color=#fde047]Merge → %s (Tier %d)[/color]  [color=#94a3b8]+%s (−100)[/color]" % [
+		preview.hybrid_title, preview.merge_level, WEAPON_NAMES[donor_type]
+	]
 
-	# Format upgrade notice / preview
-	var preview_lines: Array[String] = []
-	if donor_type != -1:
-		if inspected_attributes.merge_level >= 3:
-			preview_lines.append("[color=#ef4444][b]MAX TIER REACHED (Tier 3 Apex)[/b][/color]")
-		else:
-			var dummy_attr = DefenseAttributes.create_default(inspected_attributes.base_archetype)
-			dummy_attr.donor_1 = inspected_attributes.donor_1
-			dummy_attr.donor_2 = inspected_attributes.donor_2
-			dummy_attr.merge_level = inspected_attributes.merge_level
-			var donor_dummy = DefenseAttributes.create_default(donor_type)
-			dummy_attr.merge_donor(donor_dummy)
-			var cur_p = inspected_attributes.create_projectile_payload()
-			var next_p = dummy_attr.create_projectile_payload()
-
-			preview_lines.append("[color=#fde047][b]UPGRADE PREVIEW (100 Biomass):[/b][/color]")
-			preview_lines.append("[color=#38bdf8]-> %s (Tier %d)[/color]\n" % [dummy_attr.hybrid_title, dummy_attr.merge_level])
-			
-			var stat_diffs: Array[String] = []
-			if dummy_attr.damage != inspected_attributes.damage:
-				var diff = dummy_attr.damage - inspected_attributes.damage
-				var sign_str = "+%d" % diff if diff > 0 else "%d" % diff
-				stat_diffs.append("  • [b]Damage:[/b]    %d -> [color=#4ade80]%d (%s)[/color]" % [inspected_attributes.damage, dummy_attr.damage, sign_str])
-			if dummy_attr.burst_count != inspected_attributes.burst_count:
-				var diff = dummy_attr.burst_count - inspected_attributes.burst_count
-				var sign_str = "+%d" % diff if diff > 0 else "%d" % diff
-				stat_diffs.append("  • [b]Volley:[/b]    %d -> [color=#4ade80]%d (%s shots)[/color]" % [inspected_attributes.burst_count, dummy_attr.burst_count, sign_str])
-			if abs(dummy_attr.range_tiles - inspected_attributes.range_tiles) > 0.05:
-				var diff = dummy_attr.range_tiles - inspected_attributes.range_tiles
-				var sign_str = "+%.1f" % diff if diff > 0 else "%.1f" % diff
-				stat_diffs.append("  • [b]Range:[/b]     %.1f -> [color=#4ade80]%.1f (%s tiles)[/color]" % [inspected_attributes.range_tiles, dummy_attr.range_tiles, sign_str])
-			if next_p.aoe_radius_tiles > cur_p.aoe_radius_tiles:
-				stat_diffs.append("  • [b]AoE Blast:[/b] [color=#4ade80]%.1f tiles (%d dmg)[/color]" % [next_p.aoe_radius_tiles, next_p.aoe_damage])
-			if next_p.chain_count > cur_p.chain_count:
-				stat_diffs.append("  • [b]Chain Arc:[/b]  [color=#4ade80]%d jumps[/color]" % next_p.chain_count)
-			if next_p.status_shock_duration_ticks > cur_p.status_shock_duration_ticks:
-				stat_diffs.append("  • [b]Shock Stun:[/b] [color=#4ade80]0.15s paralyze[/color]")
-			if next_p.pierce_count > cur_p.pierce_count:
-				stat_diffs.append("  • [b]Pierce:[/b]     [color=#4ade80]%d targets[/color]" % next_p.pierce_count)
-			if cur_p.ground_hazard_type != "caltrop_spike" and next_p.ground_hazard_type == "caltrop_spike":
-				stat_diffs.append("  • [b]Spikes:[/b]     [color=#4ade80]Caltrop Spike Trap Field[/color]")
-			preview_lines.append("\n".join(stat_diffs))
+func _refresh_confirm_for_highlight() -> void:
+	if not _context_open:
+		return
+	if _context_mode == "ground":
+		_set_type_picker_visible(true)
+		_set_recycle_slot(false)
+		var place_attr = DefenseAttributes.create_default(selected_type)
+		inspector_stats.text = "[b]%s[/b]\n%s" % [WEAPON_NAMES[selected_type], WEAPON_ROLES[selected_type]]
+		_apply_defense_stats_display(place_attr, null, false)
+		inspector_notice.text = "[color=#94a3b8]Pick a type, then Confirm Place (100).[/color]"
+		var can := current_biomass >= GameBalance.DEFENSE_COST
+		_set_confirm(can, "CONFIRM PLACE — %s (100)" % WEAPON_NAMES[selected_type])
+	elif _context_mode == "defense":
+		_set_type_picker_visible(true)
+		_fill_merge_preview(selected_type)
+		var can_merge := inspected_attributes != null and inspected_attributes.merge_level < 3 and current_biomass >= GameBalance.DEFENSE_COST
+		_set_confirm(can_merge, "CONFIRM MERGE — +%s (100)" % WEAPON_NAMES[selected_type])
 	else:
-		preview_lines.append("[color=#94a3b8]Select a defense card on the left dock to preview merge upgrade.[/color]")
+		_set_type_picker_visible(false)
+		_set_recycle_slot(false)
+		_set_stats_bars_visible(false)
+		_set_confirm(false)
 
-	inspector_notice.text = "\n".join(preview_lines)
-	inspector_dock.visible = true
-	if btn_sell_defense:
-		btn_sell_defense.visible = true
-	# Hide general hover tooltip if inspector is open
-	if entity_tooltip:
-		entity_tooltip.visible = false
+func _set_confirm(enabled: bool, label: String = "CONFIRM") -> void:
+	_confirm_enabled = enabled
+	if btn_confirm:
+		# Keep Confirm in layout for place/merge so Recycle appearing never shifts it.
+		btn_confirm.visible = enabled or _context_mode in ["ground", "defense"]
+		btn_confirm.disabled = not enabled
+		btn_confirm.text = label if enabled else "CONFIRM (UNAVAILABLE)"
 
 func close_inspector() -> void:
-	if not inspector_dock or not inspector_dock.visible:
-		return
+	var was_open = _context_open
 	inspected_defense_coord = Vector2i(-999, -999)
 	inspected_attributes = null
-	inspector_dock.visible = false
-	inspector_closed.emit()
+	_context_mode = "none"
+	_set_type_picker_visible(false)
+	_set_recycle_slot(false)
+	_set_stats_bars_visible(false)
+	_set_confirm(false)
+	_set_context_visible(false)
+	if was_open:
+		inspector_closed.emit()
 
-# ==============================================================================
-# HOVER TOOLTIPS (DEFENSES, ENEMIES, RESOURCE BLOBS/SPORES)
-# ==============================================================================
+func force_clear_context() -> void:
+	## Clears context/selection UI even if already marked closed (menu/load boundaries).
+	var was_open = _context_open
+	inspected_defense_coord = Vector2i(-999, -999)
+	inspected_attributes = null
+	_context_mode = "none"
+	_set_type_picker_visible(false)
+	_set_recycle_slot(false)
+	_set_stats_bars_visible(false)
+	_set_confirm(false)
+	_set_context_visible(false, true)
+	if was_open:
+		inspector_closed.emit()
 
-func show_defense_tooltip(attr: DefenseAttributes, donor_type: int = -1) -> void:
-	if not entity_tooltip or attr == null:
-		return
-	# If inspector dock is already open, suppress the floating hover tooltip to prevent visual clutter
-	if inspector_dock and inspector_dock.visible:
-		return
+# Hover must never open context — keep stubs for compatibility.
+func show_defense_tooltip(_attr: DefenseAttributes, _donor_type: int = -1) -> void:
+	pass
 
-	var title_text = "TIER %d: %s" % [attr.merge_level, attr.hybrid_title]
-	tooltip_title.text = title_text
+func show_enemy_tooltip(_enemy: Enemy) -> void:
+	pass
 
-	match attr.base_archetype:
-		Defense.Type.TURRET:
-			tooltip_title.modulate = Color(1.0, 0.85, 0.35, 1.0)
-		Defense.Type.ARTILLERY:
-			tooltip_title.modulate = Color(1.0, 0.5, 0.2, 1.0)
-		Defense.Type.PYLON:
-			tooltip_title.modulate = Color(0.3, 0.85, 1.0, 1.0)
-		Defense.Type.TESLA:
-			tooltip_title.modulate = Color(0.75, 0.45, 1.0, 1.0)
-		Defense.Type.FLAK:
-			tooltip_title.modulate = Color(1.0, 0.65, 0.2, 1.0)
-
-	tooltip_stats.text = _format_defense_stats_bbcode(attr)
-
-	# Merge preview prompt
-	var preview_lines: Array[String] = []
-	if donor_type != -1:
-		if attr.merge_level >= 3:
-			preview_lines.append("[color=#ef4444][b]MAX TIER REACHED (Tier 3 Apex)[/b][/color]")
-		else:
-			var dummy_attr = DefenseAttributes.create_default(attr.base_archetype)
-			dummy_attr.donor_1 = attr.donor_1
-			dummy_attr.donor_2 = attr.donor_2
-			dummy_attr.merge_level = attr.merge_level
-			var donor_dummy = DefenseAttributes.create_default(donor_type)
-			dummy_attr.merge_donor(donor_dummy)
-			var payload = attr.create_projectile_payload()
-			var next_payload = dummy_attr.create_projectile_payload()
-
-			preview_lines.append("[color=#fde047][b]Upgrade to Tier %d: %s (100 Biomass):[/b][/color]" % [dummy_attr.merge_level, dummy_attr.hybrid_title])
-			if dummy_attr.burst_count > attr.burst_count:
-				preview_lines.append("+ Volley burst: %d -> %d shots!" % [attr.burst_count, dummy_attr.burst_count])
-			if dummy_attr.damage > attr.damage:
-				preview_lines.append("+ Damage: %d -> %d" % [attr.damage, dummy_attr.damage])
-			if dummy_attr.range_tiles > attr.range_tiles:
-				preview_lines.append("+ Range: %.1f -> %.1f tiles" % [attr.range_tiles, dummy_attr.range_tiles])
-			if next_payload.aoe_radius_tiles > payload.aoe_radius_tiles:
-				preview_lines.append("+ AoE Blast: %.1f tiles (%d dmg)" % [next_payload.aoe_radius_tiles, next_payload.aoe_damage])
-			if next_payload.chain_count > payload.chain_count:
-				preview_lines.append("+ Chain Lightning: %d jumps" % next_payload.chain_count)
-			if next_payload.status_shock_duration_ticks > payload.status_shock_duration_ticks:
-				preview_lines.append("+ Shock Stun: 0.15s paralyzing freeze")
-			if next_payload.pierce_count > payload.pierce_count:
-				preview_lines.append("+ Pierce count: %d targets" % next_payload.pierce_count)
-			if payload.ground_hazard_type != "caltrop_spike" and next_payload.ground_hazard_type == "caltrop_spike":
-				preview_lines.append("+ Deploys lingering caltrop spike traps!")
-	else:
-		preview_lines.append("[color=#94a3b8]Click to select/inspect tower. Shift+Click to recycle.[/color]")
-
-	tooltip_action.text = "\n".join(preview_lines)
-	entity_tooltip.visible = true
-
-func show_enemy_tooltip(enemy: Enemy) -> void:
-	if not entity_tooltip or not is_instance_valid(enemy):
-		return
-
-	var type_display = "SLIME"
-	match enemy.slime_type:
-		"slime_acid":
-			type_display = "ACID SLIME"
-			tooltip_title.modulate = Color(0.4, 1.0, 0.4, 1.0)
-		"slime_magma":
-			type_display = "MAGMA SLIME"
-			tooltip_title.modulate = Color(1.0, 0.5, 0.2, 1.0)
-		"slime_void":
-			type_display = "VOID SLIME"
-			tooltip_title.modulate = Color(0.8, 0.4, 1.0, 1.0)
-
-	tooltip_title.text = "LVL %d %s" % [enemy.level, type_display]
-
-	var lines: Array[String] = []
-	lines.append("[b]Health:[/b] %d / %d" % [enemy.health, enemy.max_health])
-	lines.append("[b]Speed:[/b] %.1f tiles/sec" % enemy.speed)
-
-	if enemy.slowdown_ticks > 0:
-		lines.append("[color=#38bdf8][b]Slowed:[/b] -%d%% (%d ticks left)[/color]" % [int(enemy.slowdown_ratio * 100.0), enemy.slowdown_ticks])
-	if enemy.poison_ticks > 0:
-		lines.append("[color=#4ade80][b]Poisoned:[/b] %d dmg/tick (%d ticks left)[/color]" % [enemy.poison_dpt, enemy.poison_ticks])
-
-	tooltip_stats.text = "\n".join(lines)
-
-	var action_lines: Array[String] = []
-	if enemy.slime_type == "slime_void":
-		action_lines.append("[color=#c084fc]Trait: Teleports to evade artillery fire.[/color]")
-	elif enemy.slime_type == "slime_magma":
-		action_lines.append("[color=#fb923c]Trait: Heavy volcanic shell, high durability.[/color]")
-	else:
-		action_lines.append("[color=#4ade80]Trait: Fast corrosive swarm runner.[/color]")
-
-	tooltip_action.text = "\n".join(action_lines)
-	entity_tooltip.visible = true
-
-func show_resource_blob_tooltip(blob: ResourceBlob) -> void:
-	if not entity_tooltip or not is_instance_valid(blob):
-		return
-
-	tooltip_title.text = "BIOMASS SPORE"
-	tooltip_title.modulate = Color(0.5, 0.9, 1.0, 1.0)
-
-	var lines: Array[String] = []
-	lines.append("[b]Integrity:[/b] %d / %d" % [blob.health, blob.max_health])
-	lines.append("[b]Total Bounty:[/b] %d Biomatter" % blob.bounty_value)
-	var remaining_bounty = blob.bounty_value - blob.harvested_amount
-	lines.append("[b]Remaining Yield:[/b] %d Biomatter" % remaining_bounty)
-
-	tooltip_stats.text = "\n".join(lines)
-
-	var action_lines: Array[String] = []
-	action_lines.append("[color=#38bdf8]Towers automatically target spores when no enemies are in range to harvest biomatter.[/color]")
-
-	tooltip_action.text = "\n".join(action_lines)
-	entity_tooltip.visible = true
+func show_resource_blob_tooltip(_blob: ResourceBlob) -> void:
+	pass
 
 func hide_tooltip() -> void:
-	if entity_tooltip:
-		entity_tooltip.visible = false
+	pass
 
 func hide_defense_tooltip() -> void:
-	hide_tooltip()
+	pass
+
+func _set_recycle_slot(available: bool) -> void:
+	## Keep Recycle in the layout always so Confirm never jumps when it appears.
+	if btn_sell_defense == null:
+		return
+	btn_sell_defense.visible = true
+	btn_sell_defense.disabled = not available
+	btn_sell_defense.modulate = Color(1, 1, 1, 1) if available else Color(1, 1, 1, 0)
+	btn_sell_defense.mouse_filter = Control.MOUSE_FILTER_STOP if available else Control.MOUSE_FILTER_IGNORE
+	btn_sell_defense.focus_mode = Control.FOCUS_ALL if available and _ui_nav_enabled else Control.FOCUS_NONE
+
+func _setup_stat_bars() -> void:
+	_stat_bar_rows.clear()
+	if stats_bars == null:
+		return
+	for child in stats_bars.get_children():
+		child.queue_free()
+	for label in STAT_BAR_LABELS:
+		var row := StatCompareBar.new()
+		row.name = "Bar_%s" % label.replace(" ", "_")
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.set_values(label, 0.0, 0.0, 1.0)
+		stats_bars.add_child(row)
+		_stat_bar_rows.append(row)
+
+func _set_stats_bars_visible(vis: bool) -> void:
+	## Keep bars mounted for ground/defense so Confirm position stays stable.
+	if stats_bars == null:
+		return
+	var reserved_h := float(STAT_BAR_LABELS.size()) * 20.0 + 4.0
+	if _context_mode in ["ground", "defense"]:
+		stats_bars.visible = true
+		stats_bars.modulate = Color(1, 1, 1, 1) if vis else Color(1, 1, 1, 0)
+		stats_bars.custom_minimum_size = Vector2(0, reserved_h)
+	else:
+		stats_bars.visible = vis
+		stats_bars.modulate = Color(1, 1, 1, 1)
+		stats_bars.custom_minimum_size = Vector2.ZERO
+
+func _apply_defense_stats_display(attr: DefenseAttributes, preview: DefenseAttributes = null, include_badge: bool = true) -> void:
+	if attr == null:
+		_set_stats_bars_visible(false)
+		return
+	var tps: float = float(GameBalance.TICKS_PER_SECOND)
+	var cur_p := attr.create_projectile_payload()
+	var nxt_p := cur_p
+	var cur_dmg := float(attr.damage * attr.burst_count)
+	var nxt_dmg := cur_dmg
+	var cur_cad := tps / float(max(1, attr.inter_burst_cooldown_ticks))
+	var nxt_cad := cur_cad
+	var cur_rng := attr.range_tiles
+	var nxt_rng := cur_rng
+	var cur_min := attr.min_range_tiles
+	var nxt_min := cur_min
+	if preview:
+		nxt_p = preview.create_projectile_payload()
+		nxt_dmg = float(preview.damage * preview.burst_count)
+		nxt_cad = tps / float(max(1, preview.inter_burst_cooldown_ticks))
+		nxt_rng = preview.range_tiles
+		nxt_min = preview.min_range_tiles
+
+	var cur_pierce := float(maxi(0, cur_p.pierce_count - 1)) # 0 = no pierce bonus
+	var nxt_pierce := float(maxi(0, nxt_p.pierce_count - 1))
+	var cur_chain := float(cur_p.chain_count)
+	var nxt_chain := float(nxt_p.chain_count)
+	var cur_blast := cur_p.aoe_radius_tiles
+	var nxt_blast := nxt_p.aoe_radius_tiles
+	var cur_cal := 1.0 if cur_p.ground_hazard_type == "caltrop_spike" else 0.0
+	var nxt_cal := 1.0 if nxt_p.ground_hazard_type == "caltrop_spike" else 0.0
+
+	if _stat_bar_rows.size() >= 8:
+		_stat_bar_rows[0].set_values("FIREPOWER", cur_dmg, nxt_dmg, 220.0, true, false)
+		_stat_bar_rows[1].set_values("CADENCE", cur_cad, nxt_cad, 6.0, false, false)
+		_stat_bar_rows[2].set_values("RANGE", cur_rng, nxt_rng, 8.0, false, false)
+		_stat_bar_rows[3].set_values("MIN RANGE", cur_min, nxt_min, 4.0, false, false)
+		_stat_bar_rows[4].set_values("PIERCE", cur_pierce, nxt_pierce, 5.0, true, false)
+		_stat_bar_rows[5].set_values("CHAIN", cur_chain, nxt_chain, 5.0, true, false)
+		_stat_bar_rows[6].set_values("BLAST", cur_blast, nxt_blast, 3.0, false, false)
+		_stat_bar_rows[7].set_values("CALTROPS", cur_cal, nxt_cal, 1.0, false, true)
+	_set_stats_bars_visible(true)
+
+	if inspector_stats and include_badge:
+		var badge := ""
+		match attr.base_archetype:
+			Defense.Type.TURRET:
+				badge = "[color=#fef08a][KINETIC CORE][/color]"
+			Defense.Type.ARTILLERY:
+				badge = "[color=#fed7aa][SIEGE CORE][/color]"
+			Defense.Type.PYLON:
+				badge = "[color=#bae6fd][OPTICS CORE][/color]"
+			Defense.Type.TESLA:
+				badge = "[color=#e9d5ff][VOLTAIC CORE][/color]"
+			Defense.Type.FLAK:
+				badge = "[color=#fed7aa][SHRAPNEL CORE][/color]"
+		inspector_stats.text = badge
+
+func _rebuild_controls_panel() -> void:
+	var root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls/ControlsPad/ControlsRoot") as VBoxContainer
+	if root == null:
+		return
+	for child in root.get_children():
+		child.queue_free()
+
+	root.add_child(_controls_section_title("CORE LOOP"))
+	root.add_child(_controls_binding_row("SELECT", "Tap · Click · Space · A"))
+	root.add_child(_controls_binding_row("TYPE", "Icons · 1–5 · Q/E · LB/RB"))
+	root.add_child(_controls_binding_row("CONFIRM", "Confirm · Enter · A"))
+	root.add_child(_controls_section_title("ALSO"))
+	root.add_child(_controls_binding_row("BACK", "X · Esc · B"))
+	root.add_child(_controls_binding_row("WAVE", "R · Start Wave · Gamepad X"))
+	root.add_child(_controls_binding_row("CAMERA", "Drag · Pinch · Stick · Wheel"))
+	root.add_child(_controls_binding_row("RECYCLE", "Context Recycle button"))
+	root.add_child(_controls_binding_row("TABS", "Q/E · LB/RB in Options"))
+	var tip := Label.new()
+	tip.text = "One action at a time. Type picker appears when a build/merge tile is selected."
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip.add_theme_font_size_override("font_size", 11)
+	tip.add_theme_color_override("font_color", Color(0.58, 0.65, 0.72, 1.0))
+	root.add_child(tip)
+
+func _controls_section_title(text: String) -> Label:
+	var lab := Label.new()
+	lab.text = text
+	lab.add_theme_font_size_override("font_size", 12)
+	lab.add_theme_color_override("font_color", Color(0.22, 0.74, 0.97, 1.0))
+	return lab
+
+func _controls_binding_row(action: String, keys: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.custom_minimum_size = Vector2(0, 28)
+
+	var chip_wrap := PanelContainer.new()
+	chip_wrap.custom_minimum_size = Vector2(100, 24)
+	var chip_bg := StyleBoxFlat.new()
+	chip_bg.bg_color = Color(0.06, 0.09, 0.14, 1.0)
+	chip_bg.set_corner_radius_all(3)
+	chip_bg.content_margin_left = 8
+	chip_bg.content_margin_right = 8
+	chip_bg.content_margin_top = 4
+	chip_bg.content_margin_bottom = 4
+	chip_wrap.add_theme_stylebox_override("panel", chip_bg)
+	var chip := Label.new()
+	chip.text = action
+	chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	chip.add_theme_font_size_override("font_size", 11)
+	chip.add_theme_color_override("font_color", Color(0.98, 0.88, 0.35, 1.0))
+	chip_wrap.add_child(chip)
+	row.add_child(chip_wrap)
+
+	var bind := Label.new()
+	bind.text = keys
+	bind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bind.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bind.add_theme_font_size_override("font_size", 12)
+	bind.add_theme_color_override("font_color", Color(0.82, 0.88, 0.94, 1.0))
+	row.add_child(bind)
+	return row
+
+func _on_pause_tab_changed(_tab: int) -> void:
+	_collect_pause_focusables()
+	_wire_pause_focus_chain()
+
+func _collect_pause_focusables() -> void:
+	_pause_focusables.clear()
+	if btn_save_quit and btn_save_quit.visible:
+		_pause_focusables.append(btn_save_quit)
+	if btn_close_pause:
+		_pause_focusables.append(btn_close_pause)
+	if pause_tabs == null:
+		return
+	# Prefer in-tab controls; TabContainer itself is awkward for KBM.
+	var tab_control := pause_tabs.get_current_tab_control()
+	var tab_name := String(tab_control.name) if tab_control else ""
+	match tab_name:
+		"Audio":
+			var toggle: Control = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner/MovementToggle")
+			if toggle:
+				_pause_focusables.append(toggle)
+		"Debug":
+			for path in [
+				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/TickRateSlider",
+				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset1",
+				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset2",
+				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset3",
+				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/BtnAddBiomass",
+			]:
+				var c: Control = pause_menu_overlay.get_node_or_null(path)
+				if c:
+					_pause_focusables.append(c)
+		_:
+			pass
+
+func _wire_pause_focus_chain() -> void:
+	for i in range(_pause_focusables.size()):
+		var cur := _pause_focusables[i]
+		if cur == null:
+			continue
+		cur.focus_mode = Control.FOCUS_ALL
+		var nxt := _pause_focusables[(i + 1) % _pause_focusables.size()]
+		var prv := _pause_focusables[(i - 1 + _pause_focusables.size()) % _pause_focusables.size()]
+		if nxt:
+			cur.focus_neighbor_bottom = cur.get_path_to(nxt)
+			cur.focus_neighbor_right = cur.get_path_to(nxt)
+			cur.focus_next = cur.get_path_to(nxt)
+		if prv:
+			cur.focus_neighbor_top = cur.get_path_to(prv)
+			cur.focus_neighbor_left = cur.get_path_to(prv)
+			cur.focus_previous = cur.get_path_to(prv)
+	# Horizontal row groups (header Save/Resume, Debug reset branches): prefer true left/right siblings.
+	_wire_pause_hbox_neighbors([btn_save_quit, btn_close_pause])
+	_wire_pause_hbox_neighbors([
+		pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset1") as Control,
+		pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset2") as Control,
+		pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset3") as Control,
+	])
+
+func _wire_pause_hbox_neighbors(row: Array) -> void:
+	var items: Array[Control] = []
+	for c in row:
+		if c is Control and c.visible and c in _pause_focusables:
+			items.append(c as Control)
+	for i in range(items.size()):
+		var cur := items[i]
+		if i > 0:
+			cur.focus_neighbor_left = cur.get_path_to(items[i - 1])
+		if i < items.size() - 1:
+			cur.focus_neighbor_right = cur.get_path_to(items[i + 1])
+
+func _focus_pause_default() -> void:
+	_collect_pause_focusables()
+	if _pause_focusables.is_empty():
+		return
+	# Prefer Resume/Back over Save when opening.
+	if btn_close_pause and btn_close_pause in _pause_focusables:
+		btn_close_pause.grab_focus()
+	else:
+		_pause_focusables[0].grab_focus()
+
+func _handle_pause_nav(event: InputEvent) -> bool:
+	## Q/E (and LB/RB via prev/next_defense) cycle tabs. Arrow keys move within the tab.
+	var focused := get_viewport().gui_get_focus_owner()
+	var cycle_left: bool = event.is_action_pressed("prev_defense") or (event is InputEventKey and event.pressed and (event.keycode == KEY_Q or event.physical_keycode == KEY_Q))
+	var cycle_right: bool = event.is_action_pressed("next_defense") or (event is InputEventKey and event.pressed and (event.keycode == KEY_E or event.physical_keycode == KEY_E))
+	if cycle_left:
+		_pause_cycle_tab(-1)
+		_focus_pause_default()
+		return true
+	if cycle_right:
+		_pause_cycle_tab(1)
+		_focus_pause_default()
+		return true
+	if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev"):
+		if focused is HSlider and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+			return false
+		if focused == null or not (focused in _pause_focusables):
+			_focus_pause_default()
+			return true
+	return false

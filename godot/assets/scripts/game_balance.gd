@@ -312,23 +312,23 @@ const DEFENSE_STATS: Dictionary = {
 		"min_range_tiles": 1.5,
 		"damage": 140,              # Heavy explosive punch
 		"cooldown_ticks": 35,       # 35 ticks = 1.75s cadence
-		"targeting_ticks": 16,      # 16 ticks = 0.8s lock-on calibration
+		"targeting_ticks": 15,      # 15 ticks = 0.75s lock-on calibration
 		"rotation_speed": 6.5,      # rad/s traverse speed
 		"blast_radius_tiles": 1.40, # Wide AOE coverage
-		"flight_ticks": 20,         # 20 ticks = 1.0s deliberate lobbed shell travel
+		"flight_ticks": 13,         # 13 ticks = 0.65s deliberate lobbed shell travel
 		"arc_elevation": 30.0,
 		"frames_per_shot": 20,
 		"total_shots_in_anim": 1
 	},
 	2: { # Defense.Type.PYLON
-		"range_tiles": 2.5,
+		"range_tiles": 2.8,
 		"min_range_tiles": 0.0,
-		"damage": 22,               # Increased from 15 to make piercing beam carve harder
-		"cooldown_ticks": 18,       # 18 ticks = 0.9s cadence
-		"targeting_ticks": 8,       # 8 ticks = 0.4s focus calibration
+		"damage": 24,
+		"cooldown_ticks": 16,       # 16 ticks = 0.8s cadence
+		"targeting_ticks": 6,       # 6 ticks = 0.3s focus calibration
 		"rotation_speed": 9.5,      # rad/s tracking speed
 		"beam_width_px": 30.0,
-		"flight_ticks": 0,          # Instantaneous piercing beam
+		"flight_ticks": 4,
 		"frames_per_shot": 20,
 		"total_shots_in_anim": 1
 	},
@@ -345,14 +345,14 @@ const DEFENSE_STATS: Dictionary = {
 		"total_shots_in_anim": 1
 	},
 	4: { # Defense.Type.FLAK
-		"range_tiles": 2.4,
+		"range_tiles": 2.6,
 		"min_range_tiles": 0.0,
-		"damage": 18,               # 18 dmg per pellet (4 pellets per burst)
-		"cooldown_ticks": 28,       # 28 ticks = 1.4s cadence
+		"damage": 22,
+		"cooldown_ticks": 30,       # 30 ticks = 1.5s cadence
 		"targeting_ticks": 8,
 		"rotation_speed": 10.0,
 		"blast_radius_tiles": 0.4,
-		"flight_ticks": 3,
+		"flight_ticks": 4,
 		"frames_per_shot": 5,
 		"total_shots_in_anim": 4
 	}

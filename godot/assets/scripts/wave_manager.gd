@@ -28,7 +28,10 @@ func _init(p_dag: HexDAG):
 ## Prepares wave threat: apportion total level budget across spawners based on distance.
 ## Each spawner partitions its allocated budget into archetype-appropriate swarm counts
 ## (Magma = 1-4 heavyweights, Acid = 4-9 troopers, Void = 8-16 swarmers) scheduled periodically.
-func prepare_wave(wave_num: int, sim_rng: RandomNumberGenerator = null) -> void:
+##
+## Caller must re-seed the wave RNG immediately before this call, e.g.:
+##   wave_rng.seed = RunRng.hash_seed(run_seed, "wave", wave_num)
+func prepare_wave(wave_num: int, wave_rng: RandomNumberGenerator = null) -> void:
 	current_wave = wave_num
 	is_wave_active = true
 	wave_tick_timer = 0
@@ -44,20 +47,20 @@ func prepare_wave(wave_num: int, sim_rng: RandomNumberGenerator = null) -> void:
 		var sp_type_idx = dag.spawner_types.get(sp, 0)
 		var slime_type_name = GameBalance.SPAWNER_TYPE_NAMES.get(sp_type_idx, "slime_acid")
 		var budget = spawner_budgets.get(sp, 3)
-		var slime_levels = GameBalance.partition_spawner_threat(sp_type_idx, budget, sim_rng)
+		var slime_levels = GameBalance.partition_spawner_threat(sp_type_idx, budget, wave_rng)
 
 		# Group slimes into clusters for natural pack emergence
 		var cluster_range = GameBalance.CLUSTER_SIZE_RANGE.get(sp_type_idx, Vector2i(2, 3))
 		var cluster_groups: Array[Array] = []
 		var cur_group: Array[int] = []
-		var group_target_size = sim_rng.randi_range(cluster_range.x, cluster_range.y) if sim_rng else randi_range(cluster_range.x, cluster_range.y)
+		var group_target_size = wave_rng.randi_range(cluster_range.x, cluster_range.y) if wave_rng else randi_range(cluster_range.x, cluster_range.y)
 
 		for lvl in slime_levels:
 			cur_group.append(lvl)
 			if cur_group.size() >= group_target_size:
 				cluster_groups.append(cur_group)
 				cur_group = []
-				group_target_size = sim_rng.randi_range(cluster_range.x, cluster_range.y) if sim_rng else randi_range(cluster_range.x, cluster_range.y)
+				group_target_size = wave_rng.randi_range(cluster_range.x, cluster_range.y) if wave_rng else randi_range(cluster_range.x, cluster_range.y)
 		if not cur_group.is_empty():
 			cluster_groups.append(cur_group)
 
@@ -69,7 +72,7 @@ func prepare_wave(wave_num: int, sim_rng: RandomNumberGenerator = null) -> void:
 			var cluster_base_time = frac * GameBalance.WAVE_SPAWN_DURATION_SECONDS
 			if c_idx > 0 and num_clusters > 1:
 				var jitter = (GameBalance.WAVE_SPAWN_DURATION_SECONDS / float(num_clusters)) * 0.25
-				var jitter_offset = sim_rng.randf_range(-jitter, jitter) if sim_rng else randf_range(-jitter, jitter)
+				var jitter_offset = wave_rng.randf_range(-jitter, jitter) if wave_rng else randf_range(-jitter, jitter)
 				cluster_base_time += jitter_offset
 
 			cluster_base_time = maxf(cluster_base_time, last_cluster_base_time + GameBalance.MIN_CLUSTER_INTERVAL_SECONDS)
@@ -85,7 +88,7 @@ func prepare_wave(wave_num: int, sim_rng: RandomNumberGenerator = null) -> void:
 				event.slime_type = slime_type_name
 				event.launch_tick = launch_tick
 				event.level = group[member_idx]
-				event.spawn_seed = sim_rng.randi() if sim_rng else (c_idx * 1000 + member_idx)
+				event.spawn_seed = wave_rng.randi() if wave_rng else (c_idx * 1000 + member_idx)
 				scheduled_spawns.append(event)
 
 	# Sort by launch tick ascending

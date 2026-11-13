@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Active Selection Tile Overlay -->
-  <polygon points="32,2 57.85,17 57.85,47 32,62 6.15,47 6.15,17" fill="#fbbf24" fill-opacity="0.15" stroke="#f59e0b" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Solid selection outline — no fill -->
+  <polygon points="16,1 29,8.5 29,23.5 16,31 3,23.5 3,8.5" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>
 </svg>

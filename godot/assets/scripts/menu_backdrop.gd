@@ -1,0 +1,104 @@
+class_name MenuBackdrop
+extends Control
+
+## Ambient hex lattice + motes. Hex alpha falls off with distance from screen center.
+## No rectangular “dead zone” — avoids a hard transparent rectangle and lattice wrap jitter.
+
+var _time: float = 0.0
+var _motes: Array[Dictionary] = []
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_seed_motes()
+	set_process(true)
+	queue_redraw()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		queue_redraw()
+
+func _seed_motes() -> void:
+	_motes.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	for i in range(64):
+		_motes.append({
+			"pos": Vector2(rng.randf(), rng.randf()),
+			"speed": rng.randf_range(0.012, 0.045),
+			"phase": rng.randf() * TAU,
+			"size": rng.randf_range(1.2, 3.0),
+			"tint": Color(0.2, 0.85, 0.55, rng.randf_range(0.18, 0.4)) if i % 3 else Color(0.25, 0.7, 1.0, rng.randf_range(0.14, 0.35)),
+		})
+
+func _process(delta: float) -> void:
+	_time += delta
+	for m in _motes:
+		m["pos"].y = fposmod(float(m["pos"].y) - float(m["speed"]) * delta * 0.10, 1.0)
+		m["pos"].x = fposmod(float(m["pos"].x) + sin(_time * 0.35 + float(m["phase"])) * delta * 0.01, 1.0)
+	queue_redraw()
+
+func _center_falloff(np: Vector2) -> float:
+	## 1 at edges, lower toward screen center (smooth, no hard rect).
+	var d := Vector2(np.x - 0.5, np.y - 0.48).length() / 0.72
+	d = clampf(d, 0.0, 1.0)
+	# Smoothstep so center is soft, not a box
+	return d * d * (3.0 - 2.0 * d)
+
+func _draw() -> void:
+	var sz := size
+	if sz.x < 2.0 or sz.y < 2.0:
+		return
+
+	draw_rect(Rect2(Vector2.ZERO, sz), Color(0.035, 0.05, 0.08, 1.0))
+
+	# Soft corner glows (stable — no lattice wrap)
+	var corners := [
+		sz * Vector2(0.12, 0.18),
+		sz * Vector2(0.88, 0.2),
+		sz * Vector2(0.1, 0.82),
+		sz * Vector2(0.9, 0.78),
+	]
+	for ci in range(corners.size()):
+		var glow_c: Vector2 = corners[ci]
+		var phase := _time * 0.4 + ci * 1.1
+		for i in range(5):
+			var r := 40.0 + i * 36.0 + sin(phase) * 4.0
+			var a := 0.045 - i * 0.006
+			var col := Color(0.06, 0.35, 0.4, a) if ci % 2 == 0 else Color(0.08, 0.4, 0.28, a)
+			draw_circle(glow_c, r, col)
+
+	# Static hex lattice (no positional scroll → no wrap jitter). Alpha = f(distance to center).
+	var hex_r := 26.0
+	var dx := hex_r * 1.75
+	var dy := hex_r * 1.52
+	var pulse := 0.20 + 0.03 * sin(_time * 0.55)
+	var y := -dy
+	var row := 0
+	while y < sz.y + dy:
+		var x := -dx + (dx * 0.5 if row % 2 else 0.0)
+		while x < sz.x + dx:
+			var np := Vector2(x / sz.x, y / sz.y)
+			var a := pulse * _center_falloff(np)
+			_draw_hex(Vector2(x, y), hex_r * 0.88, Color(0.18, 0.42, 0.58, a))
+			x += dx
+		y += dy
+		row += 1
+
+	for m in _motes:
+		var p := Vector2(float(m["pos"].x) * sz.x, float(m["pos"].y) * sz.y)
+		var fall := _center_falloff(m["pos"])
+		var mpulse := 0.7 + 0.3 * sin(_time * 1.6 + float(m["phase"]))
+		var c: Color = m["tint"]
+		c.a *= mpulse * (0.35 + 0.65 * fall)
+		draw_circle(p, float(m["size"]) * mpulse, c)
+
+func _draw_hex(center: Vector2, radius: float, color: Color) -> void:
+	if color.a < 0.02:
+		return
+	var pts := PackedVector2Array()
+	for i in range(6):
+		var ang := deg_to_rad(60.0 * i - 30.0)
+		pts.append(center + Vector2(cos(ang), sin(ang)) * radius)
+	pts.append(pts[0])
+	draw_polyline(pts, color, 1.0, true)

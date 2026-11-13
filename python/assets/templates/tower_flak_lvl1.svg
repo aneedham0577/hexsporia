@@ -6,6 +6,8 @@
       <stop offset="100%" stop-color="#0f172a" />
     </radialGradient>
   </defs>
+  <g id="recenter_pivot" transform="translate(0, -1.000)">
+
 
   <!-- Level 1: Standard Twin Flak Scatter Barrels with Muzzle Brakes -->
   <rect x="23" y="4" width="6" height="24" rx="1.5" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>
@@ -18,5 +20,11 @@
 
   <circle cx="32" cy="33" r="14.5" fill="url(#flakDomeL1)" stroke="#0f172a" stroke-width="1.8"/>
   <circle cx="32" cy="33" r="9.5" fill="#0f172a" stroke="#d97706" stroke-width="1.2"/>
-  <circle cx="32" cy="33" r="4.5" fill="#f59e0b" stroke="#ffffff" stroke-width="0.8"/>
+  
+
+  <g id="core_orb">
+    <polygon points="32.00,28.00 35.54,29.46 37.00,33.00 35.54,36.54 32.00,38.00 28.46,36.54 27.00,33.00 28.46,29.46" fill="#f59e0b" stroke="#ffffff" stroke-width="0.9"/>
+    <circle cx="32.0" cy="33.0" r="1.8" fill="#fef08a"/>
+  </g>
+  </g>
 </svg>

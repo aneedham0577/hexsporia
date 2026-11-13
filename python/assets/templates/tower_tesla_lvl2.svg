@@ -12,6 +12,8 @@
       <stop offset="100%" stop-color="#7e22ce" />
     </radialGradient>
   </defs>
+  <g id="recenter_pivot" transform="translate(0, -2.000)">
+
 
   <!-- Level 2: Quad Arc Induction Towers with Intersecting Plasma Corona -->
   <!-- Outer Prongs -->
@@ -34,6 +36,13 @@
   <!-- Swiveling Tesla Housing Base -->
   <circle cx="32" cy="34" r="15" fill="url(#teslaGradL2)" stroke="#0f172a" stroke-width="1.8"/>
   <circle cx="32" cy="34" r="11" fill="#1e1035" stroke="#c084fc" stroke-width="1.4"/>
-  <circle cx="32" cy="34" r="6.0" fill="url(#sparkOrbL2)" stroke="#ffffff" stroke-width="1.2"/>
-  <circle cx="30.5" cy="32.5" r="1.8" fill="#ffffff"/>
+  
+
+  
+
+  <g id="core_orb">
+    <polygon points="32.00,27.00 34.05,31.95 39.00,34.00 34.05,36.05 32.00,41.00 29.95,36.05 25.00,34.00 29.95,31.95" fill="#c084fc" stroke="#e9d5ff" stroke-width="1.2"/>
+    <circle cx="30.5" cy="32.5" r="1.6" fill="#ffffff"/>
+  </g>
+  </g>
 </svg>

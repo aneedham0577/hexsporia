@@ -18,8 +18,75 @@ const DIRECTIONS: Array[Vector2i] = [
 # Standard HexDefense base tile radius in pixels (32px tall hex)
 const DEFAULT_HEX_RADIUS: float = 16.0
 
+## Fallback authored frame size when a texture isn't available yet.
+## Keep in sync with python/sprite_config.py FRAME_PX (export.py --size N updates both).
+const SPRITE_FRAME_PX: float = 256.0
+## CanvasItem filter for scaled art. Sync via python/export.py --filter (1=NEAREST, 2=LINEAR).
+const ART_TEXTURE_FILTER: int = 2
+
 ## Center-to-center distance between adjacent hex tiles: sqrt(3) * radius (~27.7128px for radius=16.0)
 const HEX_STEP_DISTANCE: float = SQRT3 * DEFAULT_HEX_RADIUS
+
+## Fixed world size for a full-hex sprite (viewport units). Independent of texture resolution / DPI.
+static func art_world_diameter() -> float:
+	return DEFAULT_HEX_RADIUS * 2.0
+
+## Scale a frame of `frame_px` texture pixels down to art_world_diameter().
+static func sprite_world_scale_for_px(frame_px: float) -> float:
+	return art_world_diameter() / maxf(1.0, frame_px)
+
+static func sprite_world_scale() -> float:
+	return sprite_world_scale_for_px(SPRITE_FRAME_PX)
+
+static func art_scale_for_px(frame_px: float, mult_x: float = 1.0, mult_y: float = 1.0) -> Vector2:
+	var s := sprite_world_scale_for_px(frame_px)
+	return Vector2(s * mult_x, s * mult_y)
+
+## Fallback when texture size is unknown — prefers configured SPRITE_FRAME_PX.
+static func art_scale(mult_x: float = 1.0, mult_y: float = 1.0) -> Vector2:
+	return art_scale_for_px(SPRITE_FRAME_PX, mult_x, mult_y)
+
+static func texture_frame_px(tex: Texture2D, hframes: int = 1, vframes: int = 1) -> float:
+	if tex == null:
+		return SPRITE_FRAME_PX
+	# AtlasTexture.get_size() is the region size; sheet textures use hframes/vframes.
+	var sz := tex.get_size()
+	var fw := sz.x / float(maxi(1, hframes))
+	var fh := sz.y / float(maxi(1, vframes))
+	return maxf(1.0, maxf(fw, fh))
+
+static func canvas_item_frame_px(item: CanvasItem) -> float:
+	if item is Sprite2D:
+		var spr := item as Sprite2D
+		if spr.texture:
+			return texture_frame_px(spr.texture, spr.hframes, spr.vframes)
+	elif item is AnimatedSprite2D:
+		var anim_spr := item as AnimatedSprite2D
+		if anim_spr.sprite_frames:
+			var anim_name := anim_spr.animation
+			if String(anim_name).is_empty():
+				var names := anim_spr.sprite_frames.get_animation_names()
+				if names.size() > 0:
+					anim_name = names[0]
+			if anim_spr.sprite_frames.has_animation(anim_name):
+				var tex := anim_spr.sprite_frames.get_frame_texture(anim_name, 0)
+				if tex:
+					return texture_frame_px(tex)
+	return SPRITE_FRAME_PX
+
+## Apply configured art texture filter (nearest or linear from export --filter).
+static func apply_art_texture_filter(item: CanvasItem) -> void:
+	if item:
+		item.texture_filter = ART_TEXTURE_FILTER as CanvasItem.TextureFilter
+
+## Fit a Sprite2D / AnimatedSprite2D to hex diameter from its actual texture frame size.
+## Returns the applied scale. Safe to call after texture / sprite_frames are assigned.
+static func apply_art_scale(item: CanvasItem, mult_x: float = 1.0, mult_y: float = 1.0) -> Vector2:
+	var v := art_scale_for_px(canvas_item_frame_px(item), mult_x, mult_y)
+	if item is Node2D:
+		(item as Node2D).scale = v
+	apply_art_texture_filter(item)
+	return v
 
 ## Inradius (perpendicular distance from center to each flat edge): sqrt(3)/2 * radius (~13.8564px)
 const HEX_INRADIUS: float = (SQRT3 / 2.0) * DEFAULT_HEX_RADIUS

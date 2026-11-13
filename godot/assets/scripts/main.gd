@@ -33,7 +33,10 @@ const SF_SPORE: SpriteFrames = preload("res://assets/animations/tile_spore.tres"
 var dag: HexDAG
 var wave_manager: WaveManager
 var tick_manager: TickManager = TickManager.new()
-var sim_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var run_seed: int = 0
+var map_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var wave_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var combat_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var board_view: BoardView
 var combat_system: CombatSystem
@@ -55,6 +58,10 @@ const MAX_HARVEST_CLEANUP_SECONDS: float = 6.0
 var core_health: int = 100
 var core_max_health: int = 100
 var biomass: int = GameBalance.STARTING_BIOMATTER
+var enemies_killed: int = 0
+var peak_defenses: int = 0
+var run_time_seconds: float = 0.0
+var last_selected_tile: Vector2i = Vector2i(-999, -999)
 
 func _ready() -> void:
 	_init_layers()
@@ -96,13 +103,16 @@ func _init_subsystems() -> void:
 	build_controller = BuildController.new()
 	build_controller.selection_changed.connect(_on_selection_changed)
 	build_controller.defense_inspected.connect(_on_defense_inspected)
+	build_controller.tile_selected.connect(_on_tile_selected)
 	build_controller.start_wave_requested.connect(_on_start_wave_requested)
 	build_controller.reset_board_requested.connect(reset_board)
+	build_controller.confirm_requested.connect(_on_confirm_or_start_wave)
 	add_child(build_controller)
 
 	# 5. HUD
 	hud = HUD_SCENE.instantiate()
 	hud.defense_selected.connect(build_controller.select_defense)
+	hud.confirm_action_requested.connect(_on_confirm_action_requested)
 	hud.start_wave_requested.connect(_on_start_wave_requested)
 	hud.time_scale_changed.connect(_on_time_scale_changed)
 	hud.reset_board_requested.connect(reset_board)
@@ -115,23 +125,41 @@ func _init_subsystems() -> void:
 	hud.quit_to_menu_requested.connect(_on_quit_to_menu_requested)
 	hud.defense_recycle_requested.connect(_on_defense_recycle_requested)
 	hud.inspector_closed.connect(_on_inspector_closed)
+	hud.board_nav_mode_changed.connect(_on_board_nav_mode_changed)
 	add_child(hud)
+	if camera:
+		camera.hud_safe_left = 8.0
+		camera.hud_safe_right = 300.0
+		camera.hud_safe_bottom = 24.0
+		camera.board_navigation_enabled = true
 
 var is_game_active: bool = false
 func _on_game_started() -> void:
 	is_game_active = true
-	tiles_node.visible = true
-	connectors_node.visible = true
-	defenses_node.visible = true
-	enemies_node.visible = true
-	effects_node.visible = true
-	if board_view:
-		board_view.visible = true
+	clear_session_selection(true)
+	_set_world_graph_visible(true)
 	get_tree().paused = false
+	_set_board_nav_mode(true)
+	if hud:
+		hud.focus_board()
+
+func _roll_new_run_seed() -> void:
+	run_seed = int(Time.get_unix_time_from_system()) ^ randi()
+
+
+func _apply_run_seeds() -> void:
+	map_rng.seed = RunRng.hash_seed(run_seed, "map")
+	combat_rng.seed = RunRng.hash_seed(run_seed, "combat")
+	if hud:
+		hud.run_seed_display = run_seed
+
 
 func _init_game(num_branches: int) -> void:
-	sim_rng.seed = 1337
+	_roll_new_run_seed()
+	_apply_run_seeds()
 	dag = HexDAG.new(num_branches)
+	dag.set_map_rng(map_rng)
+	dag.reset(num_branches)
 	wave_manager = WaveManager.new(dag)
 	board_view.setup(dag, tiles_node, connectors_node)
 	build_controller.setup(dag)
@@ -141,17 +169,12 @@ func _init_game(num_branches: int) -> void:
 
 	rebuild_board()
 	_update_hud_display()
-	# Hide world graph in main menu until player clicks start
 	if not is_game_active:
-		tiles_node.visible = false
-		connectors_node.visible = false
-		defenses_node.visible = false
-		enemies_node.visible = false
-		effects_node.visible = false
-		if board_view:
-			board_view.visible = false
+		_set_world_graph_visible(false)
 
 func _process(delta: float) -> void:
+	if is_game_active and not get_tree().paused:
+		run_time_seconds += delta
 	var ticks_to_run = tick_manager.update(delta)
 	for t in range(ticks_to_run):
 		_simulation_tick()
@@ -185,7 +208,7 @@ func _simulation_tick() -> void:
 	var surviving_enemies: Array[Enemy] = []
 	for e in active_enemies:
 		if is_instance_valid(e):
-			e.advance_tick(tick_dt, dag, sim_rng)
+			e.advance_tick(tick_dt, dag, combat_rng)
 			if is_instance_valid(e) and not e.is_queued_for_deletion():
 				surviving_enemies.append(e)
 	active_enemies = surviving_enemies
@@ -201,6 +224,13 @@ func _simulation_tick() -> void:
 		hud.update_wave_status(display_wave, true, remaining_spawns, active_enemies.size())
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Space selects the hovered tile while board-nav is active (keyboard equivalent of click/A).
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		if is_game_active and not get_tree().paused and camera and camera.board_navigation_enabled:
+			_on_hex_clicked(camera.selector_coord, false)
+			get_viewport().set_input_as_handled()
+			return
+
 	if build_controller and build_controller.handle_input(event):
 		get_viewport().set_input_as_handled()
 		_refresh_hover_overlay()
@@ -231,16 +261,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
+	# Gamepad A on the already-selected tile confirms when Confirm is available.
+	if camera and camera.is_gamepad_mode and not is_secondary and hud and hud.is_confirm_available():
+		if build_controller and build_controller.has_selection() and clicked_hex == build_controller.selected_tile:
+			_on_confirm_action_requested()
+			return
 	var result = build_controller.try_click_hex(clicked_hex, biomass, is_secondary)
-	if result["action"] == "place":
-		biomass -= result["cost"]
-		_spawn_defense_instance(result["coord"], result["defense_type"])
-	elif result["action"] == "merge":
-		biomass -= result["cost"]
-		_merge_defense_instance(result["coord"], result["donor_type"])
-	elif result["action"] == "sell":
+	if result["action"] == "sell":
 		biomass += result["refund"]
 		_remove_defense_instance(result["coord"])
+		if board_view:
+			board_view.clear_selection_overlays(active_defenses)
+		_set_camera_safe_margins(false)
+		_set_board_nav_mode(true)
+		if hud:
+			hud.focus_board()
 	elif result["action"] == "inspect":
 		var target_def: Defense = null
 		for d in active_defenses:
@@ -252,34 +287,171 @@ func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
 	elif result["action"] == "inspect_tile":
 		var node = dag.get_node(result["coord"])
 		if node and hud:
-			build_controller.set_inspected(result["coord"], null)
+			build_controller.select_tile(result["coord"])
+			if board_view:
+				board_view.set_selected_defense_coord(result["coord"], active_defenses)
 			var s_type = dag.spawner_types.get(result["coord"], 0)
 			hud.open_tile_inspector(result["coord"], node, s_type)
+	elif result["action"] == "inspect_fog":
+		if hud:
+			build_controller.select_tile(result["coord"])
+			if board_view:
+				board_view.set_selected_defense_coord(result["coord"], active_defenses)
+			hud.open_fog_inspector(result["coord"])
 	_update_hud_display()
 	_refresh_hover_overlay()
 
+func _on_tile_selected(coord: Vector2i) -> void:
+	if coord == Vector2i(-999, -999):
+		if board_view:
+			board_view.clear_selection_overlays(active_defenses)
+		_set_camera_safe_margins(false)
+		_set_board_nav_mode(true)
+		if hud:
+			hud.focus_board()
+		_restore_hover_to_last_selected()
+	else:
+		last_selected_tile = coord
+		if board_view:
+			board_view.set_selected_defense_coord(coord, active_defenses)
+		_set_camera_safe_margins(true)
+		_set_board_nav_mode(false)
+		if hud:
+			hud.focus_context_or_build()
+	_refresh_hover_overlay()
+
 func _on_defense_inspected(coord: Vector2i, defense: Defense) -> void:
+	if coord == Vector2i(-999, -999):
+		if board_view:
+			board_view.clear_selection_overlays(active_defenses)
+		_set_camera_safe_margins(false)
+		_set_board_nav_mode(true)
+		if hud:
+			hud.focus_board()
+			hud.close_inspector()
+		_restore_hover_to_last_selected()
+		return
+	last_selected_tile = coord
 	if board_view:
 		board_view.set_selected_defense_coord(coord, active_defenses)
-	if hud:
-		if is_instance_valid(defense):
-			hud.open_inspector(coord, defense, build_controller.selected_defense_type)
-		else:
-			hud.close_inspector()
+	_set_camera_safe_margins(true)
+	_set_board_nav_mode(false)
+	if hud == null:
+		return
+	if is_instance_valid(defense):
+		hud.open_inspector(coord, defense, build_controller.highlighted_type)
+		hud.focus_context_or_build()
+	else:
+		# Tile inspect without defense instance — context already opened by caller
+		hud.focus_context_or_build()
+
+func _set_board_nav_mode(enabled: bool) -> void:
+	if camera:
+		camera.board_navigation_enabled = enabled
+
+func _on_board_nav_mode_changed(enabled: bool) -> void:
+	_set_board_nav_mode(enabled)
+
+func _restore_hover_to_last_selected() -> void:
+	## After context closes, keep the cursor on the tile you just left.
+	if last_selected_tile == Vector2i(-999, -999) or camera == null:
+		return
+	if dag and not dag.nodes.has(last_selected_tile):
+		return
+	camera.selector_coord = last_selected_tile
+	camera.hex_hovered.emit(last_selected_tile)
 
 func _on_inspector_closed() -> void:
+	# Clear range/bracket immediately — do not wait for context slide.
+	var restore := last_selected_tile
 	if board_view:
-		board_view.set_selected_defense_coord(Vector2i(-999, -999), active_defenses)
+		board_view.clear_selection_overlays(active_defenses)
+	if build_controller and build_controller.has_selection():
+		build_controller.selected_tile = Vector2i(-999, -999)
+	_set_camera_safe_margins(false)
+	_set_board_nav_mode(true)
+	if hud:
+		hud.focus_board()
+	if restore != Vector2i(-999, -999):
+		last_selected_tile = restore
+		_restore_hover_to_last_selected()
+	_refresh_hover_overlay()
+
+func _set_camera_safe_margins(context_open: bool) -> void:
+	if camera == null:
+		return
+	camera.hud_safe_left = 8.0
+	camera.hud_safe_bottom = 24.0
+	camera.hud_safe_right = 330.0 if context_open else 24.0
+
+func clear_session_selection(reset_hover: bool = true) -> void:
+	## Full UI/selection reset for menu transitions and load boundaries.
+	last_selected_tile = Vector2i(-999, -999)
 	if build_controller:
-		build_controller.clear_inspected()
+		build_controller.selected_tile = Vector2i(-999, -999)
+	if board_view:
+		board_view.clear_selection_overlays(active_defenses)
+	if hud:
+		hud.force_clear_context()
+	_set_camera_safe_margins(false)
+	_set_board_nav_mode(true)
+	if reset_hover and camera:
+		camera.selector_coord = Vector2i.ZERO
+		camera.hex_hovered.emit(camera.selector_coord)
+	_refresh_hover_overlay()
+
+func _on_confirm_action_requested() -> void:
+	var defense: Defense = null
+	if build_controller.has_selection():
+		for d in active_defenses:
+			if is_instance_valid(d) and d.coord == build_controller.selected_tile:
+				defense = d
+				break
+	var result = build_controller.confirm_action(biomass, defense)
+	if result["action"] == "place":
+		biomass -= result["cost"]
+		_spawn_defense_instance(result["coord"], result["defense_type"])
+		# Keep selection on the new tower and open its inspector
+		var placed: Defense = null
+		for d in active_defenses:
+			if is_instance_valid(d) and d.coord == result["coord"]:
+				placed = d
+				break
+		if placed:
+			build_controller.set_inspected(result["coord"], placed)
+	elif result["action"] == "merge":
+		biomass -= result["cost"]
+		_merge_defense_instance(result["coord"], result["donor_type"])
+		var merged: Defense = null
+		for d in active_defenses:
+			if is_instance_valid(d) and d.coord == result["coord"]:
+				merged = d
+				break
+		if merged:
+			hud.open_inspector(result["coord"], merged, build_controller.highlighted_type)
+	_update_hud_display()
+	_refresh_hover_overlay()
+
+func _on_confirm_or_start_wave() -> void:
+	# Enter confirms only — never starts a wave (too easy to misclick).
+	if hud and hud.is_confirm_available():
+		_on_confirm_action_requested()
 
 func _on_defense_recycle_requested(coord: Vector2i) -> void:
 	if dag and dag.place_defense(coord, -1):
 		AudioManager.play_sfx("defense_sell")
 		biomass += GameBalance.DEFENSE_COST
 		_remove_defense_instance(coord)
+		last_selected_tile = coord
 		if board_view:
-			board_view.set_selected_defense_coord(Vector2i(-999, -999), active_defenses)
+			board_view.clear_selection_overlays(active_defenses)
+		if build_controller:
+			build_controller.selected_tile = Vector2i(-999, -999)
+		_set_camera_safe_margins(false)
+		_set_board_nav_mode(true)
+		if hud:
+			hud.focus_board()
+		_restore_hover_to_last_selected()
 		_update_hud_display()
 		_refresh_hover_overlay()
 
@@ -297,34 +469,14 @@ func _merge_defense_instance(coord: Vector2i, donor_type: int) -> void:
 			break
 
 func _on_hex_hovered(hover_hex: Vector2i) -> void:
-	if board_view:
-		board_view.update_hover(hover_hex, build_controller.selected_defense_type, active_defenses)
-
-	# Update HUD tooltip if hovering a defense, enemy, or resource blob (spore)
-	if hud:
-		# 1. Defenses
-		var hovered_defense: Defense = null
-		for d in active_defenses:
-			if is_instance_valid(d) and d.coord == hover_hex:
-				hovered_defense = d
-				break
-
-		if hovered_defense and hovered_defense.attributes:
-			hud.show_defense_tooltip(hovered_defense.attributes, build_controller.selected_defense_type)
-			return
-
-		# 2. Resource Blobs (Spores)
-		var hovered_blob: ResourceBlob = null
-		for b in active_resource_blobs:
-			if is_instance_valid(b) and b.coord == hover_hex and b.health > 0:
-				hovered_blob = b
-				break
-
-		if hovered_blob:
-			hud.show_resource_blob_tooltip(hovered_blob)
-			return
-
-		hud.hide_tooltip()
+	# Hover = outline / range preview only. Never opens context.
+	if board_view and build_controller:
+		board_view.update_hover(
+			hover_hex,
+			build_controller.highlighted_type,
+			active_defenses,
+			build_controller.selected_tile
+		)
 
 func _refresh_hover_overlay() -> void:
 	var hover_coord = Vector2i.ZERO
@@ -339,15 +491,20 @@ func _refresh_hover_overlay() -> void:
 func _on_selection_changed(_def_type: int) -> void:
 	_update_hud_display()
 	_refresh_hover_overlay()
-	# If a defense is currently inspected, update inspector with the newly selected donor preview!
-	if build_controller and build_controller.inspected_coord != Vector2i(-999, -999) and hud:
+	# Refresh context preview for highlighted type without changing selection.
+	if build_controller and build_controller.has_selection() and hud:
+		var coord = build_controller.selected_tile
 		var target_def: Defense = null
 		for d in active_defenses:
-			if is_instance_valid(d) and d.coord == build_controller.inspected_coord:
+			if is_instance_valid(d) and d.coord == coord:
 				target_def = d
 				break
 		if target_def:
-			hud.open_inspector(build_controller.inspected_coord, target_def, build_controller.selected_defense_type)
+			hud.open_inspector(coord, target_def, build_controller.highlighted_type)
+		else:
+			var node = dag.get_node(coord) if dag else null
+			if node:
+				hud.open_tile_inspector(coord, node, dag.spawner_types.get(coord, 0))
 
 func _on_add_biomass_requested(amount: int) -> void:
 	biomass += amount
@@ -373,8 +530,10 @@ func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 
 	defenses_node.add_child(def)
 	def.setup(coord, sub_type)
+	def.combat_rng = combat_rng
 	def.projectile_fired.connect(_on_defense_projectile_fired)
 	active_defenses.append(def)
+	peak_defenses = maxi(peak_defenses, active_defenses.size())
 
 func _remove_defense_instance(coord: Vector2i) -> void:
 	for i in range(active_defenses.size() - 1, -1, -1):
@@ -391,7 +550,7 @@ func _spawn_enemy_from_frontier(ev: WaveManager.SpawnEvent) -> void:
 	var targets = dag.dag.get(sp, [])
 	var tgt = dag.core
 	if not targets.is_empty():
-		var idx = sim_rng.randi_range(0, targets.size() - 1) if sim_rng else 0
+		var idx = combat_rng.randi_range(0, targets.size() - 1)
 		tgt = targets[idx]
 	var spawn_dist = float(maxi(1, dag.dist_from_core.get(sp, HexMath.hex_distance(sp, dag.core))))
 	_spawn_enemy_instance(ev.slime_type, sp, tgt, ev.level, 0, false, spawn_dist, ev.spawn_seed)
@@ -433,6 +592,7 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 		_on_game_over()
 
 func _on_enemy_died(enemy: Enemy) -> void:
+	enemies_killed += 1
 	combat_system.spawn_enemy_death_fx(enemy)
 
 	# If enemy has split_on_death (e.g. slime_spore), spawn mini runner spores
@@ -461,7 +621,8 @@ func _on_start_wave_requested() -> void:
 	AudioManager.play_sfx("wave_major" if wave_num % 5 == 0 else "wave_start")
 	AudioManager.start_combat_phase_music(1.0)
 	if wave_manager:
-		wave_manager.prepare_wave(wave_num, sim_rng)
+		wave_rng.seed = RunRng.hash_seed(run_seed, "wave", wave_num)
+		wave_manager.prepare_wave(wave_num, wave_rng)
 
 	_spawn_wave_resource_blobs(wave_num)
 	hud.update_wave_status(wave_num, true, wave_manager.get_remaining_spawns_count() if wave_manager else 0, 0)
@@ -532,9 +693,18 @@ func _on_wave_cleared() -> void:
 func _on_game_over() -> void:
 	AudioManager.play_defeat()
 	get_tree().paused = true
+	var wave_num = maxi(1, dag.step_count) if dag else 1
+	var stats := {
+		"wave": wave_num,
+		"biomass": biomass,
+		"kills": enemies_killed,
+		"peak_defenses": peak_defenses,
+		"run_time": run_time_seconds,
+		"run_seed": run_seed,
+	}
+	MetaProgression.record_defeat(stats)
 	if hud:
-		var wave_num = maxi(1, dag.step_count) if dag else 1
-		hud.show_defeat_screen(wave_num, biomass)
+		hud.show_defeat_screen(stats)
 
 func _on_restart_run_requested() -> void:
 	SaveManager.delete_save_file()
@@ -549,53 +719,118 @@ func _on_save_and_quit_requested() -> void:
 	var def_list: Array = []
 	for d in active_defenses:
 		if is_instance_valid(d):
-			def_list.append({
+			var entry := {
 				"coord_x": d.coord.x,
 				"coord_y": d.coord.y,
 				"type": d.defense_type,
-				"merge_level": d.attributes.merge_level if d.attributes else 1
-			})
+				"merge_level": d.attributes.merge_level if d.attributes else 1,
+				"donor_1": d.attributes.donor_1 if d.attributes else -1,
+				"donor_2": d.attributes.donor_2 if d.attributes else -1,
+			}
+			def_list.append(entry)
 	var state = {
+		"version": 2,
+		"run_seed": run_seed,
 		"wave": maxi(1, dag.step_count) if dag else 1,
 		"biomass": biomass,
 		"core_health": core_health,
-		"defenses": def_list
+		"dag": dag.serialize() if dag else {},
+		"defenses": def_list,
+		"kills": enemies_killed,
+		"peak_defenses": peak_defenses,
+		"run_time": run_time_seconds,
 	}
 	SaveManager.save_game(state)
 	_on_quit_to_menu_requested()
 
 func _on_resume_run_requested() -> void:
+	clear_session_selection(true)
 	var state = SaveManager.load_game()
 	if state.is_empty():
 		return
-	biomass = state.get("biomass", GameBalance.STARTING_BIOMATTER)
-	core_health = state.get("core_health", core_max_health)
-	var wave_num = state.get("wave", 1)
+	run_seed = int(state.get("run_seed", 0))
+	if run_seed == 0:
+		_roll_new_run_seed()
+	_apply_run_seeds()
+	biomass = int(state.get("biomass", GameBalance.STARTING_BIOMATTER))
+	core_health = int(state.get("core_health", core_max_health))
+	enemies_killed = int(state.get("kills", 0))
+	peak_defenses = int(state.get("peak_defenses", 0))
+	run_time_seconds = float(state.get("run_time", 0.0))
+	is_wave_active = false
+	_clear_active_defense_entities()
+	# Drop menu-reset board visuals before applying the saved DAG (prevents ghost tiles).
+	if board_view:
+		board_view.clear_board()
+	if combat_system:
+		combat_system.clear()
+	if wave_manager:
+		wave_manager.reset()
 	if dag:
-		dag.step_count = wave_num
-	var defs = state.get("defenses", [])
-	for d_data in defs:
-		var c = Vector2i(d_data.get("coord_x", 0), d_data.get("coord_y", 0))
-		var t = d_data.get("type", 0)
-		if dag and dag.nodes.has(c):
-			dag.place_defense(c, t)
+		dag.set_map_rng(map_rng)
+		if state.has("dag") and state["dag"] is Dictionary and not state["dag"].is_empty():
+			dag.deserialize(state["dag"])
+		else:
+			var wave_num = int(state.get("wave", 1))
+			dag.step_count = wave_num
+	_restore_defenses_from_save(state.get("defenses", []))
 	rebuild_board()
 	_update_hud_display()
 	AudioManager.start_build_phase_music(1.0)
 
+
+func _clear_active_defense_entities() -> void:
+	for d in active_defenses:
+		if is_instance_valid(d):
+			d.queue_free()
+	active_defenses.clear()
+
+
+func _restore_defenses_from_save(defs: Array) -> void:
+	for d_data in defs:
+		var c = Vector2i(int(d_data.get("coord_x", 0)), int(d_data.get("coord_y", 0)))
+		var t = int(d_data.get("type", 0))
+		if dag == null or not dag.nodes.has(c):
+			continue
+		var node = dag.get_node(c)
+		if node and node.type != HexDAG.NodeType.DEFENSE:
+			dag.place_defense(c, t)
+		elif node:
+			node.sub_type = t
+		_spawn_defense_instance(c, t)
+		var donor_1 = int(d_data.get("donor_1", -1))
+		var donor_2 = int(d_data.get("donor_2", -1))
+		var target: Defense = null
+		for d in active_defenses:
+			if is_instance_valid(d) and d.coord == c:
+				target = d
+				break
+		if target == null:
+			continue
+		if donor_1 >= 0:
+			target.merge_with(DefenseAttributes.create_default(donor_1))
+		if donor_2 >= 0:
+			target.merge_with(DefenseAttributes.create_default(donor_2))
+
+func _set_world_graph_visible(vis: bool) -> void:
+	tiles_node.visible = vis
+	connectors_node.visible = vis
+	defenses_node.visible = vis
+	enemies_node.visible = vis
+	effects_node.visible = vis
+	if board_view:
+		board_view.visible = vis
+
+
 func _on_quit_to_menu_requested() -> void:
 	is_game_active = false
 	get_tree().paused = true
-	tiles_node.visible = false
-	connectors_node.visible = false
-	defenses_node.visible = false
-	enemies_node.visible = false
-	effects_node.visible = false
-	if board_view:
-		board_view.visible = false
-	if hud and hud.main_menu_overlay:
-		hud.main_menu_overlay.visible = true
+	clear_session_selection(true)
+	_set_world_graph_visible(false)
 	reset_board(1)
+	AudioManager.start_build_phase_music(1.2)
+	if hud:
+		hud.show_main_menu()
 
 func rebuild_board() -> void:
 	if board_view:
@@ -635,7 +870,11 @@ func reset_board(num_branches: int) -> void:
 
 	current_wave = 1
 	is_wave_active = false
-	sim_rng.seed = 1337
+	enemies_killed = 0
+	peak_defenses = 0
+	run_time_seconds = 0.0
+	_roll_new_run_seed()
+	_apply_run_seeds()
 
 	if combat_system:
 		combat_system.clear()
@@ -644,13 +883,17 @@ func reset_board(num_branches: int) -> void:
 	if board_view:
 		board_view.clear_board()
 
-	dag.reset(num_branches)
+	if dag:
+		dag.set_map_rng(map_rng)
+		dag.reset(num_branches)
 	if camera:
 		camera.reset_camera(true)
 	rebuild_board()
 
 func _update_hud_display() -> void:
 	if hud:
+		if combat_system:
+			hud.set_spike_counts(combat_system.get_spike_counts())
 		hud.update_selection(build_controller.selected_defense_type if build_controller else 0)
 		if dag:
 			hud.update_step_count(dag.step_count, biomass)

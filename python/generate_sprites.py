@@ -17,92 +17,15 @@ from typing import Callable, Dict, List, Tuple, Any
 
 import resvg_py
 
+from sprite_config import frame_size
+
 TEMPLATES_DIR = Path(__file__).resolve().parent / "assets" / "templates"
-DEFAULT_SIZE = (32, 32)
+DEFAULT_SIZE = frame_size()  # sprite_config.FRAME_PX
 DEFAULT_FPS = 10.0
 DEFAULT_DURATION = 2.0
 
-# Relative asset resolution mapping: full hex objects (32x32) vs small minions (12-16px)
-ASSET_SIZES: Dict[str, Tuple[int, int]] = {
-    # Full Hex Grid Tiles & Overlays (32x32 pixel size)
-    "tile_ground": (32, 32),
-    "tile_path": (32, 32),
-    "tile_fog": (32, 32),
-    "overlay_hover_valid": (32, 32),
-    "overlay_hover_invalid": (32, 32),
-    "overlay_selection": (32, 32),
-
-    # Core & Spawners
-    "core_nucleus": (32, 32),
-    "tile_spore": (32, 32),
-    "spawner_core": (32, 32),
-    "spawner_acid": (32, 32),
-    "spawner_magma": (32, 32),
-    "spawner_void": (32, 32),
-    "spawner_crystal": (32, 32),
-    "spawner_spore": (32, 32),
-
-    # Path Connectors & Hubs
-    "path_connector": (32, 32),
-    "path_seg_center": (32, 32),
-
-    # Defense Foundations and Rotating Turrets (Idle and Attack variants)
-    "tower_turret_base": (32, 32),
-    "tower_artillery_base": (32, 32),
-    "tower_pylon_base": (32, 32),
-    "tower_turret_idle": (32, 32),
-    "tower_turret_attack": (32, 32),
-    "tower_artillery_idle": (32, 32),
-    "tower_artillery_attack": (32, 32),
-    "tower_pylon_idle": (32, 32),
-    "tower_pylon_attack": (32, 32),
-
-    # Modular Defense Component Parts (Standardized 64x64 Sockets)
-    "part_foundation_standard": (32, 32),
-    "part_foundation_reinforced": (32, 32),
-    "part_chassis_turret": (32, 32),
-    "part_chassis_artillery": (32, 32),
-    "part_chassis_pylon": (32, 32),
-    "part_barrel_single": (32, 32),
-    "part_barrel_twin": (32, 32),
-    "part_barrel_gatling": (32, 32),
-    "part_barrel_mortar": (32, 32),
-    "part_barrel_prism": (32, 32),
-    "part_barrel_rail": (32, 32),
-    "part_core_amber": (32, 32),
-    "part_core_cyan": (32, 32),
-    "part_core_emerald": (32, 32),
-    "part_core_violet": (32, 32),
-    "part_aux_cryo_fins": (32, 32),
-    "part_aux_toxic_vials": (32, 32),
-    "part_aux_ammo_drum": (32, 32),
-    "part_aux_capacitor": (32, 32),
-
-
-
-    # Slime Enemies (Walk, Spawn, and Pop variants)
-    "slime_acid": (32, 32),
-    "slime_acid_spawn": (32, 32),
-    "slime_acid_pop": (32, 32),
-    "slime_magma": (32, 32),
-    "slime_magma_spawn": (32, 32),
-    "slime_magma_pop": (32, 32),
-    "slime_void": (32, 32),
-    "slime_void_spawn": (32, 32),
-    "slime_void_pop": (32, 32),
-    "slime_crystal": (32, 32),
-    "slime_crystal_spawn": (32, 32),
-    "slime_crystal_pop": (32, 32),
-    "slime_spore": (32, 32),
-    "slime_spore_spawn": (32, 32),
-    "slime_spore_pop": (32, 32),
-    "slime_pop": (32, 32),
-    "explosion": (32, 32),
-    "projectile_bullet": (16, 16),
-    "projectile_shell": (16, 16),
-    "projectile_laser": (16, 16),
-    "shadow_ellipse": (16, 16),
-}
+# Optional per-asset overrides (default = FRAME_PX). Keep empty unless something needs a different size.
+ASSET_SIZES: Dict[str, Tuple[int, int]] = {}
 
 ASSET_DURATIONS: Dict[str, float] = {
     "slime_acid_spawn": 1.0,
@@ -1502,6 +1425,9 @@ STATIC_ASSETS: List[str] = [
     "tower_pylon_base",
     "projectile_bullet",
     "projectile_shell",
+    "projectile_laser",
+    "projectile_tesla",
+    "projectile_flak",
     "shadow_ellipse",
 ]
 

@@ -28,6 +28,19 @@ var pan_anchor_cam: Vector2 = Vector2.ZERO
 var click_press_pos: Vector2 = Vector2.ZERO
 var is_left_dragging: bool = false
 
+# Touch / pinch
+var _touch_points: Dictionary = {} # index -> screen pos
+var _pinch_start_dist: float = 0.0
+var _pinch_start_zoom: Vector2 = Vector2.ONE
+var _touch_pan_active: bool = false
+var _touch_press_pos: Vector2 = Vector2.ZERO
+var _touch_moved: bool = false
+var hud_safe_left: float = 8.0
+var hud_safe_right: float = 300.0
+var hud_safe_bottom: float = 24.0
+## When false, directional input (arrows / d-pad / left stick) is reserved for UI focus nav.
+var board_navigation_enabled: bool = true
+
 func _ready() -> void:
 	zoom = target_zoom
 	position = target_cam_pos
@@ -103,6 +116,11 @@ func shake(amount: float = 0.4) -> void:
 	trauma = min(1.0, trauma + amount)
 
 func _process_gamepad_navigation(delta: float) -> void:
+	if not board_navigation_enabled:
+		was_directional_active = false
+		gamepad_repeat_timer = 0.0
+		return
+
 	# Read Joypad Left Stick
 	var stick_x = Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
 	var stick_y = Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
@@ -221,7 +239,9 @@ func _get_nearest_valid_tile(target: Vector2i) -> Vector2i:
 
 	# Find closest valid tile in Euclidean/hex distance
 	var target_px = HexMath.hex_to_pixel(target)
-	var nearest_coord: Vector2i = board_dag.spawner
+	var nearest_coord: Vector2i = board_dag.core
+	if not board_dag.spawners.is_empty():
+		nearest_coord = board_dag.spawners[0]
 	var min_dist_sq: float = INF
 
 	for coord in board_dag.nodes.keys():
@@ -251,7 +271,25 @@ func reset_camera(instant: bool = false) -> void:
 		selector_coord = HexMath.pixel_to_hex(get_global_mouse_position())
 	hex_hovered.emit(selector_coord)
 
+func _point_in_playfield(screen_pos: Vector2) -> bool:
+	var vp := get_viewport_rect().size
+	if screen_pos.x < hud_safe_left:
+		return false
+	if screen_pos.x > vp.x - hud_safe_right:
+		return false
+	if screen_pos.y > vp.y - hud_safe_bottom:
+		return false
+	return true
+
 func _unhandled_input(event: InputEvent) -> void:
+	# Touch / pinch (tablet & touchscreen)
+	if event is InputEventScreenTouch:
+		_handle_screen_touch(event)
+		return
+	if event is InputEventScreenDrag:
+		_handle_screen_drag(event)
+		return
+
 	# Reset Camera shortcut (R key or Gamepad Right Stick Click)
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R and not event.ctrl_pressed:
 		reset_camera()
@@ -259,6 +297,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_RIGHT_STICK:
 		reset_camera()
+		get_viewport().set_input_as_handled()
+		return
+
+	# Gamepad Y = secondary / recycle click on selected hex
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_Y:
+		is_gamepad_mode = true
+		hex_clicked.emit(selector_coord, true)
 		get_viewport().set_input_as_handled()
 		return
 
@@ -284,7 +329,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			is_left_dragging = false
 		else:
 			if not is_left_dragging:
-				var is_secondary = Input.is_key_pressed(KEY_SHIFT)
+				var is_secondary = Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("recycle")
 				hex_clicked.emit(selector_coord, is_secondary)
 			is_left_dragging = false
 		get_viewport().set_input_as_handled()
@@ -321,6 +366,64 @@ func _unhandled_input(event: InputEvent) -> void:
 			if new_hex != selector_coord:
 				selector_coord = new_hex
 				hex_hovered.emit(selector_coord)
+
+func _handle_screen_touch(event: InputEventScreenTouch) -> void:
+	if event.pressed:
+		if not _point_in_playfield(event.position) and _touch_points.is_empty():
+			return
+		_touch_points[event.index] = event.position
+		if _touch_points.size() == 1:
+			_touch_press_pos = event.position
+			_touch_moved = false
+			_touch_pan_active = false
+			pan_anchor_screen = event.position
+			pan_anchor_cam = target_cam_pos
+			var world: Vector2 = (event.position - get_viewport_rect().size * 0.5) / target_zoom + target_cam_pos
+			selector_coord = HexMath.pixel_to_hex(world)
+			hex_hovered.emit(selector_coord)
+		elif _touch_points.size() == 2:
+			var pts: Array = _touch_points.values()
+			_pinch_start_dist = pts[0].distance_to(pts[1])
+			_pinch_start_zoom = target_zoom
+		get_viewport().set_input_as_handled()
+	else:
+		if _touch_points.has(event.index):
+			_touch_points.erase(event.index)
+		if _touch_points.is_empty():
+			if not _touch_moved and not _touch_pan_active:
+				hex_clicked.emit(selector_coord, false)
+			_touch_pan_active = false
+			_touch_moved = false
+		get_viewport().set_input_as_handled()
+
+func _handle_screen_drag(event: InputEventScreenDrag) -> void:
+	if not _touch_points.has(event.index) and not _point_in_playfield(event.position):
+		return
+	_touch_points[event.index] = event.position
+	if _touch_points.size() >= 2:
+		var pts: Array = _touch_points.values()
+		var dist: float = pts[0].distance_to(pts[1])
+		if _pinch_start_dist > 1.0:
+			var factor = dist / _pinch_start_dist
+			var mid = (pts[0] + pts[1]) * 0.5
+			var old_z = target_zoom
+			var new_z = (_pinch_start_zoom * factor).clamp(Vector2(min_zoom, min_zoom), Vector2(max_zoom, max_zoom))
+			if old_z != new_z:
+				var viewport_size = get_viewport_rect().size
+				var viewport_offset = mid - (viewport_size * 0.5)
+				target_cam_pos += viewport_offset * (1.0 / old_z.x - 1.0 / new_z.x)
+				target_zoom = new_z
+		_touch_moved = true
+		get_viewport().set_input_as_handled()
+		return
+	if _touch_points.size() == 1:
+		if event.position.distance_to(_touch_press_pos) > drag_threshold:
+			_touch_pan_active = true
+			_touch_moved = true
+		if _touch_pan_active:
+			var delta_screen = event.position - pan_anchor_screen
+			target_cam_pos = pan_anchor_cam - (delta_screen / target_zoom)
+		get_viewport().set_input_as_handled()
 
 func _handle_zoom_event(factor: float, event: InputEvent) -> void:
 	var viewport_size = get_viewport_rect().size

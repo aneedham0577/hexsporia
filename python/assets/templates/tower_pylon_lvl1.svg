@@ -11,6 +11,8 @@
       <stop offset="100%" stop-color="#047857" />
     </radialGradient>
   </defs>
+  <g id="recenter_pivot" transform="translate(0, -1.000)">
+
 
   <!-- Level 1: Standard Crystal Focusing Shroud & Emitter -->
   <path d="M 26 32 L 28 10 L 32 6 L 36 10 L 38 32 Z" fill="#1e293b" stroke="#334155" stroke-width="1.4"/>
@@ -20,6 +22,9 @@
 
   <circle cx="32" cy="33" r="14.5" fill="url(#pylonGradL1)" stroke="#0f172a" stroke-width="1.8"/>
   <circle cx="32" cy="33" r="10" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
-  <polygon points="32,24 38,33 32,42 26,33" fill="url(#lensGradL1)" stroke="#a7f3d0" stroke-width="1.2"/>
-  <circle cx="32" cy="33" r="2.2" fill="#ffffff"/>
+  <g id="core_orb">
+    <polygon points="32.00,25.80 39.20,33.00 32.00,40.20 24.80,33.00" fill="#34d399" stroke="#a7f3d0" stroke-width="1.2"/>
+    <circle cx="32.0" cy="33.0" r="2.2" fill="#ffffff"/>
+  </g>
+</g>
 </svg>

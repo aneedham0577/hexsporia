@@ -12,6 +12,8 @@
       <stop offset="100%" stop-color="#064e3b" />
     </radialGradient>
   </defs>
+  <g id="recenter_pivot" transform="translate(0, -3.000)">
+
 
   <!-- Level 3: Tripartite Prismatic Beam Projector with Orbiting Containment Horns -->
   <!-- Left Outer Lens Horn -->
@@ -31,5 +33,9 @@
   <circle cx="32" cy="35" r="16" fill="url(#pylonGradL3)" stroke="#0f172a" stroke-width="2.2"/>
   <circle cx="32" cy="35" r="11.5" fill="#022c22" stroke="#34d399" stroke-width="1.6"/>
   <polygon points="32,22 41,35 32,48 23,35" fill="url(#megaLensGrad)" stroke="#ffffff" stroke-width="1.4"/>
-  <circle cx="32" cy="35" r="3.5" fill="#ffffff"/>
+  <g id="core_orb">
+    <polygon points="32.00,26.60 40.40,35.00 32.00,43.40 23.60,35.00" fill="#34d399" stroke="#a7f3d0" stroke-width="1.2"/>
+    <circle cx="32.0" cy="35.0" r="3.5" fill="#ffffff"/>
+  </g>
+</g>
 </svg>
