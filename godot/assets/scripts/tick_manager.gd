@@ -9,6 +9,10 @@ var current_tick: int = 0
 var accumulator: float = 0.0
 var time_scale: float = 1.0
 
+func reset() -> void:
+	current_tick = 0
+	accumulator = 0.0
+
 # Process delta, returns number of ticks that occurred in this frame
 func update(delta: float) -> int:
 	accumulator += delta * time_scale
