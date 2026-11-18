@@ -272,9 +272,9 @@ func _setup_tower_icons() -> void:
 func _setup_main_menu_buttons() -> void:
 	var has_save := SaveManager.has_save_file()
 	if btn_resume_run:
-		btn_resume_run.visible = has_save or is_run_in_progress
+		btn_resume_run.visible = has_save
 	if btn_start_game:
-		if is_run_in_progress or has_save:
+		if has_save:
 			btn_start_game.text = "ABANDON & NEW RUN"
 		else:
 			btn_start_game.text = "NEW RUN"
@@ -612,7 +612,9 @@ func _pause_cycle_tab(delta: int) -> void:
 
 func show_main_menu() -> void:
 	has_started = false
+	is_run_in_progress = false
 	is_paused = false
+	is_wave_running = false
 	options_from_menu = false
 	if pause_menu_overlay:
 		pause_menu_overlay.visible = false
