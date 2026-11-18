@@ -3,12 +3,12 @@
   "image": "sheet.png",
   "frame_width": 256,
   "frame_height": 256,
-  "sheet_width": 2048,
+  "sheet_width": 15360,
   "sheet_height": 256,
-  "frames": 8,
-  "hframes": 8,
+  "frames": 60,
+  "hframes": 60,
   "vframes": 1,
-  "fps": 8.0,
-  "duration": 1.0,
+  "fps": 30.0,
+  "duration": 2.0,
   "loop": true
 }

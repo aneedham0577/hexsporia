@@ -1,8 +1,11 @@
 class_name MenuBackdrop
 extends Control
 
-## Ambient hex lattice + motes. Hex alpha falls off with distance from screen center.
-## No rectangular “dead zone” — avoids a hard transparent rectangle and lattice wrap jitter.
+## Ambient backdrop with glowing nebulae and motes.
+## Hex lattice is optional via draw_hex_lattice (true for main menu, false for main game).
+
+@export var draw_hex_lattice: bool = true
+@export var fill_background: bool = true
 
 var _time: float = 0.0
 var _motes: Array[Dictionary] = []
@@ -50,7 +53,8 @@ func _draw() -> void:
 	if sz.x < 2.0 or sz.y < 2.0:
 		return
 
-	draw_rect(Rect2(Vector2.ZERO, sz), Color(0.035, 0.05, 0.08, 1.0))
+	if fill_background:
+		draw_rect(Rect2(Vector2.ZERO, sz), Color(0.035, 0.05, 0.08, 1.0))
 
 	# Soft corner glows (stable — no lattice wrap)
 	var corners := [
@@ -68,26 +72,27 @@ func _draw() -> void:
 			var col := Color(0.06, 0.35, 0.4, a) if ci % 2 == 0 else Color(0.08, 0.4, 0.28, a)
 			draw_circle(glow_c, r, col)
 
-	# Static hex lattice (no positional scroll → no wrap jitter). Alpha = f(distance to center).
-	var hex_r := 26.0
-	var dx := hex_r * 1.75
-	var dy := hex_r * 1.52
-	var pulse := 0.20 + 0.03 * sin(_time * 0.55)
-	var y := -dy
-	var row := 0
-	while y < sz.y + dy:
-		var x := -dx + (dx * 0.5 if row % 2 else 0.0)
-		while x < sz.x + dx:
-			var np := Vector2(x / sz.x, y / sz.y)
-			var a := pulse * _center_falloff(np)
-			_draw_hex(Vector2(x, y), hex_r * 0.88, Color(0.18, 0.42, 0.58, a))
-			x += dx
-		y += dy
-		row += 1
+	# Static hex lattice (optional; disabled for main gameplay background)
+	if draw_hex_lattice:
+		var hex_r := 26.0
+		var dx := hex_r * 1.75
+		var dy := hex_r * 1.52
+		var pulse := 0.20 + 0.03 * sin(_time * 0.55)
+		var y := -dy
+		var row := 0
+		while y < sz.y + dy:
+			var x := -dx + (dx * 0.5 if row % 2 else 0.0)
+			while x < sz.x + dx:
+				var np := Vector2(x / sz.x, y / sz.y)
+				var a := pulse * _center_falloff(np)
+				_draw_hex(Vector2(x, y), hex_r * 0.88, Color(0.18, 0.42, 0.58, a))
+				x += dx
+			y += dy
+			row += 1
 
 	for m in _motes:
 		var p := Vector2(float(m["pos"].x) * sz.x, float(m["pos"].y) * sz.y)
-		var fall := _center_falloff(m["pos"])
+		var fall := _center_falloff(m["pos"]) if draw_hex_lattice else 1.0
 		var mpulse := 0.7 + 0.3 * sin(_time * 1.6 + float(m["phase"]))
 		var c: Color = m["tint"]
 		c.a *= mpulse * (0.35 + 0.65 * fall)

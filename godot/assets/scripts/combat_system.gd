@@ -732,3 +732,69 @@ func _dist_point_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var t = clampf((p - a).dot(ab) / ab_len_sq, 0.0, 1.0)
 	var proj = a + ab * t
 	return p.distance_to(proj)
+
+func serialize() -> Array:
+	var list: Array = []
+	for p in active_projectiles:
+		var entry := {
+			"payload": p.payload.serialize() if p.payload else {},
+			"ticks_remaining": p.ticks_remaining,
+			"origin_x": p.origin_pos.x,
+			"origin_y": p.origin_pos.y,
+			"target_x": p.target_pos.x,
+			"target_y": p.target_pos.y,
+			"target_id": p.target_ref.get_instance_id() if is_instance_valid(p.target_ref) else -1,
+			"pierce_remaining": p.pierce_remaining,
+			"ground_hazard_ticks": p.ground_hazard_ticks,
+		}
+		list.append(entry)
+	return list
+
+func deserialize(data: Array, entity_map: Dictionary = {}) -> void:
+	clear()
+	for entry in data:
+		var payload_dict = entry.get("payload", {})
+		if payload_dict.is_empty():
+			continue
+		var p = SimProjectile.new()
+		p.payload = ProjectilePayload.deserialize(payload_dict)
+		p.ticks_remaining = int(entry.get("ticks_remaining", 0))
+		p.origin_pos = Vector2(float(entry.get("origin_x", 0.0)), float(entry.get("origin_y", 0.0)))
+		p.target_pos = Vector2(float(entry.get("target_x", 0.0)), float(entry.get("target_y", 0.0)))
+		var tid = int(entry.get("target_id", -1))
+		if entity_map.has(tid):
+			p.target_ref = entity_map[tid]
+		p.pierce_remaining = int(entry.get("pierce_remaining", 1))
+		p.ground_hazard_ticks = int(entry.get("ground_hazard_ticks", 0))
+
+		# If projectile is in flight, spawn its visual node
+		if p.ticks_remaining > 0:
+			var remaining_frac = float(p.ticks_remaining) / float(maxi(1, p.payload.flight_ticks))
+			var cur_origin = p.target_pos.lerp(p.origin_pos, remaining_frac)
+			match p.payload.delivery:
+				ProjectilePayload.DeliveryType.BALLISTIC_BULLET:
+					_spawn_ballistic_bullet(cur_origin, p.target_pos, p.payload)
+				ProjectilePayload.DeliveryType.PARABOLIC_SHELL:
+					_spawn_parabolic_shell(cur_origin, p.target_pos, p.payload)
+				ProjectilePayload.DeliveryType.PIERCING_LANCE:
+					_spawn_piercing_lance(cur_origin, p.target_pos, p.payload)
+				ProjectilePayload.DeliveryType.ELECTRIC_BOLT:
+					_spawn_electric_bolt(cur_origin, p.target_pos, p.payload)
+				ProjectilePayload.DeliveryType.SCATTER_PELLET:
+					p.visual_node = _spawn_scatter_pellet(cur_origin, p.target_pos, p.payload)
+		elif p.ground_hazard_ticks != 0:
+			# If it's an active grounded hazard (e.g. spike trap), spawn its ground sprite
+			_spawn_ground_hazard_visual(p)
+
+		active_projectiles.append(p)
+
+func _spawn_ground_hazard_visual(p: SimProjectile) -> void:
+	if p.payload.ground_hazard_type == "caltrop_spike":
+		var spike = Sprite2D.new()
+		spike.texture = TEX_FLAK
+		spike.position = p.target_pos
+		HexMath.apply_art_scale(spike, PROJ_SPIKE_HEX, PROJ_SPIKE_HEX)
+		spike.rotation_degrees = randf_range(0.0, 360.0)
+		spike.z_index = 8
+		effects_node.add_child(spike)
+		p.visual_node = spike

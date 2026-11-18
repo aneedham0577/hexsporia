@@ -12,13 +12,17 @@ var dash_count: int = 36
 var line_width: float = 2.0
 var is_hazard: bool = false
 
-func configure(p_radius: float, p_color: Color, p_hazard: bool = false, p_inner_radius: float = 0.0) -> void:
+var is_preview: bool = true
+var target_dash_pitch_px: float = 12.0
+
+func configure(p_radius: float, p_color: Color, p_hazard: bool = false, p_inner_radius: float = 0.0, p_is_preview: bool = true) -> void:
 	radius_px = maxf(4.0, p_radius)
 	inner_radius_px = maxf(0.0, p_inner_radius)
 	if inner_radius_px >= radius_px:
 		inner_radius_px = maxf(0.0, radius_px - 2.0)
 	ring_color = p_color
 	is_hazard = p_hazard
+	is_preview = p_is_preview
 	fill_alpha = 0.0 if p_hazard else (0.09 if inner_radius_px > 0.0 else 0.05)
 	queue_redraw()
 
@@ -37,22 +41,41 @@ func _draw() -> void:
 		else:
 			draw_circle(Vector2.ZERO, radius_px, fill)
 
-	_draw_dashed_circle(radius_px, c)
-	if inner_radius_px > 1.0:
-		var inner_c := c
-		inner_c.a = minf(1.0, c.a * 0.9)
-		_draw_dashed_circle(inner_radius_px, inner_c)
+	if is_preview:
+		_draw_dashed_circle(radius_px, c)
+		if inner_radius_px > 1.0:
+			var inner_c := c
+			inner_c.a = minf(1.0, c.a * 0.9)
+			_draw_dashed_circle(inner_radius_px, inner_c)
+	else:
+		# Built / active defense: solid continuous circle outline with subtle transparency
+		var solid_c := c
+		solid_c.a = minf(0.55, c.a)
+		_draw_solid_circle(radius_px, solid_c)
+		if inner_radius_px > 1.0:
+			var inner_solid_c := solid_c
+			inner_solid_c.a = minf(0.50, solid_c.a * 0.9)
+			_draw_solid_circle(inner_radius_px, inner_solid_c)
 
 func _draw_dashed_circle(r: float, col: Color) -> void:
-	# Quantize to hex-ish flats for a less "vector UI" look
-	var step := TAU / float(dash_count)
+	# Circumference-matched dash count so inner & outer dashes have identical physical arc length
+	var d_count := maxi(8, int(round(TAU * r / target_dash_pitch_px)))
+	var step := TAU / float(d_count)
 	var on := step * 0.55
-	for i in range(dash_count):
+	for i in range(d_count):
 		var a0 := float(i) * step
 		var a1 := a0 + on
 		var p0 := Vector2(cos(a0), sin(a0)) * r
 		var p1 := Vector2(cos(a1), sin(a1)) * r
-		draw_line(p0.round(), p1.round(), col, line_width, false)
+		draw_line(p0, p1, col, line_width, true)
+
+func _draw_solid_circle(r: float, col: Color) -> void:
+	var segments := maxi(24, int(round(TAU * r / 4.0)))
+	var pts := PackedVector2Array()
+	for i in range(segments + 1):
+		var a := TAU * float(i) / float(segments)
+		pts.append(Vector2(cos(a), sin(a)) * r)
+	draw_polyline(pts, col, line_width, true)
 
 func _draw_annulus(inner_r: float, outer_r: float, col: Color) -> void:
 	var segments := 48

@@ -111,45 +111,57 @@ for name, svg_path in [
             encoding="utf-8",
         )
 
-# 4. ui_logo_hexsporia — animation-friendly spore core: bloom + orbit ticks
-def _logo_frame_svg(frame: int, total: int = 8) -> str:
-    """Clearer idle: hex shell, pulsing spore, orbiting tick marks."""
+# 4. ui_logo_hexsporia — smooth continuous animated spore core
+def _logo_frame_svg(frame: int, total: int = 60) -> str:
+    """Continuous 30 FPS 2-second loop: smooth breathing core, rotating energy aura, and continuous vertex ticks."""
     t = (frame / float(total)) * 2.0 * math.pi
-    core_r = 2 + (1 if math.sin(t) > 0.0 else 0)
-    ring_r = 6 + (1 if frame % 4 >= 2 else 0)
-    # Orbiting bright tick (one of 6 vertices)
-    hot = frame % 6
+    
+    # Smooth continuous core breathing
+    core_r = 2.2 + 0.9 * math.sin(t)
+    ring_r = 6.2 + 0.6 * math.cos(t)
+    
+    # Continuous rotating phase for ticks (rotating angle around the 6 vertices)
+    rot_phase = (frame / float(total)) * 6.0 # moves smoothly through 6 vertices
     ticks = []
     for i in range(6):
         ang = math.radians(-30 + 60 * i)
         x2 = 16 + math.cos(ang) * ring_r
         y2 = 16 + math.sin(ang) * ring_r
-        x1 = 16 + math.cos(ang) * 4
-        y1 = 16 + math.sin(ang) * 4
-        if i == hot:
-            col, op, sw = "#bbf7d0", 1.0, 1.5
-        elif i == (hot - 1) % 6 or i == (hot + 1) % 6:
-            col, op, sw = "#4ade80", 0.65, 1.0
-        else:
-            col, op, sw = "#22d3ee", 0.35, 1.0
+        x1 = 16 + math.cos(ang) * 4.0
+        y1 = 16 + math.sin(ang) * 4.0
+        
+        # Calculate continuous angular distance to rotation head
+        diff = math.cos((float(i) - rot_phase) * (2.0 * math.pi / 6.0)) # 1.0 when aligned, -1.0 opposite
+        dist_norm = (diff + 1.0) / 2.0 # 0.0 to 1.0
+        
+        op = 0.25 + 0.75 * (dist_norm ** 2.0)
+        sw = 0.8 + 0.7 * dist_norm
+        # Interpolate color from cyan (#22d3ee) to bright bioluminescent mint (#bbf7d0)
+        col = "#bbf7d0" if dist_norm > 0.75 else ("#4ade80" if dist_norm > 0.4 else "#22d3ee")
         ticks.append(
-            f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
-            f'stroke="{col}" stroke-width="{sw}" opacity="{op:.2f}" stroke-linecap="square"/>'
+            f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" '
+            f'stroke="{col}" stroke-width="{sw:.2f}" opacity="{op:.2f}" stroke-linecap="round"/>'
         )
-    # Expanding soft ring (drawn as hex)
-    bloom = 5 + (frame % 4)
+    
+    # Expanding and pulsating soft bio-hex bloom
+    bloom = 5.2 + 1.8 * ((math.sin(t) + 1.0) / 2.0)
+    bloom_op = 0.35 + 0.35 * ((math.sin(t + 1.0) + 1.0) / 2.0)
+    
+    # Pulsing outer hex stroke glow
+    outer_glow = 1.0 + 0.4 * math.sin(t * 2.0)
+    
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <polygon points="16,1 29,8 29,24 16,31 3,24 3,8" fill="#0b1220"/>
-  <polygon points="16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5" fill="#111827" stroke="#22d3ee" stroke-width="1"/>
-  <polygon points="16,{16 - bloom} {16 + bloom * 0.866:.1f},{16 - bloom * 0.5:.1f} {16 + bloom * 0.866:.1f},{16 + bloom * 0.5:.1f} 16,{16 + bloom} {16 - bloom * 0.866:.1f},{16 + bloom * 0.5:.1f} {16 - bloom * 0.866:.1f},{16 - bloom * 0.5:.1f}" fill="none" stroke="#166534" stroke-width="1" opacity="0.55"/>
+  <polygon points="16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5" fill="#111827" stroke="#22d3ee" stroke-width="{outer_glow:.2f}" stroke-opacity="0.85"/>
+  <polygon points="16,{16 - bloom:.2f} {16 + bloom * 0.866:.2f},{16 - bloom * 0.5:.2f} {16 + bloom * 0.866:.2f},{16 + bloom * 0.5:.2f} 16,{16 + bloom:.2f} {16 - bloom * 0.866:.2f},{16 + bloom * 0.5:.2f} {16 - bloom * 0.866:.2f},{16 - bloom * 0.5:.2f}" fill="none" stroke="#22c55e" stroke-width="1.2" opacity="{bloom_op:.2f}"/>
   {''.join(ticks)}
-  <circle cx="16" cy="16" r="5" fill="#14532d" stroke="#4ade80" stroke-width="1"/>
-  <circle cx="16" cy="16" r="{core_r}" fill="#bbf7d0"/>
-  <rect x="15" y="15" width="1" height="1" fill="#ecfccb"/>
+  <circle cx="16" cy="16" r="5" fill="#14532d" stroke="#4ade80" stroke-width="1.2"/>
+  <circle cx="16" cy="16" r="{core_r:.2f}" fill="#bbf7d0"/>
+  <rect x="15.2" y="15.2" width="1.6" height="1.6" fill="#ecfccb"/>
 </svg>'''
 
 
-NUM_LOGO_FRAMES = 8
+NUM_LOGO_FRAMES = 60
 logo_frames = [_logo_frame_svg(i, NUM_LOGO_FRAMES) for i in range(NUM_LOGO_FRAMES)]
 
 # Static mark (frame 0) for menu fallback / project icon sync
@@ -193,12 +205,12 @@ composite = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{sheet_w}" height
         "frames": NUM_LOGO_FRAMES,
         "hframes": NUM_LOGO_FRAMES,
         "vframes": 1,
-        "fps": 8.0,
-        "duration": NUM_LOGO_FRAMES / 8.0,
+        "fps": 30.0,
+        "duration": NUM_LOGO_FRAMES / 30.0,
         "loop": True,
     }, indent=2),
     encoding='utf-8',
 )
 
 print("Successfully generated tactical UI textures!")
-print(f"  Logo idle strip: {logo_anim_dir / 'sheet.png'} ({NUM_LOGO_FRAMES} frames @ 8 FPS)")
+print(f"  Logo idle strip: {logo_anim_dir / 'sheet.png'} ({NUM_LOGO_FRAMES} frames @ 30 FPS)")

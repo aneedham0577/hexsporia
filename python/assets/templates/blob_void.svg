@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="voidBlobGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" />
+      <stop offset="35%" stop-color="#3b0764" />
+      <stop offset="70%" stop-color="#9333ea" />
+      <stop offset="90%" stop-color="#d8b4fe" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </radialGradient>
+    <radialGradient id="voidBlobAura" cx="50%" cy="50%" r="50%">
+      <stop offset="40%" stop-color="#7e22ce" stop-opacity="0" />
+      <stop id="aura_mid" offset="75%" stop-color="#a855f7" stop-opacity="0.45" />
+      <stop id="aura_outer" offset="100%" stop-color="#f0abfc" stop-opacity="0.8" />
+    </radialGradient>
+  </defs>
+  <circle id="aura" cx="32" cy="32" r="16.5" fill="url(#voidBlobAura)"/>
+  <!-- Void singularity with orbiting eldritch rift rings -->
+  <circle id="pod" cx="32" cy="32" r="11.5" fill="url(#voidBlobGrad)" stroke="#f5d0fe" stroke-width="1.6"/>
+  <ellipse id="tendril1" cx="32" cy="32" rx="14.0" ry="4.5" fill="none" stroke="#e879f9" stroke-width="1.4" transform="rotate(-30 32 32)"/>
+  <ellipse id="tendril2" cx="32" cy="32" rx="14.0" ry="4.5" fill="none" stroke="#c084fc" stroke-width="1.4" transform="rotate(50 32 32)"/>
+  <circle id="spark1" cx="32" cy="32" r="3.2" fill="#000000" stroke="#f5d0fe" stroke-width="1.0"/>
+  <circle id="spark2" cx="39" cy="27" r="1.8" fill="#ffffff" opacity="0.95"/>
+  <circle id="spark3" cx="24" cy="36" r="1.8" fill="#ffffff" opacity="0.95"/>
+  <circle id="spark4" cx="32" cy="23" r="1.4" fill="#fdf4ff" opacity="0.9"/>
+</svg>

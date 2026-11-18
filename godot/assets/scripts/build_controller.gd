@@ -192,7 +192,7 @@ func try_click_hex(clicked_hex: Vector2i, _current_biomass: int = 999999, is_sec
 
 	if node.type == HexDAG.NodeType.DEFENSE:
 		if is_secondary or InputRouter.is_secondary_modifier():
-			# Convenience recycle — primary path is context Recycle button.
+			# Gamepad / explicit recycle action only — shift-click removed
 			if dag.place_defense(clicked_hex, -1):
 				AudioManager.play_sfx("defense_sell")
 				clear_selection()

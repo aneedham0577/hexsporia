@@ -15,4 +15,4 @@ const ACTION_START_WAVE := "start_wave"
 const ACTION_BACK := "back"
 
 static func is_secondary_modifier() -> bool:
-	return Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed(ACTION_RECYCLE)
+	return Input.is_action_pressed(ACTION_RECYCLE)

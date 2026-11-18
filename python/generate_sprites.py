@@ -260,6 +260,46 @@ def eval_tile_spore(t: float, root: ET.Element) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
+def eval_resource_blob(t: float, root: ET.Element) -> str:
+    pod_r = 11.5 + 1.5 * math.sin(2 * math.pi * t)
+    aura_r = 15.5 + 1.2 * math.cos(2 * math.pi * t)
+    aura_op = 0.55 + 0.35 * math.sin(2 * math.pi * t)
+
+    aura = root.find(".//*[@id='aura']")
+    if aura is not None:
+        aura.attrib["r"] = f"{aura_r:.1f}"
+
+    pod = root.find(".//*[@id='pod']")
+    if pod is not None:
+        if pod.tag.endswith("circle"):
+            pod.attrib["r"] = f"{pod_r:.1f}"
+        elif pod.tag.endswith("polygon"):
+            # Subtly pulsate crystal scale around (32, 32)
+            scale_factor = 1.0 + 0.08 * math.sin(2 * math.pi * t)
+            pod.attrib["transform"] = f"translate({32 * (1 - scale_factor):.2f} {32 * (1 - scale_factor):.2f}) scale({scale_factor:.3f})"
+
+    aura_mid = root.find(".//*[@id='aura_mid']")
+    if aura_mid is not None:
+        aura_mid.attrib["stop-opacity"] = f"{aura_op * 0.6:.2f}"
+
+    aura_outer = root.find(".//*[@id='aura_outer']")
+    if aura_outer is not None:
+        aura_outer.attrib["stop-opacity"] = f"{aura_op:.2f}"
+
+    # Orbit any decorative particles/nodules/bubbles around center
+    p_offsets = [0.0, 2.1, 4.2, 1.0]
+    for idx, prefix in enumerate(["nodule", "bubble", "ember", "spark", "facet", "core"]):
+        for i in range(1, 5):
+            elem = root.find(f".//*[@id='{prefix}{i}']")
+            if elem is not None:
+                phase = 2 * math.pi * t + p_offsets[(i - 1) % len(p_offsets)]
+                orig_r = 3.5 + 0.8 * float(i % 3)
+                elem.attrib["cx"] = f"{32 + orig_r * math.cos(phase):.1f}"
+                elem.attrib["cy"] = f"{32 + orig_r * math.sin(phase):.1f}"
+
+    return ET.tostring(root, encoding="unicode")
+
+
 def eval_core_nucleus(t: float, root: ET.Element) -> str:
     nucleus_r = 10.5 + 1.8 * math.sin(2 * math.pi * t)
     shield_r = 15.5 + 1.2 * math.cos(2 * math.pi * t)
@@ -1361,6 +1401,12 @@ def eval_slime_void_spawn(t: float, root: ET.Element) -> str:
 ANIMATED_ASSETS: Dict[str, Callable[[float, ET.Element], str]] = {
     "core_nucleus": eval_core_nucleus,
     "tile_spore": eval_tile_spore,
+    "blob_spore": eval_resource_blob,
+    "blob_acid": eval_resource_blob,
+    "blob_magma": eval_resource_blob,
+    "blob_void": eval_resource_blob,
+    "blob_crystal": eval_resource_blob,
+    "blob_core": eval_resource_blob,
     "spawner_core": eval_spawner_core,
     "spawner_acid": eval_spawner_acid,
     "spawner_magma": eval_spawner_magma,

@@ -203,6 +203,10 @@ const WAVE_CLEAR_BONUS: int = 25
 ## Flat linear damage gained whenever a defense absorbs another defense in a merge
 const MERGE_BONUS_DAMAGE: int = 15
 
+## Core maximum hit points scaling per wave
+static func get_core_max_hp(wave_num: int) -> int:
+	return 100 + (maxi(1, wave_num) - 1) * 25
+
 # ==============================================================================
 # 6. RESOURCE BUDGETING & FRONTIER HARVEST
 # ==============================================================================
@@ -347,7 +351,7 @@ const DEFENSE_STATS: Dictionary = {
 	4: { # Defense.Type.FLAK
 		"range_tiles": 2.6,
 		"min_range_tiles": 0.0,
-		"damage": 22,
+		"damage": 14,
 		"cooldown_ticks": 30,       # 30 ticks = 1.5s cadence
 		"targeting_ticks": 8,
 		"rotation_speed": 10.0,

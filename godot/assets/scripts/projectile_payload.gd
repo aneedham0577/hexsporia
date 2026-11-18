@@ -133,3 +133,63 @@ static func create_default(base_archetype: int) -> ProjectilePayload:
 			p.ground_hazard_damage = 22
 
 	return p
+
+func serialize() -> Dictionary:
+	return {
+		"delivery": delivery,
+		"can_pierce": can_pierce,
+		"flight_ticks": flight_ticks,
+		"arc_elevation": arc_elevation,
+		"projectile_modulate": [projectile_modulate.r, projectile_modulate.g, projectile_modulate.b, projectile_modulate.a],
+		"projectile_scale": [projectile_scale.x, projectile_scale.y],
+		"impact_fx": impact_fx,
+		"impact_sound": impact_sound,
+		"direct_damage": direct_damage,
+		"pierce_count": pierce_count,
+		"pierce_travel_distance_tiles": pierce_travel_distance_tiles,
+		"aoe_radius_tiles": aoe_radius_tiles,
+		"aoe_damage": aoe_damage,
+		"aoe_fx": aoe_fx,
+		"chain_count": chain_count,
+		"chain_damage": chain_damage,
+		"chain_range_px": chain_range_px,
+		"ground_hazard_type": ground_hazard_type,
+		"ground_hazard_ticks": ground_hazard_ticks,
+		"ground_hazard_damage": ground_hazard_damage,
+		"status_slow_ratio": status_slow_ratio,
+		"status_slow_ticks": status_slow_ticks,
+		"status_shock_duration_ticks": status_shock_duration_ticks,
+		"status_poison_dpt": status_poison_dpt,
+		"status_poison_ticks": status_poison_ticks,
+	}
+
+static func deserialize(data: Dictionary) -> ProjectilePayload:
+	var p = ProjectilePayload.new()
+	p.delivery = int(data.get("delivery", DeliveryType.BALLISTIC_BULLET))
+	p.can_pierce = bool(data.get("can_pierce", true))
+	p.flight_ticks = int(data.get("flight_ticks", 2))
+	p.arc_elevation = float(data.get("arc_elevation", 0.0))
+	var mod_arr = data.get("projectile_modulate", [1.0, 1.0, 1.0, 1.0])
+	p.projectile_modulate = Color(mod_arr[0], mod_arr[1], mod_arr[2], mod_arr[3])
+	var sc_arr = data.get("projectile_scale", [1.0, 1.0])
+	p.projectile_scale = Vector2(sc_arr[0], sc_arr[1])
+	p.impact_fx = int(data.get("impact_fx", ImpactFxType.NONE))
+	p.impact_sound = str(data.get("impact_sound", ""))
+	p.direct_damage = int(data.get("direct_damage", 25))
+	p.pierce_count = int(data.get("pierce_count", 1))
+	p.pierce_travel_distance_tiles = float(data.get("pierce_travel_distance_tiles", 0.0))
+	p.aoe_radius_tiles = float(data.get("aoe_radius_tiles", 0.0))
+	p.aoe_damage = int(data.get("aoe_damage", 0))
+	p.aoe_fx = int(data.get("aoe_fx", ImpactFxType.NONE))
+	p.chain_count = int(data.get("chain_count", 0))
+	p.chain_damage = int(data.get("chain_damage", 0))
+	p.chain_range_px = float(data.get("chain_range_px", 48.0))
+	p.ground_hazard_type = str(data.get("ground_hazard_type", ""))
+	p.ground_hazard_ticks = int(data.get("ground_hazard_ticks", 0))
+	p.ground_hazard_damage = int(data.get("ground_hazard_damage", 0))
+	p.status_slow_ratio = float(data.get("status_slow_ratio", 0.0))
+	p.status_slow_ticks = int(data.get("status_slow_ticks", 0))
+	p.status_shock_duration_ticks = int(data.get("status_shock_duration_ticks", 0))
+	p.status_poison_dpt = int(data.get("status_poison_dpt", 0))
+	p.status_poison_ticks = int(data.get("status_poison_ticks", 0))
+	return p

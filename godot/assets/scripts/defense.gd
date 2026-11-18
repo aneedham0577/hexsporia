@@ -274,8 +274,8 @@ func _setup_range_indicator() -> void:
 	var inner_radius := 0.0
 	if min_range_tiles > 0.0:
 		inner_radius = HexMath.range_to_indicator_radius(min_range_tiles)
-	# Single annular band — valid engagement range only (no inner deadzone tint)
-	range_sprite.configure(indicator_radius, _archetype_range_color(), false, inner_radius)
+	# Built tower range ring: solid outline with subtle transparency
+	range_sprite.configure(indicator_radius, _archetype_range_color(), false, inner_radius, false)
 	range_sprite.visible = false
 
 	# Legacy min-range sprite unused (kept null / hidden)
@@ -545,3 +545,71 @@ func _seed_area_denial_spikes(dag: HexDAG = null) -> void:
 	track_entity = seed_burst_anchor
 	target_entity = seed_burst_anchor
 	current_lock_on_ticks = 0
+
+func serialize() -> Dictionary:
+	var target_type := "none"
+	var target_id := -1
+	var target_pos := Vector2.ZERO
+	if is_instance_valid(target_entity):
+		if target_entity is Enemy:
+			target_type = "enemy"
+			target_id = target_entity.get_instance_id()
+		elif target_entity is ResourceBlob:
+			target_type = "blob"
+			target_id = target_entity.get_instance_id()
+		elif target_entity == seed_burst_anchor:
+			target_type = "seed_anchor"
+			target_pos = seed_burst_anchor.global_position
+
+	var track_pos := Vector2.ZERO
+	if is_instance_valid(track_entity):
+		track_pos = track_entity.global_position
+
+	return {
+		"coord_x": coord.x,
+		"coord_y": coord.y,
+		"type": defense_type,
+		"merge_level": attributes.merge_level if attributes else 1,
+		"donor_1": attributes.donor_1 if attributes else -1,
+		"donor_2": attributes.donor_2 if attributes else -1,
+		"head_rotation": head_pivot.rotation if head_pivot else (head_sprite.rotation if head_sprite else 0.0),
+		"target_angle_rad": target_angle_rad,
+		"current_inter_burst_cooldown": current_inter_burst_cooldown,
+		"current_lock_on_ticks": current_lock_on_ticks,
+		"shots_fired_in_burst": shots_fired_in_burst,
+		"current_intra_burst_delay": current_intra_burst_delay,
+		"is_in_active_burst": is_in_active_burst,
+		"is_attacking": is_attacking,
+		"current_barrel_recoil": current_barrel_recoil,
+		"target_type": target_type,
+		"target_id": target_id,
+		"target_pos_x": target_pos.x,
+		"target_pos_y": target_pos.y,
+		"track_pos_x": track_pos.x,
+		"track_pos_y": track_pos.y,
+	}
+
+func restore_simulation_state(data: Dictionary) -> void:
+	target_angle_rad = float(data.get("target_angle_rad", 0.0))
+	var rot = float(data.get("head_rotation", target_angle_rad))
+	if head_pivot:
+		head_pivot.rotation = rot
+	elif head_sprite:
+		head_sprite.rotation = rot
+
+	current_inter_burst_cooldown = int(data.get("current_inter_burst_cooldown", 0))
+	current_lock_on_ticks = int(data.get("current_lock_on_ticks", 0))
+	shots_fired_in_burst = int(data.get("shots_fired_in_burst", 0))
+	current_intra_burst_delay = int(data.get("current_intra_burst_delay", 0))
+	is_in_active_burst = bool(data.get("is_in_active_burst", false))
+	is_attacking = bool(data.get("is_attacking", false))
+	current_barrel_recoil = float(data.get("current_barrel_recoil", 0.0))
+
+	if str(data.get("target_type", "")) == "seed_anchor":
+		var t_pos = Vector2(float(data.get("target_pos_x", 0.0)), float(data.get("target_pos_y", 0.0)))
+		seed_burst_anchor = Node2D.new()
+		seed_burst_anchor.name = "FlakSeedBurstAnchor"
+		add_child(seed_burst_anchor)
+		seed_burst_anchor.global_position = t_pos
+		track_entity = seed_burst_anchor
+		target_entity = seed_burst_anchor

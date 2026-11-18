@@ -138,7 +138,7 @@ func recalculate() -> void:
 			rotation_speed = 14.0
 
 		4: # FLAK (Scatter Shrapnel Spikes / Caltrops)
-			damage = 22
+			damage = 14
 			range_tiles = 2.6
 			min_range_tiles = 0.0
 			burst_count = 3
@@ -173,12 +173,9 @@ func _apply_chassis_donor(donor_type: int) -> void:
 		3: # TESLA: Capacitor coils
 			damage += 16
 			rotation_speed += 1.5
-		4: # FLAK: Multiplex chambers — turn single-shot into a volley; smaller bump if already bursting
-			if burst_count <= 1:
-				burst_count += 2
-			else:
-				burst_count += 1
-			damage += 8
+		4: # FLAK: Multiplex chambers — add +1 burst volley with modest damage increase
+			burst_count += 1
+			damage += 6
 			if intra_burst_ticks <= 0:
 				intra_burst_ticks = 2
 

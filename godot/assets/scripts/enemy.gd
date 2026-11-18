@@ -485,3 +485,41 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 # Legacy compatibility wrapper
 func advance(delta: float, dag: HexDAG) -> void:
 	advance_tick(delta, dag, null)
+
+func serialize() -> Dictionary:
+	return {
+		"id": get_instance_id(),
+		"slime_type": slime_type,
+		"current_node_x": current_node.x,
+		"current_node_y": current_node.y,
+		"target_node_x": target_node.x,
+		"target_node_y": target_node.y,
+		"level": level,
+		"progress_subunits": progress_subunits,
+		"health": health,
+		"max_health": max_health,
+		"spawn_distance": spawn_distance,
+		"spawn_seed": spawn_seed,
+		"slowdown_ratio": slowdown_ratio,
+		"slowdown_ticks": slowdown_ticks,
+		"shock_ticks": shock_ticks,
+		"poison_dpt": poison_dpt,
+		"poison_ticks": poison_ticks,
+	}
+
+static func deserialize_to(node: Enemy, data: Dictionary) -> void:
+	var st = str(data.get("slime_type", "slime_acid"))
+	var start = Vector2i(int(data.get("current_node_x", 0)), int(data.get("current_node_y", 0)))
+	var target = Vector2i(int(data.get("target_node_x", 0)), int(data.get("target_node_y", 0)))
+	var lvl = int(data.get("level", 1))
+	var prog = int(data.get("progress_subunits", 0))
+	var spawn_dist = float(data.get("spawn_distance", 1.0))
+	var s_seed = int(data.get("spawn_seed", 0))
+	node.setup(st, start, target, lvl, prog, false, spawn_dist, s_seed)
+	node.health = int(data.get("health", node.max_health))
+	node.max_health = int(data.get("max_health", node.max_health))
+	node.slowdown_ratio = float(data.get("slowdown_ratio", 0.0))
+	node.slowdown_ticks = int(data.get("slowdown_ticks", 0))
+	node.shock_ticks = int(data.get("shock_ticks", 0))
+	node.poison_dpt = int(data.get("poison_dpt", 0))
+	node.poison_ticks = int(data.get("poison_ticks", 0))

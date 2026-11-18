@@ -40,6 +40,8 @@ const STAT_BAR_LABELS := [
 	"PIERCE", "CHAIN", "BLAST", "CALTROPS",
 ]
 
+var is_run_in_progress: bool = false
+
 @onready var spore_health_label: Label = $TopBar/Panel/VBox/CoreHealthLabel
 @onready var spore_health_bar: ProgressBar = $TopBar/Panel/VBox/CoreHealthBar
 @onready var wave_label: Label = $TopBar/Panel/VBox/HBoxStatus/WaveLabel
@@ -75,10 +77,10 @@ var selected_type: int = 0
 var _context_mode: String = "none" # ground | defense | info
 var _stat_bar_rows: Array[StatCompareBar] = []
 
-var defeat_overlay: Control = null
-var defeat_stats_label: Label = null
-var btn_restart_run: Button = null
-var btn_defeat_quit: Button = null
+@onready var defeat_overlay: Control = $DefeatMenuOverlay
+@onready var defeat_stats_label: RichTextLabel = %StatsLabel
+@onready var btn_restart_run: Button = %BtnRestartRun
+@onready var btn_defeat_quit: Button = %BtnQuitToMenu
 
 @onready var main_menu_overlay: Control = $MainMenuOverlay
 @onready var main_menu_center: Control = $MainMenuOverlay/Center
@@ -114,12 +116,10 @@ var board_focus_proxy: Control = null
 var _logo_frames: Array[Texture2D] = []
 var _logo_frame_i: int = 0
 var _logo_frame_timer: float = 0.0
-const LOGO_FPS := 8.0
+const LOGO_FPS := 30.0
 const LOGO_FRAMES_PATH := "res://assets/animations/ui_logo_hexsporia.tres"
 
 func show_defeat_screen(stats: Dictionary) -> void:
-	if not defeat_overlay:
-		_create_defeat_overlay()
 	var wave = int(stats.get("wave", 1))
 	var biomass_harvested = int(stats.get("biomass", 0))
 	var kills = int(stats.get("kills", 0))
@@ -128,67 +128,44 @@ func show_defeat_screen(stats: Dictionary) -> void:
 	var seed_val = int(stats.get("run_seed", run_seed_display))
 	var mins = int(run_time / 60.0)
 	var secs = int(run_time) % 60
+	var high_wave = MetaProgression.get_high_wave()
+	var new_best_txt = " [color=#facc15]★ NEW PERSONAL BEST ★[/color]" if wave >= high_wave and wave > 1 else ""
+
 	if defeat_stats_label:
-		defeat_stats_label.text = "WAVES SURVIVED: %d\nENEMIES DISSOLVED: %d\nBIOMASS ACCUMULATED: %d\nPEAK DEFENSES: %d\nRUN TIME: %02d:%02d\nSEED: %d\n\nCORE HEART INTEGRITY COMPROMISED." % [
-			maxi(0, wave - 1), kills, biomass_harvested, peak_defenses, mins, secs, seed_val
-		]
+		defeat_stats_label.text = "[font_size=15][color=#f87171][b]TACTICAL DEFEAT ANALYSIS[/b][/color]%s[/font_size]\n\n" % new_best_txt + \
+			"[table=2]" + \
+			"[cell][color=#94a3b8]SECTOR WAVE REACHED:[/color][/cell][cell][b]%d[/b][/cell]" % wave + \
+			"[cell][color=#94a3b8]ALL-TIME RECORD:[/color][/cell][cell][color=#38bdf8][b]WAVE %d[/b][/color][/cell]" % high_wave + \
+			"[cell][color=#94a3b8]BIO-CORRUPTIONS PURGED:[/color][/cell][cell][b]%d[/b][/cell]" % kills + \
+			"[cell][color=#94a3b8]BIOMATTER HARVESTED:[/color][/cell][cell][color=#4ade80][b]%d[/b][/color][/cell]" % biomass_harvested + \
+			"[cell][color=#94a3b8]PEAK STRUCTURE NETWORK:[/color][/cell][cell][b]%d[/b][/cell]" % peak_defenses + \
+			"[cell][color=#94a3b8]TIME IN OPERATIONAL FIELD:[/color][/cell][cell][b]%02d:%02d[/b][/cell]" % [mins, secs] + \
+			"[cell][color=#94a3b8]CARTOGRAPHIC SEED:[/color][/cell][cell][color=#cbd5e1]%d[/color][/cell]" % seed_val + \
+			"[/table]\n\n" + \
+			"[color=#ef4444]The Hive swarm has breached the inner containment ring. All defenses decommissioned.[/color]"
 	if defeat_overlay:
 		defeat_overlay.visible = true
+	if btn_restart_run:
+		btn_restart_run.grab_focus()
 
 func hide_defeat_screen() -> void:
 	if defeat_overlay:
 		defeat_overlay.visible = false
 
-func _create_defeat_overlay() -> void:
-	defeat_overlay = Control.new()
-	defeat_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	defeat_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-	var bg = ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.04, 0.05, 0.08, 0.88)
-	defeat_overlay.add_child(bg)
-	var center = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	defeat_overlay.add_child(center)
-	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(420, 320)
-	center.add_child(panel)
-	var vbox = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 16)
-	panel.add_child(vbox)
-	var title = Label.new()
-	title.text = "REACTOR COMPROMISED — SIGNAL LOST"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_color", Color(0.95, 0.25, 0.25))
-	title.add_theme_font_size_override("font_size", 18)
-	vbox.add_child(title)
-	defeat_stats_label = Label.new()
-	defeat_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	defeat_stats_label.add_theme_color_override("font_color", Color(0.85, 0.9, 0.95))
-	defeat_stats_label.add_theme_font_size_override("font_size", 13)
-	vbox.add_child(defeat_stats_label)
-	var hbox = HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 12)
-	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_child(hbox)
-	btn_restart_run = Button.new()
-	btn_restart_run.text = " [ RESTART RUN ] "
-	btn_restart_run.custom_minimum_size = Vector2(0, 44)
-	btn_restart_run.pressed.connect(func():
-		hide_defeat_screen()
-		restart_run_requested.emit()
-	)
-	hbox.add_child(btn_restart_run)
-	btn_defeat_quit = Button.new()
-	btn_defeat_quit.text = " [ QUIT TO MENU ] "
-	btn_defeat_quit.custom_minimum_size = Vector2(0, 44)
-	btn_defeat_quit.pressed.connect(func():
-		hide_defeat_screen()
-		quit_to_menu_requested.emit()
-	)
-	hbox.add_child(btn_defeat_quit)
-	add_child(defeat_overlay)
-	defeat_overlay.visible = false
+func _setup_defeat_overlay() -> void:
+	if btn_restart_run:
+		btn_restart_run.pressed.connect(func():
+			hide_defeat_screen()
+			restart_run_requested.emit()
+		)
+	if btn_defeat_quit:
+		btn_defeat_quit.pressed.connect(func():
+			hide_defeat_screen()
+			quit_to_menu_requested.emit()
+		)
+	if btn_restart_run and btn_defeat_quit:
+		btn_restart_run.focus_neighbor_right = btn_defeat_quit.get_path()
+		btn_defeat_quit.focus_neighbor_left = btn_restart_run.get_path()
 
 func _ready() -> void:
 	# Must keep processing while tree is paused so ESC can unpause / menus stay live.
@@ -220,6 +197,7 @@ func _ready() -> void:
 	_setup_board_focus_proxy()
 	_setup_focus_neighbors()
 	_setup_main_menu_buttons()
+	_setup_defeat_overlay()
 	_try_load_logo()
 	focus_board()
 	set_process(true)
@@ -289,9 +267,12 @@ func _setup_tower_icons() -> void:
 func _setup_main_menu_buttons() -> void:
 	var has_save := SaveManager.has_save_file()
 	if btn_resume_run:
-		btn_resume_run.visible = has_save
+		btn_resume_run.visible = has_save or is_run_in_progress
 	if btn_start_game:
-		btn_start_game.text = "NEW RUN"
+		if is_run_in_progress or has_save:
+			btn_start_game.text = "ABANDON & NEW RUN"
+		else:
+			btn_start_game.text = "NEW RUN"
 	if _menu_buttons_wired:
 		return
 	_menu_buttons_wired = true
@@ -738,9 +719,9 @@ func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 
 func update_core_health(current: int, max_hp: int) -> void:
 	update_spore_health(current, max_hp, 1)
 
-func update_step_count(steps: int, biomass_amount: int = 100) -> void:
+func update_step_count(_steps: int, biomass_amount: int = 100) -> void:
 	if step_label:
-		step_label.text = "STEP: %d  |  BIOMATTER: %d" % [steps, biomass_amount]
+		step_label.text = "BIOMATTER: %d" % biomass_amount
 	set_biomass(biomass_amount)
 
 func set_spike_counts(counts: Dictionary) -> void:
@@ -1077,13 +1058,13 @@ func _apply_defense_stats_display(attr: DefenseAttributes, preview: DefenseAttri
 	var nxt_cal := 1.0 if nxt_p.ground_hazard_type == "caltrop_spike" else 0.0
 
 	if _stat_bar_rows.size() >= 8:
-		_stat_bar_rows[0].set_values("FIREPOWER", cur_dmg, nxt_dmg, 220.0, true, false)
-		_stat_bar_rows[1].set_values("CADENCE", cur_cad, nxt_cad, 6.0, false, false)
-		_stat_bar_rows[2].set_values("RANGE", cur_rng, nxt_rng, 8.0, false, false)
+		_stat_bar_rows[0].set_values("FIREPOWER", cur_dmg, nxt_dmg, 320.0, true, false)
+		_stat_bar_rows[1].set_values("CADENCE", cur_cad, nxt_cad, 8.0, false, false)
+		_stat_bar_rows[2].set_values("RANGE", cur_rng, nxt_rng, 9.0, false, false)
 		_stat_bar_rows[3].set_values("MIN RANGE", cur_min, nxt_min, 4.0, false, false)
-		_stat_bar_rows[4].set_values("PIERCE", cur_pierce, nxt_pierce, 5.0, true, false)
-		_stat_bar_rows[5].set_values("CHAIN", cur_chain, nxt_chain, 5.0, true, false)
-		_stat_bar_rows[6].set_values("BLAST", cur_blast, nxt_blast, 3.0, false, false)
+		_stat_bar_rows[4].set_values("PIERCE", cur_pierce, nxt_pierce, 6.0, true, false)
+		_stat_bar_rows[5].set_values("CHAIN", cur_chain, nxt_chain, 6.0, true, false)
+		_stat_bar_rows[6].set_values("BLAST", cur_blast, nxt_blast, 3.5, false, false)
 		_stat_bar_rows[7].set_values("CALTROPS", cur_cal, nxt_cal, 1.0, false, true)
 	_set_stats_bars_visible(true)
 
@@ -1247,6 +1228,22 @@ func _focus_pause_default() -> void:
 		_pause_focusables[0].grab_focus()
 
 func _handle_pause_nav(event: InputEvent) -> bool:
+	# Mouse wheel scrolling inside pause menu tabs
+	if event is InputEventMouseButton and event.pressed:
+		var active_scroll: ScrollContainer = null
+		if pause_tabs:
+			match pause_tabs.current_tab:
+				0: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
+				1: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio") as ScrollContainer
+				2: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug") as ScrollContainer
+		if active_scroll:
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				active_scroll.scroll_vertical = maxi(0, active_scroll.scroll_vertical - 45)
+				return true
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				active_scroll.scroll_vertical = active_scroll.scroll_vertical + 45
+				return true
+
 	## Q/E (and LB/RB via prev/next_defense) cycle tabs. Arrow keys move within the tab.
 	var focused := get_viewport().gui_get_focus_owner()
 	var cycle_left: bool = event.is_action_pressed("prev_defense") or (event is InputEventKey and event.pressed and (event.keycode == KEY_Q or event.physical_keycode == KEY_Q))
@@ -1259,6 +1256,23 @@ func _handle_pause_nav(event: InputEvent) -> bool:
 		_pause_cycle_tab(1)
 		_focus_pause_default()
 		return true
+
+	# Keyboard PageUp / PageDown / Up / Down scrolling for active tab scroll container
+	if event is InputEventKey and event.pressed:
+		var active_scroll: ScrollContainer = null
+		if pause_tabs:
+			match pause_tabs.current_tab:
+				0: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
+				1: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio") as ScrollContainer
+				2: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug") as ScrollContainer
+		if active_scroll:
+			if event.keycode == KEY_PAGEUP:
+				active_scroll.scroll_vertical = maxi(0, active_scroll.scroll_vertical - 150)
+				return true
+			elif event.keycode == KEY_PAGEDOWN:
+				active_scroll.scroll_vertical = active_scroll.scroll_vertical + 150
+				return true
+
 	if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev"):
 		if focused is HSlider and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
 			return false

@@ -82,12 +82,12 @@ def main():
  sources_meta=json.loads((SOURCES/'sources.json').read_text())
  for v in sources_meta['files']:
   assert hashlib.sha256((SOURCES/v['file']).read_bytes()).hexdigest()==v['sha256']
- music,sr=sf.read(ROOT/'docs/audio/full_length/softened_accents/combat.ogg',dtype='float32')
+ music,sr=sf.read(ROOT/'docs/audio/music/combat_1.wav',dtype='float32')
  assert sr==SR
  seconds=26;offset=round(24*SR)
  bed=music[offset:offset+seconds*SR]*10**(-6/20)
  assert len(bed)==seconds*SR
- build_music,build_sr=sf.read(ROOT/'docs/audio/full_length/softened_accents/build.ogg',dtype='float32')
+ build_music,build_sr=sf.read(ROOT/'docs/audio/music/build_1.wav',dtype='float32')
  assert build_sr==SR
  build_bed=build_music[offset:offset+seconds*SR]*10**(-6/20)
  outputs={};events=[];report={}

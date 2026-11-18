@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="crystalBlobGrad" cx="42%" cy="36%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="30%" stop-color="#7dd3fc" />
+      <stop offset="65%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#082f49" />
+    </radialGradient>
+    <radialGradient id="crystalBlobAura" cx="50%" cy="50%" r="50%">
+      <stop offset="40%" stop-color="#0284c7" stop-opacity="0" />
+      <stop id="aura_mid" offset="75%" stop-color="#38bdf8" stop-opacity="0.45" />
+      <stop id="aura_outer" offset="100%" stop-color="#bae6fd" stop-opacity="0.75" />
+    </radialGradient>
+    <linearGradient id="facetGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="60%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+  </defs>
+  <circle id="aura" cx="32" cy="32" r="16.5" fill="url(#crystalBlobAura)"/>
+  <!-- Multi-faceted Geode Crystal Cluster -->
+  <polygon id="pod" points="32,18 43,24 45,37 36,46 22,43 19,30" fill="url(#crystalBlobGrad)" stroke="#e0f2fe" stroke-width="1.8"/>
+  <polygon id="facet_a" points="32,18 43,24 35,32 32,23" fill="url(#facetGrad1)" opacity="0.95"/>
+  <polygon id="facet_b" points="43,24 45,37 35,32" fill="#0284c7" opacity="0.8"/>
+  <polygon id="facet_c" points="45,37 36,46 32,38 35,32" fill="url(#facetGrad1)" opacity="0.85"/>
+  <polygon id="facet_d" points="36,46 22,43 27,33 32,38" fill="#0369a1" opacity="0.85"/>
+  <polygon id="facet_e" points="22,43 19,30 27,33" fill="url(#facetGrad1)" opacity="0.9"/>
+  <polygon id="facet_f" points="19,30 32,18 32,23 27,33" fill="#bae6fd" opacity="0.95"/>
+  <circle id="facet1" cx="32" cy="27" r="2.2" fill="#ffffff" opacity="0.95"/>
+  <circle id="facet2" cx="38" cy="34" r="1.6" fill="#e0f2fe" opacity="0.9"/>
+  <circle id="facet3" cx="26" cy="36" r="1.5" fill="#ffffff" opacity="0.9"/>
+</svg>

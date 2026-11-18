@@ -6,16 +6,24 @@ const META_PATH := "user://meta_progression.json"
 
 static func load_meta() -> Dictionary:
 	if not FileAccess.file_exists(META_PATH):
-		return {"dark_biomass": 0}
+		return {"dark_biomass": 0, "high_wave": 1}
 	var file = FileAccess.open(META_PATH, FileAccess.READ)
 	if not file:
-		return {"dark_biomass": 0}
+		return {"dark_biomass": 0, "high_wave": 1}
 	var content = file.get_as_text()
 	file.close()
 	var json = JSON.new()
 	if json.parse(content) != OK or not (json.data is Dictionary):
-		return {"dark_biomass": 0}
-	return json.data
+		return {"dark_biomass": 0, "high_wave": 1}
+	var data: Dictionary = json.data
+	if not data.has("high_wave"):
+		data["high_wave"] = 1
+	return data
+
+
+static func get_high_wave() -> int:
+	var meta = load_meta()
+	return int(meta.get("high_wave", 1))
 
 
 static func save_meta(data: Dictionary) -> bool:
@@ -35,4 +43,7 @@ static func record_defeat(stats: Dictionary) -> void:
 	var meta = load_meta()
 	var total := int(meta.get("dark_biomass", 0)) + gained
 	meta["dark_biomass"] = total
+	var cur_high := int(meta.get("high_wave", 1))
+	if wave > cur_high:
+		meta["high_wave"] = wave
 	save_meta(meta)

@@ -118,3 +118,36 @@ func reset() -> void:
 	is_wave_active = false
 	scheduled_spawns.clear()
 	wave_tick_timer = 0
+
+func serialize() -> Dictionary:
+	var spawns_data: Array = []
+	for ev in scheduled_spawns:
+		spawns_data.append({
+			"spawner_x": ev.spawner_coord.x,
+			"spawner_y": ev.spawner_coord.y,
+			"slime_type": ev.slime_type,
+			"launch_tick": ev.launch_tick,
+			"level": ev.level,
+			"spawn_seed": ev.spawn_seed,
+		})
+	return {
+		"current_wave": current_wave,
+		"is_wave_active": is_wave_active,
+		"wave_tick_timer": wave_tick_timer,
+		"scheduled_spawns": spawns_data,
+	}
+
+func deserialize(data: Dictionary) -> void:
+	current_wave = int(data.get("current_wave", 1))
+	is_wave_active = bool(data.get("is_wave_active", false))
+	wave_tick_timer = int(data.get("wave_tick_timer", 0))
+	scheduled_spawns.clear()
+	var spawns_data = data.get("scheduled_spawns", [])
+	for entry in spawns_data:
+		var ev = SpawnEvent.new()
+		ev.spawner_coord = Vector2i(int(entry.get("spawner_x", 0)), int(entry.get("spawner_y", 0)))
+		ev.slime_type = str(entry.get("slime_type", "slime_acid"))
+		ev.launch_tick = int(entry.get("launch_tick", 0))
+		ev.level = int(entry.get("level", 1))
+		ev.spawn_seed = int(entry.get("spawn_seed", 0))
+		scheduled_spawns.append(ev)

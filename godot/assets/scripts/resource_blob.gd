@@ -115,3 +115,14 @@ func expire() -> void:
 	t.tween_property(self, "scale", Vector2.ZERO, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	t.tween_property(self, "modulate:a", 0.0, 0.35)
 	t.chain().tween_callback(queue_free)
+
+func serialize() -> Dictionary:
+	return {
+		"id": get_instance_id(),
+		"coord_x": coord.x,
+		"coord_y": coord.y,
+		"health": health,
+		"max_health": max_health,
+		"bounty_value": bounty_value,
+		"harvested_amount": harvested_amount,
+	}

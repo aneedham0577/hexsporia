@@ -3,18 +3,18 @@
   "image": "sheet.png",
   "frame_width": 256,
   "frame_height": 256,
-  "sheet_width": 256,
+  "sheet_width": 5120,
   "sheet_height": 256,
-  "frames": 1,
-  "hframes": 1,
+  "frames": 20,
+  "hframes": 20,
   "vframes": 1,
   "fps": 10.0,
-  "duration": 0.0,
-  "loop": false,
+  "duration": 2.0,
+  "loop": true,
   "godot_hints": {
-    "hframes": 1,
+    "hframes": 20,
     "vframes": 1,
     "frame": 0,
-    "speed_scale": 1.0
+    "speed_scale": 10.0
   }
 }

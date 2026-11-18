@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://assets/scripts/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://assets/scripts/menu_backdrop.gd" id="4_menu_bg"]
+[ext_resource type="FontFile" uid="uid://dkn176f1j8y0c" path="res://assets/fonts/Orbitron/Orbitron-VariableFont_wght.ttf" id="5_orbitron"]
 
 [ext_resource type="Texture2D" uid="uid://b53a1yqgayu3y" path="res://assets/sprites/ui/ui_panel_frame.png" id="2_panel"]
 [ext_resource type="Texture2D" uid="uid://dbeteusx0mlbe" path="res://assets/sprites/ui/ui_button_wave.png" id="3_btn_wave"]
@@ -46,9 +47,9 @@ script = ExtResource("1_hud")
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -340.0
+offset_left = -260.0
 offset_top = 10.0
-offset_right = 340.0
+offset_right = 260.0
 offset_bottom = 86.0
 grow_horizontal = 2
 
@@ -89,7 +90,7 @@ text = "BUILD PHASE"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.78, 0.9, 0.85)
 theme_override_font_sizes/font_size = 12
-text = "STEP: 0  |  BIOMATTER: 100"
+text = "BIOMATTER: 100"
 
 [node name="BtnStartWave" type="Button" parent="TopBar/Panel/VBox/HBoxStatus"]
 custom_minimum_size = Vector2(150, 36)
@@ -300,6 +301,7 @@ clip_contents = true
 
 [node name="GameTitle" type="Label" parent="MainMenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("5_orbitron")
 theme_override_colors/font_color = Color(0.3, 0.85, 1.0, 1.0)
 theme_override_font_sizes/font_size = 28
 text = "HEXSPORIA"
@@ -384,6 +386,7 @@ layout_mode = 2
 [node name="Title" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/HeaderHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("5_orbitron")
 theme_override_colors/font_color = Color(0.4, 0.85, 1.0, 1.0)
 theme_override_font_sizes/font_size = 17
 text = "PAUSED"
@@ -520,3 +523,95 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.75, 0.85, 0.8)
 theme_override_font_sizes/font_size = 11
 text = "Press 'S' during game to single-step DAG growth."
+
+[node name="DefeatMenuOverlay" type="Control" parent="."]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DarkBackdrop" type="ColorRect" parent="DefeatMenuOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 0.82)
+
+[node name="Center" type="CenterContainer" parent="DefeatMenuOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="DefeatMenuOverlay/Center"]
+custom_minimum_size = Vector2(520, 480)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_bg")
+
+[node name="VBox" type="VBoxContainer" parent="DefeatMenuOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderBox" type="VBoxContainer" parent="DefeatMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="DefeatMenuOverlay/Center/Panel/VBox/HeaderBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_orbitron")
+theme_override_colors/font_color = Color(0.96, 0.28, 0.28, 1.0)
+theme_override_font_sizes/font_size = 20
+text = "REACTOR BREACHED"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="DefeatMenuOverlay/Center/Panel/VBox/HeaderBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.82, 0.8)
+theme_override_font_sizes/font_size = 12
+text = "BIOMASS CONTAINMENT FAILURE · CORE HEART LOST"
+horizontal_alignment = 1
+
+[node name="HSeparator1" type="HSeparator" parent="DefeatMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="StatsPanel" type="PanelContainer" parent="DefeatMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="StatsLabel" type="RichTextLabel" parent="DefeatMenuOverlay/Center/Panel/VBox/StatsPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+fit_content = false
+autowrap_mode = 2
+
+[node name="HSeparator2" type="HSeparator" parent="DefeatMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="HBoxButtons" type="HBoxContainer" parent="DefeatMenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BtnRestartRun" type="Button" parent="DefeatMenuOverlay/Center/Panel/VBox/HBoxButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
+text = "RESTART RUN"
+
+[node name="BtnQuitToMenu" type="Button" parent="DefeatMenuOverlay/Center/Panel/VBox/HBoxButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "ABANDON TO MENU"

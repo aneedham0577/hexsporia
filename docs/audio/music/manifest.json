@@ -1,0 +1,70 @@
+{
+  "tracks": [
+    {
+      "phase": "build",
+      "variant": 1,
+      "source": "docs/audio/music/build_1.wav",
+      "file": "bgm_build_1.ogg",
+      "bpm": 104,
+      "bars": 80,
+      "seconds": 184.61537414965986,
+      "source_sha256": "992966f2caba39da734d88a56c9603d6def84d7f9e71a55ff1e6033518b527e5",
+      "sha256": "4dabde9f2abed8bbf47d4f0e64205c14b909dbe6e784d124ef50caec31a1c2a1"
+    },
+    {
+      "phase": "build",
+      "variant": 2,
+      "source": "docs/audio/music/build_2.wav",
+      "file": "bgm_build_2.ogg",
+      "bpm": 104,
+      "bars": 80,
+      "seconds": 184.61537414965986,
+      "source_sha256": "b956f3a14937a1ffcfa11234814d3d1f51e65aaa2a9705bebd46571cb6ec2e8b",
+      "sha256": "e6ad0b7651a2a6691eacb685cb964400f66b340839e5bda830f43a1e23dedb2f"
+    },
+    {
+      "phase": "build",
+      "variant": 3,
+      "source": "docs/audio/music/build_3.wav",
+      "file": "bgm_build_3.ogg",
+      "bpm": 104,
+      "bars": 80,
+      "seconds": 184.61537414965986,
+      "source_sha256": "1f4e0f2e4cccd18d7ffef4395ad4697f194a230d7b58ee99ea3f68c962744f0c",
+      "sha256": "4b696a4981c9b8cc80897985a4b5e928e1b5efdf67e67ffde19ac5f221f46fb5"
+    },
+    {
+      "phase": "combat",
+      "variant": 1,
+      "source": "docs/audio/music/combat_1.wav",
+      "file": "bgm_combat_1.ogg",
+      "bpm": 140,
+      "bars": 80,
+      "seconds": 137.14285714285714,
+      "source_sha256": "68e977a7f11e3e04929a0ea80518b7a69bbac570bc2a78dfaf8a41995fa64c71",
+      "sha256": "e59010bd5b7879826b1ab8121a2cd2141aeb18735189dac341fb802f8d5588d3"
+    },
+    {
+      "phase": "combat",
+      "variant": 2,
+      "source": "docs/audio/music/combat_2.wav",
+      "file": "bgm_combat_2.ogg",
+      "bpm": 140,
+      "bars": 80,
+      "seconds": 137.14285714285714,
+      "source_sha256": "a2e8e8cd9ed578d8328f0f856cf5713fe711dbdf4d789fa5020e7d87a4728cb4",
+      "sha256": "5613b028ebf0bf1089da8759f7d5302d8768219cc6dc363d9efb32834d748177"
+    },
+    {
+      "phase": "combat",
+      "variant": 3,
+      "source": "docs/audio/music/combat_3.wav",
+      "file": "bgm_combat_3.ogg",
+      "bpm": 140,
+      "bars": 80,
+      "seconds": 137.14285714285714,
+      "source_sha256": "a8705fa6e3085251c43bb5e5d70efb2e29c34b138e29509d92ecc0a7b683e106",
+      "sha256": "72fc18a6ca7e98b6e15b3e7ce2fb5c6feceedd34e8b0dfbb0ffadbebf26a39d4"
+    }
+  ]
+}

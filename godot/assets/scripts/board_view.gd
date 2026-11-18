@@ -222,6 +222,13 @@ func sync_board() -> void:
 			spawner_sprites[coord].queue_free()
 			spawner_sprites.erase(coord)
 
+func update_spawner_resource_states(_active_blobs: Array) -> void:
+	# Keep spawners at full opacity (1.0 alpha) at all times
+	for coord in spawner_sprites.keys():
+		var sp = spawner_sprites[coord]
+		if is_instance_valid(sp):
+			sp.modulate = Color(1.0, 1.0, 1.0, 1.0)
+
 func update_hover(coord: Vector2i, highlighted_type: int, active_defenses: Array, selected_tile: Vector2i = Vector2i(-999, -999)) -> void:
 	## Dotted hover outline only. Range preview attaches to selected tile + type.
 	if not hover_outline or dag == null:
@@ -354,8 +361,8 @@ func _update_preview_range(center_coord: Vector2i, selected_defense_type: int) -
 			col = Color(0.96, 0.62, 0.04, 0.9)
 
 	preview_range_sprite.position = center_pos
-	# Annular band: valid range only (artillery deadzone not tinted)
-	preview_range_sprite.configure(indicator_radius, col, false, inner_radius)
+	# Annular band preview: dashed range ring with matching dash pitch
+	preview_range_sprite.configure(indicator_radius, col, false, inner_radius, true)
 	preview_range_sprite.visible = true
 
 func flash_core_damage() -> void:

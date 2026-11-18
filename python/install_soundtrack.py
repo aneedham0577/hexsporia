@@ -1,54 +1,39 @@
-"""Rebuild or install the approved full-length softened-accent soundtrack."""
-import argparse
-import hashlib
-import json
-import shutil
-import subprocess
-import sys
+"""Render auditions or explicitly install the approved six-track soundtrack."""
+import argparse, hashlib, json, subprocess, sys
 from pathlib import Path
 import numpy as np
 import soundfile as sf
-from audio_palette import SR,write_ogg
-
+from audio_palette import write_ogg
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'docs/audio/full_length/softened_accents'
-FINAL=ROOT/'docs/audio/final'
 GAME=ROOT/'godot/assets/audio/music'
-FILES={'build':'bgm_build_phase.ogg','combat':'bgm_wave_combat.ogg'}
-
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--reuse-rendered',action='store_true',help='Install approved full-length exports without recomposing')
+    parser.add_argument('--install',action='store_true')
+    parser.add_argument('--refresh-manifest',action='store_true',help='Record WAV sources and existing runtime hashes without re-encoding')
+    parser.add_argument('--audition-variants',type=int,choices=[1,2,3],default=3)
+    parser.add_argument('--audition-dir',type=Path,default=ROOT/'temp/audio/auditions')
     args=parser.parse_args()
-    if not args.reuse_rendered:
-        subprocess.run([sys.executable,str(ROOT/'python/compose_full_length.py')],check=True)
-    versions=json.loads((SOURCE/'manifest.json').read_text())['versions']
-    # Validate both phases before replacing installed assets.
-    for v in versions:
-        x,sr=sf.read(SOURCE/(v['phase']+'.ogg'),always_2d=True,dtype='float32')
-        assert sr==SR and x.shape[1]==2 and np.isfinite(x).all() and abs(x).max()<1
-        assert abs(len(x)/sr-v['seconds'])<1/SR and v['bars']==80 and v['loop']
-    assert {v['phase'] for v in versions}==set(FILES)
-    FINAL.mkdir(parents=True,exist_ok=True);GAME.mkdir(parents=True,exist_ok=True)
-    manifest={}
-    for v in versions:
-        phase=v['phase'];source=SOURCE/(phase+'.ogg')
-        for destination in [GAME/FILES[phase],FINAL/(phase+'_theme.ogg')]:
-            shutil.copy2(source,destination)
-        x,sr=sf.read(source,always_2d=True,dtype='float32')
-        preview=x[:40*SR].copy()
-        preview[-2*SR:]*=np.linspace(1,0,2*SR)[:,None]
-        write_ogg(FINAL/(phase+'_preview.ogg'),preview)
-        digest=hashlib.sha256(source.read_bytes()).hexdigest()
-        manifest[phase]=dict(v,file=FILES[phase],intro_bars=8,end_bar=80,loop_offset=0.0,
-                             loop_seconds=v['seconds'],crossfade_ms=12,
-                             seam_treatment='release tails wrapped into opening; 12 ms endpoint smoothing in master',
-                             source=source.relative_to(ROOT).as_posix(),source_sha256=digest,
-                             installed_sha256=hashlib.sha256((GAME/FILES[phase]).read_bytes()).hexdigest())
-    text=json.dumps(manifest,indent=2)
-    for folder in [GAME,FINAL]:(folder/'soundtrack_manifest.json').write_text(text,encoding='utf-8')
-    print('Installed approved 80-bar build and combat tracks unchanged from listening exports',flush=True)
-
+    if not args.install and not args.refresh_manifest:
+        subprocess.run([sys.executable,str(ROOT/'python/compose_full_length.py'),'--variants',str(args.audition_variants),'--audition-dir',str(args.audition_dir)],check=True)
+        return
+    tracks=[]
+    for phase,bpm in [('build',104),('combat',140)]:
+        for variant in range(1,4):
+            source=ROOT/'docs/audio/music'/f'{phase}_{variant}.wav'
+            wave,sr=sf.read(source,always_2d=True,dtype='float32')
+            if sr!=44100 or wave.shape[1]!=2 or not np.isfinite(wave).all() or abs(wave).max()>=1 or abs(len(wave)/sr-80*240/bpm)>.01:
+                raise ValueError(f'Invalid full-length master: {source}')
+            tracks.append(dict(phase=phase,variant=variant,source=source,file=f'bgm_{phase}_{variant}.ogg',bpm=bpm,bars=80,seconds=len(wave)/sr,source_sha256=hashlib.sha256(source.read_bytes()).hexdigest()))
+    # Validate all six masters before replacing runtime files.
+    for track in tracks:
+        if args.install:
+            wave,_=sf.read(track['source'],always_2d=True,dtype='float32')
+            write_ogg(GAME/track['file'],wave)
+        track['sha256']=hashlib.sha256((GAME/track['file']).read_bytes()).hexdigest()
+        track['source']=track['source'].relative_to(ROOT).as_posix()
+    (GAME/'soundtrack_manifest.json').write_text(json.dumps(dict(tracks=tracks),indent=2)+'\n')
+    (ROOT/'docs/audio/music/manifest.json').write_text(json.dumps(dict(tracks=tracks),indent=2)+'\n')
+    print('Validated six WAV masters and updated manifests.' if args.refresh_manifest and not args.install else 'Exported six runtime OGG tracks from WAV masters.')
 
 if __name__=='__main__':main()

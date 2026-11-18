@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="coreBlobGrad" cx="45%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="25%" stop-color="#67e8f9" />
+      <stop offset="60%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#164e63" />
+    </radialGradient>
+    <radialGradient id="coreBlobAura" cx="50%" cy="50%" r="50%">
+      <stop offset="45%" stop-color="#0891b2" stop-opacity="0" />
+      <stop id="aura_mid" offset="80%" stop-color="#22d3ee" stop-opacity="0.4" />
+      <stop id="aura_outer" offset="100%" stop-color="#a5f3fc" stop-opacity="0.7" />
+    </radialGradient>
+  </defs>
+  <circle id="aura" cx="32" cy="32" r="15.5" fill="url(#coreBlobAura)"/>
+  <circle id="pod" cx="32" cy="32" r="12.0" fill="url(#coreBlobGrad)" stroke="#cffafe" stroke-width="1.8"/>
+  <circle id="core1" cx="32" cy="29" r="3.0" fill="#ffffff" opacity="0.95"/>
+  <circle id="core2" cx="36" cy="34" r="2.2" fill="#a5f3fc" opacity="0.9"/>
+  <circle id="core3" cx="28" cy="34" r="2.2" fill="#67e8f9" opacity="0.9"/>
+  <circle id="core4" cx="32" cy="37" r="1.5" fill="#ffffff" opacity="0.85"/>
+</svg>

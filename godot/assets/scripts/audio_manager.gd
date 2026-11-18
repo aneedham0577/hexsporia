@@ -495,3 +495,11 @@ func play_defeat() -> void:
 	for p in _phase_players.values():
 		p.stop()
 	play_music("bgm_defeat.wav", false, 0.2)
+	# After defeat stinger finishes, seamlessly return to the ambient build phase music
+	if _music_tween and _music_tween.is_valid():
+		_music_tween.kill()
+	_music_tween = create_tween()
+	_music_tween.tween_interval(3.8)
+	_music_tween.tween_callback(func():
+		start_build_phase_music(2.0)
+	)
