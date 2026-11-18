@@ -136,6 +136,7 @@ func _init_subsystems() -> void:
 	hud.game_started.connect(_on_game_started)
 	hud.restart_run_requested.connect(_on_restart_run_requested)
 	hud.save_and_quit_requested.connect(_on_save_and_quit_requested)
+	hud.abandon_run_requested.connect(_on_abandon_run_requested)
 	hud.resume_run_requested.connect(_on_resume_run_requested)
 	hud.quit_to_menu_requested.connect(_on_quit_to_menu_requested)
 	hud.defense_recycle_requested.connect(_on_defense_recycle_requested)
@@ -643,6 +644,7 @@ func _on_start_wave_requested() -> void:
 	if is_wave_active:
 		return
 	is_wave_active = true
+	SaveManager.delete_save_file()
 	harvest_cleanup_timer = 0.0
 	wave_enemies_spawned = 0
 	wave_enemies_reached_core = 0
@@ -779,25 +781,14 @@ func _on_restart_run_requested() -> void:
 	AudioManager.start_build_phase_music(1.0)
 
 func _on_save_and_quit_requested() -> void:
+	if is_wave_active:
+		# Safety guard: cannot save mid-wave in Ironman/roguelite mode
+		return
+
 	var def_list: Array = []
 	for d in active_defenses:
 		if is_instance_valid(d):
 			def_list.append(d.serialize())
-
-	# Serialize active live enemies
-	var enemy_list: Array = []
-	for e in active_enemies:
-		if is_instance_valid(e) and not e.is_queued_for_deletion():
-			enemy_list.append(e.serialize())
-
-	# Serialize active resource blobs
-	var blob_list: Array = []
-	for b in active_resource_blobs:
-		if is_instance_valid(b) and not b.is_queued_for_deletion():
-			blob_list.append(b.serialize())
-
-	# Serialize active combat system projectiles and hazards
-	var combat_data = combat_system.serialize() if combat_system else []
 
 	var state = {
 		"version": 4,
@@ -805,24 +796,18 @@ func _on_save_and_quit_requested() -> void:
 		"wave": maxi(1, dag.step_count) if dag else 1,
 		"biomass": biomass,
 		"core_health": core_health,
-		"current_tick": tick_manager.current_tick if tick_manager else 0,
-		"accumulator": tick_manager.accumulator if tick_manager else 0.0,
 		"dag": dag.serialize() if dag else {},
 		"defenses": def_list,
-		"enemies": enemy_list,
-		"resource_blobs": blob_list,
-		"combat": combat_data,
-		"is_wave_active": is_wave_active,
-		"wave_manager": wave_manager.serialize() if wave_manager else {},
-		"wave_enemies_spawned": wave_enemies_spawned,
-		"wave_enemies_reached_core": wave_enemies_reached_core,
-		"harvest_cleanup_timer": harvest_cleanup_timer,
 		"kills": enemies_killed,
 		"peak_defenses": peak_defenses,
 		"run_time": run_time_seconds,
 	}
 	SaveManager.save_game(state)
 	_on_quit_to_menu_requested()
+
+func _on_abandon_run_requested() -> void:
+	# Abandoning run during active combat counts as defeat
+	_on_game_over()
 
 func _on_resume_run_requested() -> void:
 	clear_session_selection(true)
@@ -840,14 +825,13 @@ func _on_resume_run_requested() -> void:
 	enemies_killed = int(state.get("kills", 0))
 	peak_defenses = int(state.get("peak_defenses", 0))
 	run_time_seconds = float(state.get("run_time", 0.0))
-	wave_enemies_spawned = int(state.get("wave_enemies_spawned", 0))
-	wave_enemies_reached_core = int(state.get("wave_enemies_reached_core", 0))
-	harvest_cleanup_timer = float(state.get("harvest_cleanup_timer", 0.0))
-	is_wave_active = bool(state.get("is_wave_active", false))
+	wave_enemies_spawned = 0
+	wave_enemies_reached_core = 0
+	harvest_cleanup_timer = 0.0
+	is_wave_active = false
 
 	if tick_manager:
-		tick_manager.current_tick = int(state.get("current_tick", 0))
-		tick_manager.accumulator = float(state.get("accumulator", 0.0))
+		tick_manager.reset()
 
 	_clear_active_defense_entities()
 	_clear_active_enemy_entities()
@@ -860,8 +844,6 @@ func _on_resume_run_requested() -> void:
 		combat_system.clear()
 	if wave_manager:
 		wave_manager.reset()
-		if state.has("wave_manager") and state["wave_manager"] is Dictionary and not state["wave_manager"].is_empty():
-			wave_manager.deserialize(state["wave_manager"])
 	if dag:
 		dag.set_map_rng(map_rng)
 		if state.has("dag") and state["dag"] is Dictionary and not state["dag"].is_empty():
@@ -871,79 +853,12 @@ func _on_resume_run_requested() -> void:
 	_restore_defenses_from_save(state.get("defenses", []))
 	rebuild_board()
 
-	# Restore mid-wave enemies if wave was in progress
-	var entity_map: Dictionary = {} # old instance_id -> new Entity node
-	var saved_enemies = state.get("enemies", [])
-	for e_data in saved_enemies:
-		var st = str(e_data.get("slime_type", "slime_acid"))
-		var start = Vector2i(int(e_data.get("current_node_x", 0)), int(e_data.get("current_node_y", 0)))
-		var target = Vector2i(int(e_data.get("target_node_x", 0)), int(e_data.get("target_node_y", 0)))
-		var lvl = int(e_data.get("level", 1))
-		var prog = int(e_data.get("progress_subunits", 0))
-		var spawn_dist = float(e_data.get("spawn_distance", 1.0))
-		var s_seed = int(e_data.get("spawn_seed", 0))
-		var e_inst = _spawn_enemy_instance(st, start, target, lvl, prog, true, spawn_dist, s_seed)
-		if e_inst:
-			Enemy.deserialize_to(e_inst, e_data)
-			var old_id = int(e_data.get("id", -1))
-			if old_id != -1:
-				entity_map[old_id] = e_inst
-
-	# Restore resource blobs
-	var saved_blobs = state.get("resource_blobs", [])
-	var spawner_blob_frames: Dictionary = {
-		GameBalance.SpawnerType.ACID: SF_BLOB_ACID,
-		GameBalance.SpawnerType.MAGMA: SF_BLOB_MAGMA,
-		GameBalance.SpawnerType.VOID: SF_BLOB_VOID,
-		GameBalance.SpawnerType.CRYSTAL: SF_BLOB_CRYSTAL,
-		GameBalance.SpawnerType.SPORE: SF_BLOB_SPORE,
-	}
-	for b_data in saved_blobs:
-		var b_coord = Vector2i(int(b_data.get("coord_x", 0)), int(b_data.get("coord_y", 0)))
-		var sf: SpriteFrames = SF_BLOB_CORE
-		if dag and b_coord != dag.core:
-			var sp_type = dag.spawner_types.get(b_coord, GameBalance.SpawnerType.ACID)
-			sf = spawner_blob_frames.get(sp_type, SF_BLOB_SPORE)
-		var blob = ResourceBlob.new()
-		effects_node.add_child(blob)
-		var b_max_hp = int(b_data.get("max_health", 100))
-		var b_bounty = int(b_data.get("bounty_value", 50))
-		blob.setup(b_coord, b_max_hp, b_bounty, sf)
-		blob.health = int(b_data.get("health", b_max_hp))
-		blob.harvested_amount = int(b_data.get("harvested_amount", 0))
-		blob._update_visual_scale()
-		blob.harvest_chunk.connect(_on_resource_blob_chunk_harvested)
-		blob.harvested.connect(_on_resource_blob_harvested)
-		active_resource_blobs.append(blob)
-		var old_id = int(b_data.get("id", -1))
-		if old_id != -1:
-			entity_map[old_id] = blob
-
-	# Re-bind defense targeting to restored entity instances
-	var saved_defenses = state.get("defenses", [])
-	for i in range(mini(active_defenses.size(), saved_defenses.size())):
-		var d = active_defenses[i]
-		var d_data = saved_defenses[i]
-		if is_instance_valid(d):
-			var tid = int(d_data.get("target_id", -1))
-			if entity_map.has(tid):
-				d.target_entity = entity_map[tid]
-				d.track_entity = entity_map[tid]
-
-	# Restore in-flight projectiles and grounded hazard caltrops
-	if combat_system and state.has("combat"):
-		combat_system.deserialize(state.get("combat", []), entity_map)
-
 	if board_view:
 		board_view.update_spawner_resource_states(active_resource_blobs)
 
 	_update_hud_display()
-	if is_wave_active:
-		var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
-		hud.update_wave_status(wave_num, true, remaining_spawns, active_enemies.size())
-		AudioManager.start_combat_phase_music(1.0)
-	else:
-		AudioManager.start_build_phase_music(1.0)
+	hud.update_wave_status(wave_num, false, 0, 0)
+	AudioManager.start_build_phase_music(1.0)
 
 
 func _clear_active_defense_entities() -> void:

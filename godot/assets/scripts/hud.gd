@@ -16,6 +16,7 @@ signal quit_to_menu_requested()
 signal defense_recycle_requested(coord: Vector2i)
 signal inspector_closed()
 signal board_nav_mode_changed(enabled: bool)
+signal abandon_run_requested()
 
 const WEAPON_NAMES := ["TURRET", "ARTILLERY", "PYLON", "TESLA", "FLAK"]
 const WEAPON_ROLES := [
@@ -108,6 +109,7 @@ var _pause_focusables: Array[Control] = []
 var buttons: Array[Button] = []
 var is_paused: bool = false
 var has_started: bool = false
+var is_wave_running: bool = false
 var run_seed_display: int = 0
 var _menu_buttons_wired: bool = false
 var _context_tween: Tween = null
@@ -231,7 +233,10 @@ func _ready() -> void:
 	btn_save_quit.custom_minimum_size = Vector2(0, 40)
 	btn_save_quit.pressed.connect(func():
 		toggle_pause()
-		save_and_quit_requested.emit()
+		if is_wave_running:
+			abandon_run_requested.emit()
+		else:
+			save_and_quit_requested.emit()
 	)
 	if btn_close_pause and btn_close_pause.get_parent():
 		btn_close_pause.get_parent().add_child(btn_save_quit)
@@ -562,6 +567,10 @@ func _apply_pause_chrome() -> void:
 		btn_close_pause.text = " [X] BACK " if options_from_menu else " [X] RESUME "
 	if btn_save_quit:
 		btn_save_quit.visible = not options_from_menu
+		if is_wave_running:
+			btn_save_quit.text = " [ ABANDON RUN (DEFEAT) ] "
+		else:
+			btn_save_quit.text = " [ SAVE & QUIT RUN ] "
 	if pause_dark_backdrop:
 		pause_dark_backdrop.visible = not options_from_menu
 
@@ -703,6 +712,7 @@ func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 		spore_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
 
 func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 0, enemies_active: int = 0) -> void:
+	is_wave_running = is_active
 	if not wave_label or not btn_start_wave:
 		return
 	if is_active:
