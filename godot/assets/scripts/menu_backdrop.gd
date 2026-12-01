@@ -119,12 +119,12 @@ func _draw() -> void:
 		var use_cam := is_instance_valid(camera_ref)
 		var m_scale := (camera_ref.zoom.x * 0.5) if use_cam else 1.0
 		var m_cam := camera_ref.global_position if use_cam else Vector2.ZERO
-		var wrap := 1200.0
+		var wrap_size := 1200.0
 		for m in _motes:
 			var p := Vector2.ZERO
 			if use_cam:
-				var wx := fposmod(float(m["pos"].x) * wrap - m_cam.x + wrap * 0.5, wrap) - wrap * 0.5
-				var wy := fposmod(float(m["pos"].y) * wrap - m_cam.y + wrap * 0.5, wrap) - wrap * 0.5
+				var wx := fposmod(float(m["pos"].x) * wrap_size - m_cam.x + wrap_size * 0.5, wrap_size) - wrap_size * 0.5
+				var wy := fposmod(float(m["pos"].y) * wrap_size - m_cam.y + wrap_size * 0.5, wrap_size) - wrap_size * 0.5
 				p = sz * 0.5 + Vector2(wx, wy) * camera_ref.zoom.x
 			else:
 				p = Vector2(float(m["pos"].x) * sz.x, float(m["pos"].y) * sz.y)

@@ -323,14 +323,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventJoypadButton:
 			is_gamepad_mode = true
 		if event.is_pressed():
+			if get_viewport().gui_get_hovered_control() != null:
+				return
 			click_press_pos = get_viewport().get_mouse_position()
 			pan_anchor_screen = click_press_pos
 			pan_anchor_cam = target_cam_pos
 			is_left_dragging = false
 		else:
-			if not is_left_dragging:
-				var is_secondary = Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("recycle")
-				hex_clicked.emit(selector_coord, is_secondary)
+			if not is_left_dragging and get_viewport().gui_get_hovered_control() == null:
+				var click_hex := HexMath.pixel_to_hex(get_global_mouse_position())
+				if board_dag and board_dag.nodes.has(click_hex):
+					selector_coord = click_hex
+					var is_secondary = Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("recycle")
+					hex_clicked.emit(click_hex, is_secondary)
 			is_left_dragging = false
 		get_viewport().set_input_as_handled()
 		return
