@@ -43,7 +43,7 @@ var _sfx_cache: Dictionary = {}
 var _sound_events: Dictionary = {}
 var enemy_movement_enabled: bool = false
 var _last_movement_time: float = -1.0
-const MUSIC_MIX_DB: float = -6.0
+const MUSIC_MIX_DB: float = -9.0
 
 func set_enemy_movement_enabled(enabled: bool, persist: bool = true) -> void:
 	enemy_movement_enabled = enabled
@@ -92,12 +92,32 @@ func _ready() -> void:
 	if config.load("user://audio_settings.cfg") == OK:
 		enemy_movement_enabled = bool(config.get_value("audio", "enemy_movement", false))
 	# Separate material categories; retain the user-facing parent SFX bus.
-	for category in ["Weapons", "Impacts", "Enemies", "Movement", "Actions"]:
+	var category_trims := {
+		"Weapons": -2.0,
+		"Impacts": -3.5,
+		"Enemies": -4.0,
+		"Movement": -4.0,
+		"Actions": 0.0,
+	}
+	for category in category_trims.keys():
 		if AudioServer.get_bus_index(category) == -1:
 			AudioServer.add_bus()
 			var index: int = AudioServer.bus_count - 1
 			AudioServer.set_bus_name(index, category)
 			AudioServer.set_bus_send(index, "SFX")
+			AudioServer.set_bus_volume_db(index, category_trims[category])
+	var sfx_bus_idx := AudioServer.get_bus_index("SFX")
+	if sfx_bus_idx != -1:
+		AudioServer.set_bus_volume_db(sfx_bus_idx, -3.0)
+	var ui_bus_idx := AudioServer.get_bus_index("UI")
+	if ui_bus_idx != -1:
+		AudioServer.set_bus_volume_db(ui_bus_idx, -2.0)
+	var master_idx := AudioServer.get_bus_index("Master")
+	if master_idx != -1 and AudioServer.get_bus_effect_count(master_idx) == 0:
+		var limiter := AudioEffectLimiter.new()
+		limiter.ceiling_db = -0.5
+		limiter.threshold_db = -2.0
+		AudioServer.add_bus_effect(master_idx, limiter)
 	# Internal bus preserves the user's Music volume while cues briefly duck it.
 	if AudioServer.get_bus_index("MusicPlayback") == -1:
 		AudioServer.add_bus()

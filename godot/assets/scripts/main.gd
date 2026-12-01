@@ -259,7 +259,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# Fast-forward expansion debug shortcut: S key (Shift+S for 10, Ctrl+S for 100)
 	var is_step_action = false
-	if event is InputEventKey and event.pressed and not event.echo:
+	if GameBalance.DEBUG_TOOLS_ENABLED and event is InputEventKey and event.pressed and not event.echo:
 		# Debug shortcut: F1 or R key to grant 10,000 resources (biomass)
 		if event.keycode == KEY_F1 or (event.keycode == KEY_R and event.alt_pressed):
 			biomass += 10000

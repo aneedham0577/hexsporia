@@ -144,19 +144,19 @@ func handle_input(event: InputEvent) -> bool:
 				clear_selection()
 				return true
 		elif event.keycode in [KEY_1, KEY_KP_1]:
-			if event.ctrl_pressed:
+			if event.ctrl_pressed and GameBalance.DEBUG_TOOLS_ENABLED:
 				reset_board_requested.emit(1)
 			else:
 				set_highlighted_type(Defense.Type.TURRET)
 			return true
 		elif event.keycode in [KEY_2, KEY_KP_2]:
-			if event.ctrl_pressed:
+			if event.ctrl_pressed and GameBalance.DEBUG_TOOLS_ENABLED:
 				reset_board_requested.emit(2)
 			else:
 				set_highlighted_type(Defense.Type.ARTILLERY)
 			return true
 		elif event.keycode in [KEY_3, KEY_KP_3]:
-			if event.ctrl_pressed:
+			if event.ctrl_pressed and GameBalance.DEBUG_TOOLS_ENABLED:
 				reset_board_requested.emit(3)
 			else:
 				set_highlighted_type(Defense.Type.PYLON)

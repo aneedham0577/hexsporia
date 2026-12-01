@@ -121,6 +121,31 @@ var _logo_frame_timer: float = 0.0
 const LOGO_FPS := 30.0
 const LOGO_FRAMES_PATH := "res://assets/animations/ui_logo_hexsporia.tres"
 
+var _tutorial_panel: PanelContainer = null
+var _tutorial_title: Label = null
+var _tutorial_body: RichTextLabel = null
+var _tutorial_btn_next: Button = null
+var _tutorial_btn_skip: Button = null
+var _tutorial_step: int = 0
+const TUTORIAL_STEPS := [
+	{
+		"title": "TACTICAL BRIEFING (1/4) — SELECT TILE",
+		"body": "Click, press [b]Space[/b], or press Gamepad [b]A[/b] on any green [color=#4ade80]Foundation[/color] hex to inspect it.",
+	},
+	{
+		"title": "TACTICAL BRIEFING (2/4) — PLACE DEFENSE",
+		"body": "Choose a turret with [b]1–5[/b], [b]Q/E[/b], or [b]LB/RB[/b], then press [b]Confirm[/b] ([b]Enter[/b] / [b]A[/b]) to deploy.",
+	},
+	{
+		"title": "TACTICAL BRIEFING (3/4) — MERGE & UPGRADE",
+		"body": "Select an existing defense and merge another turret into it to evolve hybrid traits (up to [color=#facc15]Tier 3[/color]).",
+	},
+	{
+		"title": "TACTICAL BRIEFING (4/4) — LAUNCH WAVE",
+		"body": "Press [b]START WAVE[/b] ([b]R[/b] / [b]X[/b]) when ready. [color=#94a3b8]Note: Save & Quit is only available between waves.[/color]",
+	},
+]
+
 func show_defeat_screen(stats: Dictionary) -> void:
 	var wave = int(stats.get("wave", 1))
 	var biomass_harvested = int(stats.get("biomass", 0))
@@ -168,6 +193,10 @@ func _setup_defeat_overlay() -> void:
 	if btn_restart_run and btn_defeat_quit:
 		btn_restart_run.focus_neighbor_right = btn_defeat_quit.get_path()
 		btn_defeat_quit.focus_neighbor_left = btn_restart_run.get_path()
+		btn_restart_run.focus_next = btn_defeat_quit.get_path()
+		btn_restart_run.focus_previous = btn_defeat_quit.get_path()
+		btn_defeat_quit.focus_next = btn_restart_run.get_path()
+		btn_defeat_quit.focus_previous = btn_restart_run.get_path()
 
 func _ready() -> void:
 	# Must keep processing while tree is paused so ESC can unpause / menus stay live.
@@ -244,8 +273,14 @@ func _ready() -> void:
 
 	if pause_tabs and not pause_tabs.tab_changed.is_connected(_on_pause_tab_changed):
 		pause_tabs.tab_changed.connect(_on_pause_tab_changed)
+	if pause_tabs and not GameBalance.DEBUG_TOOLS_ENABLED:
+		for ti in range(pause_tabs.get_tab_count()):
+			if pause_tabs.get_tab_title(ti) == "Debug":
+				pause_tabs.set_tab_hidden(ti, true)
+				break
 	_setup_stat_bars()
 	_rebuild_controls_panel()
+	_setup_tutorial_panel()
 	_collect_pause_focusables()
 	_wire_pause_focus_chain()
 	update_selection(0)
@@ -519,6 +554,7 @@ func _on_start_game_pressed() -> void:
 	_set_play_chrome_visible(true)
 	focus_board()
 	game_started.emit()
+	maybe_show_tutorial()
 
 func _on_close_pause_pressed() -> void:
 	if options_from_menu or not has_started:
@@ -606,7 +642,12 @@ func _pause_cycle_tab(delta: int) -> void:
 	var n := pause_tabs.get_tab_count()
 	if n <= 0:
 		return
-	pause_tabs.current_tab = (pause_tabs.current_tab + delta + n) % n
+	var next_tab := pause_tabs.current_tab
+	for _i in range(n):
+		next_tab = (next_tab + delta + n) % n
+		if not pause_tabs.is_tab_hidden(next_tab):
+			break
+	pause_tabs.current_tab = next_tab
 	_collect_pause_focusables()
 	_wire_pause_focus_chain()
 
@@ -629,6 +670,8 @@ func show_main_menu() -> void:
 	_logo_frame_timer = 0.0
 	if not _logo_frames.is_empty() and logo_texture:
 		logo_texture.texture = _logo_frames[0]
+	if _tutorial_panel:
+		_tutorial_panel.visible = false
 	if btn_resume_run and btn_resume_run.visible:
 		btn_resume_run.grab_focus()
 	elif btn_start_game:
@@ -645,6 +688,29 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var pause_open := pause_menu_overlay != null and pause_menu_overlay.visible
+	var defeat_open := defeat_overlay != null and defeat_overlay.visible
+
+	if defeat_open:
+		return
+
+	# Gamepad Start = toggle pause
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		if has_started:
+			toggle_pause()
+			get_viewport().set_input_as_handled()
+			return
+
+	# Tab on board = focus TopBar (btn_start_wave / btn_menu) so all buttons are reachable without mouse
+	if event.is_action_pressed("ui_focus_next") and has_started and not is_paused and not pause_open:
+		if not _ui_nav_enabled:
+			set_ui_nav_enabled(true)
+			board_nav_mode_changed.emit(false)
+			if btn_start_wave and not btn_start_wave.disabled:
+				btn_start_wave.grab_focus()
+			elif btn_menu:
+				btn_menu.grab_focus()
+			get_viewport().set_input_as_handled()
+			return
 
 	# ESC / back
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
@@ -656,12 +722,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_inspector()
 			get_viewport().set_input_as_handled()
 			return
+		if _ui_nav_enabled and not _context_open and has_started and not is_paused:
+			focus_board()
+			get_viewport().set_input_as_handled()
+			return
 		if not has_started:
 			return
 		toggle_pause()
 		get_viewport().set_input_as_handled()
 		return
-	# Gamepad B = deselect context (not while paused)
+	# Gamepad B = deselect context or return to board (not while paused)
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:
 		if pause_open:
 			_on_close_pause_pressed()
@@ -669,6 +739,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _context_open and has_started and not is_paused:
 			close_inspector()
+			get_viewport().set_input_as_handled()
+			return
+		if _ui_nav_enabled and not _context_open and has_started and not is_paused:
+			focus_board()
 			get_viewport().set_input_as_handled()
 			return
 
@@ -1292,3 +1366,98 @@ func _handle_pause_nav(event: InputEvent) -> bool:
 			_focus_pause_default()
 			return true
 	return false
+
+func _setup_tutorial_panel() -> void:
+	_tutorial_panel = PanelContainer.new()
+	_tutorial_panel.name = "TutorialBriefingPanel"
+	_tutorial_panel.visible = false
+	_tutorial_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_tutorial_panel.offset_left = 18.0
+	_tutorial_panel.offset_right = 400.0
+	_tutorial_panel.offset_top = -175.0
+	_tutorial_panel.offset_bottom = -18.0
+
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.04, 0.07, 0.11, 0.94)
+	bg.border_color = Color(0.22, 0.74, 0.97, 0.85)
+	bg.set_border_width_all(2)
+	bg.set_corner_radius_all(6)
+	bg.content_margin_left = 14
+	bg.content_margin_right = 14
+	bg.content_margin_top = 10
+	bg.content_margin_bottom = 10
+	_tutorial_panel.add_theme_stylebox_override("panel", bg)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	_tutorial_panel.add_child(vbox)
+
+	_tutorial_title = Label.new()
+	_tutorial_title.add_theme_font_size_override("font_size", 14)
+	_tutorial_title.add_theme_color_override("font_color", Color(0.22, 0.74, 0.97, 1.0))
+	vbox.add_child(_tutorial_title)
+
+	_tutorial_body = RichTextLabel.new()
+	_tutorial_body.bbcode_enabled = true
+	_tutorial_body.fit_content = true
+	_tutorial_body.scroll_active = false
+	_tutorial_body.custom_minimum_size = Vector2(350, 56)
+	_tutorial_body.add_theme_font_size_override("normal_font_size", 13)
+	_tutorial_body.add_theme_font_size_override("bold_font_size", 13)
+	vbox.add_child(_tutorial_body)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10)
+	hbox.alignment = BoxContainer.ALIGNMENT_END
+	vbox.add_child(hbox)
+
+	_tutorial_btn_skip = Button.new()
+	_tutorial_btn_skip.text = "SKIP"
+	_tutorial_btn_skip.custom_minimum_size = Vector2(80, 30)
+	_tutorial_btn_skip.pressed.connect(func(): _close_tutorial(true))
+	hbox.add_child(_tutorial_btn_skip)
+
+	_tutorial_btn_next = Button.new()
+	_tutorial_btn_next.text = "NEXT"
+	_tutorial_btn_next.custom_minimum_size = Vector2(96, 30)
+	_tutorial_btn_next.pressed.connect(func():
+		if _tutorial_step < TUTORIAL_STEPS.size() - 1:
+			_tutorial_step += 1
+			_refresh_tutorial_step()
+		else:
+			_close_tutorial(true)
+	)
+	hbox.add_child(_tutorial_btn_next)
+
+	_tutorial_btn_skip.focus_neighbor_right = _tutorial_btn_skip.get_path_to(_tutorial_btn_next)
+	_tutorial_btn_next.focus_neighbor_left = _tutorial_btn_next.get_path_to(_tutorial_btn_skip)
+	_tutorial_btn_skip.focus_next = _tutorial_btn_skip.get_path_to(_tutorial_btn_next)
+	_tutorial_btn_next.focus_previous = _tutorial_btn_next.get_path_to(_tutorial_btn_skip)
+
+	add_child(_tutorial_panel)
+
+func maybe_show_tutorial() -> void:
+	if MetaProgression.is_tutorial_completed():
+		return
+	_tutorial_step = 0
+	_refresh_tutorial_step()
+	if _tutorial_panel:
+		_tutorial_panel.visible = true
+
+func _refresh_tutorial_step() -> void:
+	if _tutorial_step < 0 or _tutorial_step >= TUTORIAL_STEPS.size():
+		return
+	var step: Dictionary = TUTORIAL_STEPS[_tutorial_step]
+	if _tutorial_title:
+		_tutorial_title.text = str(step.get("title", ""))
+	if _tutorial_body:
+		_tutorial_body.text = str(step.get("body", ""))
+	if _tutorial_btn_next:
+		_tutorial_btn_next.text = "GOT IT" if _tutorial_step == TUTORIAL_STEPS.size() - 1 else "NEXT"
+
+func _close_tutorial(mark_completed: bool) -> void:
+	if _tutorial_panel:
+		_tutorial_panel.visible = false
+	if mark_completed:
+		MetaProgression.set_tutorial_completed(true)
+	focus_board()

@@ -26,6 +26,17 @@ static func get_high_wave() -> int:
 	return int(meta.get("high_wave", 1))
 
 
+static func is_tutorial_completed() -> bool:
+	var meta = load_meta()
+	return bool(meta.get("tutorial_completed", false))
+
+
+static func set_tutorial_completed(done: bool = true) -> void:
+	var meta = load_meta()
+	meta["tutorial_completed"] = done
+	save_meta(meta)
+
+
 static func save_meta(data: Dictionary) -> bool:
 	var file = FileAccess.open(META_PATH, FileAccess.WRITE)
 	if not file:
