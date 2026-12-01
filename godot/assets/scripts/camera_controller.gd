@@ -348,6 +348,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# 4. Mouse movement updates hover and selector
 	if event is InputEventMouseMotion:
+		if not is_left_dragging and not is_panning and get_viewport().gui_get_hovered_control() != null:
+			return
 		is_gamepad_mode = false
 		var mouse_pos = get_viewport().get_mouse_position()
 

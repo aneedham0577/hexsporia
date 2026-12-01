@@ -1136,14 +1136,22 @@ func _refresh_confirm_for_highlight() -> void:
 		var place_attr = DefenseAttributes.create_default(selected_type)
 		inspector_stats.text = "[b]%s[/b]\n%s" % [WEAPON_NAMES[selected_type], WEAPON_ROLES[selected_type]]
 		_apply_defense_stats_display(place_attr, null, false)
-		inspector_notice.text = "[color=#94a3b8]Pick a type, then Confirm Place (100).[/color]"
-		var can := current_biomass >= GameBalance.DEFENSE_COST
-		_set_confirm(can, "CONFIRM PLACE — %s (100)" % WEAPON_NAMES[selected_type])
+		if is_wave_running and not GameBalance.DEBUG_TOOLS_ENABLED:
+			inspector_notice.text = "[color=#ef4444]Cannot build during active wave.[/color]"
+			_set_confirm(false, "WAVE IN PROGRESS")
+		else:
+			inspector_notice.text = "[color=#94a3b8]Pick a type, then Confirm Place (100).[/color]"
+			var can := current_biomass >= GameBalance.DEFENSE_COST
+			_set_confirm(can, "CONFIRM PLACE — %s (100)" % WEAPON_NAMES[selected_type])
 	elif _context_mode == "defense":
 		_set_type_picker_visible(true)
 		_fill_merge_preview(selected_type)
-		var can_merge := inspected_attributes != null and inspected_attributes.merge_level < 3 and current_biomass >= GameBalance.DEFENSE_COST
-		_set_confirm(can_merge, "CONFIRM MERGE — +%s (100)" % WEAPON_NAMES[selected_type])
+		if is_wave_running and not GameBalance.DEBUG_TOOLS_ENABLED:
+			inspector_notice.text = "[color=#ef4444]Cannot merge during active wave.[/color]"
+			_set_confirm(false, "WAVE IN PROGRESS")
+		else:
+			var can_merge := inspected_attributes != null and inspected_attributes.merge_level < 3 and current_biomass >= GameBalance.DEFENSE_COST
+			_set_confirm(can_merge, "CONFIRM MERGE — +%s (100)" % WEAPON_NAMES[selected_type])
 	else:
 		_set_type_picker_visible(false)
 		_set_recycle_slot(false)

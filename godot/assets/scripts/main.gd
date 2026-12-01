@@ -444,6 +444,9 @@ func clear_session_selection(reset_hover: bool = true) -> void:
 	_refresh_hover_overlay()
 
 func _on_confirm_action_requested() -> void:
+	if is_wave_active and not GameBalance.DEBUG_TOOLS_ENABLED:
+		AudioManager.play_sfx("error_deny", 0.0)
+		return
 	var defense: Defense = null
 	if build_controller.has_selection():
 		for d in active_defenses:
