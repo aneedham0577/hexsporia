@@ -3,13 +3,12 @@ shader_type canvas_item;
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform float curvature : hint_range(0.0, 0.15) = 0.035;
 uniform float scanline_strength : hint_range(0.0, 0.4) = 0.09;
-uniform float vignette_strength : hint_range(0.0, 1.0) = 0.28;
+uniform float vignette_strength : hint_range(0.0, 1.0) = 0.55;
 uniform float chromatic_aberration : hint_range(0.0, 0.01) = 0.0012;
 uniform float grille_strength : hint_range(0.0, 0.25) = 0.06;
 
 vec2 curve_uv(vec2 uv) {
 	vec2 centered = uv * 2.0 - 1.0;
-	centered *= 1.0 - curvature * 0.9;
 	vec2 offset = centered.yx / 5.0;
 	centered = centered + centered * offset * offset * (curvature * 18.0);
 	return clamp(centered * 0.5 + 0.5, vec2(0.001), vec2(0.999));
