@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Set to true to enable debug hotkeys (F1, Alt+R, S, Ctrl+1..3) and the Debug tab in Pause/Options.
 const DEBUG_TOOLS_ENABLED: bool = false
+## Set to true (alongside DEBUG_TOOLS_ENABLED) to enable defense recycling.
+const RECYCLE_ENABLED: bool = false
 
 # ==============================================================================
 # 1. SIMULATION & TICK ENGINE

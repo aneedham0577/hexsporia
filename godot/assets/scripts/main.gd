@@ -309,7 +309,8 @@ func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
 		if build_controller and build_controller.has_selection() and clicked_hex == build_controller.selected_tile:
 			_on_confirm_action_requested()
 			return
-	var result = build_controller.try_click_hex(clicked_hex, biomass, is_secondary)
+	var allow_recycle := GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED
+	var result = build_controller.try_click_hex(clicked_hex, biomass, is_secondary and allow_recycle)
 	if result["action"] == "sell":
 		biomass += result["refund"]
 		_remove_defense_instance(result["coord"])

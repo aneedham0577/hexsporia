@@ -1211,6 +1211,7 @@ func hide_defense_tooltip() -> void:
 
 func _set_recycle_slot(available: bool) -> void:
 	## Keep Recycle in the layout always so Confirm never jumps when it appears.
+	available = available and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED
 	if btn_sell_defense == null:
 		return
 	btn_sell_defense.visible = true
@@ -1340,6 +1341,8 @@ func _rebuild_controls_panel() -> void:
 	for i in range(actions_list.size()):
 		var entry: Dictionary = actions_list[i]
 		var act: String = entry["action"]
+		if act == "recycle" and not (GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED):
+			continue
 		var lbl: String = entry["label"]
 		root.add_child(_controls_rebind_row(act, lbl, i == 0))
 
