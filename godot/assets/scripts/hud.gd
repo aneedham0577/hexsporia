@@ -329,6 +329,7 @@ func _setup_tower_icons() -> void:
 		atlas.region = Rect2(0, 0, fh, fh)
 		buttons[i].icon = atlas
 		buttons[i].expand_icon = true
+		buttons[i].icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		buttons[i].add_theme_constant_override("icon_max_width", 36)
 		buttons[i].text = ""
 

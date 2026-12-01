@@ -148,6 +148,17 @@ def generate_all(
                 is_animated=False,
             )
 
+    for tower_type in ("turret", "artillery", "pylon", "tesla", "flak"):
+        svg_path = templates_dir / f"ui_icon_tower_{tower_type}.svg"
+        if svg_path.exists():
+            write_sprite_sheet(
+                asset_name=f"ui_icon_tower_{tower_type}",
+                svg_list=[svg_path.read_text(encoding="utf-8")],
+                out_dir=sprites_dir / f"ui_icon_tower_{tower_type}",
+                frame_size=size,
+                is_animated=False,
+            )
+
     num_logo_frames = 60
     logo_frames = [_logo_frame_svg(i, num_logo_frames) for i in range(num_logo_frames)]
 
