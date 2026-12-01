@@ -290,8 +290,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_handle_screen_drag(event)
 		return
 
-	# Reset Camera shortcut (R key or Gamepad Right Stick Click)
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R and not event.ctrl_pressed:
+	# Reset Camera shortcut (reset_view action: R key or Gamepad Right Stick Click)
+	if event.is_action_pressed("reset_view"):
 		reset_camera()
 		get_viewport().set_input_as_handled()
 		return

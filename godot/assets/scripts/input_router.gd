@@ -1,8 +1,13 @@
-class_name InputRouter
-extends RefCounted
+extends Node
 
-## Normalized gameplay action names shared by KBM, gamepad, and touch.
-## Bindings live in project.godot InputMap; CameraController + BuildController consume them.
+## InputRouter Autoload:
+## Tracks last-used input device (kbm vs gamepad + controller family),
+## manages rebindable InputMap actions, and persists user://input_bindings.cfg.
+
+signal input_device_changed(device: String, family: String)
+signal bindings_changed()
+
+const BINDINGS_PATH := "user://input_bindings.cfg"
 
 const ACTION_CLICK := "click"
 const ACTION_PAN := "pan"
@@ -13,6 +18,170 @@ const ACTION_NEXT_DEFENSE := "next_defense"
 const ACTION_RECYCLE := "recycle"
 const ACTION_START_WAVE := "start_wave"
 const ACTION_BACK := "back"
+const ACTION_RESET_VIEW := "reset_view"
 
-static func is_secondary_modifier() -> bool:
+const REBINDABLE_ACTIONS := [
+	{"action": ACTION_CLICK, "label": "SELECT TILE"},
+	{"action": ACTION_START_WAVE, "label": "START WAVE"},
+	{"action": ACTION_PREV_DEFENSE, "label": "PREV TURRET"},
+	{"action": ACTION_NEXT_DEFENSE, "label": "NEXT TURRET"},
+	{"action": ACTION_RECYCLE, "label": "RECYCLE"},
+	{"action": ACTION_BACK, "label": "BACK / CANCEL"},
+	{"action": ACTION_RESET_VIEW, "label": "RESET VIEW"},
+	{"action": ACTION_ZOOM_IN, "label": "ZOOM IN"},
+	{"action": ACTION_ZOOM_OUT, "label": "ZOOM OUT"},
+]
+
+var active_device: String = "kbm" # "kbm" | "gamepad"
+var gamepad_family: String = "xbox" # "xbox" | "playstation" | "nintendo" | "generic"
+var _default_events: Dictionary = {} # action -> Array[InputEvent]
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_snapshot_defaults()
+	load_bindings()
+	_detect_gamepad_family()
+
+func _snapshot_defaults() -> void:
+	_default_events.clear()
+	for entry in REBINDABLE_ACTIONS:
+		var act: String = entry["action"]
+		if InputMap.has_action(act):
+			var evs: Array[InputEvent] = []
+			for ev in InputMap.action_get_events(act):
+				evs.append(ev.duplicate())
+			_default_events[act] = evs
+
+func _input(event: InputEvent) -> void:
+	var next_device := active_device
+	if event is InputEventKey or event is InputEventMouseButton:
+		if event.is_pressed():
+			next_device = "kbm"
+	elif event is InputEventJoypadButton:
+		if event.pressed:
+			next_device = "gamepad"
+	elif event is InputEventJoypadMotion:
+		if absf(event.axis_value) > 0.25:
+			next_device = "gamepad"
+
+	if next_device != active_device:
+		active_device = next_device
+		if active_device == "gamepad":
+			_detect_gamepad_family()
+		input_device_changed.emit(active_device, gamepad_family)
+
+func _detect_gamepad_family() -> void:
+	var pads := Input.get_connected_joypads()
+	if pads.is_empty():
+		return
+	var joy_name := Input.get_joy_name(pads[0]).to_lower()
+	if "ps4" in joy_name or "ps5" in joy_name or "dualsense" in joy_name or "dualshock" in joy_name or "playstation" in joy_name:
+		gamepad_family = "playstation"
+	elif "nintendo" in joy_name or "switch" in joy_name or "pro controller" in joy_name or "joy-con" in joy_name:
+		gamepad_family = "nintendo"
+	elif "xbox" in joy_name or "xinput" in joy_name:
+		gamepad_family = "xbox"
+	else:
+		gamepad_family = "xbox"
+
+func is_secondary_modifier() -> bool:
 	return Input.is_action_pressed(ACTION_RECYCLE)
+
+static func _is_gamepad_event(ev: InputEvent) -> bool:
+	return ev is InputEventJoypadButton or ev is InputEventJoypadMotion
+
+func rebind_action(action: String, slot: String, new_event: InputEvent) -> void:
+	if not InputMap.has_action(action) or new_event == null:
+		return
+	var want_pad := (slot == "gamepad")
+	var existing := InputMap.action_get_events(action)
+	var kept: Array[InputEvent] = []
+	for ev in existing:
+		if _is_gamepad_event(ev) != want_pad:
+			kept.append(ev)
+	kept.append(new_event.duplicate())
+	InputMap.action_erase_events(action)
+	for ev in kept:
+		InputMap.action_add_event(action, ev)
+	save_bindings()
+	bindings_changed.emit()
+
+func reset_to_defaults() -> void:
+	for act in _default_events.keys():
+		InputMap.action_erase_events(act)
+		for ev in _default_events[act]:
+			InputMap.action_add_event(act, ev.duplicate())
+	if FileAccess.file_exists(BINDINGS_PATH):
+		DirAccess.remove_absolute(BINDINGS_PATH)
+	bindings_changed.emit()
+
+func save_bindings() -> void:
+	var cfg := ConfigFile.new()
+	for entry in REBINDABLE_ACTIONS:
+		var act: String = entry["action"]
+		if InputMap.has_action(act):
+			cfg.set_value("bindings", act, InputMap.action_get_events(act))
+	cfg.save(BINDINGS_PATH)
+
+func load_bindings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(BINDINGS_PATH) != OK:
+		return
+	for entry in REBINDABLE_ACTIONS:
+		var act: String = entry["action"]
+		if cfg.has_section_key("bindings", act):
+			var evs = cfg.get_value("bindings", act, [])
+			if evs is Array and not evs.is_empty():
+				InputMap.action_erase_events(act)
+				for ev in evs:
+					if ev is InputEvent:
+						InputMap.action_add_event(act, ev)
+
+func get_action_label(action: String, slot: String = "") -> String:
+	if not InputMap.has_action(action):
+		return "—"
+	var use_slot := slot if slot != "" else active_device
+	var want_pad := (use_slot == "gamepad")
+	for ev in InputMap.action_get_events(action):
+		if _is_gamepad_event(ev) == want_pad:
+			return format_event_label(ev, gamepad_family)
+	return "—"
+
+static func format_event_label(ev: InputEvent, family: String = "xbox") -> String:
+	if ev is InputEventKey:
+		var kc: Key = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
+		return OS.get_keycode_string(kc)
+	if ev is InputEventMouseButton:
+		match ev.button_index:
+			MOUSE_BUTTON_LEFT: return "LMB"
+			MOUSE_BUTTON_RIGHT: return "RMB"
+			MOUSE_BUTTON_MIDDLE: return "MMB"
+			MOUSE_BUTTON_WHEEL_UP: return "Wheel Up"
+			MOUSE_BUTTON_WHEEL_DOWN: return "Wheel Down"
+			_: return "Mouse %d" % ev.button_index
+	if ev is InputEventJoypadButton:
+		match ev.button_index:
+			JOY_BUTTON_A:
+				return "Cross" if family == "playstation" else ("B" if family == "nintendo" else "A")
+			JOY_BUTTON_B:
+				return "Circle" if family == "playstation" else ("A" if family == "nintendo" else "B")
+			JOY_BUTTON_X:
+				return "Square" if family == "playstation" else ("Y" if family == "nintendo" else "X")
+			JOY_BUTTON_Y:
+				return "Triangle" if family == "playstation" else ("X" if family == "nintendo" else "Y")
+			JOY_BUTTON_LEFT_SHOULDER:
+				return "L1" if family == "playstation" else ("L" if family == "nintendo" else "LB")
+			JOY_BUTTON_RIGHT_SHOULDER:
+				return "R1" if family == "playstation" else ("R" if family == "nintendo" else "RB")
+			JOY_BUTTON_LEFT_STICK: return "L-Stick"
+			JOY_BUTTON_RIGHT_STICK: return "R-Stick"
+			JOY_BUTTON_START: return "Options" if family == "playstation" else "Start"
+			JOY_BUTTON_BACK: return "Share" if family == "playstation" else "Select"
+			_: return "Btn %d" % ev.button_index
+	if ev is InputEventJoypadMotion:
+		if ev.axis == JOY_AXIS_TRIGGER_LEFT:
+			return "L2" if family == "playstation" else ("ZL" if family == "nintendo" else "LT")
+		if ev.axis == JOY_AXIS_TRIGGER_RIGHT:
+			return "R2" if family == "playstation" else ("ZR" if family == "nintendo" else "RT")
+		return "Axis %d" % ev.axis
+	return "—"

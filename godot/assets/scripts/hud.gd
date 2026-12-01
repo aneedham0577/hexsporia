@@ -127,6 +127,13 @@ var _tutorial_body: RichTextLabel = null
 var _tutorial_btn_next: Button = null
 var _tutorial_btn_skip: Button = null
 var _btn_reset_tutorial: Button = null
+var _btn_reset_bindings: Button = null
+var _listening_action: String = ""
+var _listening_slot: String = ""
+var _listening_button: Button = null
+var _rebind_kbm_buttons: Array[Button] = []
+var _rebind_pad_buttons: Array[Button] = []
+var _controls_scroll_tween: Tween = null
 var _tutorial_step: int = 0
 const TUTORIAL_STEPS := [
 	{
@@ -281,6 +288,13 @@ func _ready() -> void:
 	_setup_stat_bars()
 	_rebuild_controls_panel()
 	_setup_tutorial_panel()
+	var ir := get_node_or_null("/root/InputRouter")
+	if ir:
+		ir.input_device_changed.connect(func(_d, _f): _refresh_input_prompts())
+		ir.bindings_changed.connect(func():
+			_rebuild_controls_panel()
+			_refresh_input_prompts()
+		)
 	_collect_pause_focusables()
 	_wire_pause_focus_chain()
 	update_selection(0)
@@ -659,7 +673,9 @@ func _apply_pause_chrome() -> void:
 	if pause_title:
 		pause_title.text = "OPTIONS" if options_from_menu else "PAUSED"
 	if btn_close_pause:
-		btn_close_pause.text = " [X] BACK " if options_from_menu else " [X] RESUME "
+		var ir := get_node_or_null("/root/InputRouter")
+		var back_lbl: String = ir.get_action_label("back") if ir else "Esc"
+		btn_close_pause.text = " [%s] BACK " % back_lbl if options_from_menu else " [%s] RESUME " % back_lbl
 	if btn_save_quit:
 		btn_save_quit.visible = not options_from_menu
 		if is_wave_running:
@@ -737,6 +753,30 @@ func show_main_menu() -> void:
 		btn_start_game.grab_focus()
 
 func _input(event: InputEvent) -> void:
+	if _listening_action != "":
+		if not event.is_pressed() or event.is_echo():
+			return
+		if event is InputEventKey and event.keycode == KEY_ESCAPE:
+			_cancel_listening()
+			get_viewport().set_input_as_handled()
+			return
+		var valid := false
+		if _listening_slot == "kbm" and (event is InputEventKey or event is InputEventMouseButton):
+			valid = true
+		elif _listening_slot == "gamepad" and (event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5)):
+			valid = true
+		if valid:
+			var act := _listening_action
+			var slot := _listening_slot
+			_listening_action = ""
+			_listening_slot = ""
+			_listening_button = null
+			var ir := get_node_or_null("/root/InputRouter")
+			if ir:
+				ir.rebind_action(act, slot, event)
+			get_viewport().set_input_as_handled()
+			return
+
 	## Catch tab cycling before Control focus steals Left/Right.
 	var pause_open := pause_menu_overlay != null and pause_menu_overlay.visible
 	var defeat_open := defeat_overlay != null and defeat_overlay.visible
@@ -1257,31 +1297,66 @@ func _rebuild_controls_panel() -> void:
 		return
 	var ctrl_scroll := pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
 	if ctrl_scroll:
-		ctrl_scroll.follow_focus = true
+		ctrl_scroll.follow_focus = false
+	_rebind_kbm_buttons.clear()
+	_rebind_pad_buttons.clear()
 	for child in root.get_children():
 		child.queue_free()
 
-	root.add_child(_controls_section_title("CORE LOOP"))
-	root.add_child(_controls_binding_row("SELECT", "Tap · Click · Space · A"))
-	root.add_child(_controls_binding_row("TYPE", "Icons · 1–5 · Q/E · LB/RB"))
-	root.add_child(_controls_binding_row("CONFIRM", "Confirm · Enter · A"))
-	root.add_child(_controls_section_title("ALSO"))
-	root.add_child(_controls_binding_row("BACK", "X · Esc · B"))
-	root.add_child(_controls_binding_row("WAVE", "F · Start Wave · Gamepad X"))
-	root.add_child(_controls_binding_row("CAMERA", "Drag · Pinch · Stick · Wheel"))
-	root.add_child(_controls_binding_row("RESET VIEW", "R · Right Stick Click"))
-	root.add_child(_controls_binding_row("RECYCLE", "Context Recycle button"))
-	root.add_child(_controls_binding_row("TABS", "Q/E · LB/RB in Options"))
+	root.add_child(_controls_section_title("REBINDABLE CONTROLS"))
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 8)
+	var h_act := Label.new()
+	h_act.text = "ACTION"
+	h_act.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h_act.add_theme_font_size_override("font_size", 11)
+	h_act.add_theme_color_override("font_color", Color(0.58, 0.65, 0.72, 1.0))
+	hdr.add_child(h_act)
+	for col_name in ["KBM", "CONTROLLER"]:
+		var h_col := Label.new()
+		h_col.text = col_name
+		h_col.custom_minimum_size = Vector2(92, 0)
+		h_col.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		h_col.add_theme_font_size_override("font_size", 11)
+		h_col.add_theme_color_override("font_color", Color(0.58, 0.65, 0.72, 1.0))
+		hdr.add_child(h_col)
+	root.add_child(hdr)
+
+	var ir := get_node_or_null("/root/InputRouter")
+	var actions_list: Array = ir.REBINDABLE_ACTIONS if ir else []
+	for i in range(actions_list.size()):
+		var entry: Dictionary = actions_list[i]
+		var act: String = entry["action"]
+		var lbl: String = entry["label"]
+		root.add_child(_controls_rebind_row(act, lbl, i == 0))
+
 	var tip := Label.new()
-	tip.text = "One action at a time. Type picker appears when a build/merge tile is selected."
+	tip.text = "Click or press Enter/A on any binding to rebind. Esc cancels."
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.add_theme_font_size_override("font_size", 11)
 	tip.add_theme_color_override("font_color", Color(0.58, 0.65, 0.72, 1.0))
 	root.add_child(tip)
 
+	var btn_row := HBoxContainer.new()
+	btn_row.add_theme_constant_override("separation", 10)
+	root.add_child(btn_row)
+
+	_btn_reset_bindings = Button.new()
+	_btn_reset_bindings.text = " [ RESET DEFAULTS ] "
+	_btn_reset_bindings.custom_minimum_size = Vector2(0, 34)
+	_btn_reset_bindings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_btn_reset_bindings.pressed.connect(func():
+		var ir_node := get_node_or_null("/root/InputRouter")
+		if ir_node:
+			ir_node.reset_to_defaults()
+	)
+	_btn_reset_bindings.focus_entered.connect(func(): _scroll_controls_to(_btn_reset_bindings, false, true))
+	btn_row.add_child(_btn_reset_bindings)
+
 	_btn_reset_tutorial = Button.new()
 	_btn_reset_tutorial.text = " [ RESET TUTORIAL ] "
 	_btn_reset_tutorial.custom_minimum_size = Vector2(0, 34)
+	_btn_reset_tutorial.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_reset_tutorial.pressed.connect(func():
 		MetaProgression.set_tutorial_completed(false)
 		if has_started:
@@ -1290,7 +1365,95 @@ func _rebuild_controls_panel() -> void:
 		else:
 			_btn_reset_tutorial.text = " [ TUTORIAL RESET! ] "
 	)
-	root.add_child(_btn_reset_tutorial)
+	_btn_reset_tutorial.focus_entered.connect(func(): _scroll_controls_to(_btn_reset_tutorial, false, true))
+	btn_row.add_child(_btn_reset_tutorial)
+
+func _controls_rebind_row(action: String, label_text: String, is_first: bool = false) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.custom_minimum_size = Vector2(0, 30)
+
+	var lab := Label.new()
+	lab.text = label_text
+	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lab.add_theme_font_size_override("font_size", 12)
+	lab.add_theme_color_override("font_color", Color(0.85, 0.9, 0.96, 1.0))
+	row.add_child(lab)
+
+	var ir := get_node_or_null("/root/InputRouter")
+	var btn_kbm := Button.new()
+	btn_kbm.custom_minimum_size = Vector2(92, 26)
+	btn_kbm.text = ir.get_action_label(action, "kbm") if ir else "—"
+	btn_kbm.pressed.connect(func(): _start_listening(action, "kbm", btn_kbm))
+	btn_kbm.focus_entered.connect(func(): _scroll_controls_to(btn_kbm, is_first, false))
+	row.add_child(btn_kbm)
+	_rebind_kbm_buttons.append(btn_kbm)
+
+	var btn_pad := Button.new()
+	btn_pad.custom_minimum_size = Vector2(92, 26)
+	btn_pad.text = ir.get_action_label(action, "gamepad") if ir else "—"
+	btn_pad.pressed.connect(func(): _start_listening(action, "gamepad", btn_pad))
+	btn_pad.focus_entered.connect(func(): _scroll_controls_to(btn_pad, is_first, false))
+	row.add_child(btn_pad)
+	_rebind_pad_buttons.append(btn_pad)
+	return row
+
+func _scroll_controls_to(ctrl: Control, is_first: bool, is_last: bool) -> void:
+	var ctrl_scroll := pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
+	if ctrl_scroll == null or ctrl == null:
+		return
+	var target := ctrl_scroll.scroll_vertical
+	var vbar := ctrl_scroll.get_v_scroll_bar()
+	var max_scroll := int(vbar.max_value) if vbar else 9999
+	if is_first:
+		target = 0
+	elif is_last:
+		target = max_scroll
+	else:
+		var pad := 16.0
+		var top := ctrl.global_position.y - ctrl_scroll.global_position.y
+		var bot := top + ctrl.size.y
+		if top < pad:
+			target = maxi(0, target - int(pad - top))
+		elif bot > ctrl_scroll.size.y - pad:
+			target = mini(max_scroll, target + int(bot - (ctrl_scroll.size.y - pad)))
+	if target == ctrl_scroll.scroll_vertical:
+		return
+	if _controls_scroll_tween and _controls_scroll_tween.is_valid():
+		_controls_scroll_tween.kill()
+	_controls_scroll_tween = create_tween()
+	_controls_scroll_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_controls_scroll_tween.tween_property(ctrl_scroll, "scroll_vertical", target, 0.10).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+func _start_listening(action: String, slot: String, btn: Button) -> void:
+	_cancel_listening()
+	_listening_action = action
+	_listening_slot = slot
+	_listening_button = btn
+	if btn:
+		btn.text = "PRESS KEY..." if slot == "kbm" else "PRESS BTN..."
+
+func _cancel_listening() -> void:
+	if _listening_button and is_instance_valid(_listening_button):
+		var ir := get_node_or_null("/root/InputRouter")
+		_listening_button.text = ir.get_action_label(_listening_action, _listening_slot) if ir else "—"
+	_listening_action = ""
+	_listening_slot = ""
+	_listening_button = null
+
+func _refresh_input_prompts() -> void:
+	if pause_menu_overlay and pause_menu_overlay.visible:
+		_apply_pause_chrome()
+	if _tutorial_panel and _tutorial_panel.visible:
+		_refresh_tutorial_step()
+	if btn_start_wave and not is_wave_running:
+		var ir := get_node_or_null("/root/InputRouter")
+		var w_lbl: String = ir.get_action_label("start_wave") if ir else "F"
+		var txt := btn_start_wave.text
+		var idx := txt.find(" [")
+		var base := txt.substr(0, idx) if idx != -1 else txt
+		btn_start_wave.text = "%s [%s]" % [base, w_lbl]
 
 func _controls_section_title(text: String) -> Label:
 	var lab := Label.new()
@@ -1353,8 +1516,10 @@ func _collect_pause_focusables() -> void:
 			var ctrl_root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls/ControlsPad/ControlsRoot") as VBoxContainer
 			if ctrl_root:
 				for child in ctrl_root.get_children():
-					if child is Control and child.focus_mode == Control.FOCUS_ALL:
-						_pause_focusables.append(child as Control)
+					if child is Control:
+						for sub in child.get_children():
+							if sub is Button:
+								_pause_focusables.append(sub as Control)
 		"Audio":
 			var toggle: Control = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner/MovementToggle")
 			if toggle:
@@ -1391,6 +1556,30 @@ func _wire_pause_focus_chain() -> void:
 			cur.focus_previous = cur.get_path_to(prv)
 	# Horizontal row groups (header Save/Resume, Debug reset branches): prefer true left/right siblings.
 	_wire_pause_hbox_neighbors([btn_save_quit, btn_close_pause])
+	_wire_pause_hbox_neighbors([_btn_reset_bindings, _btn_reset_tutorial])
+	if pause_tabs and pause_tabs.current_tab == 0 and not _rebind_kbm_buttons.is_empty():
+		var n := mini(_rebind_kbm_buttons.size(), _rebind_pad_buttons.size())
+		for i in range(n):
+			var k := _rebind_kbm_buttons[i]
+			var p := _rebind_pad_buttons[i]
+			k.focus_neighbor_right = k.get_path_to(p)
+			p.focus_neighbor_left = p.get_path_to(k)
+			if i > 0:
+				k.focus_neighbor_top = k.get_path_to(_rebind_kbm_buttons[i - 1])
+				p.focus_neighbor_top = p.get_path_to(_rebind_pad_buttons[i - 1])
+			elif btn_close_pause:
+				k.focus_neighbor_top = k.get_path_to(btn_close_pause)
+				p.focus_neighbor_top = p.get_path_to(btn_close_pause)
+			if i < n - 1:
+				k.focus_neighbor_bottom = k.get_path_to(_rebind_kbm_buttons[i + 1])
+				p.focus_neighbor_bottom = p.get_path_to(_rebind_pad_buttons[i + 1])
+			else:
+				if _btn_reset_bindings:
+					k.focus_neighbor_bottom = k.get_path_to(_btn_reset_bindings)
+					_btn_reset_bindings.focus_neighbor_top = _btn_reset_bindings.get_path_to(k)
+				if _btn_reset_tutorial:
+					p.focus_neighbor_bottom = p.get_path_to(_btn_reset_tutorial)
+					_btn_reset_tutorial.focus_neighbor_top = _btn_reset_tutorial.get_path_to(p)
 	_wire_pause_hbox_neighbors([
 		pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset1") as Control,
 		pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset2") as Control,
