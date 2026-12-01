@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect x="44" y="24" width="7" height="16" rx="2" fill="#1e293b" stroke="#0284c7" stroke-width="1.2"/>
-  <line id="cap_l1" x1="44" y1="28" x2="51" y2="28" stroke="#38bdf8" stroke-width="1.2" opacity="0.7"/>
-  <line id="cap_l2" x1="44" y1="32" x2="51" y2="32" stroke="#38bdf8" stroke-width="1.2" opacity="0.7"/>
-  <line id="cap_l3" x1="44" y1="36" x2="51" y2="36" stroke="#38bdf8" stroke-width="1.2" opacity="0.7"/>
-</svg>

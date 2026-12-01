@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect x="29.5" y="0" width="5" height="30" rx="1.5" fill="#1e293b" stroke="#6366f1" stroke-width="1.2"/>
-  <line id="rail_l" x1="27.5" y1="4" x2="27.5" y2="26" stroke="#a855f7" stroke-width="1.5" opacity="0.7"/>
-  <line id="rail_r" x1="36.5" y1="4" x2="36.5" y2="26" stroke="#a855f7" stroke-width="1.5" opacity="0.7"/>
-  <circle cx="32" cy="2" r="1.8" fill="#c084fc"/>
-</svg>

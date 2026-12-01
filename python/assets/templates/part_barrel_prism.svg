@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <line x1="28" y1="4" x2="31" y2="24" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round"/>
-  <line x1="36" y1="4" x2="33" y2="24" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round"/>
-  <polygon id="prism_lens" points="32,2 35.5,8 28.5,8" fill="#38bdf8" stroke="#0284c7" stroke-width="1.0" opacity="0.8"/>
-</svg>
