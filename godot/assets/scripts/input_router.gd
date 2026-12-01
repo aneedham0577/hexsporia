@@ -147,6 +147,66 @@ func get_action_label(action: String, slot: String = "") -> String:
 			return format_event_label(ev, gamepad_family)
 	return "—"
 
+func get_action_icon_path(action: String, slot: String = "") -> String:
+	if not InputMap.has_action(action):
+		return ""
+	var use_slot := slot if slot != "" else active_device
+	var want_pad := (use_slot == "gamepad")
+	for ev in InputMap.action_get_events(action):
+		if _is_gamepad_event(ev) == want_pad:
+			var p := _format_event_icon_path(ev, gamepad_family)
+			if p != "" and ResourceLoader.exists(p):
+				return p
+	return ""
+
+static func _format_event_icon_path(ev: InputEvent, family: String = "xbox") -> String:
+	var base := "res://assets/sprites/ui/input_prompts/"
+	if ev is InputEventKey:
+		var kc: Key = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
+		var key_str := OS.get_keycode_string(kc).to_lower().replace(" ", "_")
+		return base + "kbm/keyboard_%s.png" % key_str
+	if ev is InputEventMouseButton:
+		match ev.button_index:
+			MOUSE_BUTTON_LEFT: return base + "kbm/mouse_left.png"
+			MOUSE_BUTTON_RIGHT: return base + "kbm/mouse_right.png"
+			MOUSE_BUTTON_WHEEL_UP: return base + "kbm/mouse_scroll_up.png"
+			MOUSE_BUTTON_WHEEL_DOWN: return base + "kbm/mouse_scroll_down.png"
+			_: return base + "kbm/mouse.png"
+	if ev is InputEventJoypadButton:
+		var fam := family if family in ["xbox", "playstation", "nintendo"] else "xbox"
+		if fam == "xbox":
+			match ev.button_index:
+				JOY_BUTTON_A: return base + "xbox/xbox_button_color_a.png"
+				JOY_BUTTON_B: return base + "xbox/xbox_button_color_b.png"
+				JOY_BUTTON_X: return base + "xbox/xbox_button_color_x.png"
+				JOY_BUTTON_Y: return base + "xbox/xbox_button_color_y.png"
+				JOY_BUTTON_LEFT_SHOULDER: return base + "xbox/xbox_lb.png"
+				JOY_BUTTON_RIGHT_SHOULDER: return base + "xbox/xbox_rb.png"
+				JOY_BUTTON_START: return base + "xbox/xbox_button_start.png"
+				JOY_BUTTON_BACK: return base + "xbox/xbox_button_back.png"
+				JOY_BUTTON_RIGHT_STICK: return base + "xbox/xbox_rs.png"
+		elif fam == "playstation":
+			match ev.button_index:
+				JOY_BUTTON_A: return base + "playstation/playstation_button_color_cross.png"
+				JOY_BUTTON_B: return base + "playstation/playstation_button_color_circle.png"
+				JOY_BUTTON_X: return base + "playstation/playstation_button_color_square.png"
+				JOY_BUTTON_Y: return base + "playstation/playstation_button_color_triangle.png"
+				JOY_BUTTON_LEFT_SHOULDER: return base + "playstation/playstation_trigger_l1.png"
+				JOY_BUTTON_RIGHT_SHOULDER: return base + "playstation/playstation_trigger_r1.png"
+		elif fam == "nintendo":
+			match ev.button_index:
+				JOY_BUTTON_A: return base + "nintendo/switch_button_b.png"
+				JOY_BUTTON_B: return base + "nintendo/switch_button_a.png"
+				JOY_BUTTON_X: return base + "nintendo/switch_button_y.png"
+				JOY_BUTTON_Y: return base + "nintendo/switch_button_x.png"
+				JOY_BUTTON_LEFT_SHOULDER: return base + "nintendo/switch_button_l.png"
+				JOY_BUTTON_RIGHT_SHOULDER: return base + "nintendo/switch_button_r.png"
+	if ev is InputEventJoypadMotion:
+		if family == "xbox":
+			if ev.axis == JOY_AXIS_TRIGGER_LEFT: return base + "xbox/xbox_lt.png"
+			if ev.axis == JOY_AXIS_TRIGGER_RIGHT: return base + "xbox/xbox_rt.png"
+	return ""
+
 static func format_event_label(ev: InputEvent, family: String = "xbox") -> String:
 	if ev is InputEventKey:
 		var kc: Key = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode

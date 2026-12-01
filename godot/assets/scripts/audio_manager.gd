@@ -45,6 +45,57 @@ var enemy_movement_enabled: bool = false
 var _last_movement_time: float = -1.0
 const MUSIC_MIX_DB: float = -9.0
 
+const MIXER_BUSES := ["Master", "Music", "UI", "SFX", "Weapons", "Impacts", "Enemies", "Actions"]
+const MIXER_DEFAULTS := {
+	"Master": 0.0,
+	"Music": 0.0,
+	"UI": -2.0,
+	"SFX": -3.0,
+	"Weapons": -2.0,
+	"Impacts": -3.5,
+	"Enemies": -4.0,
+	"Actions": 0.0,
+}
+
+var _user_mixer_scales: Dictionary = {}
+
+func get_bus_linear(bus_name: String) -> float:
+	return float(_user_mixer_scales.get(bus_name, 1.0))
+
+func set_bus_linear(bus_name: String, linear: float, persist: bool = true) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		return
+	var clamped := clampf(linear, 0.0, 2.0)
+	_user_mixer_scales[bus_name] = clamped
+	var base_db := float(MIXER_DEFAULTS.get(bus_name, 0.0))
+	var db := -80.0 if clamped <= 0.001 else (base_db + linear_to_db(clamped))
+	AudioServer.set_bus_volume_db(idx, db)
+	if persist:
+		var config := ConfigFile.new()
+		config.load("user://audio_settings.cfg")
+		config.set_value("mixer", bus_name, clamped)
+		config.save("user://audio_settings.cfg")
+
+func reset_mixer_defaults() -> void:
+	var config := ConfigFile.new()
+	config.load("user://audio_settings.cfg")
+	for bus_name in MIXER_BUSES:
+		_user_mixer_scales[bus_name] = 1.0
+		var idx := AudioServer.get_bus_index(bus_name)
+		if idx != -1:
+			AudioServer.set_bus_volume_db(idx, float(MIXER_DEFAULTS.get(bus_name, 0.0)))
+		config.set_value("mixer", bus_name, 1.0)
+	config.save("user://audio_settings.cfg")
+
+func _load_mixer_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://audio_settings.cfg") != OK:
+		return
+	for bus_name in MIXER_BUSES:
+		if config.has_section_key("mixer", bus_name):
+			set_bus_linear(bus_name, float(config.get_value("mixer", bus_name, 1.0)), false)
+
 func set_enemy_movement_enabled(enabled: bool, persist: bool = true) -> void:
 	enemy_movement_enabled = enabled
 	if not enabled:
@@ -118,6 +169,7 @@ func _ready() -> void:
 		limiter.ceiling_db = -0.5
 		limiter.threshold_db = -2.0
 		AudioServer.add_bus_effect(master_idx, limiter)
+	_load_mixer_settings()
 	# Internal bus preserves the user's Music volume while cues briefly duck it.
 	if AudioServer.get_bus_index("MusicPlayback") == -1:
 		AudioServer.add_bus()
@@ -512,14 +564,15 @@ func play_defeat() -> void:
 	_is_looping_music = false
 	for p in _music_players:
 		p.stop()
+	var fade_out := create_tween().bind_node(self)
+	fade_out.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	for p in _phase_players.values():
-		p.stop()
-	play_music("bgm_defeat.wav", false, 0.2)
-	# After defeat stinger finishes, seamlessly return to the ambient build phase music
-	if _music_tween and _music_tween.is_valid():
-		_music_tween.kill()
-	_music_tween = create_tween()
-	_music_tween.tween_interval(3.8)
-	_music_tween.tween_callback(func():
-		start_build_phase_music(2.0)
+		if p.playing:
+			fade_out.parallel().tween_property(p, "volume_db", -80.0, 0.45)
+			fade_out.tween_callback(p.stop)
+	play_music("bgm_defeat.wav", false, 0.15)
+	var timer := get_tree().create_timer(3.8, true)
+	timer.timeout.connect(func():
+		if _current_phase == "defeat":
+			start_build_phase_music(2.0)
 	)

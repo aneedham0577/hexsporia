@@ -56,20 +56,21 @@ func _draw() -> void:
 	if fill_background:
 		draw_rect(Rect2(Vector2.ZERO, sz), Color(0.035, 0.05, 0.08, 1.0))
 
-	# Soft corner glows (stable — no lattice wrap)
-	var corners := [
-		sz * Vector2(0.12, 0.18),
-		sz * Vector2(0.88, 0.2),
-		sz * Vector2(0.1, 0.82),
-		sz * Vector2(0.9, 0.78),
+	# Soft drifting nebula glows
+	var base_corners := [
+		Vector2(0.18, 0.22),
+		Vector2(0.82, 0.25),
+		Vector2(0.20, 0.78),
+		Vector2(0.80, 0.75),
 	]
-	for ci in range(corners.size()):
-		var glow_c: Vector2 = corners[ci]
-		var phase := _time * 0.4 + ci * 1.1
+	for ci in range(base_corners.size()):
+		var phase := _time * 0.28 + ci * 1.65
+		var drift := Vector2(sin(phase * 0.85) * 0.12, cos(phase * 0.65) * 0.10)
+		var glow_c: Vector2 = sz * (base_corners[ci] + drift)
 		for i in range(5):
-			var r := 40.0 + i * 36.0 + sin(phase) * 4.0
-			var a := 0.045 - i * 0.006
-			var col := Color(0.06, 0.35, 0.4, a) if ci % 2 == 0 else Color(0.08, 0.4, 0.28, a)
+			var r := 48.0 + i * 42.0 + sin(phase * 1.4) * 8.0
+			var a := 0.055 - i * 0.008
+			var col := Color(0.06, 0.38, 0.44, a) if ci % 2 == 0 else Color(0.08, 0.44, 0.30, a)
 			draw_circle(glow_c, r, col)
 
 	# Static hex lattice (optional; disabled for main gameplay background)

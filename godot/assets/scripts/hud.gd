@@ -211,8 +211,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 	var movement_toggle: CheckButton = $PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner/MovementToggle
-	movement_toggle.set_pressed_no_signal(AudioManager.enemy_movement_enabled)
-	movement_toggle.toggled.connect(func(enabled: bool): AudioManager.set_enemy_movement_enabled(enabled))
+	if movement_toggle:
+		movement_toggle.visible = false
 
 	buttons = [btn_turret, btn_artillery, btn_pylon, btn_tesla, btn_flak]
 	_setup_tower_icons()
@@ -287,6 +287,7 @@ func _ready() -> void:
 				break
 	_setup_stat_bars()
 	_rebuild_controls_panel()
+	_rebuild_audio_panel()
 	_setup_tutorial_panel()
 	var ir := get_node_or_null("/root/InputRouter")
 	if ir:
@@ -674,8 +675,16 @@ func _apply_pause_chrome() -> void:
 		pause_title.text = "OPTIONS" if options_from_menu else "PAUSED"
 	if btn_close_pause:
 		var ir := get_node_or_null("/root/InputRouter")
-		var back_lbl: String = ir.get_action_label("back") if ir else "Esc"
-		btn_close_pause.text = " [%s] BACK " % back_lbl if options_from_menu else " [%s] RESUME " % back_lbl
+		var back_icon: String = ir.get_action_icon_path("back") if ir else ""
+		if back_icon != "" and ResourceLoader.exists(back_icon):
+			btn_close_pause.icon = load(back_icon)
+			btn_close_pause.expand_icon = true
+			btn_close_pause.add_theme_constant_override("icon_max_width", 22)
+			btn_close_pause.text = " BACK " if options_from_menu else " RESUME "
+		else:
+			btn_close_pause.icon = null
+			var back_lbl: String = ir.get_action_label("back") if ir else "Esc"
+			btn_close_pause.text = " [%s] BACK " % back_lbl if options_from_menu else " [%s] RESUME " % back_lbl
 	if btn_save_quit:
 		btn_save_quit.visible = not options_from_menu
 		if is_wave_running:
@@ -1383,21 +1392,35 @@ func _controls_rebind_row(action: String, label_text: String, is_first: bool = f
 
 	var ir := get_node_or_null("/root/InputRouter")
 	var btn_kbm := Button.new()
-	btn_kbm.custom_minimum_size = Vector2(92, 26)
-	btn_kbm.text = ir.get_action_label(action, "kbm") if ir else "—"
+	btn_kbm.custom_minimum_size = Vector2(92, 28)
+	_apply_rebind_btn_visual(btn_kbm, ir, action, "kbm")
 	btn_kbm.pressed.connect(func(): _start_listening(action, "kbm", btn_kbm))
 	btn_kbm.focus_entered.connect(func(): _scroll_controls_to(btn_kbm, is_first, false))
 	row.add_child(btn_kbm)
 	_rebind_kbm_buttons.append(btn_kbm)
 
 	var btn_pad := Button.new()
-	btn_pad.custom_minimum_size = Vector2(92, 26)
-	btn_pad.text = ir.get_action_label(action, "gamepad") if ir else "—"
+	btn_pad.custom_minimum_size = Vector2(92, 28)
+	_apply_rebind_btn_visual(btn_pad, ir, action, "gamepad")
 	btn_pad.pressed.connect(func(): _start_listening(action, "gamepad", btn_pad))
 	btn_pad.focus_entered.connect(func(): _scroll_controls_to(btn_pad, is_first, false))
 	row.add_child(btn_pad)
 	_rebind_pad_buttons.append(btn_pad)
 	return row
+
+func _apply_rebind_btn_visual(btn: Button, ir: Node, action: String, slot: String) -> void:
+	if btn == null:
+		return
+	var icon_path: String = ir.get_action_icon_path(action, slot) if ir else ""
+	if icon_path != "" and ResourceLoader.exists(icon_path):
+		btn.icon = load(icon_path)
+		btn.expand_icon = true
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		btn.add_theme_constant_override("icon_max_width", 22)
+		btn.text = ""
+	else:
+		btn.icon = null
+		btn.text = ir.get_action_label(action, slot) if ir else "—"
 
 func _scroll_controls_to(ctrl: Control, is_first: bool, is_last: bool) -> void:
 	var ctrl_scroll := pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
@@ -1455,6 +1478,58 @@ func _refresh_input_prompts() -> void:
 		var base := txt.substr(0, idx) if idx != -1 else txt
 		btn_start_wave.text = "%s [%s]" % [base, w_lbl]
 
+func _rebuild_audio_panel() -> void:
+	var root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner") as VBoxContainer
+	if root == null:
+		return
+	for child in root.get_children():
+		if child.name == "MovementToggle":
+			child.visible = false
+		else:
+			child.queue_free()
+
+	root.add_child(_controls_section_title("AUDIO MIXER"))
+	var sliders: Array[HSlider] = []
+	for bus_name in AudioManager.MIXER_BUSES:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var lab := Label.new()
+		lab.text = bus_name.to_upper()
+		lab.custom_minimum_size = Vector2(90, 0)
+		lab.add_theme_font_size_override("font_size", 12)
+		lab.add_theme_color_override("font_color", Color(0.85, 0.9, 0.96, 1.0))
+		row.add_child(lab)
+
+		var slider := HSlider.new()
+		slider.min_value = 0.0
+		slider.max_value = 2.0
+		slider.step = 0.05
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slider.value = AudioManager.get_bus_linear(bus_name)
+		var pct := Label.new()
+		pct.custom_minimum_size = Vector2(44, 0)
+		pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		pct.text = "%d%%" % int(round(slider.value * 100.0))
+		pct.add_theme_font_size_override("font_size", 12)
+		slider.value_changed.connect(func(val: float):
+			AudioManager.set_bus_linear(bus_name, val)
+			pct.text = "%d%%" % int(round(val * 100.0))
+		)
+		row.add_child(slider)
+		row.add_child(pct)
+		root.add_child(row)
+		sliders.append(slider)
+
+	var btn_reset_audio := Button.new()
+	btn_reset_audio.text = " [ RESET AUDIO ] "
+	btn_reset_audio.custom_minimum_size = Vector2(0, 34)
+	btn_reset_audio.pressed.connect(func():
+		AudioManager.reset_mixer_defaults()
+		for i in range(mini(sliders.size(), AudioManager.MIXER_BUSES.size())):
+			sliders[i].value = AudioManager.get_bus_linear(AudioManager.MIXER_BUSES[i])
+	)
+	root.add_child(btn_reset_audio)
+
 func _controls_section_title(text: String) -> Label:
 	var lab := Label.new()
 	lab.text = text
@@ -1497,6 +1572,7 @@ func _controls_binding_row(action: String, keys: String) -> HBoxContainer:
 	return row
 
 func _on_pause_tab_changed(_tab: int) -> void:
+	AudioManager.play_sfx("ui_click", 0.04, 0.0)
 	_collect_pause_focusables()
 	_wire_pause_focus_chain()
 
@@ -1521,9 +1597,15 @@ func _collect_pause_focusables() -> void:
 							if sub is Button:
 								_pause_focusables.append(sub as Control)
 		"Audio":
-			var toggle: Control = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner/MovementToggle")
-			if toggle:
-				_pause_focusables.append(toggle)
+			var audio_root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner") as VBoxContainer
+			if audio_root:
+				for child in audio_root.get_children():
+					if child is Button and child.visible:
+						_pause_focusables.append(child as Control)
+					elif child is HBoxContainer:
+						for sub in child.get_children():
+							if sub is HSlider:
+								_pause_focusables.append(sub as Control)
 		"Debug":
 			for path in [
 				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/TickRateSlider",
@@ -1757,6 +1839,15 @@ func _wire_tutorial_hud_neighbors() -> void:
 	if btn_menu:
 		_tutorial_btn_next.focus_next = _tutorial_btn_next.get_path_to(btn_menu)
 
+func _fmt_input_badge(action: String, fallback: String) -> String:
+	var ir := get_node_or_null("/root/InputRouter")
+	if ir:
+		var icon_path: String = ir.get_action_icon_path(action)
+		if icon_path != "":
+			return "[img=22x22]%s[/img]" % icon_path
+	var lbl: String = ir.get_action_label(action) if ir else fallback
+	return "[bgcolor=#0f172a][color=#f8fafc][b] %s [/b][/color][/bgcolor]" % lbl
+
 func _refresh_tutorial_step() -> void:
 	if _tutorial_step < 0 or _tutorial_step >= TUTORIAL_STEPS.size():
 		return
@@ -1764,7 +1855,17 @@ func _refresh_tutorial_step() -> void:
 	if _tutorial_title:
 		_tutorial_title.text = str(step.get("title", ""))
 	if _tutorial_body:
-		_tutorial_body.text = str(step.get("body", ""))
+		match _tutorial_step:
+			0:
+				_tutorial_body.text = "Select any green [color=#4ade80]Foundation[/color] hex with %s to inspect it." % _fmt_input_badge("click", "LMB")
+			1:
+				_tutorial_body.text = "Pick a turret (%s / %s) and confirm to deploy. [color=#fde047]Place defenses in range of the Core or Spawners to harvest resource blobs![/color]" % [_fmt_input_badge("prev_defense", "Q"), _fmt_input_badge("next_defense", "E")]
+			2:
+				_tutorial_body.text = "Select an existing defense and merge a donor turret into it to evolve hybrid traits (up to [color=#facc15]Tier 3[/color])."
+			3:
+				_tutorial_body.text = "Press %s to launch the wave. [color=#94a3b8]Note: Save & Quit is only available between waves.[/color]" % _fmt_input_badge("start_wave", "F")
+			_:
+				_tutorial_body.text = str(step.get("body", ""))
 	if _tutorial_btn_next:
 		_tutorial_btn_next.text = "GOT IT" if _tutorial_step == TUTORIAL_STEPS.size() - 1 else "NEXT"
 
