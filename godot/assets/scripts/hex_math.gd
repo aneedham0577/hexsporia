@@ -20,7 +20,7 @@ const DEFAULT_HEX_RADIUS: float = 16.0
 
 ## Fallback authored frame size when a texture isn't available yet.
 ## Keep in sync with python/sprite_config.py FRAME_PX (export.py --size N updates both).
-const SPRITE_FRAME_PX: float = 256.0
+const SPRITE_FRAME_PX: float = 64.0
 ## CanvasItem filter for scaled art. Sync via python/export.py --filter (1=NEAREST, 2=LINEAR).
 const ART_TEXTURE_FILTER: int = 2
 

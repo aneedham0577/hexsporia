@@ -307,6 +307,12 @@ func _ready() -> void:
 	_set_stats_bars_visible(false)
 	_set_context_visible(false, true)
 	_set_play_chrome_visible(false)
+	if has_node("TopBar"):
+		$TopBar.offset_top += 12.0
+		$TopBar.offset_bottom += 12.0
+	if has_node("TopLeftControls"):
+		$TopLeftControls.offset_top += 12.0
+		$TopLeftControls.offset_bottom += 12.0
 	_refresh_input_prompts()
 	call_deferred("_focus_main_menu_default")
 
@@ -1032,29 +1038,34 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 		_set_type_picker_visible(false)
 		inspector_title.text = "REACTOR CORE"
 		inspector_title.modulate = Color(0.3, 0.9, 1.0, 1.0)
-		inspector_stats.text = "[b]STATUS:[/b] OPERATIONAL\nDefend the core from converging threats."
-		inspector_notice.text = ""
+		inspector_stats.text = "[b]STATUS:[/b] OPERATIONAL\nHeart of the colony. If Core HP reaches 0, the run ends.\n[color=#4ade80]Spawns a reliable Resource Blob during each wave.[/color]"
+		inspector_notice.text = "[color=#94a3b8]Core HP restores and scales up after each cleared wave.[/color]"
 		_set_confirm(false)
 	elif node.type == HexDAG.NodeType.SPAWNER:
 		_set_type_picker_visible(false)
 		var type_name := "ACID SPAWNER"
+		var trait_desc := "Balanced escort squads with steady movement."
 		var color := Color(0.4, 0.9, 0.3)
 		if spawner_type == GameBalance.SpawnerType.MAGMA:
 			type_name = "MAGMA SPAWNER"
+			trait_desc = "Heavy, high-HP bruisers. High-damage single-target or AoE recommended."
 			color = Color(1.0, 0.5, 0.2)
 		elif spawner_type == GameBalance.SpawnerType.VOID:
 			type_name = "VOID SPAWNER"
+			trait_desc = "Fast, high-density swarms. Chain shock and shrapnel excel here."
 			color = Color(0.8, 0.4, 1.0)
 		elif spawner_type == GameBalance.SpawnerType.CRYSTAL:
 			type_name = "CRYSTAL SPAWNER"
+			trait_desc = "Armored vanguard units with high durability."
 			color = Color(0.2, 0.7, 1.0)
 		elif spawner_type == GameBalance.SpawnerType.SPORE:
 			type_name = "SPORE SPAWNER"
+			trait_desc = "Volatile runners that split into mini-spores on death."
 			color = Color(0.9, 0.8, 0.2)
 		inspector_title.text = type_name
 		inspector_title.modulate = color
-		inspector_stats.text = "[b]COORD:[/b] (%d, %d)\n[b]STATUS:[/b] ACTIVE INCUBATOR" % [coord.x, coord.y]
-		inspector_notice.text = "[color=#fde047]Enemies emerge here during waves.[/color]"
+		inspector_stats.text = "[b]THREAT PROFILE:[/b]\n%s" % trait_desc
+		inspector_notice.text = "[color=#fde047]Place defenses in range to harvest its Resource Blob for Biomatter.[/color]"
 		_set_confirm(false)
 	elif node.type == HexDAG.NodeType.GROUND:
 		_context_mode = "ground"
@@ -1068,8 +1079,8 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 		var spike_n = int(_spike_counts.get(coord, 0))
 		inspector_title.text = "BIOLOGICAL TRAIL"
 		inspector_title.modulate = Color(0.65, 0.75, 0.85, 1.0)
-		inspector_stats.text = "[b]COORD:[/b] (%d, %d)\n[b]FLAK SPIKES:[/b] %d / 3" % [coord.x, coord.y, spike_n]
-		inspector_notice.text = "[color=#94a3b8]Cannot build on path.[/color]"
+		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the Core.\n[b]FLAK CALTROPS:[/b] %d / 3" % spike_n
+		inspector_notice.text = "[color=#94a3b8]Cannot build here. Flak towers can scatter caltrops onto this trail.[/color]"
 		_set_confirm(false)
 
 	_set_context_visible(true)
@@ -1083,7 +1094,7 @@ func open_fog_inspector(coord: Vector2i) -> void:
 	_set_stats_bars_visible(false)
 	inspector_title.text = "FOG FRONTIER"
 	inspector_title.modulate = Color(0.55, 0.7, 0.85, 1.0)
-	inspector_stats.text = "[b]COORD:[/b] (%d, %d)\nUnexplored hex — expands as the colony grows." % [coord.x, coord.y]
+	inspector_stats.text = "Unexplored hex — the colony frontier expands automatically after each cleared wave."
 	inspector_notice.text = "[color=#94a3b8]Cannot build here yet.[/color]"
 	_set_confirm(false)
 	_set_context_visible(true)

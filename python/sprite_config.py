@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 # --- the numbers ---
-FRAME_PX: int = 256
+FRAME_PX: int = 64
 # Canvas sampling when sprites are scaled in-game: "nearest" (point) or "linear" (smooth).
 TEXTURE_FILTER: str = "linear"
 
