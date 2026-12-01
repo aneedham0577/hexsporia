@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b1yj2awm2gyv7"]
 
 [ext_resource type="PackedScene" uid="uid://b2krb2btwn06k" path="res://assets/scenes/entities/base_enemy.tscn" id="1_base"]
-[ext_resource type="SpriteFrames" uid="uid://po8srvmepk4v" path="res://assets/animations/slime_void.tres" id="2_npdpk"]
+[ext_resource type="SpriteFrames" path="res://assets/animations/slime_void.tres" id="2_npdpk"]
 
 [node name="BaseEnemy2" unique_id=2059866139 instance=ExtResource("1_base")]
 

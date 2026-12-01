@@ -126,6 +126,7 @@ var _tutorial_title: Label = null
 var _tutorial_body: RichTextLabel = null
 var _tutorial_btn_next: Button = null
 var _tutorial_btn_skip: Button = null
+var _btn_reset_tutorial: Button = null
 var _tutorial_step: int = 0
 const TUTORIAL_STEPS := [
 	{
@@ -142,7 +143,7 @@ const TUTORIAL_STEPS := [
 	},
 	{
 		"title": "TACTICAL BRIEFING (4/4) — LAUNCH WAVE",
-		"body": "Press [b]START WAVE[/b] ([b]R[/b] / [b]X[/b]) when ready. [color=#94a3b8]Note: Save & Quit is only available between waves.[/color]",
+		"body": "Press [b]START WAVE[/b] ([b]F[/b] / [b]X[/b]) when ready. [color=#94a3b8]Note: Save & Quit is only available between waves.[/color]",
 	},
 ]
 
@@ -230,7 +231,6 @@ func _ready() -> void:
 	_setup_main_menu_buttons()
 	_setup_defeat_overlay()
 	_try_load_logo()
-	focus_board()
 	set_process(true)
 
 	if btn_menu:
@@ -288,6 +288,7 @@ func _ready() -> void:
 	_set_stats_bars_visible(false)
 	_set_context_visible(false, true)
 	_set_play_chrome_visible(false)
+	call_deferred("_focus_main_menu_default")
 
 func _setup_tower_icons() -> void:
 	for i in range(mini(buttons.size(), TOWER_SHEETS.size())):
@@ -313,6 +314,7 @@ func _setup_main_menu_buttons() -> void:
 			btn_start_game.text = "ABANDON & NEW RUN"
 		else:
 			btn_start_game.text = "NEW RUN"
+	_wire_main_menu_focus_chain()
 	if _menu_buttons_wired:
 		return
 	_menu_buttons_wired = true
@@ -324,6 +326,29 @@ func _setup_main_menu_buttons() -> void:
 		btn_open_how_to_play.pressed.connect(open_options_from_main_menu)
 	if btn_quit_game:
 		btn_quit_game.pressed.connect(func(): get_tree().quit())
+
+func _focus_main_menu_default() -> void:
+	if main_menu_overlay == null or not main_menu_overlay.visible:
+		return
+	if btn_resume_run and btn_resume_run.visible:
+		btn_resume_run.grab_focus()
+	elif btn_start_game:
+		btn_start_game.grab_focus()
+
+func _wire_main_menu_focus_chain() -> void:
+	var menu_chain: Array[Control] = []
+	for b in [btn_resume_run, btn_start_game, btn_open_how_to_play, btn_quit_game]:
+		if b and b.visible:
+			b.focus_mode = Control.FOCUS_ALL
+			menu_chain.append(b)
+	for i in range(menu_chain.size()):
+		var mcur := menu_chain[i]
+		var nxt := menu_chain[(i + 1) % menu_chain.size()]
+		var prv := menu_chain[(i - 1 + menu_chain.size()) % menu_chain.size()]
+		mcur.focus_neighbor_bottom = mcur.get_path_to(nxt)
+		mcur.focus_neighbor_top = mcur.get_path_to(prv)
+		mcur.focus_next = mcur.get_path_to(nxt)
+		mcur.focus_previous = mcur.get_path_to(prv)
 
 func _on_resume_pressed() -> void:
 	_on_start_game_pressed()
@@ -361,6 +386,16 @@ func _try_load_logo() -> void:
 	logo_texture.visible = false
 
 func _process(delta: float) -> void:
+	if pause_menu_overlay and pause_menu_overlay.visible and pause_tabs:
+		var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+		if absf(ry) > 0.2:
+			var active_scroll: ScrollContainer = null
+			match pause_tabs.current_tab:
+				0: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
+				1: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio") as ScrollContainer
+				2: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug") as ScrollContainer
+			if active_scroll:
+				active_scroll.scroll_vertical = maxi(0, active_scroll.scroll_vertical + int(round(ry * 420.0 * delta)))
 	if _logo_frames.is_empty() or logo_texture == null:
 		return
 	if main_menu_overlay == null or not main_menu_overlay.visible:
@@ -403,6 +438,11 @@ func _play_focusables() -> Array[Control]:
 		out.append(btn_confirm)
 	if btn_sell_defense and btn_sell_defense.modulate.a > 0.5:
 		out.append(btn_sell_defense)
+	if _tutorial_panel and _tutorial_panel.visible:
+		if _tutorial_btn_skip:
+			out.append(_tutorial_btn_skip)
+		if _tutorial_btn_next:
+			out.append(_tutorial_btn_next)
 	return out
 
 func _link_focus(a: Control, b: Control, dir: String) -> void:
@@ -679,7 +719,20 @@ func show_main_menu() -> void:
 
 func _input(event: InputEvent) -> void:
 	## Catch tab cycling before Control focus steals Left/Right.
-	if pause_menu_overlay == null or not pause_menu_overlay.visible:
+	var pause_open := pause_menu_overlay != null and pause_menu_overlay.visible
+	var defeat_open := defeat_overlay != null and defeat_overlay.visible
+	if not pause_open and not defeat_open and has_started and not is_paused:
+		var toggle_hud_nav: bool = event.is_action_pressed("ui_focus_next") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK)
+		if toggle_hud_nav and not _ui_nav_enabled:
+			set_ui_nav_enabled(true)
+			board_nav_mode_changed.emit(false)
+			if btn_start_wave and not btn_start_wave.disabled:
+				btn_start_wave.grab_focus()
+			elif btn_menu:
+				btn_menu.grab_focus()
+			get_viewport().set_input_as_handled()
+			return
+	if not pause_open:
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
@@ -692,6 +745,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if defeat_open:
 		return
+
+	# Direct Skip Tutorial shortcut (Backspace or Gamepad Select/Back)
+	if _tutorial_panel and _tutorial_panel.visible:
+		var skip_key: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_BACKSPACE
+		var skip_pad: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK
+		if skip_key or skip_pad:
+			_close_tutorial(true)
+			get_viewport().set_input_as_handled()
+			return
 
 	# Gamepad Start = toggle pause
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
@@ -934,6 +996,7 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 		inspector_title.text = "EMPTY FOUNDATION"
 		inspector_title.modulate = Color(0.7, 0.8, 0.9, 1.0)
 		_refresh_confirm_for_highlight()
+		advance_tutorial_on_action("select_tile")
 	elif node.type == HexDAG.NodeType.PATH:
 		_set_type_picker_visible(false)
 		var spike_n = int(_spike_counts.get(coord, 0))
@@ -1182,8 +1245,9 @@ func _rebuild_controls_panel() -> void:
 	root.add_child(_controls_binding_row("CONFIRM", "Confirm · Enter · A"))
 	root.add_child(_controls_section_title("ALSO"))
 	root.add_child(_controls_binding_row("BACK", "X · Esc · B"))
-	root.add_child(_controls_binding_row("WAVE", "R · Start Wave · Gamepad X"))
+	root.add_child(_controls_binding_row("WAVE", "F · Start Wave · Gamepad X"))
 	root.add_child(_controls_binding_row("CAMERA", "Drag · Pinch · Stick · Wheel"))
+	root.add_child(_controls_binding_row("RESET VIEW", "R · Right Stick Click"))
 	root.add_child(_controls_binding_row("RECYCLE", "Context Recycle button"))
 	root.add_child(_controls_binding_row("TABS", "Q/E · LB/RB in Options"))
 	var tip := Label.new()
@@ -1192,6 +1256,19 @@ func _rebuild_controls_panel() -> void:
 	tip.add_theme_font_size_override("font_size", 11)
 	tip.add_theme_color_override("font_color", Color(0.58, 0.65, 0.72, 1.0))
 	root.add_child(tip)
+
+	_btn_reset_tutorial = Button.new()
+	_btn_reset_tutorial.text = " [ RESET TUTORIAL ] "
+	_btn_reset_tutorial.custom_minimum_size = Vector2(0, 34)
+	_btn_reset_tutorial.pressed.connect(func():
+		MetaProgression.set_tutorial_completed(false)
+		if has_started:
+			toggle_pause()
+			maybe_show_tutorial()
+		else:
+			_btn_reset_tutorial.text = " [ TUTORIAL RESET! ] "
+	)
+	root.add_child(_btn_reset_tutorial)
 
 func _controls_section_title(text: String) -> Label:
 	var lab := Label.new()
@@ -1249,6 +1326,9 @@ func _collect_pause_focusables() -> void:
 	var tab_control := pause_tabs.get_current_tab_control()
 	var tab_name := String(tab_control.name) if tab_control else ""
 	match tab_name:
+		"Controls":
+			if _btn_reset_tutorial and is_instance_valid(_btn_reset_tutorial):
+				_pause_focusables.append(_btn_reset_tutorial)
 		"Audio":
 			var toggle: Control = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner/MovementToggle")
 			if toggle:
@@ -1362,6 +1442,22 @@ func _handle_pause_nav(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev"):
 		if focused is HSlider and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
 			return false
+		# On Controls tab, allow Up/Down to scroll the list smoothly
+		if pause_tabs and pause_tabs.current_tab == 0 and (event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")):
+			var ctrl_scroll := pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
+			if ctrl_scroll:
+				if event.is_action_pressed("ui_down"):
+					ctrl_scroll.scroll_vertical += 45
+					if _btn_reset_tutorial and ctrl_scroll.get_v_scroll_bar() and ctrl_scroll.scroll_vertical >= ctrl_scroll.get_v_scroll_bar().max_value - ctrl_scroll.size.y - 4.0:
+						_btn_reset_tutorial.grab_focus()
+					return true
+				elif event.is_action_pressed("ui_up"):
+					if ctrl_scroll.scroll_vertical > 0:
+						ctrl_scroll.scroll_vertical = maxi(0, ctrl_scroll.scroll_vertical - 45)
+						return true
+					elif btn_close_pause:
+						btn_close_pause.grab_focus()
+						return true
 		if focused == null or not (focused in _pause_focusables):
 			_focus_pause_default()
 			return true
@@ -1443,6 +1539,21 @@ func maybe_show_tutorial() -> void:
 	_refresh_tutorial_step()
 	if _tutorial_panel:
 		_tutorial_panel.visible = true
+	_wire_tutorial_hud_neighbors()
+
+func _wire_tutorial_hud_neighbors() -> void:
+	if _tutorial_btn_skip == null or _tutorial_btn_next == null:
+		return
+	if btn_menu:
+		btn_menu.focus_neighbor_bottom = btn_menu.get_path_to(_tutorial_btn_skip)
+		_tutorial_btn_skip.focus_neighbor_top = _tutorial_btn_skip.get_path_to(btn_menu)
+		_tutorial_btn_skip.focus_previous = _tutorial_btn_skip.get_path_to(btn_start_wave if btn_start_wave else btn_menu)
+	if btn_start_wave:
+		btn_start_wave.focus_neighbor_bottom = btn_start_wave.get_path_to(_tutorial_btn_next)
+		btn_start_wave.focus_next = btn_start_wave.get_path_to(_tutorial_btn_skip)
+		_tutorial_btn_next.focus_neighbor_top = _tutorial_btn_next.get_path_to(btn_start_wave)
+	if btn_menu:
+		_tutorial_btn_next.focus_next = _tutorial_btn_next.get_path_to(btn_menu)
 
 func _refresh_tutorial_step() -> void:
 	if _tutorial_step < 0 or _tutorial_step >= TUTORIAL_STEPS.size():
@@ -1461,3 +1572,23 @@ func _close_tutorial(mark_completed: bool) -> void:
 	if mark_completed:
 		MetaProgression.set_tutorial_completed(true)
 	focus_board()
+
+func advance_tutorial_on_action(action_name: String) -> void:
+	if _tutorial_panel == null or not _tutorial_panel.visible:
+		return
+	match _tutorial_step:
+		0:
+			if action_name == "select_tile":
+				_tutorial_step = 1
+				_refresh_tutorial_step()
+		1:
+			if action_name == "place":
+				_tutorial_step = 2
+				_refresh_tutorial_step()
+		2:
+			if action_name == "merge":
+				_tutorial_step = 3
+				_refresh_tutorial_step()
+		3:
+			if action_name == "start_wave":
+				_close_tutorial(true)

@@ -244,6 +244,13 @@ func _simulation_tick() -> void:
 		hud.update_wave_status(display_wave, true, remaining_spawns, active_enemies.size())
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Start wave shortcut (R on keyboard, X on Gamepad) even while navigating the grid
+	if event.is_action_pressed("start_wave"):
+		if is_game_active and not get_tree().paused and not is_wave_active:
+			_on_start_wave_requested()
+			get_viewport().set_input_as_handled()
+			return
+
 	# Space selects the hovered tile while board-nav is active (keyboard equivalent of click/A).
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		if is_game_active and not get_tree().paused and camera and camera.board_navigation_enabled:
@@ -439,6 +446,8 @@ func _on_confirm_action_requested() -> void:
 				break
 		if placed:
 			build_controller.set_inspected(result["coord"], placed)
+		if hud:
+			hud.advance_tutorial_on_action("place")
 	elif result["action"] == "merge":
 		biomass -= result["cost"]
 		_merge_defense_instance(result["coord"], result["donor_type"])
@@ -449,6 +458,8 @@ func _on_confirm_action_requested() -> void:
 				break
 		if merged:
 			hud.open_inspector(result["coord"], merged, build_controller.highlighted_type)
+		if hud:
+			hud.advance_tutorial_on_action("merge")
 	_update_hud_display()
 	_refresh_hover_overlay()
 
@@ -659,6 +670,7 @@ func _on_start_wave_requested() -> void:
 
 	_spawn_wave_resource_blobs(wave_num)
 	hud.update_wave_status(wave_num, true, wave_manager.get_remaining_spawns_count() if wave_manager else 0, 0)
+	hud.advance_tutorial_on_action("start_wave")
 
 func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	for b in active_resource_blobs:
