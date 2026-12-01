@@ -58,6 +58,27 @@ const MIXER_DEFAULTS := {
 }
 
 var _user_mixer_scales: Dictionary = {}
+var arcade_audio_enabled: bool = false
+var _arcade_fx_idx: int = -1
+
+func set_arcade_audio_enabled(enabled: bool, persist: bool = true) -> void:
+	arcade_audio_enabled = enabled
+	var master_idx := AudioServer.get_bus_index("Master")
+	if master_idx != -1:
+		if enabled and _arcade_fx_idx == -1:
+			var lofi := AudioEffectLowPassFilter.new()
+			lofi.cutoff_hz = 4200.0
+			lofi.resonance = 0.7
+			AudioServer.add_bus_effect(master_idx, lofi, 0)
+			_arcade_fx_idx = 0
+		elif not enabled and _arcade_fx_idx != -1:
+			AudioServer.remove_bus_effect(master_idx, _arcade_fx_idx)
+			_arcade_fx_idx = -1
+	if persist:
+		var config := ConfigFile.new()
+		config.load("user://audio_settings.cfg")
+		config.set_value("audio", "arcade_audio", enabled)
+		config.save("user://audio_settings.cfg")
 
 func get_bus_linear(bus_name: String) -> float:
 	return float(_user_mixer_scales.get(bus_name, 1.0))
@@ -95,6 +116,8 @@ func _load_mixer_settings() -> void:
 	for bus_name in MIXER_BUSES:
 		if config.has_section_key("mixer", bus_name):
 			set_bus_linear(bus_name, float(config.get_value("mixer", bus_name, 1.0)), false)
+	if config.has_section_key("audio", "arcade_audio"):
+		set_arcade_audio_enabled(bool(config.get_value("audio", "arcade_audio", false)), false)
 
 func set_enemy_movement_enabled(enabled: bool, persist: bool = true) -> void:
 	enemy_movement_enabled = enabled

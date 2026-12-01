@@ -165,6 +165,23 @@ func _init_subsystems() -> void:
 		camera.hud_safe_bottom = 24.0
 		camera.board_navigation_enabled = true
 
+	# 6. Full-Screen CRT / Arcade Post-Process Overlay
+	var crt_layer := CanvasLayer.new()
+	crt_layer.layer = 100
+	add_child(crt_layer)
+	var crt_rect := ColorRect.new()
+	crt_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	crt_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var crt_mat := ShaderMaterial.new()
+	crt_mat.shader = load("res://assets/shaders/crt_arcade.gdshader")
+	crt_rect.material = crt_mat
+	var vcfg := ConfigFile.new()
+	if vcfg.load("user://video_settings.cfg") == OK:
+		crt_rect.visible = bool(vcfg.get_value("video", "crt_enabled", true))
+	if hud:
+		hud.crt_toggled.connect(func(enabled: bool): crt_rect.visible = enabled)
+	crt_layer.add_child(crt_rect)
+
 var is_game_active: bool = false
 var is_run_in_progress: bool = false
 

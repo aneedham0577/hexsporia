@@ -17,6 +17,7 @@ signal defense_recycle_requested(coord: Vector2i)
 signal inspector_closed()
 signal board_nav_mode_changed(enabled: bool)
 signal abandon_run_requested()
+signal crt_toggled(enabled: bool)
 
 const WEAPON_NAMES := ["TURRET", "ARTILLERY", "PYLON", "TESLA", "FLAK"]
 const WEAPON_ROLES := [
@@ -35,7 +36,7 @@ const TOWER_SHEETS := [
 ]
 
 const CONTEXT_HIDDEN_X := 340.0
-const CONTEXT_VISIBLE_X := -16.0
+const CONTEXT_VISIBLE_X := -24.0
 const STAT_BAR_LABELS := [
 	"FIREPOWER", "CADENCE", "RANGE", "MIN RANGE",
 	"PIERCE", "CHAIN", "BLAST", "CALTROPS",
@@ -289,6 +290,7 @@ func _ready() -> void:
 	_setup_stat_bars()
 	_rebuild_controls_panel()
 	_rebuild_audio_panel()
+	_setup_video_tab()
 	_setup_pause_tab_hint()
 	_setup_tutorial_panel()
 	var ir := get_node_or_null("/root/InputRouter")
@@ -1552,6 +1554,45 @@ func _refresh_input_prompts() -> void:
 		var base := txt.substr(0, idx) if idx != -1 else txt
 		_apply_button_input_icon(btn_start_wave, "start_wave", base)
 
+func _setup_video_tab() -> void:
+	if pause_tabs == null:
+		return
+	var scroll := ScrollContainer.new()
+	scroll.name = "Video"
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_left", 16)
+	pad.add_theme_constant_override("margin_right", 16)
+	pad.add_theme_constant_override("margin_top", 14)
+	pad.add_theme_constant_override("margin_bottom", 14)
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(pad)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_child(vbox)
+
+	vbox.add_child(_controls_section_title("DISPLAY & EFFECTS"))
+
+	var cfg := ConfigFile.new()
+	var crt_on := true
+	if cfg.load("user://video_settings.cfg") == OK:
+		crt_on = bool(cfg.get_value("video", "crt_enabled", true))
+
+	var crt_toggle := CheckButton.new()
+	crt_toggle.name = "CrtToggle"
+	crt_toggle.text = "CRT / Arcade Filter"
+	crt_toggle.set_pressed_no_signal(crt_on)
+	crt_toggle.toggled.connect(func(enabled: bool):
+		var c := ConfigFile.new()
+		c.load("user://video_settings.cfg")
+		c.set_value("video", "crt_enabled", enabled)
+		c.save("user://video_settings.cfg")
+		crt_toggled.emit(enabled)
+	)
+	vbox.add_child(crt_toggle)
+	pause_tabs.add_child(scroll)
+
 func _rebuild_audio_panel() -> void:
 	var root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner") as VBoxContainer
 	if root == null:
@@ -1593,6 +1634,12 @@ func _rebuild_audio_panel() -> void:
 		row.add_child(pct)
 		root.add_child(row)
 		sliders.append(slider)
+
+	var arcade_toggle := CheckButton.new()
+	arcade_toggle.text = "Arcade / 8-Bit Audio Filter"
+	arcade_toggle.set_pressed_no_signal(AudioManager.arcade_audio_enabled)
+	arcade_toggle.toggled.connect(func(enabled: bool): AudioManager.set_arcade_audio_enabled(enabled))
+	root.add_child(arcade_toggle)
 
 	var btn_reset_audio := Button.new()
 	btn_reset_audio.text = "RESET AUDIO"
@@ -1680,6 +1727,12 @@ func _collect_pause_focusables() -> void:
 						for sub in child.get_children():
 							if sub is HSlider:
 								_pause_focusables.append(sub as Control)
+		"Video":
+			var crt_t: Control = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Video")
+			if crt_t:
+				var btn: Control = crt_t.find_child("CrtToggle", true, false) as Control
+				if btn:
+					_pause_focusables.append(btn)
 		"Debug":
 			for path in [
 				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/TickRateSlider",
@@ -1823,10 +1876,10 @@ func _setup_tutorial_panel() -> void:
 	_tutorial_panel.name = "TutorialBriefingPanel"
 	_tutorial_panel.visible = false
 	_tutorial_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_tutorial_panel.offset_left = 18.0
-	_tutorial_panel.offset_right = 400.0
-	_tutorial_panel.offset_top = -175.0
-	_tutorial_panel.offset_bottom = -18.0
+	_tutorial_panel.offset_left = 28.0
+	_tutorial_panel.offset_right = 410.0
+	_tutorial_panel.offset_top = -185.0
+	_tutorial_panel.offset_bottom = -28.0
 
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0.04, 0.07, 0.11, 0.94)
