@@ -1,20 +1,20 @@
 {
   "name": "tower_tesla_lvl1",
   "image": "sheet.png",
-  "frame_width": 256,
-  "frame_height": 256,
-  "sheet_width": 5120,
-  "sheet_height": 256,
-  "frames": 20,
-  "hframes": 20,
+  "frame_width": 64,
+  "frame_height": 64,
+  "sheet_width": 64,
+  "sheet_height": 64,
+  "frames": 1,
+  "hframes": 1,
   "vframes": 1,
-  "fps": 10.0,
-  "duration": 2.0,
-  "loop": true,
+  "fps": 0,
+  "duration": 0.0,
+  "loop": false,
   "godot_hints": {
-    "hframes": 20,
+    "hframes": 1,
     "vframes": 1,
     "frame": 0,
-    "speed_scale": 10.0
+    "speed_scale": 0
   }
 }

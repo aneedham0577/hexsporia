@@ -325,7 +325,8 @@ func _setup_tower_icons() -> void:
 			continue
 		var atlas := AtlasTexture.new()
 		atlas.atlas = tex
-		atlas.region = Rect2(0, 0, int(HexMath.SPRITE_FRAME_PX), int(HexMath.SPRITE_FRAME_PX))
+		var fh := tex.get_height()
+		atlas.region = Rect2(0, 0, fh, fh)
 		buttons[i].icon = atlas
 		buttons[i].expand_icon = true
 		buttons[i].add_theme_constant_override("icon_max_width", 36)

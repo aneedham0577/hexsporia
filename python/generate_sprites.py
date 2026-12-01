@@ -1554,8 +1554,12 @@ class SpriteGenerator:
         """
         results = {}
 
-        # Static
-        for name in STATIC_ASSETS:
+        # Static (explicit list + any remaining .svg templates not in ANIMATED_ASSETS)
+        known = set(STATIC_ASSETS) | set(ANIMATED_ASSETS)
+        extra_static = sorted(
+            p.stem for p in self.templates_dir.glob("*.svg") if p.stem not in known
+        )
+        for name in STATIC_ASSETS + extra_static:
             svg = self.get_static_svg(name)
             asset_size = ASSET_SIZES.get(name, size)
             if svg:
