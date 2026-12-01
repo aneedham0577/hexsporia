@@ -466,6 +466,11 @@ func _link_focus(a: Control, b: Control, dir: String) -> void:
 func _setup_focus_neighbors() -> void:
 	## Play chrome: Menu ↔ Start Wave. Context column: X → types → Confirm → Recycle.
 	_link_focus(btn_menu, btn_start_wave, "right")
+	if btn_menu and btn_start_wave:
+		btn_menu.focus_next = btn_menu.get_path_to(btn_start_wave)
+		btn_menu.focus_previous = btn_menu.get_path_to(btn_start_wave)
+		btn_start_wave.focus_next = btn_start_wave.get_path_to(btn_menu)
+		btn_start_wave.focus_previous = btn_start_wave.get_path_to(btn_menu)
 	_link_focus(btn_start_wave, btn_close_inspector, "down")
 	_link_focus(btn_close_inspector, buttons[0] if buttons.size() > 0 else null, "down")
 
@@ -476,8 +481,22 @@ func _setup_focus_neighbors() -> void:
 			_link_focus(buttons[i - 1], buttons[i], "right")
 		buttons[i].focus_neighbor_top = buttons[i].get_path_to(btn_close_inspector) if btn_close_inspector else NodePath()
 		buttons[i].focus_neighbor_bottom = buttons[i].get_path_to(btn_confirm) if btn_confirm else NodePath()
-		buttons[i].focus_next = buttons[i].get_path_to(buttons[(i + 1) % buttons.size()])
-		buttons[i].focus_previous = buttons[i].get_path_to(buttons[(i - 1 + buttons.size()) % buttons.size()])
+		if i < buttons.size() - 1 and buttons[i + 1]:
+			buttons[i].focus_next = buttons[i].get_path_to(buttons[i + 1])
+		elif btn_confirm:
+			buttons[i].focus_next = buttons[i].get_path_to(btn_confirm)
+		if i > 0 and buttons[i - 1]:
+			buttons[i].focus_previous = buttons[i].get_path_to(buttons[i - 1])
+		elif btn_close_inspector:
+			buttons[i].focus_previous = buttons[i].get_path_to(btn_close_inspector)
+
+	if btn_close_inspector and buttons.size() > 0 and buttons[0]:
+		btn_close_inspector.focus_next = btn_close_inspector.get_path_to(buttons[0])
+	if btn_confirm and btn_sell_defense:
+		btn_confirm.focus_next = btn_confirm.get_path_to(btn_sell_defense)
+		btn_sell_defense.focus_previous = btn_sell_defense.get_path_to(btn_confirm)
+		if btn_close_inspector:
+			btn_sell_defense.focus_next = btn_sell_defense.get_path_to(btn_close_inspector)
 
 	if buttons.size() > 0 and buttons[0] and btn_confirm:
 		_link_focus(buttons[0], btn_confirm, "down")
@@ -1236,6 +1255,9 @@ func _rebuild_controls_panel() -> void:
 	var root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls/ControlsPad/ControlsRoot") as VBoxContainer
 	if root == null:
 		return
+	var ctrl_scroll := pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
+	if ctrl_scroll:
+		ctrl_scroll.follow_focus = true
 	for child in root.get_children():
 		child.queue_free()
 
@@ -1279,6 +1301,7 @@ func _controls_section_title(text: String) -> Label:
 
 func _controls_binding_row(action: String, keys: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
+	row.focus_mode = Control.FOCUS_ALL
 	row.add_theme_constant_override("separation", 10)
 	row.custom_minimum_size = Vector2(0, 28)
 
@@ -1327,8 +1350,11 @@ func _collect_pause_focusables() -> void:
 	var tab_name := String(tab_control.name) if tab_control else ""
 	match tab_name:
 		"Controls":
-			if _btn_reset_tutorial and is_instance_valid(_btn_reset_tutorial):
-				_pause_focusables.append(_btn_reset_tutorial)
+			var ctrl_root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls/ControlsPad/ControlsRoot") as VBoxContainer
+			if ctrl_root:
+				for child in ctrl_root.get_children():
+					if child is Control and child.focus_mode == Control.FOCUS_ALL:
+						_pause_focusables.append(child as Control)
 		"Audio":
 			var toggle: Control = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner/MovementToggle")
 			if toggle:
@@ -1442,22 +1468,6 @@ func _handle_pause_nav(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev"):
 		if focused is HSlider and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
 			return false
-		# On Controls tab, allow Up/Down to scroll the list smoothly
-		if pause_tabs and pause_tabs.current_tab == 0 and (event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")):
-			var ctrl_scroll := pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
-			if ctrl_scroll:
-				if event.is_action_pressed("ui_down"):
-					ctrl_scroll.scroll_vertical += 45
-					if _btn_reset_tutorial and ctrl_scroll.get_v_scroll_bar() and ctrl_scroll.scroll_vertical >= ctrl_scroll.get_v_scroll_bar().max_value - ctrl_scroll.size.y - 4.0:
-						_btn_reset_tutorial.grab_focus()
-					return true
-				elif event.is_action_pressed("ui_up"):
-					if ctrl_scroll.scroll_vertical > 0:
-						ctrl_scroll.scroll_vertical = maxi(0, ctrl_scroll.scroll_vertical - 45)
-						return true
-					elif btn_close_pause:
-						btn_close_pause.grab_focus()
-						return true
 		if focused == null or not (focused in _pause_focusables):
 			_focus_pause_default()
 			return true
@@ -1544,6 +1554,9 @@ func maybe_show_tutorial() -> void:
 func _wire_tutorial_hud_neighbors() -> void:
 	if _tutorial_btn_skip == null or _tutorial_btn_next == null:
 		return
+	if btn_menu and btn_start_wave:
+		btn_menu.focus_next = btn_menu.get_path_to(btn_start_wave)
+		btn_menu.focus_previous = btn_menu.get_path_to(_tutorial_btn_next)
 	if btn_menu:
 		btn_menu.focus_neighbor_bottom = btn_menu.get_path_to(_tutorial_btn_skip)
 		_tutorial_btn_skip.focus_neighbor_top = _tutorial_btn_skip.get_path_to(btn_menu)

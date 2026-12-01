@@ -512,10 +512,8 @@ func _on_hex_hovered(hover_hex: Vector2i) -> void:
 func _refresh_hover_overlay() -> void:
 	var hover_coord = Vector2i.ZERO
 	if camera:
-		if camera.is_gamepad_mode and camera.board_dag and not camera.board_dag.nodes.has(camera.selector_coord):
+		if camera.board_dag and not camera.board_dag.nodes.has(camera.selector_coord):
 			camera.selector_coord = camera._get_nearest_valid_tile(camera.selector_coord)
-		elif not camera.is_gamepad_mode:
-			camera.selector_coord = HexMath.pixel_to_hex(camera.get_global_mouse_position())
 		hover_coord = camera.selector_coord
 	_on_hex_hovered(hover_coord)
 
