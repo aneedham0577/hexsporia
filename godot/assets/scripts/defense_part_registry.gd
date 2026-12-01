@@ -21,29 +21,29 @@ enum Slot {
 # Level 1: Standard, Level 2: Reinforced, Level 3: Heavy / Overcharged
 const HEAD_LEVEL_TEXTURES: Dictionary = {
 	0: { # Turret
-		1: "res://assets/sprites/tower_turret_lvl1/sheet.png",
-		2: "res://assets/sprites/tower_turret_lvl2/sheet.png",
-		3: "res://assets/sprites/tower_turret_lvl3/sheet.png",
+		1: "res://assets/sprites/ui_icon_tower_turret/sheet.png",
+		2: "res://assets/sprites/ui_icon_tower_turret/sheet.png",
+		3: "res://assets/sprites/ui_icon_tower_turret/sheet.png",
 	},
 	1: { # Artillery
-		1: "res://assets/sprites/tower_artillery_lvl1/sheet.png",
-		2: "res://assets/sprites/tower_artillery_lvl2/sheet.png",
-		3: "res://assets/sprites/tower_artillery_lvl3/sheet.png",
+		1: "res://assets/sprites/ui_icon_tower_artillery/sheet.png",
+		2: "res://assets/sprites/ui_icon_tower_artillery/sheet.png",
+		3: "res://assets/sprites/ui_icon_tower_artillery/sheet.png",
 	},
 	2: { # Pylon
-		1: "res://assets/sprites/tower_pylon_lvl1/sheet.png",
-		2: "res://assets/sprites/tower_pylon_lvl2/sheet.png",
-		3: "res://assets/sprites/tower_pylon_lvl3/sheet.png",
+		1: "res://assets/sprites/ui_icon_tower_pylon/sheet.png",
+		2: "res://assets/sprites/ui_icon_tower_pylon/sheet.png",
+		3: "res://assets/sprites/ui_icon_tower_pylon/sheet.png",
 	},
 	3: { # Tesla
-		1: "res://assets/sprites/tower_tesla_lvl1/sheet.png",
-		2: "res://assets/sprites/tower_tesla_lvl2/sheet.png",
-		3: "res://assets/sprites/tower_tesla_lvl3/sheet.png",
+		1: "res://assets/sprites/ui_icon_tower_tesla/sheet.png",
+		2: "res://assets/sprites/ui_icon_tower_tesla/sheet.png",
+		3: "res://assets/sprites/ui_icon_tower_tesla/sheet.png",
 	},
 	4: { # Flak
-		1: "res://assets/sprites/tower_flak_lvl1/sheet.png",
-		2: "res://assets/sprites/tower_flak_lvl2/sheet.png",
-		3: "res://assets/sprites/tower_flak_lvl3/sheet.png",
+		1: "res://assets/sprites/ui_icon_tower_flak/sheet.png",
+		2: "res://assets/sprites/ui_icon_tower_flak/sheet.png",
+		3: "res://assets/sprites/ui_icon_tower_flak/sheet.png",
 	},
 }
 
@@ -118,11 +118,11 @@ const BASE_MOUNTS: Dictionary = {
 
 # Legacy fallbacks
 const HEAD_TEXTURES: Dictionary = {
-	0: "res://assets/sprites/tower_turret_lvl1/sheet.png",
-	1: "res://assets/sprites/tower_artillery_lvl1/sheet.png",
-	2: "res://assets/sprites/tower_pylon_lvl1/sheet.png",
-	3: "res://assets/sprites/tower_tesla_lvl1/sheet.png",
-	4: "res://assets/sprites/tower_flak_lvl1/sheet.png",
+	0: "res://assets/sprites/ui_icon_tower_turret/sheet.png",
+	1: "res://assets/sprites/ui_icon_tower_artillery/sheet.png",
+	2: "res://assets/sprites/ui_icon_tower_pylon/sheet.png",
+	3: "res://assets/sprites/ui_icon_tower_tesla/sheet.png",
+	4: "res://assets/sprites/ui_icon_tower_flak/sheet.png",
 }
 
 ## Resolves the 3-part composite assembly for any defense attribute vector

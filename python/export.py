@@ -108,7 +108,7 @@ def main():
     print(f"Config:        python/sprite_config.py FRAME_PX={frame_px} TEXTURE_FILTER={tex_filter}\n")
 
     # Step 1: Export to Godot Sprites
-    print("[1/3] Rendering Sprites to Godot...")
+    print("[1/2] Rendering Sprites to Godot...")
     code = export_all(
         templates_dir=args.templates,
         output_dir=args.godot_sprites,
@@ -120,21 +120,8 @@ def main():
         print("[ERROR] Failed to export sprites to Godot.")
         return code
 
-    # Step 2: Export to Python Sprites (unless --godot-only)
-    if not args.godot_only:
-        print("\n[2/3] Rendering Sprites to Python directory...")
-        export_all(
-            templates_dir=args.templates,
-            output_dir=args.python_sprites,
-            size=(frame_px, frame_px),
-            duration=args.duration,
-            fps=args.fps,
-        )
-    else:
-        print("\n[2/3] Skipping python/sprites (--godot-only specified).")
-
-    # Step 3: Generate Godot SpriteFrames (.tres)
-    print("\n[3/3] Generating Godot SpriteFrames (.tres)...")
+    # Step 2: Generate Godot SpriteFrames (.tres)
+    print("\n[2/2] Generating Godot SpriteFrames (.tres)...")
     args.godot_animations.mkdir(parents=True, exist_ok=True)
     
     # 3a. Standard SpriteFrames

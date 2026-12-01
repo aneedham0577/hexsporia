@@ -28,11 +28,11 @@ const WEAPON_ROLES := [
 	"Shrapnel + path traps — swarm denial",
 ]
 const TOWER_SHEETS := [
-	"res://assets/sprites/tower_turret_lvl1/sheet.png",
-	"res://assets/sprites/tower_artillery_lvl1/sheet.png",
-	"res://assets/sprites/tower_pylon_lvl1/sheet.png",
-	"res://assets/sprites/tower_tesla_lvl1/sheet.png",
-	"res://assets/sprites/tower_flak_lvl1/sheet.png",
+	"res://assets/sprites/ui_icon_tower_turret/sheet.png",
+	"res://assets/sprites/ui_icon_tower_artillery/sheet.png",
+	"res://assets/sprites/ui_icon_tower_pylon/sheet.png",
+	"res://assets/sprites/ui_icon_tower_tesla/sheet.png",
+	"res://assets/sprites/ui_icon_tower_flak/sheet.png",
 ]
 
 const CONTEXT_HIDDEN_X := 340.0
