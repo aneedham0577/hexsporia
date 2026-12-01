@@ -97,13 +97,29 @@ func _init_subsystems() -> void:
 	add_child(camera)
 	AudioManager.register_camera(camera)
 
-	# 1b. Ambient Gameplay Backdrop (subtle nebulae + drifting motes behind graph)
+	# 1b. Ambient Gameplay Backdrop (gradient blobs below graph & UI)
+	var bg_layer := CanvasLayer.new()
+	bg_layer.layer = -100
+	add_child(bg_layer)
 	var game_backdrop = MenuBackdrop.new()
 	game_backdrop.draw_hex_lattice = false
 	game_backdrop.fill_background = true
-	game_backdrop.z_as_relative = false
-	game_backdrop.z_index = -100
-	add_child(game_backdrop)
+	game_backdrop.draw_blobs = false
+	game_backdrop.draw_motes = false
+	game_backdrop.camera_ref = camera
+	bg_layer.add_child(game_backdrop)
+
+	# 1c. Airborne Particles (above graph, below HUD, 1.0x world-locked to tiles)
+	var fg_layer := CanvasLayer.new()
+	fg_layer.layer = 0
+	add_child(fg_layer)
+	var fg_motes = MenuBackdrop.new()
+	fg_motes.draw_hex_lattice = false
+	fg_motes.fill_background = false
+	fg_motes.draw_blobs = false
+	fg_motes.draw_motes = true
+	fg_motes.camera_ref = camera
+	fg_layer.add_child(fg_motes)
 
 	# 2. Board View
 	board_view = BoardView.new()
@@ -251,8 +267,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	# Space selects the hovered tile while board-nav is active (keyboard equivalent of click/A).
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+	# Select hovered tile while board-nav is active (rebindable 'space' action, default Space).
+	if event.is_action_pressed("space"):
 		if is_game_active and not get_tree().paused and camera and camera.board_navigation_enabled:
 			_on_hex_clicked(camera.selector_coord, false)
 			get_viewport().set_input_as_handled()
@@ -543,6 +559,10 @@ var is_paused_by_menu: bool = false
 func _on_pause_toggled(is_paused: bool) -> void:
 	is_paused_by_menu = is_paused
 	get_tree().paused = is_paused
+	if is_paused:
+		AudioManager.start_build_phase_music(0.6)
+	elif is_wave_active:
+		AudioManager.start_combat_phase_music(0.6)
 
 func _on_time_scale_changed(scale_val: float) -> void:
 	if tick_manager:

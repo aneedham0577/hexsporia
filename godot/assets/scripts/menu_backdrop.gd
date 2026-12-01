@@ -6,9 +6,12 @@ extends Control
 
 @export var draw_hex_lattice: bool = true
 @export var fill_background: bool = true
+@export var draw_blobs: bool = true
+@export var draw_motes: bool = true
 
 var _time: float = 0.0
 var _motes: Array[Dictionary] = []
+var camera_ref: Camera2D = null
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -56,22 +59,43 @@ func _draw() -> void:
 	if fill_background:
 		draw_rect(Rect2(Vector2.ZERO, sz), Color(0.035, 0.05, 0.08, 1.0))
 
-	# Soft drifting nebula glows
-	var base_corners := [
-		Vector2(0.18, 0.22),
-		Vector2(0.82, 0.25),
-		Vector2(0.20, 0.78),
-		Vector2(0.80, 0.75),
-	]
-	for ci in range(base_corners.size()):
-		var phase := _time * 0.28 + ci * 1.65
-		var drift := Vector2(sin(phase * 0.85) * 0.12, cos(phase * 0.65) * 0.10)
-		var glow_c: Vector2 = sz * (base_corners[ci] + drift)
-		for i in range(5):
-			var r := 48.0 + i * 42.0 + sin(phase * 1.4) * 8.0
-			var a := 0.055 - i * 0.008
-			var col := Color(0.06, 0.38, 0.44, a) if ci % 2 == 0 else Color(0.08, 0.44, 0.30, a)
-			draw_circle(glow_c, r, col)
+	if draw_blobs and is_instance_valid(camera_ref):
+		# Gentle 0.15x atmospheric parallax, fixed screen scale (no zoom scaling)
+		var cam_pos := camera_ref.global_position * 0.15
+		var base_corners := [
+			Vector2(0.18, 0.22),
+			Vector2(0.82, 0.25),
+			Vector2(0.20, 0.78),
+			Vector2(0.80, 0.75),
+		]
+		for ci in range(base_corners.size()):
+			var phase := _time * 0.28 + ci * 1.65
+			var drift := Vector2(sin(phase * 0.85) * 0.12, cos(phase * 0.65) * 0.10)
+			var pad := 260.0
+			var raw_p: Vector2 = sz * (base_corners[ci] + drift) - cam_pos
+			var glow_c := Vector2(fposmod(raw_p.x + pad, sz.x + pad * 2.0) - pad, fposmod(raw_p.y + pad, sz.y + pad * 2.0) - pad)
+			for i in range(5):
+				var r := 48.0 + i * 42.0 + sin(phase * 1.4) * 8.0
+				var a := 0.055 - i * 0.008
+				var col := Color(0.06, 0.38, 0.44, a) if ci % 2 == 0 else Color(0.08, 0.44, 0.30, a)
+				draw_circle(glow_c, r, col)
+	elif draw_blobs:
+		# Main menu: soft drifting nebula glows
+		var base_corners := [
+			Vector2(0.18, 0.22),
+			Vector2(0.82, 0.25),
+			Vector2(0.20, 0.78),
+			Vector2(0.80, 0.75),
+		]
+		for ci in range(base_corners.size()):
+			var phase := _time * 0.28 + ci * 1.65
+			var drift := Vector2(sin(phase * 0.85) * 0.12, cos(phase * 0.65) * 0.10)
+			var glow_c: Vector2 = sz * (base_corners[ci] + drift)
+			for i in range(5):
+				var r := 48.0 + i * 42.0 + sin(phase * 1.4) * 8.0
+				var a := 0.055 - i * 0.008
+				var col := Color(0.06, 0.38, 0.44, a) if ci % 2 == 0 else Color(0.08, 0.44, 0.30, a)
+				draw_circle(glow_c, r, col)
 
 	# Static hex lattice (optional; disabled for main gameplay background)
 	if draw_hex_lattice:
@@ -91,13 +115,24 @@ func _draw() -> void:
 			y += dy
 			row += 1
 
-	for m in _motes:
-		var p := Vector2(float(m["pos"].x) * sz.x, float(m["pos"].y) * sz.y)
-		var fall := _center_falloff(m["pos"]) if draw_hex_lattice else 1.0
-		var mpulse := 0.7 + 0.3 * sin(_time * 1.6 + float(m["phase"]))
-		var c: Color = m["tint"]
-		c.a *= mpulse * (0.35 + 0.65 * fall)
-		draw_circle(p, float(m["size"]) * mpulse, c)
+	if draw_motes:
+		var use_cam := is_instance_valid(camera_ref)
+		var m_scale := (camera_ref.zoom.x * 0.5) if use_cam else 1.0
+		var m_cam := camera_ref.global_position if use_cam else Vector2.ZERO
+		var wrap := 1200.0
+		for m in _motes:
+			var p := Vector2.ZERO
+			if use_cam:
+				var wx := fposmod(float(m["pos"].x) * wrap - m_cam.x + wrap * 0.5, wrap) - wrap * 0.5
+				var wy := fposmod(float(m["pos"].y) * wrap - m_cam.y + wrap * 0.5, wrap) - wrap * 0.5
+				p = sz * 0.5 + Vector2(wx, wy) * camera_ref.zoom.x
+			else:
+				p = Vector2(float(m["pos"].x) * sz.x, float(m["pos"].y) * sz.y)
+			var fall := _center_falloff(m["pos"]) if draw_hex_lattice else 1.0
+			var mpulse := 0.7 + 0.3 * sin(_time * 1.6 + float(m["phase"]))
+			var c: Color = m["tint"]
+			c.a *= mpulse * (0.35 + 0.65 * fall)
+			draw_circle(p, float(m["size"]) * mpulse * (m_scale * 1.8 if use_cam else 1.0), c)
 
 func _draw_hex(center: Vector2, radius: float, color: Color) -> void:
 	if color.a < 0.02:

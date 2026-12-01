@@ -21,7 +21,7 @@ const ACTION_BACK := "back"
 const ACTION_RESET_VIEW := "reset_view"
 
 const REBINDABLE_ACTIONS := [
-	{"action": ACTION_CLICK, "label": "SELECT TILE"},
+	{"action": "space", "label": "SELECT TILE"},
 	{"action": ACTION_START_WAVE, "label": "START WAVE"},
 	{"action": ACTION_PREV_DEFENSE, "label": "PREV TURRET"},
 	{"action": ACTION_NEXT_DEFENSE, "label": "NEXT TURRET"},

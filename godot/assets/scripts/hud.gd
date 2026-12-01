@@ -134,6 +134,7 @@ var _listening_button: Button = null
 var _rebind_kbm_buttons: Array[Button] = []
 var _rebind_pad_buttons: Array[Button] = []
 var _controls_scroll_tween: Tween = null
+var _tab_hint_rtl: RichTextLabel = null
 var _tutorial_step: int = 0
 const TUTORIAL_STEPS := [
 	{
@@ -265,13 +266,13 @@ func _ready() -> void:
 		btn_add_biomass.pressed.connect(func(): add_biomass_requested.emit(500))
 
 	btn_save_quit = Button.new()
-	btn_save_quit.text = " [ SAVE & QUIT RUN ] "
+	btn_save_quit.text = "SAVE & QUIT RUN"
 	btn_save_quit.custom_minimum_size = Vector2(0, 40)
 	btn_save_quit.pressed.connect(func():
-		toggle_pause()
 		if is_wave_running:
-			abandon_run_requested.emit()
+			call("_confirm_abandon_run")
 		else:
+			toggle_pause()
 			save_and_quit_requested.emit()
 	)
 	if btn_close_pause and btn_close_pause.get_parent():
@@ -288,6 +289,7 @@ func _ready() -> void:
 	_setup_stat_bars()
 	_rebuild_controls_panel()
 	_rebuild_audio_panel()
+	_setup_pause_tab_hint()
 	_setup_tutorial_panel()
 	var ir := get_node_or_null("/root/InputRouter")
 	if ir:
@@ -303,6 +305,7 @@ func _ready() -> void:
 	_set_stats_bars_visible(false)
 	_set_context_visible(false, true)
 	_set_play_chrome_visible(false)
+	_refresh_input_prompts()
 	call_deferred("_focus_main_menu_default")
 
 func _setup_tower_icons() -> void:
@@ -673,24 +676,17 @@ func close_options_to_main_menu() -> void:
 func _apply_pause_chrome() -> void:
 	if pause_title:
 		pause_title.text = "OPTIONS" if options_from_menu else "PAUSED"
+		pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pause_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if btn_close_pause:
-		var ir := get_node_or_null("/root/InputRouter")
-		var back_icon: String = ir.get_action_icon_path("back") if ir else ""
-		if back_icon != "" and ResourceLoader.exists(back_icon):
-			btn_close_pause.icon = load(back_icon)
-			btn_close_pause.expand_icon = true
-			btn_close_pause.add_theme_constant_override("icon_max_width", 22)
-			btn_close_pause.text = " BACK " if options_from_menu else " RESUME "
-		else:
-			btn_close_pause.icon = null
-			var back_lbl: String = ir.get_action_label("back") if ir else "Esc"
-			btn_close_pause.text = " [%s] BACK " % back_lbl if options_from_menu else " [%s] RESUME " % back_lbl
+		btn_close_pause.custom_minimum_size = Vector2(110, 0)
+		_apply_button_input_icon(btn_close_pause, "back", "BACK" if options_from_menu else "RESUME")
 	if btn_save_quit:
 		btn_save_quit.visible = not options_from_menu
 		if is_wave_running:
-			btn_save_quit.text = " [ ABANDON RUN (DEFEAT) ] "
+			btn_save_quit.text = "ABANDON RUN"
 		else:
-			btn_save_quit.text = " [ SAVE & QUIT RUN ] "
+			btn_save_quit.text = "SAVE & QUIT RUN"
 	if pause_dark_backdrop:
 		pause_dark_backdrop.visible = not options_from_menu
 
@@ -930,7 +926,7 @@ func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 
 		wave_label.text = "BUILD — WAVE %d" % wave_num
 		wave_label.modulate = Color(0.4, 1.0, 0.6, 1.0)
 		btn_start_wave.disabled = false
-		btn_start_wave.text = "START WAVE %d" % wave_num
+		_apply_button_input_icon(btn_start_wave, "start_wave", "START WAVE %d" % wave_num)
 
 func update_core_health(current: int, max_hp: int) -> void:
 	update_spore_health(current, max_hp, 1)
@@ -1351,7 +1347,7 @@ func _rebuild_controls_panel() -> void:
 	root.add_child(btn_row)
 
 	_btn_reset_bindings = Button.new()
-	_btn_reset_bindings.text = " [ RESET DEFAULTS ] "
+	_btn_reset_bindings.text = "RESET DEFAULTS"
 	_btn_reset_bindings.custom_minimum_size = Vector2(0, 34)
 	_btn_reset_bindings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_reset_bindings.pressed.connect(func():
@@ -1363,7 +1359,7 @@ func _rebuild_controls_panel() -> void:
 	btn_row.add_child(_btn_reset_bindings)
 
 	_btn_reset_tutorial = Button.new()
-	_btn_reset_tutorial.text = " [ RESET TUTORIAL ] "
+	_btn_reset_tutorial.text = "RESET TUTORIAL"
 	_btn_reset_tutorial.custom_minimum_size = Vector2(0, 34)
 	_btn_reset_tutorial.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_reset_tutorial.pressed.connect(func():
@@ -1372,7 +1368,7 @@ func _rebuild_controls_panel() -> void:
 			toggle_pause()
 			maybe_show_tutorial()
 		else:
-			_btn_reset_tutorial.text = " [ TUTORIAL RESET! ] "
+			_btn_reset_tutorial.text = "TUTORIAL RESET!"
 	)
 	_btn_reset_tutorial.focus_entered.connect(func(): _scroll_controls_to(_btn_reset_tutorial, false, true))
 	btn_row.add_child(_btn_reset_tutorial)
@@ -1380,7 +1376,7 @@ func _rebuild_controls_panel() -> void:
 func _controls_rebind_row(action: String, label_text: String, is_first: bool = false) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.custom_minimum_size = Vector2(0, 30)
+	row.custom_minimum_size = Vector2(0, 38)
 
 	var lab := Label.new()
 	lab.text = label_text
@@ -1392,7 +1388,7 @@ func _controls_rebind_row(action: String, label_text: String, is_first: bool = f
 
 	var ir := get_node_or_null("/root/InputRouter")
 	var btn_kbm := Button.new()
-	btn_kbm.custom_minimum_size = Vector2(92, 28)
+	btn_kbm.custom_minimum_size = Vector2(92, 34)
 	_apply_rebind_btn_visual(btn_kbm, ir, action, "kbm")
 	btn_kbm.pressed.connect(func(): _start_listening(action, "kbm", btn_kbm))
 	btn_kbm.focus_entered.connect(func(): _scroll_controls_to(btn_kbm, is_first, false))
@@ -1400,7 +1396,7 @@ func _controls_rebind_row(action: String, label_text: String, is_first: bool = f
 	_rebind_kbm_buttons.append(btn_kbm)
 
 	var btn_pad := Button.new()
-	btn_pad.custom_minimum_size = Vector2(92, 28)
+	btn_pad.custom_minimum_size = Vector2(92, 34)
 	_apply_rebind_btn_visual(btn_pad, ir, action, "gamepad")
 	btn_pad.pressed.connect(func(): _start_listening(action, "gamepad", btn_pad))
 	btn_pad.focus_entered.connect(func(): _scroll_controls_to(btn_pad, is_first, false))
@@ -1416,7 +1412,7 @@ func _apply_rebind_btn_visual(btn: Button, ir: Node, action: String, slot: Strin
 		btn.icon = load(icon_path)
 		btn.expand_icon = true
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		btn.add_theme_constant_override("icon_max_width", 22)
+		btn.add_theme_constant_override("icon_max_width", 32)
 		btn.text = ""
 	else:
 		btn.icon = null
@@ -1455,28 +1451,95 @@ func _start_listening(action: String, slot: String, btn: Button) -> void:
 	_listening_slot = slot
 	_listening_button = btn
 	if btn:
+		btn.icon = null
 		btn.text = "PRESS KEY..." if slot == "kbm" else "PRESS BTN..."
 
 func _cancel_listening() -> void:
 	if _listening_button and is_instance_valid(_listening_button):
 		var ir := get_node_or_null("/root/InputRouter")
-		_listening_button.text = ir.get_action_label(_listening_action, _listening_slot) if ir else "—"
+		_apply_rebind_btn_visual(_listening_button, ir, _listening_action, _listening_slot)
 	_listening_action = ""
 	_listening_slot = ""
 	_listening_button = null
 
+func _apply_button_input_icon(btn: Button, action: String, label_text: String) -> void:
+	if btn == null:
+		return
+	var ir := get_node_or_null("/root/InputRouter")
+	var icon_path: String = ir.get_action_icon_path(action) if ir else ""
+	if icon_path != "" and ResourceLoader.exists(icon_path):
+		btn.icon = load(icon_path)
+		btn.expand_icon = true
+		btn.add_theme_constant_override("icon_max_width", 22)
+		btn.text = " " + label_text.strip_edges() + " "
+	else:
+		btn.icon = null
+		var lbl: String = ir.get_action_label(action) if ir else ""
+		btn.text = ("%s %s" % [lbl, label_text.strip_edges()]) if lbl != "" else label_text
+
+func _confirm_abandon_run() -> void:
+	var dlg := ConfirmationDialog.new()
+	dlg.title = "ABANDON RUN?"
+	dlg.dialog_text = "Abandoning during an active wave will end your current run. Are you sure?"
+	dlg.ok_button_text = "ABANDON"
+	dlg.cancel_button_text = "CANCEL"
+	dlg.process_mode = Node.PROCESS_MODE_ALWAYS
+	dlg.confirmed.connect(func():
+		dlg.queue_free()
+		toggle_pause()
+		abandon_run_requested.emit()
+	)
+	dlg.canceled.connect(func(): dlg.queue_free())
+	add_child(dlg)
+	dlg.popup_centered()
+
+func _setup_pause_tab_hint() -> void:
+	if pause_menu_overlay == null:
+		return
+	var vbox: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox") as VBoxContainer
+	if vbox == null:
+		return
+	for child in vbox.get_children():
+		if child is Label and "switch tabs" in child.text:
+			var idx := child.get_index()
+			child.visible = false
+			_tab_hint_rtl = RichTextLabel.new()
+			_tab_hint_rtl.bbcode_enabled = true
+			_tab_hint_rtl.fit_content = true
+			_tab_hint_rtl.scroll_active = false
+			_tab_hint_rtl.add_theme_font_size_override("normal_font_size", 12)
+			vbox.add_child(_tab_hint_rtl)
+			vbox.move_child(_tab_hint_rtl, idx)
+			break
+
 func _refresh_input_prompts() -> void:
+	if _tab_hint_rtl:
+		_tab_hint_rtl.text = "[center]%s %s to switch tabs[/center]" % [_fmt_input_badge("prev_defense", "Q"), _fmt_input_badge("next_defense", "E")]
 	if pause_menu_overlay and pause_menu_overlay.visible:
 		_apply_pause_chrome()
 	if _tutorial_panel and _tutorial_panel.visible:
 		_refresh_tutorial_step()
-	if btn_start_wave and not is_wave_running:
+	if btn_menu:
 		var ir := get_node_or_null("/root/InputRouter")
-		var w_lbl: String = ir.get_action_label("start_wave") if ir else "F"
+		var menu_act := "back" if (ir == null or ir.active_device == "kbm") else "pause"
+		if menu_act == "pause":
+			# Use Start button icon on controller
+			var start_icon := "res://assets/sprites/ui/input_prompts/xbox/xbox_button_start.png"
+			if ResourceLoader.exists(start_icon):
+				btn_menu.icon = load(start_icon)
+				btn_menu.expand_icon = true
+				btn_menu.add_theme_constant_override("icon_max_width", 22)
+				btn_menu.text = " MENU "
+			else:
+				btn_menu.icon = null
+				btn_menu.text = " [START] MENU "
+		else:
+			_apply_button_input_icon(btn_menu, "back", "MENU")
+	if btn_start_wave and not is_wave_running:
 		var txt := btn_start_wave.text
 		var idx := txt.find(" [")
 		var base := txt.substr(0, idx) if idx != -1 else txt
-		btn_start_wave.text = "%s [%s]" % [base, w_lbl]
+		_apply_button_input_icon(btn_start_wave, "start_wave", base)
 
 func _rebuild_audio_panel() -> void:
 	var root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner") as VBoxContainer
@@ -1521,7 +1584,7 @@ func _rebuild_audio_panel() -> void:
 		sliders.append(slider)
 
 	var btn_reset_audio := Button.new()
-	btn_reset_audio.text = " [ RESET AUDIO ] "
+	btn_reset_audio.text = "RESET AUDIO"
 	btn_reset_audio.custom_minimum_size = Vector2(0, 34)
 	btn_reset_audio.pressed.connect(func():
 		AudioManager.reset_mixer_defaults()
@@ -1812,6 +1875,8 @@ func _setup_tutorial_panel() -> void:
 	_tutorial_btn_next.focus_previous = _tutorial_btn_next.get_path_to(_tutorial_btn_skip)
 
 	add_child(_tutorial_panel)
+	if pause_menu_overlay:
+		move_child(_tutorial_panel, pause_menu_overlay.get_index())
 
 func maybe_show_tutorial() -> void:
 	if MetaProgression.is_tutorial_completed():
@@ -1857,7 +1922,7 @@ func _refresh_tutorial_step() -> void:
 	if _tutorial_body:
 		match _tutorial_step:
 			0:
-				_tutorial_body.text = "Select any green [color=#4ade80]Foundation[/color] hex with %s to inspect it." % _fmt_input_badge("click", "LMB")
+				_tutorial_body.text = "Select any green [color=#4ade80]Foundation[/color] hex with %s to inspect it." % _fmt_input_badge("space", "Space")
 			1:
 				_tutorial_body.text = "Pick a turret (%s / %s) and confirm to deploy. [color=#fde047]Place defenses in range of the Core or Spawners to harvest resource blobs![/color]" % [_fmt_input_badge("prev_defense", "Q"), _fmt_input_badge("next_defense", "E")]
 			2:

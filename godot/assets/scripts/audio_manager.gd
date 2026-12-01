@@ -571,8 +571,8 @@ func play_defeat() -> void:
 			fade_out.parallel().tween_property(p, "volume_db", -80.0, 0.45)
 			fade_out.tween_callback(p.stop)
 	play_music("bgm_defeat.wav", false, 0.15)
-	var timer := get_tree().create_timer(3.8, true)
+	var timer := get_tree().create_timer(1.8, true)
 	timer.timeout.connect(func():
 		if _current_phase == "defeat":
-			start_build_phase_music(2.0)
+			start_build_phase_music(1.5)
 	)
