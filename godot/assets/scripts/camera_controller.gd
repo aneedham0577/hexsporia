@@ -100,6 +100,7 @@ func _process(delta: float) -> void:
 		var selector_pixel = HexMath.hex_to_pixel(selector_coord)
 		target_cam_pos = target_cam_pos.lerp(selector_pixel, 8.0 * delta)
 
+	_clamp_target_cam_pos()
 	position = position.lerp(target_cam_pos, 1.0 - exp(-lerp_speed * delta))
 	zoom = zoom.lerp(target_zoom, 1.0 - exp(-lerp_speed * delta))
 
@@ -109,6 +110,22 @@ func _process(delta: float) -> void:
 		offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * (trauma * trauma * 10.0)
 	else:
 		offset = Vector2.ZERO
+
+func _clamp_target_cam_pos() -> void:
+	if board_dag == null or board_dag.nodes.is_empty():
+		return
+	var min_pt := Vector2(INF, INF)
+	var max_pt := Vector2(-INF, -INF)
+	for coord in board_dag.nodes.keys():
+		var p: Vector2 = HexMath.hex_to_pixel(coord)
+		min_pt.x = minf(min_pt.x, p.x)
+		min_pt.y = minf(min_pt.y, p.y)
+		max_pt.x = maxf(max_pt.x, p.x)
+		max_pt.y = maxf(max_pt.y, p.y)
+	var vp_half: Vector2 = (get_viewport_rect().size * 0.5) / maxf(target_zoom.x, 0.01)
+	var pad: Vector2 = vp_half * 0.34
+	target_cam_pos.x = clampf(target_cam_pos.x, min_pt.x - pad.x, max_pt.x + pad.x)
+	target_cam_pos.y = clampf(target_cam_pos.y, min_pt.y - pad.y, max_pt.y + pad.y)
 
 var trauma: float = 0.0
 
