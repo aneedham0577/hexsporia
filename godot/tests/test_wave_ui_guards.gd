@@ -22,7 +22,9 @@ func _run() -> void:
 	scene.biomass = 100000
 	scene._on_hex_clicked(ground)
 	check(scene.hud._context_open and scene.hud.is_confirm_available(), "Ground context should permit building before launch")
+	check(scene.hud.btn_start_wave.visible, "Start wave must appear during build phase")
 	scene._on_start_wave_requested()
+	check(not scene.hud.btn_start_wave.visible, "Start wave must hide while the wave runs")
 	check(scene.hud._context_open and scene.hud.btn_confirm.disabled, "Wave launch must disable an already-open context")
 	var before: int = scene.biomass
 	scene._on_confirm_action_requested()

@@ -1248,7 +1248,7 @@ func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 
 	if not wave_label or not btn_start_wave:
 		return
 	_refresh_confirm_for_highlight()
-	btn_start_wave.visible = not is_game_over_inspect
+	btn_start_wave.visible = not is_active and not is_game_over_inspect
 	if is_game_over_inspect:
 		wave_label.text = "GAME OVER - WAVE %d" % wave_num
 		btn_start_wave.disabled = true
@@ -2521,7 +2521,7 @@ func _wire_context_focus() -> void:
 		item.focus_previous = item.get_path_to(controls[(index - 1 + controls.size()) % controls.size()])
 	# Right enters the context rail. Vertical movement stays in the HUD/tutorial column.
 	btn_menu.focus_neighbor_left = btn_menu.get_path_to(btn_menu)
-	btn_menu.focus_neighbor_right = btn_menu.get_path_to(chrome[-1])
+	btn_menu.focus_neighbor_right = btn_menu.get_path_to(btn_close_inspector if _context_open and chrome.size() == 1 else chrome[-1])
 	btn_start_wave.focus_neighbor_left = btn_start_wave.get_path_to(btn_menu)
 	btn_start_wave.focus_neighbor_right = btn_start_wave.get_path_to(btn_close_inspector if _context_open else btn_start_wave)
 	for item in chrome:
