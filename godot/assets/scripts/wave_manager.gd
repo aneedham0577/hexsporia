@@ -21,6 +21,7 @@ var current_wave: int = 1
 var is_wave_active: bool = false
 var scheduled_spawns: Array[SpawnEvent] = []
 var wave_tick_timer: int = 0
+var spawn_cursor: int = 0
 
 func _init(p_dag: HexDAG):
 	dag = p_dag
@@ -36,6 +37,7 @@ func prepare_wave(wave_num: int, wave_rng: RandomNumberGenerator = null) -> void
 	is_wave_active = true
 	wave_tick_timer = 0
 	scheduled_spawns.clear()
+	spawn_cursor = 0
 
 	if dag.spawners.is_empty():
 		return
@@ -102,21 +104,23 @@ func advance_tick() -> Array[SpawnEvent]:
 	if not is_wave_active:
 		return due_spawns
 
-	while not scheduled_spawns.is_empty() and scheduled_spawns[0].launch_tick <= wave_tick_timer:
-		due_spawns.append(scheduled_spawns.pop_front())
+	while spawn_cursor < scheduled_spawns.size() and scheduled_spawns[spawn_cursor].launch_tick <= wave_tick_timer:
+		due_spawns.append(scheduled_spawns[spawn_cursor])
+		spawn_cursor += 1
 
 	wave_tick_timer += 1
 	return due_spawns
 
 func is_spawning_complete() -> bool:
-	return scheduled_spawns.is_empty()
+	return spawn_cursor >= scheduled_spawns.size()
 
 func get_remaining_spawns_count() -> int:
-	return scheduled_spawns.size()
+	return maxi(0, scheduled_spawns.size() - spawn_cursor)
 
 func stop() -> void:
 	is_wave_active = false
 	scheduled_spawns.clear()
+	spawn_cursor = 0
 	wave_tick_timer = 0
 
 
@@ -124,11 +128,12 @@ func reset() -> void:
 	current_wave = 1
 	is_wave_active = false
 	scheduled_spawns.clear()
+	spawn_cursor = 0
 	wave_tick_timer = 0
 
 func serialize() -> Dictionary:
 	var spawns_data: Array = []
-	for ev in scheduled_spawns:
+	for ev in scheduled_spawns.slice(spawn_cursor):
 		spawns_data.append({
 			"spawner_x": ev.spawner_coord.x,
 			"spawner_y": ev.spawner_coord.y,
@@ -149,6 +154,7 @@ func deserialize(data: Dictionary) -> void:
 	is_wave_active = bool(data.get("is_wave_active", false))
 	wave_tick_timer = int(data.get("wave_tick_timer", 0))
 	scheduled_spawns.clear()
+	spawn_cursor = 0
 	var spawns_data = data.get("scheduled_spawns", [])
 	for entry in spawns_data:
 		var ev = SpawnEvent.new()
@@ -166,6 +172,6 @@ func get_core_damage(slime_type: String, level: int) -> int:
 
 func get_scheduled_core_damage() -> int:
 	var damage := 0
-	for event in scheduled_spawns:
+	for event in scheduled_spawns.slice(spawn_cursor):
 		damage += get_core_damage(event.slime_type, event.level)
 	return damage

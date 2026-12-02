@@ -41,7 +41,7 @@ func _trace() -> Array:
 		projectiles.append([p.target_pos, p.ticks_remaining, p.pierce_remaining, p.ground_hazard_ticks, p.payload.direct_damage])
 	return [str(scene.combat_rng.state), projectiles, scene.core_health, scene.biomass, scene.enemies_killed, scene.is_wave_active, scene.is_game_over, scene.wave_manager.wave_tick_timer, enemies, defenses, scene.combat_system.active_projectiles.size()]
 
-func _scenario(frame_delta: float, speed: float, engine_speed: float, inspect: bool, fortified: bool = true) -> Array:
+func _scenario(frame_delta: float, speed: float, engine_speed: float, inspect: bool, fortified: bool = true, extra_enemies: int = 0) -> Array:
 	paused = false
 	scene.hud._start_new_run_confirmed()
 	scene._on_new_run_requested("Determinism regression")
@@ -81,6 +81,14 @@ func _scenario(frame_delta: float, speed: float, engine_speed: float, inspect: b
 		event.launch_tick = 0
 		event.level = 2
 		event.spawn_seed = 1234
+		scene.wave_manager.scheduled_spawns.push_front(event)
+	for extra_index in extra_enemies:
+		var event := WaveManager.SpawnEvent.new()
+		event.spawner_coord = scene.dag.spawners[extra_index % scene.dag.spawners.size()]
+		event.slime_type = ["slime_acid", "slime_magma", "slime_void", "slime_spore", "slime_crystal"][extra_index % 5]
+		event.launch_tick = 0
+		event.level = 2
+		event.spawn_seed = 9000 + extra_index
 		scene.wave_manager.scheduled_spawns.push_front(event)
 	var trace := []
 	var frame := 0
@@ -165,10 +173,26 @@ func _run() -> void:
 	await process_frame
 	_test_preview_and_placement()
 	var baseline: Array = await _scenario(1.0 / 60.0, 1.0, 1.0, false)
+	scene.targeting_index.brute_force = true
+	scene.resource_index.brute_force = true
+	scene.combat_system.spatial_queries_enabled = false
+	var brute_trace: Array = await _scenario(0.5, 1.0, 1.0, false)
+	check(brute_trace == baseline, "Spatial and brute-force combat must match every tick")
+	scene.targeting_index.brute_force = false
+	scene.resource_index.brute_force = false
+	scene.combat_system.spatial_queries_enabled = true
 	check(await _scenario(0.5, 1.0, 1.0, false) == baseline, "Hitch frames must match every baseline simulation tick")
 	check(await _scenario(1.0 / 60.0, 100.0, 1.0, true) == baseline, "100x simulation and inspection must match every baseline tick")
 	check(await _scenario(1.0 / 60.0, 10.0, 20.0, true) == baseline, "Combined engine and simulation speed must match every baseline tick")
 	check(await _scenario(1.0, 1000.0, 100.0, false) == baseline, "Extreme backlog must match every baseline tick")
+	var crowded: Array = await _scenario(0.5, 1.0, 1.0, false, true, 60)
+	scene.targeting_index.brute_force = true
+	scene.resource_index.brute_force = true
+	scene.combat_system.spatial_queries_enabled = false
+	check(await _scenario(0.5, 1.0, 1.0, false, true, 60) == crowded, "Crowded spatial combat must match brute force, including spore splits")
+	scene.targeting_index.brute_force = false
+	scene.resource_index.brute_force = false
+	scene.combat_system.spatial_queries_enabled = true
 	var defeat_baseline: Array = await _scenario(1.0 / 60.0, 1.0, 1.0, false, false)
 	check(await _scenario(0.5, 100.0, 20.0, false, false) == defeat_baseline, "Defeat must occur on the same tick at high speed")
 	print("Simulation regression complete: %d failures" % failures)

@@ -267,11 +267,32 @@ func _process(delta: float) -> void:
 			break
 		_simulation_tick()
 
+const SpatialIndex = preload("res://assets/scripts/spatial_index.gd")
+var targeting_index = SpatialIndex.new()
+var resource_index = SpatialIndex.new()
+var _enemy_tick_snapshot: Array[Enemy] = []
+var _blob_tick_snapshot: Array[ResourceBlob] = []
+var _enemy_survivors: Array[Enemy] = []
+var profiling_enabled := false
+var performance_totals: Dictionary = {}
+var performance_samples: Dictionary = {}
+
+func _profile_stage(stage: String, started: int) -> void:
+	if profiling_enabled:
+		var elapsed := Time.get_ticks_usec() - started
+		performance_totals[stage] = int(performance_totals.get(stage, 0)) + elapsed
+		if not performance_samples.has(stage):
+			performance_samples[stage] = []
+		if performance_samples[stage].size() < 4096:
+			performance_samples[stage].append(elapsed)
+
 func _simulation_tick() -> void:
 	if not is_game_active or is_game_over:
 		return
 	var tick_dt = TickManager.TICK_DURATION
+	var stage_started := Time.get_ticks_usec() if profiling_enabled else 0
 
+	resource_index.rebuild_static(active_resource_blobs)
 	# 1. Spawning from Wave Manager
 	if is_wave_active and wave_manager:
 		var due_events = wave_manager.advance_tick()
@@ -282,7 +303,7 @@ func _simulation_tick() -> void:
 			var any_blob_harvestable = false
 			if not active_resource_blobs.is_empty():
 				for d in active_defenses:
-					if is_instance_valid(d) and (d.is_targeting_blob() or d.can_reach_any_blob(active_resource_blobs)):
+					if is_instance_valid(d) and (d.is_targeting_blob() or d.can_reach_any_blob(resource_index.query_radius(d.global_position, d.range_px + HexMath.tiles_to_pixel_dist(GameBalance.RESOURCE_BLOB_TARGET_RADIUS_TILES) + 0.01))):
 						any_blob_harvestable = true
 						break
 
@@ -291,9 +312,15 @@ func _simulation_tick() -> void:
 			else:
 				_on_wave_cleared()
 
+	_profile_stage("spawning", stage_started)
+	stage_started = Time.get_ticks_usec() if profiling_enabled else 0
 	# 2. Combat Projectiles (stable targets; splits join the next tick).
-	var enemies_this_tick := active_enemies.duplicate()
-	combat_system.advance_tick(enemies_this_tick, active_resource_blobs.duplicate())
+	_enemy_tick_snapshot.assign(active_enemies)
+	var enemies_this_tick := _enemy_tick_snapshot
+	_blob_tick_snapshot.assign(active_resource_blobs)
+	combat_system.advance_tick(enemies_this_tick, _blob_tick_snapshot)
+	_profile_stage("projectiles", stage_started)
+	stage_started = Time.get_ticks_usec() if profiling_enabled else 0
 
 	# 3. Advance Enemies
 	# Snapshot iteration: newly split enemies join next tick, never midway through a pass.
@@ -302,21 +329,33 @@ func _simulation_tick() -> void:
 			e.advance_tick(tick_dt, dag, combat_rng)
 			if is_game_over:
 				return
-	var surviving_enemies: Array[Enemy] = []
+	_enemy_survivors.clear()
+	var surviving_enemies := _enemy_survivors
 	for e in active_enemies:
 		if is_instance_valid(e) and not e.is_queued_for_deletion() and e.health > 0:
 			surviving_enemies.append(e)
+	var old_enemies := active_enemies
 	active_enemies = surviving_enemies
+	_enemy_survivors = old_enemies
+	_profile_stage("enemies", stage_started)
+	stage_started = Time.get_ticks_usec() if profiling_enabled else 0
 
+	targeting_index.rebuild(active_enemies)
+	resource_index.rebuild_static(active_resource_blobs)
 	# 4. Advance Defenses
 	for d in active_defenses:
 		if is_instance_valid(d):
-			d.update_combat(tick_dt, active_enemies, active_resource_blobs, dag, is_wave_active)
+			d.update_combat(tick_dt, active_enemies, active_resource_blobs, dag, is_wave_active, targeting_index, resource_index)
 
+	_profile_stage("targeting", stage_started)
+	stage_started = Time.get_ticks_usec() if profiling_enabled else 0
 	if is_wave_active:
 		var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
 		var display_wave = maxi(1, dag.step_count) if dag else 1
 		hud.update_wave_status(display_wave, true, remaining_spawns, active_enemies.size())
+		if hud.is_inspecting_route():
+			hud.set_spike_counts(combat_system.get_spike_counts())
+	_profile_stage("hud", stage_started)
 
 func _input(event: InputEvent) -> void:
 	# Handle activation before GUI focus can consume it on the board proxy.
@@ -1143,6 +1182,9 @@ func _on_quit_to_menu_requested() -> void:
 		hud.show_main_menu()
 
 func rebuild_board() -> void:
+	for defense in active_defenses:
+		if is_instance_valid(defense):
+			defense.invalidate_path_cache()
 	if board_view:
 		board_view.sync_board()
 

@@ -50,6 +50,11 @@ var is_in_active_burst: bool = false
 var is_attacking: bool = false
 var combat_rng: RandomNumberGenerator = null
 var seed_burst_anchor: Node2D = null
+var _path_cache_key: Array = []
+var _path_candidates: Array[Vector2i] = []
+
+func invalidate_path_cache() -> void:
+	_path_cache_key.clear()
 
 ## Ambient life: modular part sheets are horizontal strips (hframes); cycle them as idle.
 const IDLE_PART_FPS: float = 10.0
@@ -88,6 +93,13 @@ func _process(delta: float) -> void:
 func _is_combat_engaged() -> bool:
 	return is_attacking or is_instance_valid(target_entity) or is_instance_valid(track_entity)
 
+func _in_outer_range_sq(distance_sq: float) -> bool:
+	return distance_sq <= (range_px + 0.01) * (range_px + 0.01)
+
+func _in_engagement_band_sq(distance_sq: float) -> bool:
+	var inner := maxf(0.0, min_range_px - 0.01)
+	return _in_outer_range_sq(distance_sq) and distance_sq >= inner * inner
+
 func _in_outer_range(d: float) -> bool:
 	return d <= range_px + 0.01
 
@@ -100,13 +112,16 @@ func _target_radius_px(target: Node2D) -> float:
 
 
 func _target_in_outer_range(target: Node2D) -> bool:
-	return global_position.distance_to(target.global_position) <= range_px + _target_radius_px(target) + 0.01
+	var outer := range_px + _target_radius_px(target) + 0.01
+	return global_position.distance_squared_to(target.global_position) <= outer * outer
 
 
 func _target_in_engagement_band(target: Node2D) -> bool:
-	var distance := global_position.distance_to(target.global_position)
+	var distance_sq := global_position.distance_squared_to(target.global_position)
 	var radius := _target_radius_px(target)
-	return distance <= range_px + radius + 0.01 and distance + radius >= min_range_px - 0.01
+	var outer := range_px + radius + 0.01
+	var inner := maxf(0.0, min_range_px - radius - 0.01)
+	return distance_sq <= outer * outer and distance_sq >= inner * inner
 
 func _aim_aligned() -> bool:
 	return absf(angle_difference(simulation_aim_rad, target_angle_rad)) <= AIM_ALIGN_RAD
@@ -351,7 +366,7 @@ func _is_target_valid(tgt) -> bool:
 		return tgt.health > 0 and not tgt.is_harvesting
 	return false
 
-func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG = null, is_wave_active: bool = true) -> void:
+func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG = null, is_wave_active: bool = true, enemy_index = null, blob_index = null) -> void:
 	if is_preview or attributes == null or is_queued_for_deletion():
 		return
 	# 1. Intra-burst firing progression
@@ -386,7 +401,13 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG
 
 	# 3. Visual track (outer range) vs fire target (engagement band only).
 	# Keep following units inside the inner deadzone; do not open fire on them.
-	_refresh_track_and_fire_targets(enemies, blobs)
+	# A sticky enemy needs no acquisition scan. Blob/seed tracking must still yield to enemies.
+	if not _is_target_valid(track_entity) or not (track_entity is Enemy) or not _target_in_outer_range(track_entity):
+		var nearby_enemies: Array = enemy_index.query_radius(global_position, range_px + 0.01) if enemy_index != null else enemies
+		var nearby_blobs: Array = blob_index.query_radius(global_position, range_px + HexMath.tiles_to_pixel_dist(GameBalance.RESOURCE_BLOB_TARGET_RADIUS_TILES) + 0.01) if blob_index != null else blobs
+		_refresh_track_and_fire_targets(nearby_enemies, nearby_blobs)
+	else:
+		target_entity = track_entity
 
 	# Flak Area-Denial: pick a path seed and slew onto it (fires after aim+lock, not instantly).
 	if not is_instance_valid(track_entity) and not is_instance_valid(target_entity) \
@@ -417,7 +438,7 @@ func _refresh_track_and_fire_targets(enemies: Array, blobs: Array) -> void:
 			for e in enemies:
 				if not _is_target_valid(e):
 					continue
-				if _in_outer_range(global_position.distance_to(e.global_position)):
+				if _in_outer_range_sq(global_position.distance_squared_to(e.global_position)):
 					_release_seed_burst_anchor()
 					break
 		else:
@@ -429,7 +450,7 @@ func _refresh_track_and_fire_targets(enemies: Array, blobs: Array) -> void:
 				for e in enemies:
 					if not _is_target_valid(e):
 						continue
-					if _in_outer_range(global_position.distance_to(e.global_position)):
+					if _in_outer_range_sq(global_position.distance_squared_to(e.global_position)):
 						track_entity = null
 						target_entity = null
 						current_lock_on_ticks = 0
@@ -445,13 +466,13 @@ func _refresh_track_and_fire_targets(enemies: Array, blobs: Array) -> void:
 		for e in enemies:
 			if not _is_target_valid(e):
 				continue
-			var d = global_position.distance_to(e.global_position)
-			if not _in_outer_range(d):
+			var d = global_position.distance_squared_to(e.global_position)
+			if not _in_outer_range_sq(d):
 				continue
 			if d < best_outer_d:
 				best_outer_d = d
 				best_outer = e
-			if _in_engagement_band(d) and d < best_engage_d:
+			if _in_engagement_band_sq(d) and d < best_engage_d:
 				best_engage_d = d
 				best_engage = e
 
@@ -459,7 +480,7 @@ func _refresh_track_and_fire_targets(enemies: Array, blobs: Array) -> void:
 			for b in blobs:
 				if not _is_target_valid(b):
 					continue
-				var d = global_position.distance_to(b.global_position)
+				var d = global_position.distance_squared_to(b.global_position)
 				if not _target_in_outer_range(b):
 					continue
 				if d < best_outer_d:
@@ -547,15 +568,16 @@ func _seed_area_denial_spikes(dag: HexDAG = null) -> void:
 	if is_instance_valid(seed_burst_anchor):
 		return # Already slewing onto / holding a seed aim point.
 
+	var cache_key := [dag.get_instance_id(), dag.step_count, range_px, min_range_px, global_position]
+	if _path_cache_key != cache_key:
+		_path_cache_key = cache_key
+		_path_candidates.clear()
+		for tile in dag.nodes:
+			if dag.nodes[tile].type == HexDAG.NodeType.PATH and _in_engagement_band(global_position.distance_to(HexMath.hex_to_pixel(tile))):
+				_path_candidates.append(tile)
 	var candidates: Array = []
-	for coord_key in dag.nodes.keys():
-		var node_info = dag.nodes[coord_key]
-		if node_info.type != HexDAG.NodeType.PATH:
-			continue
+	for coord_key in _path_candidates:
 		var node_px = HexMath.hex_to_pixel(coord_key)
-		var d = global_position.distance_to(node_px)
-		if not _in_engagement_band(d):
-			continue
 		var dist_core: int = dag.dist_from_core.get(coord_key, 999)
 		var jitter = _path_perpendicular_jitter(dag, coord_key, node_px)
 		candidates.append({

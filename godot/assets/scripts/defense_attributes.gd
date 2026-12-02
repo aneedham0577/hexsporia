@@ -181,7 +181,14 @@ func _apply_chassis_donor(donor_type: int) -> void:
 
 ## Creates the complete declarative ProjectilePayload for a shot fired by this defense.
 ## Base defines delivery physics & core payload; donors declaratively enrich the payload.
+var _payload_key: Array = []
+var _cached_payload: ProjectilePayload
+
 func create_projectile_payload() -> ProjectilePayload:
+	var key := [base_archetype, donor_1, donor_2, merge_level, damage]
+	if key == _payload_key and _cached_payload != null:
+		return _cached_payload
+	_payload_key = key
 	var payload = ProjectilePayload.create_default(base_archetype)
 	payload.direct_damage = damage
 
@@ -205,6 +212,7 @@ func create_projectile_payload() -> ProjectilePayload:
 	# Combat has always used final chassis damage for the direct hit. Keep that
 	# value authoritative in the payload too, so UI and projectiles agree.
 	payload.direct_damage = damage
+	_cached_payload = payload
 	return payload
 
 func _contribute_projectile_payload(donor_type: int, p: ProjectilePayload) -> void:

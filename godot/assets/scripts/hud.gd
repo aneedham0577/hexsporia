@@ -1243,11 +1243,19 @@ func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 	else:
 		spore_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
 
+var _wave_status_key: Array = []
+
 func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 0, enemies_active: int = 0) -> void:
 	is_wave_running = is_active
+	var status_key := [wave_num, is_active, remaining_spawns, enemies_active, is_game_over_inspect]
+	if status_key == _wave_status_key:
+		return
+	var phase_changed: bool = _wave_status_key.is_empty() or _wave_status_key[1] != is_active or _wave_status_key[4] != is_game_over_inspect
+	_wave_status_key = status_key
 	if not wave_label or not btn_start_wave:
 		return
-	_refresh_confirm_for_highlight()
+	if phase_changed:
+		_refresh_confirm_for_highlight()
 	btn_start_wave.visible = not is_active and not is_game_over_inspect
 	if is_game_over_inspect:
 		wave_label.text = "GAME OVER - WAVE %d" % wave_num
@@ -1278,8 +1286,15 @@ func update_step_count(_steps: int, biomass_amount: int = 100) -> void:
 		step_label.add_theme_color_override("font_color", Color("4ade80"))
 	set_biomass(biomass_amount)
 
+func is_inspecting_route() -> bool:
+	return _context_open and _context_mode == "info" and _inspected_tile_type == HexDAG.NodeType.PATH
+
 func set_spike_counts(counts: Dictionary) -> void:
+	if _spike_counts == counts:
+		return
 	_spike_counts = counts
+	if _context_open and _context_mode == "info" and _inspected_tile_type == HexDAG.NodeType.PATH:
+		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the Core.\n[b]SPIKE CHARGES:[/b] %d" % int(_spike_counts.get(inspected_defense_coord, 0))
 
 func is_confirm_available() -> bool:
 	return _context_open and _confirm_enabled and btn_confirm and btn_confirm.visible and not btn_confirm.disabled
@@ -1379,8 +1394,8 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 		var spike_n = int(_spike_counts.get(coord, 0))
 		inspector_title.text = "BIOLOGICAL TRAIL"
 		inspector_title.modulate = Color(0.65, 0.75, 0.85, 1.0)
-		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the Core.\n[b]TRAPS ON TILE:[/b] %d (capacity: 3)" % spike_n
-		inspector_notice.text = "[color=#94a3b8]Cannot build here. Flak towers scatter caltrops onto trails; each trap damages an enemy that crosses it.[/color]"
+		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the Core.\n[b]SPIKE CHARGES:[/b] %d" % spike_n
+		inspector_notice.text = "[color=#94a3b8]Cannot build here. Flak towers scatter caltrops onto trails; each charge damages an enemy that crosses it. Unused spikes clear at wave end.[/color]"
 		_set_confirm(false)
 
 	_set_context_visible(true)
@@ -2490,6 +2505,8 @@ func _reset_delete_confirmation(button: Button) -> void:
 		button.remove_theme_color_override(key)
 
 
+var _focus_layout_key: Array = []
+
 func _wire_context_focus() -> void:
 	# Tab follows reading order; arrow keys follow the actual rows.
 	var types: Array[Control] = []
@@ -2505,6 +2522,10 @@ func _wire_context_focus() -> void:
 	var chrome: Array[Control] = [btn_menu]
 	if btn_start_wave.visible and not btn_start_wave.disabled:
 		chrome.append(btn_start_wave)
+	var layout_key := [_context_open, types, actions, chrome, _tutorial_panel.visible if is_instance_valid(_tutorial_panel) else false]
+	if layout_key == _focus_layout_key:
+		return
+	_focus_layout_key = layout_key
 	var controls: Array[Control] = []
 	controls.append_array(chrome)
 	if _context_open:

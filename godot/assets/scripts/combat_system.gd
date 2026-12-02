@@ -36,6 +36,65 @@ const PROJ_SHELL_HEX: float = 0.45
 const PROJ_PELLET_HEX: float = 0.35
 const PROJ_SPIKE_HEX: float = 0.40
 
+const SpatialIndex = preload("res://assets/scripts/spatial_index.gd")
+var enemy_index = SpatialIndex.new()
+var blob_index = SpatialIndex.new()
+var spatial_queries_enabled := true
+var _query_phase := false
+var _projectile_buffer: Array[SimProjectile] = []
+var _visual_pool: Dictionary = {}
+var visual_nodes_created := 0
+var visual_nodes_reused := 0
+const VISUAL_POOL_LIMIT := 256
+
+func _take_visual(kind: String) -> Node2D:
+	var pool: Array = _visual_pool.get(kind, [])
+	var node: Node2D
+	if not pool.is_empty():
+		node = pool.pop_back()
+		visual_nodes_reused += 1
+	else:
+		match kind:
+			"line":
+				node = Line2D.new()
+			"pop":
+				node = AnimatedSprite2D.new()
+			_:
+				node = Sprite2D.new()
+		node.set_meta("pool_kind", kind)
+		visual_nodes_created += 1
+	node.transform = Transform2D.IDENTITY
+	node.modulate = Color.WHITE
+	node.visible = true
+	node.z_index = 0
+	node.z_as_relative = true
+	if node is Line2D:
+		node.clear_points()
+		node.begin_cap_mode = Line2D.LINE_CAP_NONE
+		node.end_cap_mode = Line2D.LINE_CAP_NONE
+	return node
+
+func _recycle_visual(node: Node2D) -> void:
+	if not is_instance_valid(node) or node.is_queued_for_deletion():
+		return
+	var kind: String = node.get_meta("pool_kind")
+	if not _visual_pool.has(kind):
+		_visual_pool[kind] = []
+	if _visual_pool[kind].size() >= VISUAL_POOL_LIMIT:
+		node.queue_free()
+		return
+	if node is AnimatedSprite2D:
+		node.stop()
+	node.get_parent().remove_child(node)
+	_visual_pool[kind].append(node)
+
+func _exit_tree() -> void:
+	for pool in _visual_pool.values():
+		for node in pool:
+			if is_instance_valid(node):
+				node.free()
+	_visual_pool.clear()
+
 var effects_node: Node2D
 var active_projectiles: Array[SimProjectile] = []
 var time_scale: float = 1.0
@@ -55,7 +114,7 @@ func clear() -> void:
 func get_spike_counts() -> Dictionary:
 	var counts: Dictionary = {}
 	for p in active_projectiles:
-		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
+		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0 and p.ticks_remaining <= 0 and p.pierce_remaining > 0:
 			var hx: Vector2i = HexMath.pixel_to_hex(p.target_pos)
 			var stacks: int = int(counts.get(hx, 0)) + p.pierce_remaining
 			counts[hx] = stacks
@@ -66,6 +125,7 @@ func clear_ground_hazards() -> void:
 	var remaining: Array[SimProjectile] = []
 	for p in active_projectiles:
 		if p.ticks_remaining > 0:
+			p.ground_hazard_ticks = 0 # Late impacts may finish, but cannot seed traps after wave end.
 			# Keep in-flight shells, bullets, and laser beams active so they finish their flight
 			remaining.append(p)
 		else:
@@ -77,10 +137,16 @@ func clear_ground_hazards() -> void:
 	active_projectiles = remaining
 
 func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
-	var remaining: Array[SimProjectile] = []
+	if spatial_queries_enabled:
+		enemy_index.rebuild(active_enemies)
+		blob_index.rebuild_static(active_resource_blobs)
+	_query_phase = spatial_queries_enabled
+	_projectile_buffer.clear()
+	var remaining := _projectile_buffer
 	var initial_count := active_projectiles.size()
 	# Impact-created hazards start on the next tick, rather than joining this iteration.
-	for p in active_projectiles.duplicate():
+	for projectile_index in range(initial_count):
+		var p := active_projectiles[projectile_index]
 		if p.ticks_remaining > 0:
 			p.ticks_remaining -= 1
 			# Continuous pierce sweep for piercing beams / high-velocity needle shots
@@ -105,7 +171,16 @@ func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[Res
 					p.visual_node = null
 	for index in range(initial_count, active_projectiles.size()):
 		remaining.append(active_projectiles[index])
+	var previous := active_projectiles
 	active_projectiles = remaining
+	_projectile_buffer = previous
+	_query_phase = false
+
+func _near_enemies(enemies: Array, center: Vector2, radius: float) -> Array:
+	return enemy_index.query_radius(center, radius) if _query_phase else enemies
+
+func _near_blobs(blobs: Array, center: Vector2, radius: float) -> Array:
+	return blob_index.query_radius(center, radius) if _query_phase else blobs
 
 func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D, _active_enemies: Array[Enemy], _active_resource_blobs: Array[ResourceBlob], attr: DefenseAttributes = null) -> void:
 	var payload: ProjectilePayload
@@ -164,9 +239,9 @@ func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int
 
 func _resolve_pierce_sweep(p: SimProjectile, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	var sweep_radius = 14.0
-	for e in active_enemies:
+	for e in (enemy_index.query_rect(Rect2(p.origin_pos, Vector2.ZERO).expand(p.target_pos).grow(sweep_radius)) if _query_phase else active_enemies):
 		if is_instance_valid(e) and not e.is_queued_for_deletion() and e.is_damageable() and not p.already_hit.has(e.get_instance_id()):
-			if _dist_point_to_segment(e.global_position, p.origin_pos, p.target_pos) <= sweep_radius:
+			if _dist_point_to_segment_squared(e.global_position, p.origin_pos, p.target_pos) <= sweep_radius * sweep_radius:
 				p.already_hit[e.get_instance_id()] = true
 				_apply_hit_to_target(e, p.payload, e.global_position, _payload_is_kinetic(p.payload))
 				p.pierce_remaining -= 1
@@ -177,9 +252,9 @@ func _resolve_pierce_sweep(p: SimProjectile, active_enemies: Array[Enemy], activ
 				if p.pierce_remaining <= 0:
 					return
 
-	for b in active_resource_blobs:
+	for b in (blob_index.query_rect(Rect2(p.origin_pos, Vector2.ZERO).expand(p.target_pos).grow(sweep_radius)) if _query_phase else active_resource_blobs):
 		if is_instance_valid(b) and not b.is_queued_for_deletion() and not p.already_hit.has(b.get_instance_id()):
-			if _dist_point_to_segment(b.global_position, p.origin_pos, p.target_pos) <= sweep_radius:
+			if _dist_point_to_segment_squared(b.global_position, p.origin_pos, p.target_pos) <= sweep_radius * sweep_radius:
 				p.already_hit[b.get_instance_id()] = true
 				b.take_damage(p.payload.direct_damage)
 				_trigger_modular_impact_payloads(p, b.global_position, active_enemies, active_resource_blobs)
@@ -198,17 +273,17 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 			hit_pos = hit_target.global_position
 
 	if hit_target == null and p.pierce_remaining > 0:
-		for e in active_enemies:
+		for e in _near_enemies(active_enemies, p.target_pos, 14.0):
 			if is_instance_valid(e) and not e.is_queued_for_deletion() and e.is_damageable() and not p.already_hit.has(e.get_instance_id()):
-				if e.global_position.distance_to(p.target_pos) < 14.0:
+				if e.global_position.distance_squared_to(p.target_pos) < 196.0:
 					hit_target = e
 					hit_pos = e.global_position
 					break
 
 	if hit_target == null and p.pierce_remaining > 0:
-		for b in active_resource_blobs:
+		for b in _near_blobs(active_resource_blobs, p.target_pos, 16.0):
 			if is_instance_valid(b) and not b.is_queued_for_deletion() and not p.already_hit.has(b.get_instance_id()):
-				if b.global_position.distance_to(p.target_pos) < 16.0:
+				if b.global_position.distance_squared_to(p.target_pos) < 256.0:
 					hit_target = b
 					hit_pos = b.global_position
 					break
@@ -234,7 +309,7 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 			_spawn_explosion(hit_pos, p.payload.aoe_radius_tiles)
 			_apply_aoe_damage(hit_pos, p.payload, active_enemies, active_resource_blobs)
 
-		if p.payload.ground_hazard_type == "caltrop_spike":
+		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
 			# Only drop a caltrop spike at the end of the line if it was an intentional scatter pellet (Flak)
 			# or if an AoE ordnance detonated here. Piercing laser beams do not drop spikes at empty endpoints.
 			if p.payload.delivery == ProjectilePayload.DeliveryType.SCATTER_PELLET:
@@ -258,24 +333,24 @@ func _trigger_modular_impact_payloads(p: SimProjectile, impact_pos: Vector2, act
 
 		# If an AoE blast carries caltrop spikes (e.g. Artillery + Flak),
 		# scatter cluster spikes in the blast crater!
-		if p.payload.ground_hazard_type == "caltrop_spike":
+		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
 			_spawn_crater_caltrop_cluster(impact_pos, p.payload)
 
 	# 2. Caltrop Spikes dropped at impact location (e.g. Laser + Flak drops spikes under pierced enemies!)
-	elif p.payload.ground_hazard_type == "caltrop_spike":
+	elif p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
 		_spawn_ground_spike_hazard(impact_pos, p.payload)
 
 	# 3. Chain Lightning Arcs from Impact Location
 	if p.payload.chain_count > 0:
 		_resolve_chain_lightning(impact_pos, p.payload.chain_damage, p.payload.chain_count, p.payload, active_enemies)
 
-func _spawn_ground_spike_hazard(pos: Vector2, payload: ProjectilePayload) -> void:
+func _spawn_ground_spike_hazard(pos: Vector2, payload: ProjectilePayload, play_sound: bool = true) -> void:
 	# Check if an existing caltrop spike is already deployed on this hex tile to stack hits!
 	var snap_radius = 12.0
 	for p in active_projectiles:
 		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0 and p.ticks_remaining <= 0 and p.pierce_remaining > 0:
-			if p.target_pos.distance_to(pos) <= snap_radius:
-				p.pierce_remaining = mini(p.pierce_remaining + 1, 3) # Stack up to 3 triggers
+			if p.target_pos.distance_squared_to(pos) <= snap_radius * snap_radius and (p.payload == payload or p.payload.serialize() == payload.serialize()):
+				p.pierce_remaining += 1 # Every deposited spike adds one trigger; no capacity cap.
 				return
 
 	var hazard_sim = SimProjectile.new()
@@ -287,7 +362,8 @@ func _spawn_ground_spike_hazard(pos: Vector2, payload: ProjectilePayload) -> voi
 	hazard_sim.ground_hazard_ticks = payload.ground_hazard_ticks
 	hazard_sim.visual_node = _spawn_ground_spike(pos, payload)
 	active_projectiles.append(hazard_sim)
-	AudioManager.play_sfx("flak_land", 0.025, 0.0, pos)
+	if play_sound:
+		AudioManager.play_sfx("flak_land", 0.025, 0.0, pos)
 
 func _payload_is_kinetic(payload: ProjectilePayload) -> bool:
 	match payload.delivery:
@@ -321,18 +397,18 @@ func _apply_hit_to_target(target: Node2D, payload: ProjectilePayload, hit_pos: V
 
 func _apply_aoe_damage(pos: Vector2, payload: ProjectilePayload, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	var blast_radius: float = HexMath.tiles_to_pixel_dist(payload.aoe_radius_tiles)
-	for e in active_enemies:
+	for e in _near_enemies(active_enemies, pos, blast_radius):
 		if is_instance_valid(e) and e.is_damageable():
-			if e.global_position.distance_to(pos) <= blast_radius:
+			if e.global_position.distance_squared_to(pos) <= blast_radius * blast_radius:
 				e.take_damage(payload.aoe_damage, false)
 				if payload.status_slow_ticks > 0:
 					e.apply_slowdown(payload.status_slow_ratio, payload.status_slow_ticks)
 				if payload.status_shock_duration_ticks > 0:
 					e.apply_shock(payload.status_shock_duration_ticks)
 
-	for b in active_resource_blobs:
+	for b in _near_blobs(active_resource_blobs, pos, blast_radius):
 		if is_instance_valid(b) and not b.is_queued_for_deletion():
-			if b.global_position.distance_to(pos) <= blast_radius:
+			if b.global_position.distance_squared_to(pos) <= blast_radius * blast_radius:
 				b.take_damage(payload.aoe_damage)
 
 func _resolve_chain_lightning(origin_pos: Vector2, dmg: int, max_chains: int, payload: ProjectilePayload, active_enemies: Array[Enemy]) -> void:
@@ -342,10 +418,10 @@ func _resolve_chain_lightning(origin_pos: Vector2, dmg: int, max_chains: int, pa
 
 	while chains_left > 0:
 		var best_tgt: Enemy = null
-		var best_d = payload.chain_range_px
-		for e in active_enemies:
+		var best_d = payload.chain_range_px * payload.chain_range_px
+		for e in _near_enemies(active_enemies, cur_pos, payload.chain_range_px):
 			if is_instance_valid(e) and not e.is_queued_for_deletion() and e.is_damageable() and not hit_ids.has(e.get_instance_id()):
-				var d = e.global_position.distance_to(cur_pos)
+				var d = e.global_position.distance_squared_to(cur_pos)
 				if d < best_d:
 					best_d = d
 					best_tgt = e
@@ -365,12 +441,12 @@ func _resolve_chain_lightning(origin_pos: Vector2, dmg: int, max_chains: int, pa
 			break
 
 func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy]) -> void:
-	if p.payload.ground_hazard_type == "caltrop_spike":
+	if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
 		# Caltrop trap detonates when an enemy walks over it
 		var trigger_radius: float = 14.0
-		for e in active_enemies:
+		for e in _near_enemies(active_enemies, p.target_pos, trigger_radius):
 			if is_instance_valid(e) and e.is_damageable():
-				if e.global_position.distance_to(p.target_pos) <= trigger_radius:
+				if e.global_position.distance_squared_to(p.target_pos) <= trigger_radius * trigger_radius:
 					_apply_hit_to_target(e, p.payload, p.target_pos, _payload_is_kinetic(p.payload))
 					AudioManager.play_sfx("flak_trigger", 0.025, 0.0, p.target_pos)
 					p.pierce_remaining -= 1
@@ -384,9 +460,9 @@ func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy])
 
 	if p.payload.ground_hazard_type == "crater_scorch":
 		var hazard_radius: float = HexMath.tiles_to_pixel_dist(0.65)
-		for e in active_enemies:
+		for e in _near_enemies(active_enemies, p.target_pos, hazard_radius):
 			if is_instance_valid(e) and e.is_damageable():
-				if e.global_position.distance_to(p.target_pos) <= hazard_radius:
+				if e.global_position.distance_squared_to(p.target_pos) <= hazard_radius * hazard_radius:
 					e.take_damage(maxi(1, int(round(float(p.payload.direct_damage) * 0.20))), false)
 
 # ==============================================================================
@@ -409,7 +485,7 @@ func _spawn_procedural_lightning_arc(from_pos: Vector2, to_pos: Vector2) -> void
 	points.append(to_pos)
 
 	# 1. Outer electric violet/cyan halo glow
-	var outer = Line2D.new()
+	var outer: Line2D = _take_visual("line")
 	outer.width = 5.2
 	outer.default_color = Color(0.7, 0.4, 2.5, 0.9)
 	outer.begin_cap_mode = Line2D.LINE_CAP_ROUND
@@ -420,7 +496,7 @@ func _spawn_procedural_lightning_arc(from_pos: Vector2, to_pos: Vector2) -> void
 	effects_node.add_child(outer)
 
 	# 2. Inner pure white high-voltage core
-	var core = Line2D.new()
+	var core: Line2D = _take_visual("line")
 	core.width = 2.0
 	core.default_color = Color(1.0, 1.0, 1.0, 1.0)
 	core.begin_cap_mode = Line2D.LINE_CAP_ROUND
@@ -434,8 +510,8 @@ func _spawn_procedural_lightning_arc(from_pos: Vector2, to_pos: Vector2) -> void
 	var tw = create_tween().bind_node(outer)
 	tw.tween_property(core, "modulate:a", 0.0, duration * 0.75)
 	tw.parallel().tween_property(outer, "modulate:a", 0.0, duration)
-	tw.tween_callback(core.queue_free)
-	tw.tween_callback(outer.queue_free)
+	tw.tween_callback(_recycle_visual.bind(core))
+	tw.tween_callback(_recycle_visual.bind(outer))
 
 ## Impact effects: bullet sparks, laser flash cross, explosions, electric bursts
 func _spawn_impact_fx(pos: Vector2, fx_type: ProjectilePayload.ImpactFxType) -> void:
@@ -468,7 +544,7 @@ func _spawn_impact_fx(pos: Vector2, fx_type: ProjectilePayload.ImpactFxType) -> 
 
 		ProjectilePayload.ImpactFxType.BULLET_SPARK:
 			# Quick kinetic impact flash
-			var spark = Sprite2D.new()
+			var spark: Sprite2D = _take_visual("sprite")
 			spark.texture = TEX_BULLET
 			spark.position = pos
 			HexMath.apply_art_scale(spark, PROJ_BULLET_HEX * 0.85, PROJ_BULLET_HEX * 0.85)
@@ -483,13 +559,13 @@ func _spawn_impact_fx(pos: Vector2, fx_type: ProjectilePayload.ImpactFxType) -> 
 				0.08
 			)
 			tw.parallel().tween_property(spark, "modulate:a", 0.0, 0.08)
-			tw.tween_callback(spark.queue_free)
+			tw.tween_callback(_recycle_visual.bind(spark))
 
 		ProjectilePayload.ImpactFxType.ELECTRIC_BURST:
 			# Multi-forked micro spark burst
 			for k in range(3):
 				var spark_dir = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized()
-				var zap = Line2D.new()
+				var zap: Line2D = _take_visual("line")
 				zap.width = 1.6
 				zap.default_color = Color(0.8, 0.5, 2.5, 1.0)
 				zap.add_point(pos)
@@ -498,7 +574,7 @@ func _spawn_impact_fx(pos: Vector2, fx_type: ProjectilePayload.ImpactFxType) -> 
 				effects_node.add_child(zap)
 				var tw = create_tween().bind_node(zap)
 				tw.tween_property(zap, "modulate:a", 0.0, 0.10)
-				tw.tween_callback(zap.queue_free)
+				tw.tween_callback(_recycle_visual.bind(zap))
 
 		ProjectilePayload.ImpactFxType.EXPLOSION:
 			_spawn_explosion(pos, 0.95)
@@ -507,7 +583,7 @@ func _spawn_impact_fx(pos: Vector2, fx_type: ProjectilePayload.ImpactFxType) -> 
 			pass
 
 func _spawn_ballistic_bullet(origin: Vector2, target: Vector2, payload: ProjectilePayload) -> void:
-	var bullet = Sprite2D.new()
+	var bullet: Sprite2D = _take_visual("sprite")
 	bullet.texture = TEX_BULLET
 	bullet.position = origin
 	var flight_dir = (target - origin).normalized()
@@ -526,11 +602,11 @@ func _spawn_ballistic_bullet(origin: Vector2, target: Vector2, payload: Projecti
 
 	var tween = create_tween().bind_node(bullet)
 	tween.tween_property(bullet, "position", target, duration).set_trans(Tween.TRANS_LINEAR)
-	tween.tween_callback(bullet.queue_free)
+	tween.tween_callback(_recycle_visual.bind(bullet))
 
 func _spawn_piercing_lance(origin: Vector2, target: Vector2, payload: ProjectilePayload, _attr: DefenseAttributes = null) -> void:
 	# Continuous energy beam lance with inner core and glowing halo
-	var outer_beam = Line2D.new()
+	var outer_beam: Line2D = _take_visual("line")
 	outer_beam.width = 5.6 * payload.projectile_scale.x
 	outer_beam.default_color = Color(0.2, 0.85, 1.0, 0.9)
 	outer_beam.begin_cap_mode = Line2D.LINE_CAP_ROUND
@@ -543,7 +619,7 @@ func _spawn_piercing_lance(origin: Vector2, target: Vector2, payload: Projectile
 	outer_beam.z_index = 44
 	effects_node.add_child(outer_beam)
 
-	var inner_beam = Line2D.new()
+	var inner_beam: Line2D = _take_visual("line")
 	inner_beam.width = 2.2 * payload.projectile_scale.x
 	inner_beam.default_color = Color(1.0, 1.0, 1.0, 1.0)
 	inner_beam.begin_cap_mode = Line2D.LINE_CAP_ROUND
@@ -562,8 +638,8 @@ func _spawn_piercing_lance(origin: Vector2, target: Vector2, payload: Projectile
 	tw.tween_interval(duration * 0.5)
 	tw.parallel().tween_property(outer_beam, "modulate:a", 0.0, duration * 0.5)
 	tw.parallel().tween_property(inner_beam, "modulate:a", 0.0, duration * 0.5)
-	tw.tween_callback(outer_beam.queue_free)
-	tw.tween_callback(inner_beam.queue_free)
+	tw.tween_callback(_recycle_visual.bind(inner_beam))
+	tw.tween_callback(_recycle_visual.bind(outer_beam))
 
 func _spawn_parabolic_shell(origin: Vector2, target: Vector2, payload: ProjectilePayload) -> void:
 	var shell = Sprite2D.new()
@@ -649,22 +725,14 @@ func _spawn_ground_spike(pos: Vector2, payload: ProjectilePayload) -> Node2D:
 	return spike
 
 func _spawn_crater_caltrop_cluster(center_pos: Vector2, payload: ProjectilePayload) -> void:
-	# Spawns 2-3 persistent shrapnel spike traps scattered inside the detonation crater
+	# Adds two spike charges around the crater, consolidating nearby compatible piles.
 	var spike_count = 2
 	for i in range(spike_count):
 		var offset_angle = combat_rng.randf_range(0.0, TAU)
 		var offset_dist = combat_rng.randf_range(6.0, 16.0)
 		var spike_pos = center_pos + Vector2(cos(offset_angle), sin(offset_angle)) * offset_dist
 
-		var cluster_sim = SimProjectile.new()
-		cluster_sim.payload = payload
-		cluster_sim.ticks_remaining = 0
-		cluster_sim.origin_pos = center_pos
-		cluster_sim.target_pos = spike_pos
-		cluster_sim.pierce_remaining = 1
-		cluster_sim.ground_hazard_ticks = payload.ground_hazard_ticks
-		cluster_sim.visual_node = _spawn_ground_spike(spike_pos, payload)
-		active_projectiles.append(cluster_sim)
+		_spawn_ground_spike_hazard(spike_pos, payload, false)
 
 func _spawn_explosion(impact_pos: Vector2, radius_tiles: float = 0.95) -> void:
 	var target_radius_px = HexMath.tiles_to_pixel_dist(radius_tiles)
@@ -720,7 +788,7 @@ func spawn_enemy_death_fx(enemy: Enemy) -> void:
 			AudioManager.play_sfx("slime_pop_acid", 0.08, 0.0, e_pos)
 
 	var pop_sf = SF_POPS.get(enemy.slime_type, SF_POPS["slime_pop"])
-	var pop = AnimatedSprite2D.new()
+	var pop: AnimatedSprite2D = _take_visual("pop")
 	pop.sprite_frames = pop_sf
 	pop.animation = "default"
 	var pop_scale := HexMath.apply_art_scale(pop)
@@ -729,7 +797,15 @@ func spawn_enemy_death_fx(enemy: Enemy) -> void:
 	pop.rotation_degrees = randf_range(0.0, 360.0)
 	effects_node.add_child(pop)
 	pop.play()
-	pop.animation_finished.connect(pop.queue_free)
+	pop.animation_finished.connect(_recycle_visual.bind(pop), CONNECT_ONE_SHOT)
+
+func _dist_point_to_segment_squared(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var length_sq := ab.length_squared()
+	if length_sq == 0.0:
+		return p.distance_squared_to(a)
+	var t := clampf((p - a).dot(ab) / length_sq, 0.0, 1.0)
+	return p.distance_squared_to(a + ab * t)
 
 func _dist_point_to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var ab = b - a
@@ -796,7 +872,7 @@ func deserialize(data: Array, entity_map: Dictionary = {}) -> void:
 		active_projectiles.append(p)
 
 func _spawn_ground_hazard_visual(p: SimProjectile) -> void:
-	if p.payload.ground_hazard_type == "caltrop_spike":
+	if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
 		var spike = Sprite2D.new()
 		spike.texture = TEX_FLAK
 		spike.position = p.target_pos

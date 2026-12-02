@@ -18,6 +18,32 @@ var current_angle: float = 0.0
 var target_angle: float = 0.0
 var health: int = 100
 var flat_armor: int = 0
+var _visual_dirty := false
+
+func _process(_delta: float) -> void:
+	if not _visual_dirty or not anim_sprite or is_emerging or is_shrinking or health <= 0:
+		return
+	_visual_dirty = false
+	anim_sprite.rotation_degrees = current_angle
+	if movement_strategy and shock_ticks <= 0:
+		movement_strategy.update_visual_fx(self)
+
+var _edge_from := Vector2i(2147483647, 2147483647)
+var _edge_to := Vector2i(2147483647, 2147483647)
+var _edge_start := Vector2.ZERO
+var _edge_end := Vector2.ZERO
+var _edge_d1 := 0.0
+var _edge_d2 := 0.0
+
+func _cache_edge(dag: HexDAG) -> void:
+	if _edge_from == current_node and _edge_to == target_node:
+		return
+	_edge_from = current_node
+	_edge_to = target_node
+	_edge_start = HexMath.hex_to_pixel(current_node)
+	_edge_end = HexMath.hex_to_pixel(target_node)
+	_edge_d1 = float(dag.dist_from_core[current_node]) if dag.dist_from_core.has(current_node) else float(HexMath.hex_distance(current_node, dag.core))
+	_edge_d2 = float(dag.dist_from_core[target_node]) if dag.dist_from_core.has(target_node) else float(HexMath.hex_distance(target_node, dag.core))
 var subunits_per_tick: int = 50 # Computed from speed: (speed * 1000) / TICKS_PER_SECOND
 var step_rate: float = 1.0      # Animation playback rate based on speed
 
@@ -436,7 +462,7 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	# Turn Banking Lerp (visual angle follows edge direction)
 	var diff = fposmod(target_angle - current_angle + 180.0, 360.0) - 180.0
 	current_angle = fposmod(current_angle + diff * 0.45, 360.0)
-	anim_sprite.rotation_degrees = current_angle
+	_visual_dirty = true
 
 	# Advance discrete simulation progress via MovementStrategy, modulated by slowdown and shock
 	var delta_subunits: int = 0
@@ -462,17 +488,13 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 
 	# Position Interpolation
-	var p1 = HexMath.hex_to_pixel(current_node)
-	var p2 = HexMath.hex_to_pixel(target_node)
-	position = p1.lerp(p2, clampf(progress, 0.0, 1.0))
+	_cache_edge(dag)
 
-	# Dynamic squash-and-stretch / visual accents via MovementStrategy (paused during shock)
-	if movement_strategy and shock_ticks <= 0:
-		movement_strategy.update_visual_fx(self)
+	# Cosmetic movement accents are published once per rendered frame.
 
 	# Update continuous distance to core:
-	var d1 = float(dag.dist_from_core.get(current_node, HexMath.hex_distance(current_node, dag.core)))
-	var d2 = float(dag.dist_from_core.get(target_node, HexMath.hex_distance(target_node, dag.core)))
+	var d1 := _edge_d1
+	var d2 := _edge_d2
 	current_distance = lerpf(d1, d2, clampf(progress, 0.0, 1.0))
 
 	# Inward Arrival Logic
@@ -507,7 +529,8 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 
 	# Resolve the final edge before publishing position to targeting/collision.
 	if not is_queued_for_deletion():
-		position = HexMath.hex_to_pixel(current_node).lerp(HexMath.hex_to_pixel(target_node), clampf(progress, 0.0, 1.0))
+		_cache_edge(dag)
+		position = _edge_start.lerp(_edge_end, clampf(progress, 0.0, 1.0))
 
 # Legacy compatibility wrapper
 func advance(delta: float, dag: HexDAG) -> void:

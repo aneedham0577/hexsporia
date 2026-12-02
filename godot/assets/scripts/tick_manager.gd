@@ -7,7 +7,7 @@ const TICK_DURATION: float = GameBalance.TICK_DELTA # 0.05s = 50ms
 
 var current_tick: int = 0
 var accumulator: float = 0.0
-const MAX_TICKS_PER_FRAME: int = 256
+const MAX_TICKS_PER_FRAME: int = 8
 var time_scale: float = 1.0:
 	set(value):
 		if is_finite(value):

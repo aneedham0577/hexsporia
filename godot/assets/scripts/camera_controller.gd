@@ -114,14 +114,8 @@ func _process(delta: float) -> void:
 func _clamp_target_cam_pos() -> void:
 	if board_dag == null or board_dag.nodes.is_empty():
 		return
-	var min_pt := Vector2(INF, INF)
-	var max_pt := Vector2(-INF, -INF)
-	for coord in board_dag.nodes.keys() + board_dag.cached_boundary.keys():
-		var p: Vector2 = HexMath.hex_to_pixel(coord)
-		min_pt.x = minf(min_pt.x, p.x)
-		min_pt.y = minf(min_pt.y, p.y)
-		max_pt.x = maxf(max_pt.x, p.x)
-		max_pt.y = maxf(max_pt.y, p.y)
+	var min_pt := board_dag.cached_bounds.position
+	var max_pt := board_dag.cached_bounds.end
 	var vp_half: Vector2 = (get_viewport_rect().size * 0.5) / maxf(target_zoom.x, 0.01)
 	var pad: Vector2 = vp_half * 0.34
 	target_cam_pos.x = clampf(target_cam_pos.x, min_pt.x - pad.x, max_pt.x + pad.x)
