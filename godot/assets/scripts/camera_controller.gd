@@ -116,7 +116,7 @@ func _clamp_target_cam_pos() -> void:
 		return
 	var min_pt := Vector2(INF, INF)
 	var max_pt := Vector2(-INF, -INF)
-	for coord in board_dag.nodes.keys():
+	for coord in board_dag.nodes.keys() + board_dag.cached_boundary.keys():
 		var p: Vector2 = HexMath.hex_to_pixel(coord)
 		min_pt.x = minf(min_pt.x, p.x)
 		min_pt.y = minf(min_pt.y, p.y)
@@ -189,7 +189,7 @@ func _step_selector_in_direction(dir: Vector2) -> void:
 		return
 
 	# Ensure current selector is valid first
-	if not board_dag.nodes.has(selector_coord):
+	if not _is_selectable_tile(selector_coord):
 		selector_coord = _get_nearest_valid_tile(selector_coord)
 
 	# 1. Pure Cardinal D-Pad input (e.g. Up/Down/Left/Right)
@@ -203,7 +203,7 @@ func _step_selector_in_direction(dir: Vector2) -> void:
 		direct_step = Vector2i(0, 1) if dir.y > 0 else Vector2i(0, -1)
 
 	var candidate = selector_coord + direct_step
-	if board_dag.nodes.has(candidate):
+	if _is_selectable_tile(candidate):
 		selector_coord = candidate
 		hex_hovered.emit(selector_coord)
 		return
@@ -219,7 +219,7 @@ func _step_selector_in_direction(dir: Vector2) -> void:
 	elif direct_step == Vector2i(-1, 0):    # LEFT: primary (-1, 0), secondary (-1, 1)
 		alt_step = Vector2i(-1, 1)
 
-	if alt_step != Vector2i.ZERO and board_dag.nodes.has(selector_coord + alt_step):
+	if alt_step != Vector2i.ZERO and _is_selectable_tile(selector_coord + alt_step):
 		selector_coord = selector_coord + alt_step
 		hex_hovered.emit(selector_coord)
 		return
@@ -230,7 +230,7 @@ func _step_selector_in_direction(dir: Vector2) -> void:
 	var best_tile: Vector2i = selector_coord
 	var min_cost: float = INF
 
-	for coord in board_dag.nodes.keys():
+	for coord in board_dag.nodes.keys() + board_dag.cached_boundary.keys():
 		if coord == selector_coord:
 			continue
 		var c_px = HexMath.hex_to_pixel(coord)
@@ -251,7 +251,7 @@ func _step_selector_in_direction(dir: Vector2) -> void:
 func _get_nearest_valid_tile(target: Vector2i) -> Vector2i:
 	if not board_dag or board_dag.nodes.is_empty():
 		return target
-	if board_dag.nodes.has(target):
+	if _is_selectable_tile(target):
 		return target
 
 	# Find closest valid tile in Euclidean/hex distance
@@ -261,7 +261,7 @@ func _get_nearest_valid_tile(target: Vector2i) -> Vector2i:
 		nearest_coord = board_dag.spawners[0]
 	var min_dist_sq: float = INF
 
-	for coord in board_dag.nodes.keys():
+	for coord in board_dag.nodes.keys() + board_dag.cached_boundary.keys():
 		var coord_px = HexMath.hex_to_pixel(coord)
 		var d_sq = target_px.distance_squared_to(coord_px)
 		if d_sq < min_dist_sq:
@@ -317,13 +317,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	# Gamepad Y = secondary / recycle click on selected hex
-	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_Y:
-		is_gamepad_mode = true
-		hex_clicked.emit(selector_coord, true)
-		get_viewport().set_input_as_handled()
-		return
-
 	# 1. Discrete Mouse Wheel Focal Zooming
 	if event is InputEventMouseButton and event.is_pressed():
 		if event.is_action("zoom_in"):
@@ -335,7 +328,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	# 2. Click action (Left click or Gamepad A)
+	# 2. Mouse click action; board activation uses the selector in main._input.
 	if event.is_action("click"):
 		if event is InputEventJoypadButton:
 			is_gamepad_mode = true
@@ -349,7 +342,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			if not is_left_dragging and get_viewport().gui_get_hovered_control() == null:
 				var click_hex := HexMath.pixel_to_hex(get_global_mouse_position())
-				if board_dag and board_dag.nodes.has(click_hex):
+				if board_dag and _is_selectable_tile(click_hex):
 					selector_coord = click_hex
 					var is_secondary = Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("recycle")
 					hex_clicked.emit(click_hex, is_secondary)
@@ -478,3 +471,7 @@ func _zoom_towards(factor: float, screen_pos: Vector2) -> void:
 
 	target_cam_pos += viewport_offset * (1.0 / old_zoom.x - 1.0 / new_zoom.x)
 	target_zoom = new_zoom
+
+
+func _is_selectable_tile(coord: Vector2i) -> bool:
+	return board_dag != null and (board_dag.nodes.has(coord) or board_dag.cached_boundary.has(coord))

@@ -60,7 +60,7 @@ func _start_ambient_pulse() -> void:
 	pulse_tween.tween_property(self, "modulate", Color.WHITE, 0.7).set_trans(Tween.TRANS_SINE)
 
 func take_damage(amount: int) -> void:
-	if health <= 0 or is_harvesting:
+	if amount <= 0 or health <= 0 or is_harvesting or is_queued_for_deletion():
 		return
 	var actual_damage = mini(amount, health)
 	health -= actual_damage
@@ -109,6 +109,9 @@ func _play_harvest_shrink() -> void:
 	t.chain().tween_callback(queue_free)
 
 func expire() -> void:
+	if is_harvesting:
+		return
+	is_harvesting = true
 	expired.emit(self)
 	# Dissolve / shrink away when wave ends unharvested
 	var t = create_tween().set_parallel(true)

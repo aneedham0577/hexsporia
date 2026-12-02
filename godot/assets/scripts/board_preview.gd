@@ -50,11 +50,11 @@ func _clear_merge_preview() -> void:
 	_previewed_donor_type = -1
 
 
-func get_ghost_idle_state() -> Dictionary:
-	return ghost_rig.get_idle_state() if ghost_rig else {}
+func get_ghost_idle_state(coord: Vector2i, defense_type: int) -> Dictionary:
+	return ghost_rig.get_idle_state() if ghost_rig and ghost_rig.visible and coord == _ghost_coord and defense_type == _ghost_type else {}
 
 
-func update_selection(dag: HexDAG, selected_tile: Vector2i, highlighted_type: int, active_defenses: Array) -> void:
+func update_selection(dag: HexDAG, selected_tile: Vector2i, highlighted_type: int, active_defenses: Array, allow_mutations: bool = true) -> void:
 	var has_selection := selected_tile != Vector2i(-999, -999) and dag != null and dag.nodes.has(selected_tile)
 	if not has_selection:
 		clear()
@@ -68,10 +68,13 @@ func update_selection(dag: HexDAG, selected_tile: Vector2i, highlighted_type: in
 		clear()
 		return
 
-	if sel_node.type == HexDAG.NodeType.GROUND and highlighted_type >= 0:
+	if sel_node.type == HexDAG.NodeType.GROUND and highlighted_type in range(5):
 		_clear_merge_preview()
 		_show_range_ring(selected_tile, highlighted_type)
-		_show_place_ghost(selected_tile, highlighted_type)
+		if allow_mutations:
+			_show_place_ghost(selected_tile, highlighted_type)
+		elif ghost_rig:
+			ghost_rig.hide()
 		for d in active_defenses:
 			if is_instance_valid(d):
 				d.set_highlight(false)
@@ -88,10 +91,10 @@ func update_selection(dag: HexDAG, selected_tile: Vector2i, highlighted_type: in
 				d.set_highlight(d.coord == selected_tile)
 				if d.coord == selected_tile:
 					target_def = d
-		if target_def and target_def.attributes and target_def.attributes.merge_level < 3 and highlighted_type >= 0:
+		if allow_mutations and target_def and target_def.attributes and target_def.attributes.merge_level < 3 and highlighted_type in range(5):
 			if _previewed_defense != target_def or _previewed_donor_type != highlighted_type:
 				_clear_merge_preview()
-				var base_attrs: DefenseAttributes = target_def._saved_attrs_for_preview if target_def._saved_attrs_for_preview != null else target_def.attributes
+				var base_attrs: DefenseAttributes = target_def.attributes
 				var merge_attrs := DefenseAttributes.new()
 				merge_attrs.base_archetype = base_attrs.base_archetype
 				merge_attrs.merge_level = base_attrs.merge_level + 1

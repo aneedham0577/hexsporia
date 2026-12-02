@@ -39,6 +39,8 @@ const PROJ_SPIKE_HEX: float = 0.40
 var effects_node: Node2D
 var active_projectiles: Array[SimProjectile] = []
 var time_scale: float = 1.0
+## Gameplay randomness must not share the global cosmetic RNG.
+var combat_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func setup(p_effects_node: Node2D) -> void:
 	effects_node = p_effects_node
@@ -76,7 +78,9 @@ func clear_ground_hazards() -> void:
 
 func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	var remaining: Array[SimProjectile] = []
-	for p in active_projectiles:
+	var initial_count := active_projectiles.size()
+	# Impact-created hazards start on the next tick, rather than joining this iteration.
+	for p in active_projectiles.duplicate():
 		if p.ticks_remaining > 0:
 			p.ticks_remaining -= 1
 			# Continuous pierce sweep for piercing beams / high-velocity needle shots
@@ -99,6 +103,8 @@ func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[Res
 				if is_instance_valid(p.visual_node):
 					p.visual_node.queue_free()
 					p.visual_node = null
+	for index in range(initial_count, active_projectiles.size()):
+		remaining.append(active_projectiles[index])
 	active_projectiles = remaining
 
 func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D, _active_enemies: Array[Enemy], _active_resource_blobs: Array[ResourceBlob], attr: DefenseAttributes = null) -> void:
@@ -147,7 +153,7 @@ func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int
 			var spread_mag: float = 10.0
 			if is_instance_valid(target_ref) and not target_ref.is_queued_for_deletion():
 				spread_mag = 6.0
-			var spread = Vector2(randf_range(-spread_mag, spread_mag), randf_range(-spread_mag, spread_mag))
+			var spread = Vector2(combat_rng.randf_range(-spread_mag, spread_mag), combat_rng.randf_range(-spread_mag, spread_mag))
 			sim_p.target_pos = target + spread
 			sim_p.visual_node = _spawn_scatter_pellet(origin, sim_p.target_pos, payload)
 
@@ -160,7 +166,7 @@ func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int
 func _resolve_pierce_sweep(p: SimProjectile, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	var sweep_radius = 14.0
 	for e in active_enemies:
-		if is_instance_valid(e) and not e.is_queued_for_deletion() and not p.already_hit.has(e.get_instance_id()):
+		if is_instance_valid(e) and not e.is_queued_for_deletion() and e.is_damageable() and not p.already_hit.has(e.get_instance_id()):
 			if _dist_point_to_segment(e.global_position, p.origin_pos, p.target_pos) <= sweep_radius:
 				p.already_hit[e.get_instance_id()] = true
 				_apply_hit_to_target(e, p.payload, e.global_position, _payload_is_kinetic(p.payload))
@@ -194,7 +200,7 @@ func _resolve_projectile_impact(p: SimProjectile, active_enemies: Array[Enemy], 
 
 	if hit_target == null and p.pierce_remaining > 0:
 		for e in active_enemies:
-			if is_instance_valid(e) and not e.is_queued_for_deletion() and not p.already_hit.has(e.get_instance_id()):
+			if is_instance_valid(e) and not e.is_queued_for_deletion() and e.is_damageable() and not p.already_hit.has(e.get_instance_id()):
 				if e.global_position.distance_to(p.target_pos) < 14.0:
 					hit_target = e
 					hit_pos = e.global_position
@@ -268,7 +274,7 @@ func _spawn_ground_spike_hazard(pos: Vector2, payload: ProjectilePayload) -> voi
 	# Check if an existing caltrop spike is already deployed on this hex tile to stack hits!
 	var snap_radius = 12.0
 	for p in active_projectiles:
-		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
+		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0 and p.ticks_remaining <= 0 and p.pierce_remaining > 0:
 			if p.target_pos.distance_to(pos) <= snap_radius:
 				p.pierce_remaining = mini(p.pierce_remaining + 1, 3) # Stack up to 3 triggers
 				return
@@ -293,6 +299,8 @@ func _payload_is_kinetic(payload: ProjectilePayload) -> bool:
 func _apply_hit_to_target(target: Node2D, payload: ProjectilePayload, hit_pos: Vector2, is_kinetic: bool = false) -> void:
 	if not is_instance_valid(target) or target.is_queued_for_deletion():
 		return
+	if target is Enemy and not target.is_damageable():
+		return
 	if target is Enemy:
 		target.take_damage(payload.direct_damage, is_kinetic)
 	elif target.has_method("take_damage"):
@@ -315,7 +323,7 @@ func _apply_hit_to_target(target: Node2D, payload: ProjectilePayload, hit_pos: V
 func _apply_aoe_damage(pos: Vector2, payload: ProjectilePayload, active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
 	var blast_radius: float = HexMath.tiles_to_pixel_dist(payload.aoe_radius_tiles)
 	for e in active_enemies:
-		if is_instance_valid(e) and not e.is_queued_for_deletion():
+		if is_instance_valid(e) and e.is_damageable():
 			if e.global_position.distance_to(pos) <= blast_radius:
 				e.take_damage(payload.aoe_damage, false)
 				if payload.status_slow_ticks > 0:
@@ -337,7 +345,7 @@ func _resolve_chain_lightning(origin_pos: Vector2, dmg: int, max_chains: int, pa
 		var best_tgt: Enemy = null
 		var best_d = payload.chain_range_px
 		for e in active_enemies:
-			if is_instance_valid(e) and not e.is_queued_for_deletion() and not hit_ids.has(e.get_instance_id()):
+			if is_instance_valid(e) and not e.is_queued_for_deletion() and e.is_damageable() and not hit_ids.has(e.get_instance_id()):
 				var d = e.global_position.distance_to(cur_pos)
 				if d < best_d:
 					best_d = d
@@ -362,7 +370,7 @@ func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy])
 		# Caltrop trap detonates when an enemy walks over it
 		var trigger_radius: float = 14.0
 		for e in active_enemies:
-			if is_instance_valid(e) and not e.is_queued_for_deletion():
+			if is_instance_valid(e) and e.is_damageable():
 				if e.global_position.distance_to(p.target_pos) <= trigger_radius:
 					_apply_hit_to_target(e, p.payload, p.target_pos, _payload_is_kinetic(p.payload))
 					AudioManager.play_sfx("flak_trigger", 0.025, 0.0, p.target_pos)
@@ -378,7 +386,7 @@ func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy])
 	if p.payload.ground_hazard_type == "crater_scorch":
 		var hazard_radius: float = HexMath.tiles_to_pixel_dist(0.65)
 		for e in active_enemies:
-			if is_instance_valid(e) and not e.is_queued_for_deletion():
+			if is_instance_valid(e) and e.is_damageable():
 				if e.global_position.distance_to(p.target_pos) <= hazard_radius:
 					e.take_damage(maxi(1, int(round(float(p.payload.direct_damage) * 0.20))), false)
 
@@ -645,8 +653,8 @@ func _spawn_crater_caltrop_cluster(center_pos: Vector2, payload: ProjectilePaylo
 	# Spawns 2-3 persistent shrapnel spike traps scattered inside the detonation crater
 	var spike_count = 2
 	for i in range(spike_count):
-		var offset_angle = randf_range(0.0, TAU)
-		var offset_dist = randf_range(6.0, 16.0)
+		var offset_angle = combat_rng.randf_range(0.0, TAU)
+		var offset_dist = combat_rng.randf_range(6.0, 16.0)
 		var spike_pos = center_pos + Vector2(cos(offset_angle), sin(offset_angle)) * offset_dist
 
 		var cluster_sim = SimProjectile.new()

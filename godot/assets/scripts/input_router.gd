@@ -21,7 +21,8 @@ const ACTION_BACK := "back"
 const ACTION_RESET_VIEW := "reset_view"
 
 const REBINDABLE_ACTIONS := [
-	{"action": "space", "label": "SELECT TILE"},
+	{"action": "space", "label": "SELECT TILE / ACTIVATE"},
+	{"action": "focus_ui", "label": "UI NAVIGATION / TAB"},
 	{"action": ACTION_START_WAVE, "label": "START WAVE"},
 	{"action": ACTION_PREV_DEFENSE, "label": "PREV TURRET"},
 	{"action": ACTION_NEXT_DEFENSE, "label": "NEXT TURRET"},
@@ -91,6 +92,8 @@ static func _is_gamepad_event(ev: InputEvent) -> bool:
 	return ev is InputEventJoypadButton or ev is InputEventJoypadMotion
 
 func rebind_action(action: String, slot: String, new_event: InputEvent) -> void:
+	if action == "space" or _is_reserved_activation(new_event):
+		return
 	if not InputMap.has_action(action) or new_event == null:
 		return
 	var want_pad := (slot == "gamepad")
@@ -129,13 +132,28 @@ func load_bindings() -> void:
 		return
 	for entry in REBINDABLE_ACTIONS:
 		var act: String = entry["action"]
+		if act == "space":
+			continue # Ignore legacy SELECT TILE overrides; activation is reserved.
 		if cfg.has_section_key("bindings", act):
 			var evs = cfg.get_value("bindings", act, [])
 			if evs is Array and not evs.is_empty():
-				InputMap.action_erase_events(act)
+				var allowed: Array[InputEvent] = []
 				for ev in evs:
-					if ev is InputEvent:
-						InputMap.action_add_event(act, ev)
+					if ev is InputEvent and not _is_reserved_activation(ev):
+						allowed.append(ev)
+				# A removed legacy collision must leave a usable default binding.
+				for want_pad in [false, true]:
+					var has_slot := false
+					for ev in allowed:
+						if _is_gamepad_event(ev) == want_pad:
+							has_slot = true
+					if not has_slot:
+						for ev in _default_events.get(act, []):
+							if _is_gamepad_event(ev) == want_pad:
+								allowed.append(ev.duplicate())
+				InputMap.action_erase_events(act)
+				for ev in allowed:
+					InputMap.action_add_event(act, ev)
 
 func get_action_label(action: String, slot: String = "") -> String:
 	if not InputMap.has_action(action):
@@ -163,6 +181,8 @@ static func _format_event_icon_path(ev: InputEvent, family: String = "xbox") -> 
 	var base := "res://assets/sprites/ui/input_prompts/"
 	if ev is InputEventKey:
 		var kc: Key = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
+		if kc == KEY_SPACE:
+			return base + "kbm/keyboard_space_keycap.tres"
 		var key_str := OS.get_keycode_string(kc).to_lower().replace(" ", "_")
 		return base + "kbm/keyboard_%s.png" % key_str
 	if ev is InputEventMouseButton:
@@ -245,3 +265,11 @@ static func format_event_label(ev: InputEvent, family: String = "xbox") -> Strin
 			return "R2" if family == "playstation" else ("ZR" if family == "nintendo" else "RT")
 		return "Axis %d" % ev.axis
 	return "—"
+
+
+static func _is_reserved_activation(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton:
+		return event.button_index == JOY_BUTTON_A
+	if event is InputEventKey:
+		return event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] or event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
+	return false

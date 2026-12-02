@@ -11,10 +11,10 @@ extends Control
 @export var as_integer: bool = false
 @export var as_flag: bool = false ## yes/no style (0/1), still draws a bar segment
 
-const LABEL_W := 92.0
+const LABEL_W := 112.0
 const BAR_H := 10.0
-const ROW_H := 20.0
-const FONT_SIZE := 11
+const ROW_H := 26.0
+const FONT_SIZE := 16
 const COL_CURRENT := Color(0.22, 0.65, 0.95, 1.0) # blue
 const COL_PREVIEW := Color(0.30, 0.85, 0.45, 1.0) # green
 const COL_TRACK := Color(0.12, 0.16, 0.22, 1.0)
@@ -59,7 +59,7 @@ func _draw() -> void:
 	var font := _font if _font else ThemeDB.fallback_font
 	var w := size.x
 	var bar_x := LABEL_W
-	var bar_w := maxf(40.0, w - LABEL_W - 56.0)
+	var bar_w := maxf(40.0, w - LABEL_W - 86.0)
 	var bar_y := (ROW_H - BAR_H) * 0.5
 
 	var cur := current_value
@@ -75,7 +75,7 @@ func _draw() -> void:
 	if pre_t < cur_t:
 		pre_t = cur_t
 
-	var baseline := 14.0
+	var baseline := 19.0
 	draw_string(font, Vector2(0, baseline), label_text, HORIZONTAL_ALIGNMENT_LEFT, LABEL_W - 6, FONT_SIZE, COL_LABEL)
 
 	draw_rect(Rect2(bar_x, bar_y, bar_w, BAR_H), COL_TRACK)
@@ -101,4 +101,4 @@ func _draw() -> void:
 			val = "%.1f" % current_value
 		else:
 			val = "%.1f→%.1f" % [current_value, preview_value]
-	draw_string(font, Vector2(bar_x + bar_w + 6, baseline), val, HORIZONTAL_ALIGNMENT_LEFT, 52, FONT_SIZE, COL_VALUE)
+	draw_string(font, Vector2(bar_x + bar_w + 6, baseline), val, HORIZONTAL_ALIGNMENT_LEFT, 82, FONT_SIZE, COL_VALUE)

@@ -58,3 +58,30 @@ static func record_defeat(stats: Dictionary) -> void:
 	if wave > cur_high:
 		meta["high_wave"] = wave
 	save_meta(meta)
+
+
+static func record_run_progress(run_id: String, stats: Dictionary) -> void:
+	if run_id.is_empty():
+		return
+	var meta := load_meta()
+	var checkpoints: Dictionary = meta.get("run_progress", {})
+	var previous: Dictionary = checkpoints.get(run_id, {})
+	var totals: Dictionary = meta.get("totals", {})
+	var bests: Dictionary = meta.get("bests", {})
+	if previous.is_empty():
+		totals["runs"] = int(totals.get("runs", 0)) + 1
+	for key in ["kills", "biomass_collected", "defenses_placed", "run_time"]:
+		var value := maxf(float(stats.get(key, 0)), float(previous.get(key, 0)))
+		totals[key] = float(totals.get(key, 0)) + value - float(previous.get(key, 0))
+		previous[key] = value
+		bests[key] = maxf(float(bests.get(key, 0)), value)
+	for key in ["wave", "peak_defenses"]:
+		bests[key] = maxi(int(bests.get(key, 0)), int(stats.get(key, 0)))
+	if bool(stats.get("is_game_over", false)) and not bool(previous.get("completed", false)):
+		totals["completed_runs"] = int(totals.get("completed_runs", 0)) + 1
+		previous["completed"] = true
+	checkpoints[run_id] = previous
+	meta["run_progress"] = checkpoints
+	meta["totals"] = totals
+	meta["bests"] = bests
+	save_meta(meta)

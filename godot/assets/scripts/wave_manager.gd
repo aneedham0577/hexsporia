@@ -113,6 +113,12 @@ func is_spawning_complete() -> bool:
 func get_remaining_spawns_count() -> int:
 	return scheduled_spawns.size()
 
+func stop() -> void:
+	is_wave_active = false
+	scheduled_spawns.clear()
+	wave_tick_timer = 0
+
+
 func reset() -> void:
 	current_wave = 1
 	is_wave_active = false

@@ -65,6 +65,8 @@ var core_max_health: int = 100
 var wave_enemies_spawned: int = 0
 var wave_enemies_reached_core: int = 0
 var biomass: int = GameBalance.STARTING_BIOMATTER
+var biomass_collected: int = 0
+var defenses_placed: int = 0
 var enemies_killed: int = 0
 var peak_defenses: int = 0
 var run_time_seconds: float = 0.0
@@ -128,6 +130,7 @@ func _init_subsystems() -> void:
 	# 3. Combat System
 	combat_system = CombatSystem.new()
 	combat_system.setup(effects_node)
+	combat_system.combat_rng = combat_rng
 	add_child(combat_system)
 
 	# 4. Build Controller
@@ -136,7 +139,7 @@ func _init_subsystems() -> void:
 	build_controller.defense_inspected.connect(_on_defense_inspected)
 	build_controller.tile_selected.connect(_on_tile_selected)
 	build_controller.start_wave_requested.connect(_on_start_wave_requested)
-	build_controller.reset_board_requested.connect(reset_board)
+	build_controller.reset_board_requested.connect(_on_reset_board_requested)
 	build_controller.confirm_requested.connect(_on_confirm_or_start_wave)
 	add_child(build_controller)
 
@@ -146,7 +149,7 @@ func _init_subsystems() -> void:
 	hud.confirm_action_requested.connect(_on_confirm_action_requested)
 	hud.start_wave_requested.connect(_on_start_wave_requested)
 	hud.time_scale_changed.connect(_on_time_scale_changed)
-	hud.reset_board_requested.connect(reset_board)
+	hud.reset_board_requested.connect(_on_reset_board_requested)
 	hud.add_biomass_requested.connect(_on_add_biomass_requested)
 	hud.pause_toggled.connect(_on_pause_toggled)
 	hud.game_started.connect(_on_game_started)
@@ -157,6 +160,8 @@ func _init_subsystems() -> void:
 	hud.quit_to_menu_requested.connect(_on_quit_to_menu_requested)
 	hud.defense_recycle_requested.connect(_on_defense_recycle_requested)
 	hud.inspector_closed.connect(_on_inspector_closed)
+	hud.run_selected.connect(_on_run_selected)
+	hud.new_run_requested.connect(_on_new_run_requested)
 	hud.board_nav_mode_changed.connect(_on_board_nav_mode_changed)
 	add_child(hud)
 	if camera:
@@ -184,6 +189,29 @@ func _init_subsystems() -> void:
 
 var is_game_active: bool = false
 var is_run_in_progress: bool = false
+var is_game_over: bool = false
+var active_run_id: String = ""
+
+func _on_run_selected(run_id: String) -> void:
+	active_run_id = run_id
+	_on_resume_run_requested()
+
+
+func _on_new_run_requested(run_name: String, seed_text: String = "") -> void:
+	if not seed_text.is_empty() and not RunRng.is_valid_seed_text(seed_text):
+		return
+	if seed_text.is_empty():
+		reset_board(1)
+	else:
+		reset_board(1, int(seed_text))
+	is_game_over = false
+	if hud:
+		hud.is_game_over_inspect = false
+	active_run_id = SaveManager.create_run(run_name)
+	if not _save_current_run():
+		push_error("Run could not be saved; returning to menu")
+		_on_quit_to_menu_requested()
+
 
 func _on_game_started() -> void:
 	is_game_active = true
@@ -226,13 +254,19 @@ func _init_game(num_branches: int) -> void:
 		_set_world_graph_visible(false)
 
 func _process(delta: float) -> void:
+	if not is_game_active or is_game_over or get_tree().paused:
+		return
 	if is_game_active and not get_tree().paused:
 		run_time_seconds += delta
 	var ticks_to_run = tick_manager.update(delta)
 	for t in range(ticks_to_run):
+		if is_game_over or not is_game_active or get_tree().paused:
+			break
 		_simulation_tick()
 
 func _simulation_tick() -> void:
+	if not is_game_active or is_game_over:
+		return
 	var tick_dt = TickManager.TICK_DURATION
 
 	# 1. Spawning from Wave Manager
@@ -254,16 +288,21 @@ func _simulation_tick() -> void:
 			else:
 				_on_wave_cleared()
 
-	# 2. Combat Projectiles
-	combat_system.advance_tick(active_enemies, active_resource_blobs)
+	# 2. Combat Projectiles (stable targets; splits join the next tick).
+	var enemies_this_tick := active_enemies.duplicate()
+	combat_system.advance_tick(enemies_this_tick, active_resource_blobs.duplicate())
 
 	# 3. Advance Enemies
+	# Snapshot iteration: newly split enemies join next tick, never midway through a pass.
+	for e in enemies_this_tick:
+		if is_instance_valid(e) and not e.is_queued_for_deletion() and e.health > 0:
+			e.advance_tick(tick_dt, dag, combat_rng)
+			if is_game_over:
+				return
 	var surviving_enemies: Array[Enemy] = []
 	for e in active_enemies:
-		if is_instance_valid(e):
-			e.advance_tick(tick_dt, dag, combat_rng)
-			if is_instance_valid(e) and not e.is_queued_for_deletion():
-				surviving_enemies.append(e)
+		if is_instance_valid(e) and not e.is_queued_for_deletion() and e.health > 0:
+			surviving_enemies.append(e)
 	active_enemies = surviving_enemies
 
 	# 4. Advance Defenses
@@ -276,7 +315,24 @@ func _simulation_tick() -> void:
 		var display_wave = maxi(1, dag.step_count) if dag else 1
 		hud.update_wave_status(display_wave, true, remaining_spawns, active_enemies.size())
 
+func _input(event: InputEvent) -> void:
+	# Handle activation before GUI focus can consume it on the board proxy.
+	# In UI navigation mode the same buttons activate the focused control.
+	if not is_game_active or get_tree().paused or camera == null or not camera.board_navigation_enabled:
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused != null and hud != null and focused != hud.board_focus_proxy and focused.is_visible_in_tree():
+		return
+	if event.is_action_pressed("space") and not event.is_echo():
+		camera.selector_coord = camera._get_nearest_valid_tile(camera.selector_coord)
+		if event is InputEventJoypadButton:
+			camera.is_gamepad_mode = true
+		_on_hex_clicked(camera.selector_coord, false)
+		get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_game_active or get_tree().paused:
+		return
 	# Start wave shortcut (R on keyboard, X on Gamepad) even while navigating the grid
 	if event.is_action_pressed("start_wave"):
 		if is_game_active and not get_tree().paused and not is_wave_active:
@@ -284,12 +340,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	# Select hovered tile while board-nav is active (rebindable 'space' action, default Space).
-	if event.is_action_pressed("space"):
-		if is_game_active and not get_tree().paused and camera and camera.board_navigation_enabled:
-			_on_hex_clicked(camera.selector_coord, false)
-			get_viewport().set_input_as_handled()
-			return
 
 	if build_controller and build_controller.handle_input(event):
 		get_viewport().set_input_as_handled()
@@ -299,7 +349,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# Fast-forward expansion debug shortcut: S key (Shift+S for 10, Ctrl+S for 100)
 	var is_step_action = false
-	if GameBalance.DEBUG_TOOLS_ENABLED and event is InputEventKey and event.pressed and not event.echo:
+	if not is_game_over and GameBalance.DEBUG_TOOLS_ENABLED and event is InputEventKey and event.pressed and not event.echo:
 		# Debug shortcut: F1 or R key to grant 10,000 resources (biomass)
 		if event.keycode == KEY_F1 or (event.keycode == KEY_R and event.alt_pressed):
 			biomass += 10000
@@ -314,19 +364,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_step_action:
 		var is_shift = Input.is_key_pressed(KEY_SHIFT)
 		var step_count: int = 10 if is_shift else 1
-		for i in range(step_count):
-			if not dag.step():
-				break
-		rebuild_board()
+		_advance_debug_steps(step_count)
 		get_viewport().set_input_as_handled()
 
 func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
+	if not is_game_active or get_tree().paused:
+		return
 	# Gamepad A on the already-selected tile confirms when Confirm is available.
 	if camera and camera.is_gamepad_mode and not is_secondary and hud and hud.is_confirm_available():
 		if build_controller and build_controller.has_selection() and clicked_hex == build_controller.selected_tile:
 			_on_confirm_action_requested()
 			return
-	var allow_recycle := GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED
+	var allow_recycle := _can_modify_board() and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED
+	build_controller.mutations_enabled = _can_modify_board()
 	var result = build_controller.try_click_hex(clicked_hex, biomass, is_secondary and allow_recycle)
 	if result["action"] == "sell":
 		biomass += result["refund"]
@@ -417,7 +467,7 @@ func _restore_hover_to_last_selected() -> void:
 	## After context closes, keep the cursor on the tile you just left.
 	if last_selected_tile == Vector2i(-999, -999) or camera == null:
 		return
-	if dag and not dag.nodes.has(last_selected_tile):
+	if dag and not (dag.nodes.has(last_selected_tile) or dag.cached_boundary.has(last_selected_tile)):
 		return
 	camera.selector_coord = last_selected_tile
 	camera.hex_hovered.emit(last_selected_tile)
@@ -443,7 +493,7 @@ func _set_camera_safe_margins(context_open: bool) -> void:
 		return
 	camera.hud_safe_left = 8.0
 	camera.hud_safe_bottom = 24.0
-	camera.hud_safe_right = 330.0 if context_open else 24.0
+	camera.hud_safe_right = 384.0 if context_open else 24.0
 
 func clear_session_selection(reset_hover: bool = true) -> void:
 	## Full UI/selection reset for menu transitions and load boundaries.
@@ -461,8 +511,12 @@ func clear_session_selection(reset_hover: bool = true) -> void:
 		camera.hex_hovered.emit(camera.selector_coord)
 	_refresh_hover_overlay()
 
+func _can_modify_board() -> bool:
+	return is_game_active and not is_game_over and not get_tree().paused and not is_wave_active
+
+
 func _on_confirm_action_requested() -> void:
-	if is_wave_active and not GameBalance.DEBUG_TOOLS_ENABLED:
+	if not _can_modify_board():
 		AudioManager.play_sfx("error_deny", 0.0)
 		return
 	var defense: Defense = null
@@ -471,8 +525,10 @@ func _on_confirm_action_requested() -> void:
 			if is_instance_valid(d) and d.coord == build_controller.selected_tile:
 				defense = d
 				break
+	build_controller.mutations_enabled = true
 	var result = build_controller.confirm_action(biomass, defense)
 	if result["action"] == "place":
+		defenses_placed += 1
 		biomass -= result["cost"]
 		_spawn_defense_instance(result["coord"], result["defense_type"])
 		# Keep selection on the new tower and open its inspector
@@ -506,6 +562,8 @@ func _on_confirm_or_start_wave() -> void:
 		_on_confirm_action_requested()
 
 func _on_defense_recycle_requested(coord: Vector2i) -> void:
+	if not _can_modify_board() or not GameBalance.DEBUG_TOOLS_ENABLED or not GameBalance.RECYCLE_ENABLED:
+		return
 	if dag and dag.place_defense(coord, -1):
 		AudioManager.play_sfx("defense_sell")
 		biomass += GameBalance.DEFENSE_COST
@@ -576,13 +634,16 @@ func _on_selection_changed(_def_type: int) -> void:
 				hud.open_tile_inspector(coord, node, dag.spawner_types.get(coord, 0))
 
 func _on_add_biomass_requested(amount: int) -> void:
+	if is_game_over or not is_game_active or not GameBalance.DEBUG_TOOLS_ENABLED:
+		return
 	biomass += amount
 	_update_hud_display()
 
 var is_paused_by_menu: bool = false
 func _on_pause_toggled(is_paused: bool) -> void:
 	is_paused_by_menu = is_paused
-	get_tree().paused = is_paused
+	get_tree().paused = is_paused or not is_game_active
+	_update_hud_display()
 	if is_paused:
 		AudioManager.start_build_phase_music(0.6)
 	elif is_wave_active:
@@ -592,7 +653,7 @@ func _on_time_scale_changed(scale_val: float) -> void:
 	if tick_manager:
 		tick_manager.time_scale = scale_val
 	if combat_system:
-		combat_system.time_scale = scale_val
+		combat_system.time_scale = tick_manager.time_scale
 
 func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 	var def: Defense = null
@@ -604,7 +665,7 @@ func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 	defenses_node.add_child(def)
 	def.setup(coord, sub_type)
 	if board_view:
-		var idle_state: Dictionary = board_view.get_preview_idle_state()
+		var idle_state: Dictionary = board_view.get_preview_idle_state(coord, sub_type)
 		if not idle_state.is_empty():
 			def.target_angle_rad = float(idle_state.get("target_angle_rad", 0.0))
 			if def.head_pivot:
@@ -622,6 +683,8 @@ func _remove_defense_instance(coord: Vector2i) -> void:
 			d.queue_free()
 
 func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D, attr: DefenseAttributes = null) -> void:
+	if is_game_over or not is_game_active:
+		return
 	combat_system.on_defense_projectile_fired(origin, target, def_type, dmg, target_ref, active_enemies, active_resource_blobs, attr)
 
 func _spawn_enemy_from_frontier(ev: WaveManager.SpawnEvent) -> void:
@@ -641,8 +704,8 @@ func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node:
 	else:
 		enemy = Enemy.new()
 
-	if not is_merged_spawn:
-		wave_enemies_spawned += 1
+	# Count split children too; breaches cannot outnumber the wave population.
+	wave_enemies_spawned += 1
 
 	# Earlier spawned enemies render above later spawned enemies.
 	# Keep relative z-index positive within Godot's valid range [-4096, 4096] (e.g. 3000 - counter)
@@ -659,6 +722,8 @@ func _spawn_enemy_instance(type_name: String, start_node: Vector2i, target_node:
 	return enemy
 
 func _on_enemy_reached_core(enemy: Enemy) -> void:
+	if is_game_over or not is_wave_active:
+		return
 	wave_enemies_reached_core += 1
 	var stats = GameBalance.SLIME_BASE_STATS.get(enemy.slime_type, {})
 	var base_dmg: int = stats.get("core_damage", 10)
@@ -672,13 +737,15 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 		board_view.flash_core_damage()
 
 	# If all spawned enemies breached the core or health drops to 0, run is defeated
-	var all_breached = (wave_enemies_spawned > 0 and wave_enemies_reached_core >= wave_enemies_spawned)
+	var all_breached = (wave_manager.is_spawning_complete() and wave_enemies_spawned > 0 and wave_enemies_reached_core >= wave_enemies_spawned)
 	if core_health <= 0 or all_breached:
 		core_health = 0
 		_update_hud_display()
 		_on_game_over()
 
 func _on_enemy_died(enemy: Enemy) -> void:
+	if is_game_over:
+		return
 	enemies_killed += 1
 	combat_system.spawn_enemy_death_fx(enemy)
 
@@ -700,10 +767,14 @@ func _on_enemy_died(enemy: Enemy) -> void:
 			)
 
 func _on_start_wave_requested() -> void:
-	if is_wave_active:
+	if not is_game_active or is_game_over or get_tree().paused or is_wave_active:
 		return
 	is_wave_active = true
-	SaveManager.delete_save_file()
+	# Persist an interrupted-combat marker before starting the simulation.
+	if not _save_current_run():
+		is_wave_active = false
+		_update_hud_display()
+		return
 	harvest_cleanup_timer = 0.0
 	wave_enemies_spawned = 0
 	wave_enemies_reached_core = 0
@@ -719,6 +790,8 @@ func _on_start_wave_requested() -> void:
 	_spawn_wave_resource_blobs(wave_num)
 	hud.update_wave_status(wave_num, true, wave_manager.get_remaining_spawns_count() if wave_manager else 0, 0)
 	hud.advance_tutorial_on_action("start_wave")
+	_update_hud_display()
+	_refresh_hover_overlay()
 
 func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	for b in active_resource_blobs:
@@ -770,6 +843,9 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 		board_view.update_spawner_resource_states(active_resource_blobs)
 
 func _on_resource_blob_chunk_harvested(_blob: ResourceBlob, amount: int) -> void:
+	if is_game_over:
+		return
+	biomass_collected += amount
 	biomass += amount
 	_update_hud_display()
 
@@ -781,7 +857,10 @@ func _on_resource_blob_harvested(blob: ResourceBlob, _total_bounty: int) -> void
 	_update_hud_display()
 
 func _on_wave_cleared() -> void:
+	if is_game_over or not is_wave_active:
+		return
 	is_wave_active = false
+	wave_manager.stop()
 	AudioManager.play_sfx("wave_clear")
 	# Fade out combat music with a pause before introducing build music
 	AudioManager.start_build_phase_music(1.2, 0.8)
@@ -812,58 +891,102 @@ func _on_wave_cleared() -> void:
 		rebuild_board()
 
 	_update_hud_display()
+	_save_current_run()
 
-func _on_game_over() -> void:
+func _on_game_over(record_result: bool = true, play_sound: bool = true) -> void:
+	if is_game_over:
+		return
 	is_run_in_progress = false
-	SaveManager.delete_save_file()
-	AudioManager.play_defeat()
+	is_game_over = true
+	is_wave_active = false
+	core_health = 0
+	wave_manager.stop()
+	tick_manager.reset()
+	if combat_system:
+		combat_system.clear()
+	for d in active_defenses:
+		if is_instance_valid(d):
+			d.is_attacking = false
+			d.is_in_active_burst = false
+			d.target_entity = null
+	_clear_active_enemy_entities()
+	_clear_active_resource_blobs()
+	clear_session_selection(true)
+	_update_hud_display()
+	AudioManager.start_build_phase_music(1.2, 0.8)
+	_save_current_run()
+	if play_sound:
+		AudioManager.play_defeat()
 	get_tree().paused = true
 	var wave_num = maxi(1, dag.step_count) if dag else 1
 	var stats := {
 		"wave": wave_num,
 		"biomass": biomass,
 		"kills": enemies_killed,
+		"biomass_collected": biomass_collected,
+		"defenses_placed": defenses_placed,
 		"peak_defenses": peak_defenses,
 		"run_time": run_time_seconds,
 		"run_seed": run_seed,
 	}
-	MetaProgression.record_defeat(stats)
+	if record_result:
+		MetaProgression.record_defeat(stats)
 	if hud:
 		hud.show_defeat_screen(stats)
 
 func _on_restart_run_requested() -> void:
-	SaveManager.delete_save_file()
+	if not active_run_id.is_empty():
+		SaveManager.delete_run(active_run_id)
+		active_run_id = ""
 	get_tree().paused = false
+	active_run_id = SaveManager.create_run("New Run")
 	reset_board(1)
+	is_run_in_progress = true
+	_save_current_run()
 	core_health = core_max_health
 	biomass = GameBalance.STARTING_BIOMATTER
 	_update_hud_display()
 	AudioManager.start_build_phase_music(1.0)
 
-func _on_save_and_quit_requested() -> void:
-	if is_wave_active:
-		# Safety guard: cannot save mid-wave in Ironman/roguelite mode
-		return
-
+func _save_current_run() -> bool:
+	if active_run_id.is_empty():
+		return false
 	var def_list: Array = []
 	for d in active_defenses:
 		if is_instance_valid(d):
 			def_list.append(d.serialize())
 
 	var state = {
-		"version": 4,
-		"run_seed": run_seed,
+		"version": 5,
+		"is_game_over": is_game_over,
+		"is_wave_active": is_wave_active,
+		"run_seed": str(run_seed),
+		"map_rng_state": str(map_rng.state),
+		"combat_rng_state": str(combat_rng.state),
 		"wave": maxi(1, dag.step_count) if dag else 1,
 		"biomass": biomass,
 		"core_health": core_health,
+		"core_max_health": core_max_health,
 		"dag": dag.serialize() if dag else {},
 		"defenses": def_list,
 		"kills": enemies_killed,
+		"biomass_collected": biomass_collected,
+		"defenses_placed": defenses_placed,
 		"peak_defenses": peak_defenses,
 		"run_time": run_time_seconds,
 	}
-	SaveManager.save_game(state)
-	_on_quit_to_menu_requested()
+	var saved := SaveManager.save_run(active_run_id, state)
+	if saved:
+		MetaProgression.record_run_progress(active_run_id, state)
+	return saved
+
+
+func _on_save_and_quit_requested() -> void:
+	if not is_game_active or is_wave_active:
+		return
+	if _save_current_run():
+		_on_quit_to_menu_requested()
+
 
 func _on_abandon_run_requested() -> void:
 	# Abandoning run during active combat counts as defeat
@@ -871,17 +994,27 @@ func _on_abandon_run_requested() -> void:
 
 func _on_resume_run_requested() -> void:
 	clear_session_selection(true)
-	var state = SaveManager.load_game()
+	var state = SaveManager.load_run(active_run_id) if not active_run_id.is_empty() else {}
 	if state.is_empty():
+		push_error("Run could not be loaded; returning to menu")
+		_on_quit_to_menu_requested()
 		return
+	var restore_defeat := bool(state.get("is_game_over", false)) or bool(state.get("is_wave_active", false))
+	is_game_over = false
+	if hud:
+		hud.is_game_over_inspect = false
 	run_seed = int(state.get("run_seed", 0))
-	if run_seed == 0:
+	if not state.has("run_seed"):
 		_roll_new_run_seed()
 	_apply_run_seeds()
 	biomass = int(state.get("biomass", GameBalance.STARTING_BIOMATTER))
 	var wave_num = int(state.get("wave", 1))
 	core_max_health = GameBalance.get_core_max_hp(wave_num)
-	core_health = int(state.get("core_health", core_max_health))
+	core_max_health = maxi(1, int(state.get("core_max_health", core_max_health)))
+	core_health = clampi(int(state.get("core_health", state.get("core_hp", core_max_health))), 0, core_max_health)
+	restore_defeat = restore_defeat or core_health <= 0
+	biomass_collected = int(state.get("biomass_collected", 0))
+	defenses_placed = int(state.get("defenses_placed", state.get("defenses", []).size()))
 	enemies_killed = int(state.get("kills", 0))
 	peak_defenses = int(state.get("peak_defenses", 0))
 	run_time_seconds = float(state.get("run_time", 0.0))
@@ -910,6 +1043,10 @@ func _on_resume_run_requested() -> void:
 			dag.deserialize(state["dag"])
 		else:
 			dag.step_count = wave_num
+	if state.get("map_rng_state", "") is String and str(state.get("map_rng_state", "")).is_valid_int():
+		map_rng.state = int(state["map_rng_state"])
+	if state.get("combat_rng_state", "") is String and str(state.get("combat_rng_state", "")).is_valid_int():
+		combat_rng.state = int(state["combat_rng_state"])
 	_restore_defenses_from_save(state.get("defenses", []))
 	rebuild_board()
 
@@ -918,6 +1055,11 @@ func _on_resume_run_requested() -> void:
 
 	_update_hud_display()
 	hud.update_wave_status(wave_num, false, 0, 0)
+	if restore_defeat:
+		_on_game_over(false, false)
+		return
+	else:
+		is_run_in_progress = true
 	AudioManager.start_build_phase_music(1.0)
 
 
@@ -941,16 +1083,22 @@ func _clear_active_resource_blobs() -> void:
 
 
 func _restore_defenses_from_save(defs: Array) -> void:
+	var restored := {}
 	for d_data in defs:
+		if not d_data is Dictionary:
+			continue
 		var c = Vector2i(int(d_data.get("coord_x", 0)), int(d_data.get("coord_y", 0)))
 		var t = int(d_data.get("type", 0))
-		if dag == null or not dag.nodes.has(c):
+		if dag == null or not dag.nodes.has(c) or restored.has(c) or t not in range(5):
 			continue
 		var node = dag.get_node(c)
-		if node and node.type != HexDAG.NodeType.DEFENSE:
+		if node and node.type == HexDAG.NodeType.GROUND:
 			dag.place_defense(c, t)
+		elif node == null or node.type != HexDAG.NodeType.DEFENSE:
+			continue
 		elif node:
 			node.sub_type = t
+		restored[c] = true
 		_spawn_defense_instance(c, t)
 		var donor_1 = int(d_data.get("donor_1", -1))
 		var donor_2 = int(d_data.get("donor_2", -1))
@@ -962,9 +1110,9 @@ func _restore_defenses_from_save(defs: Array) -> void:
 		if target == null:
 			continue
 		if donor_1 >= 0:
-			target.merge_with(DefenseAttributes.create_default(donor_1))
+			target.merge_with(DefenseAttributes.create_default(donor_1), false)
 		if donor_2 >= 0:
-			target.merge_with(DefenseAttributes.create_default(donor_2))
+			target.merge_with(DefenseAttributes.create_default(donor_2), false)
 		target.restore_simulation_state(d_data)
 
 func _set_world_graph_visible(vis: bool) -> void:
@@ -979,6 +1127,8 @@ func _set_world_graph_visible(vis: bool) -> void:
 
 func _on_quit_to_menu_requested() -> void:
 	is_game_active = false
+	is_run_in_progress = false
+	active_run_id = ""
 	get_tree().paused = true
 	clear_session_selection(true)
 	_set_world_graph_visible(false)
@@ -1005,7 +1155,21 @@ func rebuild_board() -> void:
 	_refresh_hover_overlay()
 	_update_hud_display()
 
-func reset_board(num_branches: int) -> void:
+func _on_reset_board_requested(num_branches: int) -> void:
+	if not is_game_active or is_game_over or not GameBalance.DEBUG_TOOLS_ENABLED:
+		return
+	reset_board(clampi(num_branches, 1, 3))
+
+
+func reset_board(num_branches: int, seed_override: Variant = null) -> void:
+	is_game_over = false
+	if hud:
+		hud.is_game_over_inspect = false
+		hud.hide_defeat_screen()
+	clear_session_selection(true)
+	_clear_active_resource_blobs()
+	tick_manager.reset()
+	core_max_health = GameBalance.get_core_max_hp(1)
 	for e in active_enemies:
 		if is_instance_valid(e):
 			e.queue_free()
@@ -1025,10 +1189,15 @@ func reset_board(num_branches: int) -> void:
 
 	current_wave = 1
 	is_wave_active = false
+	biomass_collected = 0
+	defenses_placed = 0
 	enemies_killed = 0
 	peak_defenses = 0
 	run_time_seconds = 0.0
-	_roll_new_run_seed()
+	if seed_override is int:
+		run_seed = seed_override
+	else:
+		_roll_new_run_seed()
 	_apply_run_seeds()
 
 	if combat_system:
@@ -1046,7 +1215,13 @@ func reset_board(num_branches: int) -> void:
 	rebuild_board()
 
 func _update_hud_display() -> void:
+	if board_view:
+		board_view.build_preview_enabled = _can_modify_board()
+		board_view.selection_ranges_enabled = not is_game_over
+	if build_controller:
+		build_controller.mutations_enabled = _can_modify_board()
 	if hud:
+		hud.is_game_over_inspect = is_game_over
 		if combat_system:
 			hud.set_spike_counts(combat_system.get_spike_counts())
 		hud.update_selection(build_controller.selected_defense_type if build_controller else 0)
@@ -1056,3 +1231,15 @@ func _update_hud_display() -> void:
 			var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
 			var display_wave = maxi(1, dag.step_count)
 			hud.update_wave_status(display_wave, is_wave_active, remaining_spawns, active_enemies.size())
+
+
+func _advance_debug_steps(count: int) -> void:
+	if not GameBalance.DEBUG_TOOLS_ENABLED or not is_game_active or is_game_over or is_wave_active:
+		return
+	for index in range(clampi(count, 1, 100)):
+		if not dag.step():
+			break
+	core_max_health = GameBalance.get_core_max_hp(maxi(1, dag.step_count))
+	core_health = core_max_health
+	rebuild_board()
+	_save_current_run()

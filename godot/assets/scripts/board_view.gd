@@ -44,6 +44,8 @@ var preview: BoardPreview = null
 var selected_defense_coord: Vector2i = Vector2i(-999, -999)
 
 var dag: HexDAG = null
+var selection_ranges_enabled: bool = true
+var build_preview_enabled: bool = true
 
 func setup(p_dag: HexDAG, p_tiles_node: Node2D, p_connectors_node: Node2D) -> void:
 	dag = p_dag
@@ -76,11 +78,18 @@ func _setup_overlays() -> void:
 	add_child(preview)
 
 func clear_board() -> void:
+	clear_selection_overlays()
+	if hover_outline:
+		hover_outline.hide()
 	if tiles_node:
 		for child in tiles_node.get_children():
+			if child is CanvasItem:
+				child.hide()
 			child.queue_free()
 	if connectors_node:
 		for child in connectors_node.get_children():
+			if child is CanvasItem:
+				child.hide()
 			child.queue_free()
 	tile_sprites.clear()
 	fog_sprites.clear()
@@ -195,6 +204,10 @@ func sync_board() -> void:
 				center_sprites[coord] = center_spr
 
 	# 6. Frontier Spawner Tiles
+	for coord in spawner_sprites.keys():
+		if not dag.spawners.has(coord):
+			spawner_sprites[coord].queue_free()
+			spawner_sprites.erase(coord)
 	for coord in dag.spawners:
 		var sp_type = dag.spawner_types.get(coord, GameBalance.SpawnerType.ACID)
 		var sf = SF_SPAWNERS.get(sp_type, SF_SPAWNERS[GameBalance.SpawnerType.ACID])
@@ -268,7 +281,7 @@ func set_selected_defense_coord(p_coord: Vector2i, active_defenses: Array = []) 
 			_hide_preview_range()
 			for d in active_defenses:
 				if is_instance_valid(d):
-					d.set_highlight(d.coord == selected_defense_coord)
+					d.set_highlight(selection_ranges_enabled and d.coord == selected_defense_coord)
 		elif node and node.type == HexDAG.NodeType.GROUND:
 			for d in active_defenses:
 				if is_instance_valid(d):
@@ -296,15 +309,21 @@ func clear_selection_overlays(active_defenses: Array = []) -> void:
 			d.set_merge_preview(null)
 
 func _apply_selection_range(selected_tile: Vector2i, highlighted_type: int, active_defenses: Array) -> void:
+	if not selection_ranges_enabled:
+		_hide_preview_range()
+		for defense in active_defenses:
+			if is_instance_valid(defense):
+				defense.set_highlight(false)
+		return
 	if preview:
-		preview.update_selection(dag, selected_tile, highlighted_type, active_defenses)
+		preview.update_selection(dag, selected_tile, highlighted_type, active_defenses, build_preview_enabled)
 
 func _hide_preview_range() -> void:
 	if preview:
 		preview.clear()
 
-func get_preview_idle_state() -> Dictionary:
-	return preview.get_ghost_idle_state() if preview else {}
+func get_preview_idle_state(coord: Vector2i, defense_type: int) -> Dictionary:
+	return preview.get_ghost_idle_state(coord, defense_type) if preview else {}
 
 func flash_core_damage() -> void:
 	if core_sprite:

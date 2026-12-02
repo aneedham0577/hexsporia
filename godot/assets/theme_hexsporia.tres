@@ -65,7 +65,13 @@ texture_margin_bottom = 8.0
 
 [resource]
 default_font = ExtResource("1_font")
-default_font_size = 14
+default_font_size = 16
+Button/font_sizes/font_size = 18
+Button/constants/icon_max_width = 28
+LineEdit/font_sizes/font_size = 18
+TabBar/font_sizes/font_size = 18
+RichTextLabel/font_sizes/normal_font_size = 16
+RichTextLabel/font_sizes/bold_font_size = 16
 Button/colors/font_color = Color(0.9, 0.94, 0.98, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
 Button/styles/disabled = SubResource("StyleBoxTexture_btn_disabled")

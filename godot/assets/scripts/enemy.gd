@@ -23,6 +23,7 @@ var step_rate: float = 1.0      # Animation playback rate based on speed
 
 var is_emerging: bool = true
 var emerge_progress: float = 0.0
+var emergence_ticks_remaining: int = 0
 
 var is_shrinking: bool = false
 var shrink_progress: float = 0.0
@@ -148,7 +149,7 @@ class VoidBlinkMovementStrategy extends MovementStrategy:
 		if tick_counter >= warp_interval_ticks:
 			tick_counter = 0
 			is_warping = true
-			warp_phase = 0
+			warp_phase = 1
 			_on_warp_start(enemy)
 			return leap_slice_subunits
 
@@ -226,7 +227,7 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	flat_armor = stats.get("flat_armor", 0)
 
 	# Discrete integer millitiles traveled per tick: e.g. speed 1.0 * 1000 / 20 = 50 mTiles/tick
-	subunits_per_tick = maxi(1, int(round((speed * float(GameBalance.MILLITILES_PER_TILE)) / float(GameBalance.TICKS_PER_SECOND))))
+	subunits_per_tick = maxi(1, int(round(speed * GameBalance.MILLITILES_PER_TILE / float(GameBalance.TICKS_PER_SECOND))))
 	step_rate = speed / GameBalance.STRIDE_DISTANCE
 	_init_movement_strategy()
 
@@ -238,6 +239,7 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	if anim_sprite:
 		_art_base_scale = HexMath.apply_art_scale(anim_sprite)
 
+	emergence_ticks_remaining = 0
 	if is_merged_spawn:
 		is_emerging = false
 		invulnerability_timer = GameBalance.SPLIT_INVULNERABILITY_TIME
@@ -252,10 +254,13 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	else:
 		if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("spawn"):
 			is_emerging = true
+			var frames := anim_sprite.sprite_frames
+			var duration := 0.0
+			for frame_index in range(frames.get_frame_count("spawn")):
+				duration += frames.get_frame_duration("spawn", frame_index) / maxf(0.001, frames.get_animation_speed("spawn"))
+			emergence_ticks_remaining = maxi(1, int(ceil(duration / TickManager.TICK_DURATION)))
 			anim_sprite.speed_scale = 1.0
 			anim_sprite.play("spawn")
-			if not anim_sprite.animation_finished.is_connected(_on_animation_finished):
-				anim_sprite.animation_finished.connect(_on_animation_finished)
 		else:
 			is_emerging = false
 			if anim_sprite:
@@ -294,6 +299,7 @@ func merge_with(other: Enemy) -> void:
 	max_health = GameBalance.get_enemy_max_hp(base_hp, level)
 	health = maxi(1, int(round(avg_prop * float(max_health))))
 	base_scale = GameBalance.get_enemy_visual_scale(health)
+	subunits_per_tick = maxi(1, int(round(speed * GameBalance.MILLITILES_PER_TILE / float(GameBalance.TICKS_PER_SECOND))))
 	step_rate = speed / GameBalance.STRIDE_DISTANCE
 	_init_movement_strategy()
 
@@ -304,9 +310,9 @@ func merge_with(other: Enemy) -> void:
 		t.tween_property(anim_sprite, "modulate", Color.WHITE, 0.22)
 		t.tween_property(self, "scale", Vector2(base_scale, base_scale), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-func _on_animation_finished() -> void:
-	if anim_sprite and anim_sprite.animation == "spawn":
-		is_emerging = false
+func _finish_emergence() -> void:
+	is_emerging = false
+	if anim_sprite:
 		anim_sprite.speed_scale = step_rate
 		anim_sprite.play("default")
 		anim_sprite.frame = 0
@@ -317,14 +323,14 @@ func _on_animation_finished() -> void:
 			invul_tween.tween_property(anim_sprite, "modulate", Color.WHITE, GameBalance.ENEMY_SPAWN_INVULNERABILITY_TIME)
 
 func is_damageable() -> bool:
-	if is_shrinking or is_emerging or invulnerability_timer > 0.0:
+	if health <= 0 or is_queued_for_deletion() or is_shrinking or is_emerging or invulnerability_timer > 0.0:
 		return false
 	if movement_strategy and movement_strategy.is_phased():
 		return false
 	return true
 
 func take_damage(amount: int, is_kinetic: bool = false) -> void:
-	if not is_damageable():
+	if amount <= 0 or not is_damageable():
 		return
 
 	var final_amount: int = amount
@@ -369,6 +375,8 @@ func start_core_shrink() -> void:
 
 # Deterministic tick update (called by TickManager at 20 ticks/sec)
 func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator = null) -> void:
+	if is_queued_for_deletion() or health <= 0:
+		return
 	if is_shrinking:
 		shrink_progress += tick_delta / 0.55
 		var factor = max(0.0, 1.0 - pow(shrink_progress, 1.6))
@@ -382,10 +390,13 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 		progress_subunits = 0
 		progress = 0.0
 		position = HexMath.hex_to_pixel(current_node)
+		emergence_ticks_remaining -= 1
+		if emergence_ticks_remaining <= 0:
+			_finish_emergence()
 		return
 
 	if invulnerability_timer > 0.0:
-		invulnerability_timer -= tick_delta
+		invulnerability_timer = maxf(0.0, invulnerability_timer - tick_delta)
 	elif not (hit_tween and hit_tween.is_valid()):
 		if shock_ticks > 0:
 			# Tesla Shock Paralysis: bright pure white flash
@@ -418,10 +429,12 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 	anim_sprite.rotation_degrees = current_angle
 
 	# Advance discrete simulation progress via MovementStrategy, modulated by slowdown and shock
-	var delta_subunits: int = movement_strategy.advance_subunits(self) if movement_strategy else subunits_per_tick
+	var delta_subunits: int = 0
 	if shock_ticks > 0:
 		shock_ticks -= 1
 		delta_subunits = 0 # Completely freeze movement during shock
+	else:
+		delta_subunits = movement_strategy.advance_subunits(self) if movement_strategy else subunits_per_tick
 
 	if slowdown_ticks > 0:
 		slowdown_ticks -= 1
@@ -481,6 +494,10 @@ func advance_tick(tick_delta: float, dag: HexDAG, sim_rng: RandomNumberGenerator
 		progress_subunits -= GameBalance.MILLITILES_PER_TILE
 		progress = float(progress_subunits) / float(GameBalance.MILLITILES_PER_TILE)
 		target_angle = HexMath.get_edge_angle(current_node, target_node) - 90.0
+
+	# Resolve the final edge before publishing position to targeting/collision.
+	if not is_queued_for_deletion():
+		position = HexMath.hex_to_pixel(current_node).lerp(HexMath.hex_to_pixel(target_node), clampf(progress, 0.0, 1.0))
 
 # Legacy compatibility wrapper
 func advance(delta: float, dag: HexDAG) -> void:

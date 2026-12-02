@@ -139,11 +139,11 @@ func place_defense(coord: Vector2i, sub_type: int = 0) -> bool:
 	var node = get_node(coord)
 	if node == null:
 		return false
-	if node.type == NodeType.DEFENSE:
-		# Toggle off / recall
+	if node.type == NodeType.DEFENSE and sub_type == -1:
+		# Explicit recall only; placing twice must never sell a defense.
 		node.type = NodeType.GROUND
 		return true
-	elif node.type == NodeType.GROUND:
+	elif node.type == NodeType.GROUND and sub_type in range(5):
 		node.type = NodeType.DEFENSE
 		node.sub_type = sub_type
 		return true
@@ -421,6 +421,9 @@ func serialize() -> Dictionary:
 
 
 func deserialize(data: Dictionary) -> void:
+	if not is_valid_save(data):
+		push_error("Invalid saved board")
+		return
 	clear()
 	num_branches = int(data.get("num_branches", 1))
 	step_count = int(data.get("step_count", 0))
@@ -468,3 +471,80 @@ func deserialize(data: Dictionary) -> void:
 	for c in nodes.keys():
 		revealed.append(c)
 	update_boundary(revealed)
+
+
+## Validate structure before replacing the live board. Never trust JSON container types.
+static func is_valid_save(data: Dictionary) -> bool:
+	for key in ["core_x", "core_y", "step_count", "num_branches"]:
+		if not SaveManager._number(data.get(key, 0)):
+			return false
+	for key in ["nodes", "edges", "spawner_types", "dist_from_core", "spawners"]:
+		if not data.get(key, []) is Array or data.get(key, []).size() > 100000:
+			return false
+		for entry in data.get(key, []):
+			if not entry is Dictionary:
+				return false
+			for field in entry:
+				if field == "is_stuck":
+					if not entry[field] is bool:
+						return false
+				elif not SaveManager._number(entry[field]):
+					return false
+	if int(data.get("step_count", 0)) < 0 or int(data.get("step_count", 0)) > 100000 or int(data.get("num_branches", 1)) not in range(1, 4):
+		return false
+	var saved_nodes := {}
+	for entry in data.get("nodes", []):
+		var c := Vector2i(int(entry.get("coord_x", 0)), int(entry.get("coord_y", 0)))
+		var kind := int(entry.get("type", -1))
+		if saved_nodes.has(c) or kind not in range(5) or absi(c.x) > 100000 or absi(c.y) > 100000:
+			return false
+		if kind == NodeType.DEFENSE and int(entry.get("sub_type", -1)) not in range(5):
+			return false
+		saved_nodes[c] = kind
+	var saved_core := Vector2i(int(data.get("core_x", 0)), int(data.get("core_y", 0)))
+	if saved_nodes.get(saved_core, -1) != NodeType.CORE:
+		return false
+	var incoming := {}
+	var adjacency := {}
+	for c in saved_nodes:
+		incoming[c] = 0
+	for entry in data.get("edges", []):
+		var source := Vector2i(int(entry.get("from_x", 0)), int(entry.get("from_y", 0)))
+		var target := Vector2i(int(entry.get("to_x", 0)), int(entry.get("to_y", 0)))
+		if not saved_nodes.has(source) or not saved_nodes.has(target) or HexMath.hex_distance(source, target) != 1:
+			return false
+		if not adjacency.has(source):
+			adjacency[source] = []
+		if adjacency[source].has(target):
+			return false
+		adjacency[source].append(target)
+		incoming[target] += 1
+	# Iterative topological check avoids recursion on malicious/deep graphs.
+	var ready: Array = []
+	for c in incoming:
+		if incoming[c] == 0:
+			ready.append(c)
+	var visited := 0
+	while visited < ready.size():
+		var c = ready[visited]
+		visited += 1
+		for target in adjacency.get(c, []):
+			incoming[target] -= 1
+			if incoming[target] == 0:
+				ready.append(target)
+	if visited != saved_nodes.size():
+		return false
+	for key in ["spawner_types", "dist_from_core"]:
+		for entry in data.get(key, []):
+			var c := Vector2i(int(entry.get("coord_x", 0)), int(entry.get("coord_y", 0)))
+			if not saved_nodes.has(c):
+				return false
+			if key == "spawner_types" and int(entry.get("type", -1)) not in range(5):
+				return false
+			if key == "dist_from_core" and int(entry.get("dist", -1)) < 0:
+				return false
+	for entry in data.get("spawners", []):
+		var c := Vector2i(int(entry.get("coord_x", 0)), int(entry.get("coord_y", 0)))
+		if saved_nodes.get(c, -1) != NodeType.SPAWNER:
+			return false
+	return true

@@ -64,8 +64,8 @@ alignment = 1
 
 [node name="CoreHealthLabel" type="Label" parent="TopBar/Panel/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "CORE: 100% | ACTIVE SPAWNERS: 1"
+theme_override_font_sizes/font_size = 16
+text = "CORE: 100 / 100 | SPAWNERS: 1"
 horizontal_alignment = 1
 
 [node name="CoreHealthBar" type="ProgressBar" parent="TopBar/Panel/VBox"]
@@ -83,20 +83,20 @@ alignment = 1
 [node name="WaveLabel" type="Label" parent="TopBar/Panel/VBox/HBoxStatus"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 1.0, 0.6, 1.0)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "BUILD PHASE"
 
 [node name="StepLabel" type="Label" parent="TopBar/Panel/VBox/HBoxStatus"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.78, 0.9, 0.85)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "BIOMATTER: 100"
 
 [node name="BtnStartWave" type="Button" parent="TopBar/Panel/VBox/HBoxStatus"]
 custom_minimum_size = Vector2(150, 36)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "START WAVE"
 
 [node name="TopLeftControls" type="MarginContainer" parent="."]
@@ -116,10 +116,10 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -336.0
-offset_top = -280.0
+offset_left = -376.0
+offset_top = -310.0
 offset_right = -16.0
-offset_bottom = 200.0
+offset_bottom = 310.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_override_constants/margin_left = 4
@@ -143,7 +143,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.4, 0.8, 1.0, 1.0)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 text = "CONTEXT"
 vertical_alignment = 1
 clip_text = true
@@ -158,7 +158,7 @@ text = " X "
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_font_sizes/normal_font_size = 11
+theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 text = "Select a hex."
 fit_content = true
@@ -170,9 +170,9 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="UpgradeNotice" type="RichTextLabel" parent="ContextRail/Panel/VBox"]
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 11
+theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 text = ""
 fit_content = false
@@ -310,7 +310,7 @@ horizontal_alignment = 1
 [node name="Subtitle" type="Label" parent="MainMenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 0.8)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "PROCEDURAL HEX DEFENSE & MUTATION"
 horizontal_alignment = 1
 
@@ -322,14 +322,14 @@ unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
 text = "RESUME RUN"
 
 [node name="BtnStartGame" type="Button" parent="MainMenuOverlay/Center/Panel/VBox"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
 text = "NEW RUN"
 
@@ -388,7 +388,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("5_orbitron")
 theme_override_colors/font_color = Color(0.4, 0.85, 1.0, 1.0)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 22
 text = "PAUSED"
 
 [node name="BtnClose" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/HeaderHBox"]
@@ -398,7 +398,7 @@ text = " [X] RESUME "
 [node name="TabHint" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.65, 0.75, 0.9)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 16
 text = "Q / E  to switch tabs ·  ← →  move within tab"
 horizontal_alignment = 1
 
@@ -473,7 +473,7 @@ theme_override_constants/separation = 12
 [node name="SpeedLabel" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.9, 1.0, 0.95)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "SIMULATION SPEED: 1.0x (20 TPS)"
 
 [node name="TickRateSlider" type="HSlider" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
@@ -489,7 +489,7 @@ layout_mode = 2
 
 [node name="BoardResetLabel" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "RESET BOARD BRANCHES:"
 
 [node name="HBoxReset" type="HBoxContainer" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
@@ -516,12 +516,12 @@ layout_mode = 2
 
 [node name="BtnAddBiomass" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
-text = "+500 Biomatter"
+text = "+10000 Biomatter"
 
 [node name="LabelStepTip" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.75, 0.85, 0.8)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 16
 text = "Press 'S' during game to single-step DAG growth."
 
 [node name="DefeatMenuOverlay" type="Control" parent="."]
@@ -560,24 +560,17 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_menu_bg")
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="HeaderBox" type="VBoxContainer" parent="DefeatMenuOverlay/Center/Panel/VBox"]
+[node name="HeaderBox" type="HBoxContainer" parent="DefeatMenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="DefeatMenuOverlay/Center/Panel/VBox/HeaderBox"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_orbitron")
-theme_override_colors/font_color = Color(0.96, 0.28, 0.28, 1.0)
-theme_override_font_sizes/font_size = 20
-text = "REACTOR BREACHED"
-horizontal_alignment = 1
-
-[node name="Subtitle" type="Label" parent="DefeatMenuOverlay/Center/Panel/VBox/HeaderBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.75, 0.82, 0.8)
-theme_override_font_sizes/font_size = 12
-text = "BIOMASS CONTAINMENT FAILURE · CORE HEART LOST"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.22, 0.74, 0.97, 1.0)
+theme_override_font_sizes/font_size = 22
+text = "Game over"
+horizontal_alignment = 0
 
 [node name="HSeparator1" type="HSeparator" parent="DefeatMenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
@@ -608,10 +601,10 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
-text = "RESTART RUN"
+text = "VIEW BOARD"
 
 [node name="BtnQuitToMenu" type="Button" parent="DefeatMenuOverlay/Center/Panel/VBox/HBoxButtons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 44)
 layout_mode = 2
-text = "ABANDON TO MENU"
+text = "EXIT TO MENU"

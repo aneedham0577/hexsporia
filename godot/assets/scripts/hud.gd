@@ -11,6 +11,7 @@ signal pause_toggled(is_paused: bool)
 signal game_started()
 signal resume_run_requested()
 signal save_and_quit_requested()
+@warning_ignore("unused_signal")
 signal restart_run_requested()
 signal quit_to_menu_requested()
 signal defense_recycle_requested(coord: Vector2i)
@@ -18,6 +19,8 @@ signal inspector_closed()
 signal board_nav_mode_changed(enabled: bool)
 signal abandon_run_requested()
 signal crt_toggled(enabled: bool)
+signal run_selected(run_id: String)
+signal new_run_requested(run_name: String, seed_text: String)
 
 const WEAPON_NAMES := ["TURRET", "ARTILLERY", "PYLON", "TESLA", "FLAK"]
 const WEAPON_ROLES := [
@@ -35,7 +38,7 @@ const TOWER_SHEETS := [
 	"res://assets/sprites/ui_icon_tower_flak/sheet.png",
 ]
 
-const CONTEXT_HIDDEN_X := 340.0
+const CONTEXT_HIDDEN_X := 380.0
 const CONTEXT_VISIBLE_X := -24.0
 const STAT_BAR_LABELS := [
 	"FIREPOWER", "CADENCE", "RANGE", "MIN RANGE",
@@ -111,8 +114,13 @@ var buttons: Array[Button] = []
 var is_paused: bool = false
 var has_started: bool = false
 var is_wave_running: bool = false
+var is_game_over_inspect: bool = false
 var run_seed_display: int = 0
 var _menu_buttons_wired: bool = false
+var _ui_ready: bool = false
+var _btn_statistics: Button
+var _statistics_tabs: TabContainer
+var _statistics_labels: Array[RichTextLabel] = []
 var _context_tween: Tween = null
 var _ui_nav_enabled: bool = false
 var board_focus_proxy: Control = null
@@ -134,7 +142,9 @@ var _listening_slot: String = ""
 var _listening_button: Button = null
 var _rebind_kbm_buttons: Array[Button] = []
 var _rebind_pad_buttons: Array[Button] = []
-var _controls_scroll_tween: Tween = null
+var _focus_scroll: Node = null
+var _abandon_overlay: Control = null
+var _abandon_return_focus: Control = null
 var _tab_hint_rtl: RichTextLabel = null
 var _tutorial_step: int = 0
 const TUTORIAL_STEPS := [
@@ -157,6 +167,15 @@ const TUTORIAL_STEPS := [
 ]
 
 func show_defeat_screen(stats: Dictionary) -> void:
+	_close_abandon_confirmation(false)
+	is_game_over_inspect = true
+	is_run_in_progress = false
+	is_wave_running = false
+	is_paused = false
+	if pause_menu_overlay:
+		pause_menu_overlay.visible = false
+	if _tutorial_panel:
+		_tutorial_panel.visible = false
 	var wave = int(stats.get("wave", 1))
 	var biomass_harvested = int(stats.get("biomass", 0))
 	var kills = int(stats.get("kills", 0))
@@ -166,20 +185,28 @@ func show_defeat_screen(stats: Dictionary) -> void:
 	var mins = int(run_time / 60.0)
 	var secs = int(run_time) % 60
 	var high_wave = MetaProgression.get_high_wave()
-	var new_best_txt = " [color=#facc15]★ NEW PERSONAL BEST ★[/color]" if wave >= high_wave and wave > 1 else ""
-
 	if defeat_stats_label:
-		defeat_stats_label.text = "[font_size=15][color=#f87171][b]TACTICAL DEFEAT ANALYSIS[/b][/color]%s[/font_size]\n\n" % new_best_txt + \
-			"[table=2]" + \
-			"[cell][color=#94a3b8]SECTOR WAVE REACHED:[/color][/cell][cell][b]%d[/b][/cell]" % wave + \
-			"[cell][color=#94a3b8]ALL-TIME RECORD:[/color][/cell][cell][color=#38bdf8][b]WAVE %d[/b][/color][/cell]" % high_wave + \
-			"[cell][color=#94a3b8]BIO-CORRUPTIONS PURGED:[/color][/cell][cell][b]%d[/b][/cell]" % kills + \
-			"[cell][color=#94a3b8]BIOMATTER HARVESTED:[/color][/cell][cell][color=#4ade80][b]%d[/b][/color][/cell]" % biomass_harvested + \
-			"[cell][color=#94a3b8]PEAK STRUCTURE NETWORK:[/color][/cell][cell][b]%d[/b][/cell]" % peak_defenses + \
-			"[cell][color=#94a3b8]TIME IN OPERATIONAL FIELD:[/color][/cell][cell][b]%02d:%02d[/b][/cell]" % [mins, secs] + \
-			"[cell][color=#94a3b8]CARTOGRAPHIC SEED:[/color][/cell][cell][color=#cbd5e1]%d[/color][/cell]" % seed_val + \
-			"[/table]\n\n" + \
-			"[color=#ef4444]The Hive swarm has breached the inner containment ring. All defenses decommissioned.[/color]"
+		var rows := [
+			["Wave reached", str(wave), "#38bdf8"],
+			["Best wave", str(high_wave), "#cbd5e1"],
+			["Enemies defeated", str(kills), "#f8fafc"],
+			["Biomatter remaining", str(biomass_harvested), "#4ade80"],
+			["Biomass collected", str(stats.get("biomass_collected", 0)), "#4ade80"],
+			["Defenses placed", str(stats.get("defenses_placed", 0)), "#f8fafc"],
+			["Most defenses", str(peak_defenses), "#f8fafc"],
+			["Time played", "%02d:%02d" % [mins, secs], "#f8fafc"],
+		]
+		if GameBalance.DEBUG_TOOLS_ENABLED:
+			rows.append(["Seed", str(seed_val), "#cbd5e1"])
+		var summary := "[b][color=#38bdf8]SUMMARY[/color][/b]\n\n[table=2]"
+		for row in rows:
+			summary += "[cell expand=1][color=#94a3b8]%s[/color][/cell][cell expand=1][color=%s][b]%s[/b][/color][/cell]" % [str(row[0]).to_upper(), row[2], row[1]]
+		defeat_stats_label.text = summary + "[/table]"
+
+	if _copy_seed_button:
+		_copy_seed_button.visible = GameBalance.DEBUG_TOOLS_ENABLED
+		_copy_seed_button.set_meta("seed", str(seed_val))
+		_copy_seed_button.text = "COPY SEED"
 	if defeat_overlay:
 		defeat_overlay.visible = true
 	if btn_restart_run:
@@ -190,10 +217,22 @@ func hide_defeat_screen() -> void:
 		defeat_overlay.visible = false
 
 func _setup_defeat_overlay() -> void:
+	defeat_stats_label.add_theme_constant_override("table_h_separation", 32)
 	if btn_restart_run:
 		btn_restart_run.pressed.connect(func():
 			hide_defeat_screen()
-			restart_run_requested.emit()
+			is_game_over_inspect = true
+			get_tree().paused = false
+			is_wave_running = false
+			if btn_start_wave:
+				btn_start_wave.disabled = true
+				btn_start_wave.visible = false
+			if btn_confirm:
+				btn_confirm.disabled = true
+				btn_confirm.visible = false
+			if btn_sell_defense:
+				btn_sell_defense.disabled = true
+			focus_board()
 		)
 	if btn_defeat_quit:
 		btn_defeat_quit.pressed.connect(func():
@@ -207,6 +246,14 @@ func _setup_defeat_overlay() -> void:
 		btn_restart_run.focus_previous = btn_defeat_quit.get_path()
 		btn_defeat_quit.focus_next = btn_restart_run.get_path()
 		btn_defeat_quit.focus_previous = btn_restart_run.get_path()
+	if defeat_stats_label and btn_restart_run and btn_defeat_quit:
+		defeat_stats_label.focus_next = btn_restart_run.get_path()
+		defeat_stats_label.focus_previous = btn_defeat_quit.get_path()
+		defeat_stats_label.focus_neighbor_bottom = btn_restart_run.get_path()
+		btn_restart_run.focus_previous = defeat_stats_label.get_path()
+		btn_defeat_quit.focus_next = defeat_stats_label.get_path()
+		btn_restart_run.focus_neighbor_top = defeat_stats_label.get_path()
+		btn_defeat_quit.focus_neighbor_top = defeat_stats_label.get_path()
 
 func _ready() -> void:
 	# Must keep processing while tree is paused so ESC can unpause / menus stay live.
@@ -239,6 +286,7 @@ func _ready() -> void:
 	_setup_focus_neighbors()
 	_setup_main_menu_buttons()
 	_setup_defeat_overlay()
+	_setup_menu_headers()
 	_try_load_logo()
 	set_process(true)
 
@@ -264,7 +312,7 @@ func _ready() -> void:
 			toggle_pause()
 		)
 	if btn_add_biomass:
-		btn_add_biomass.pressed.connect(func(): add_biomass_requested.emit(500))
+		btn_add_biomass.pressed.connect(func(): add_biomass_requested.emit(10000))
 
 	btn_save_quit = Button.new()
 	btn_save_quit.text = "SAVE & QUIT RUN"
@@ -288,11 +336,15 @@ func _ready() -> void:
 				pause_tabs.set_tab_hidden(ti, true)
 				break
 	_setup_stat_bars()
+	_setup_general_tab()
+	_setup_statistics()
 	_rebuild_controls_panel()
 	_rebuild_audio_panel()
 	_setup_video_tab()
 	_setup_pause_tab_hint()
 	_setup_tutorial_panel()
+	_focus_scroll = preload("res://assets/scripts/focus_scroll.gd").new()
+	add_child(_focus_scroll)
 	var ir := get_node_or_null("/root/InputRouter")
 	if ir:
 		ir.input_device_changed.connect(func(_d, _f): _refresh_input_prompts())
@@ -314,6 +366,14 @@ func _ready() -> void:
 		$TopLeftControls.offset_top += 12.0
 		$TopLeftControls.offset_bottom += 12.0
 	_refresh_input_prompts()
+	_uppercase_ui_captions(self)
+	_ui_ready = true
+	for button in find_children("*", "Button", true, false):
+		_add_button_backing(button)
+	get_tree().node_added.connect(func(node: Node):
+		if node is Button and is_ancestor_of(node):
+			call_deferred("_add_button_backing", node)
+	)
 	call_deferred("_focus_main_menu_default")
 
 func _setup_tower_icons() -> void:
@@ -334,11 +394,10 @@ func _setup_tower_icons() -> void:
 		buttons[i].text = ""
 
 func _setup_main_menu_buttons() -> void:
-	var has_save := SaveManager.has_save_file()
 	if btn_resume_run:
-		btn_resume_run.visible = has_save
+		btn_resume_run.visible = false
 	if btn_start_game:
-		btn_start_game.text = "NEW RUN"
+		btn_start_game.text = "PLAY"
 	_wire_main_menu_focus_chain()
 	if _menu_buttons_wired:
 		return
@@ -353,16 +412,12 @@ func _setup_main_menu_buttons() -> void:
 		btn_quit_game.pressed.connect(func(): get_tree().quit())
 
 func _focus_main_menu_default() -> void:
-	if main_menu_overlay == null or not main_menu_overlay.visible:
-		return
-	if btn_resume_run and btn_resume_run.visible:
-		btn_resume_run.grab_focus()
-	elif btn_start_game:
-		btn_start_game.grab_focus()
+	# Do not auto-focus PLAY on main menu; Tab focuses the first item on demand.
+	pass
 
 func _wire_main_menu_focus_chain() -> void:
 	var menu_chain: Array[Control] = []
-	for b in [btn_resume_run, btn_start_game, btn_open_how_to_play, btn_quit_game]:
+	for b in [btn_resume_run, btn_start_game, _btn_statistics, btn_open_how_to_play, btn_quit_game]:
 		if b and b.visible:
 			b.focus_mode = Control.FOCUS_ALL
 			menu_chain.append(b)
@@ -411,14 +466,12 @@ func _try_load_logo() -> void:
 	logo_texture.visible = false
 
 func _process(delta: float) -> void:
+	if is_instance_valid(_abandon_overlay):
+		return
 	if pause_menu_overlay and pause_menu_overlay.visible and pause_tabs:
 		var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
 		if absf(ry) > 0.2:
-			var active_scroll: ScrollContainer = null
-			match pause_tabs.current_tab:
-				0: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
-				1: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio") as ScrollContainer
-				2: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug") as ScrollContainer
+			var active_scroll := pause_tabs.get_current_tab_control() as ScrollContainer
 			if active_scroll:
 				active_scroll.scroll_vertical = maxi(0, active_scroll.scroll_vertical + int(round(ry * 420.0 * delta)))
 	if _logo_frames.is_empty() or logo_texture == null:
@@ -605,6 +658,7 @@ func _set_context_visible(vis: bool, instant: bool = false) -> void:
 	if not context_rail:
 		return
 	_context_open = vis
+	_wire_context_focus()
 	context_rail.visible = true
 	var target_right := CONTEXT_VISIBLE_X if vis else CONTEXT_HIDDEN_X
 	# Keep left edge consistent width (~288px)
@@ -626,7 +680,227 @@ func _set_context_visible(vis: bool, instant: bool = false) -> void:
 	if not vis:
 		_context_tween.chain().tween_callback(func(): context_rail.visible = false)
 
+var _runs_panel: PanelContainer = null
+var _runs_list_vbox: VBoxContainer = null
+var _new_run_name_edit: LineEdit = null
+var _new_run_seed_edit: LineEdit = null
+var _seed_error: Label = null
+var _runs_back: Button = null
+var _defeat_back: Button = null
+var _copy_seed_button: Button = null
+var _general_content: VBoxContainer = null
+
+
 func _on_start_game_pressed() -> void:
+	_open_runs_menu()
+
+
+func _open_runs_menu() -> void:
+	if main_menu_overlay == null:
+		return
+	if _runs_panel == null:
+		_build_runs_menu()
+	if main_menu_center:
+		main_menu_center.visible = false
+	_runs_panel.visible = true
+	_refresh_runs_list()
+	_new_run_name_edit.grab_focus()
+
+
+func _close_runs_menu() -> void:
+	if _runs_panel:
+		_runs_panel.visible = false
+	if main_menu_center:
+		main_menu_center.visible = true
+	_focus_main_menu_default()
+
+
+func _build_runs_menu() -> void:
+	_runs_panel = PanelContainer.new()
+	_runs_panel.name = "RunsPanel"
+	_runs_panel.custom_minimum_size = Vector2(720, 440)
+	_runs_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_runs_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_runs_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var panel_tex_path := "res://assets/sprites/ui/ui_panel_frame.png"
+	if ResourceLoader.exists(panel_tex_path):
+		var sb := StyleBoxTexture.new()
+		sb.texture = load(panel_tex_path)
+		sb.texture_margin_left = 12
+		sb.texture_margin_right = 12
+		sb.texture_margin_top = 12
+		sb.texture_margin_bottom = 12
+		_runs_panel.add_theme_stylebox_override("panel", sb)
+	main_menu_overlay.add_child(_runs_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 18)
+	_runs_panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	margin.add_child(vbox)
+
+	var header := HBoxContainer.new()
+	vbox.add_child(header)
+	var title := Label.new()
+	title.text = "SAVED RUNS"
+	_style_menu_title(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 22)
+	header.add_child(title)
+	var btn_back := Button.new()
+	_runs_back = btn_back
+	btn_back.custom_minimum_size = Vector2(110, 44)
+	_apply_button_input_icon(btn_back, "back", "BACK")
+	btn_back.pressed.connect(_close_runs_menu)
+	header.add_child(btn_back)
+	_apply_button_input_icon(btn_back, "back", "BACK")
+
+	var create_row := HBoxContainer.new()
+	create_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(create_row)
+	_new_run_name_edit = LineEdit.new()
+	_new_run_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_new_run_name_edit.placeholder_text = "Enter new run name..."
+	_new_run_name_edit.custom_minimum_size = Vector2(0, 38)
+	create_row.add_child(_new_run_name_edit)
+	_new_run_seed_edit = LineEdit.new()
+	_new_run_seed_edit.name = "NewRunSeed"
+	_new_run_seed_edit.placeholder_text = "Seed (optional)"
+	_new_run_seed_edit.custom_minimum_size = Vector2(155, 38)
+	_new_run_seed_edit.max_length = 20
+	_new_run_seed_edit.visible = GameBalance.DEBUG_TOOLS_ENABLED
+	_new_run_seed_edit.editable = GameBalance.DEBUG_TOOLS_ENABLED
+	create_row.add_child(_new_run_seed_edit)
+	_seed_error = Label.new()
+	_seed_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_seed_error.add_theme_color_override("font_color", Color("f87171"))
+	_seed_error.hide()
+	vbox.add_child(_seed_error)
+	var btn_create := Button.new()
+	btn_create.name = "CreateRun"
+	btn_create.text = "CREATE & PLAY"
+	btn_create.custom_minimum_size = Vector2(140, 38)
+	btn_create.pressed.connect(func():
+		var seed_text := _new_run_seed_edit.text.strip_edges() if GameBalance.DEBUG_TOOLS_ENABLED else ""
+		if not seed_text.is_empty() and not RunRng.is_valid_seed_text(seed_text):
+			_seed_error.text = "Enter a whole-number seed between -9223372036854775808 AND 9223372036854775807."
+			_seed_error.show()
+			_new_run_seed_edit.grab_focus()
+			return
+		_seed_error.hide()
+		var rname := _new_run_name_edit.text.strip_edges()
+		if rname.is_empty():
+			rname = _new_run_name_edit.placeholder_text
+		_runs_panel.visible = false
+		_start_new_run_confirmed()
+		new_run_requested.emit(rname, seed_text)
+	)
+	create_row.add_child(btn_create)
+	_new_run_seed_edit.text_submitted.connect(func(_text: String): btn_create.pressed.emit())
+
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = false
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(0, 260)
+	vbox.add_child(scroll)
+
+	_runs_list_vbox = VBoxContainer.new()
+	_runs_list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_runs_list_vbox.add_theme_constant_override("separation", 8)
+	var list_padding := MarginContainer.new()
+	list_padding.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "top", "right", "bottom"]:
+		list_padding.add_theme_constant_override("margin_" + side, 8)
+	scroll.add_child(list_padding)
+	list_padding.add_child(_runs_list_vbox)
+
+
+func _refresh_runs_list() -> void:
+	if _runs_list_vbox == null:
+		return
+	for child in _runs_list_vbox.get_children():
+		child.queue_free()
+	var runs := SaveManager.list_runs()
+	if _new_run_name_edit:
+		_new_run_name_edit.text = ""
+		_new_run_name_edit.placeholder_text = "Run #%d" % (runs.size() + 1)
+	if runs.is_empty():
+		var empty_lbl := Label.new()
+		empty_lbl.text = "No saved runs yet. Create one above!"
+		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_runs_list_vbox.add_child(empty_lbl)
+		return
+	for run in runs:
+		var rid: String = str(run.get("id", ""))
+		var row_panel := PanelContainer.new()
+		_runs_list_vbox.add_child(row_panel)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var row_padding := MarginContainer.new()
+		for side in ["left", "top", "right", "bottom"]:
+			row_padding.add_theme_constant_override("margin_" + side, 6)
+		row_panel.add_child(row_padding)
+		row_padding.add_child(row)
+
+		var info_vbox := VBoxContainer.new()
+		info_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info_vbox)
+
+		var name_edit := LineEdit.new()
+		name_edit.text = str(run.get("name", rid))
+		name_edit.custom_minimum_size = Vector2(0, 30)
+		name_edit.text_submitted.connect(func(new_text: String):
+			SaveManager.rename_run(rid, new_text)
+			_refresh_runs_list()
+		)
+		info_vbox.add_child(name_edit)
+
+		var stats_lbl := Label.new()
+		var go_tag := "  [GAME OVER]" if bool(run.get("is_game_over", false)) else ""
+		stats_lbl.text = "WAVE %d  |  BIOMASS %d  |  CORE HP %d%s" % [
+			int(run.get("wave", 1)),
+			int(run.get("biomass", 0)),
+			int(run.get("core_hp", 0)),
+			go_tag,
+		]
+		stats_lbl.add_theme_font_size_override("font_size", 16)
+		info_vbox.add_child(stats_lbl)
+
+		var btn_play := Button.new()
+		btn_play.text = "PLAY"
+		btn_play.custom_minimum_size = Vector2(72, 36)
+		btn_play.pressed.connect(func():
+			_runs_panel.visible = false
+			_start_new_run_confirmed()
+			run_selected.emit(rid)
+		)
+		row.add_child(btn_play)
+
+		var btn_del := Button.new()
+		btn_del.name = "DeleteRun"
+		btn_del.text = "DELETE"
+		btn_del.custom_minimum_size = Vector2(130, 36)
+		btn_del.pressed.connect(func():
+			if btn_del.get_meta("confirming", false):
+				SaveManager.delete_run(rid)
+				_refresh_runs_list()
+			else:
+				btn_del.set_meta("confirming", true)
+				btn_del.text = "CONFIRM?"
+				btn_del.self_modulate = Color(1.0, 0.5, 0.5)
+				for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+					btn_del.add_theme_color_override(key, Color("f87171"))
+		)
+		btn_del.focus_exited.connect(func(): _reset_delete_confirmation(btn_del))
+		row.add_child(btn_del)
+
+
+func _start_new_run_confirmed() -> void:
 	has_started = true
 	options_from_menu = false
 	if pause_menu_overlay:
@@ -654,6 +928,7 @@ func open_options_from_main_menu() -> void:
 	# Keep MainMenuOverlay (and MenuBackdrop) visible under Options.
 	if main_menu_overlay:
 		main_menu_overlay.visible = true
+	_refresh_statistics()
 	_apply_pause_chrome()
 	if pause_menu_overlay:
 		pause_menu_overlay.visible = true
@@ -681,23 +956,24 @@ func close_options_to_main_menu() -> void:
 		btn_start_game.grab_focus()
 
 func _apply_pause_chrome() -> void:
+	_reset_tutorial_feedback()
 	if pause_title:
 		pause_title.text = "OPTIONS" if options_from_menu else "PAUSED"
-		pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		pause_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if btn_close_pause:
 		btn_close_pause.custom_minimum_size = Vector2(110, 0)
 		_apply_button_input_icon(btn_close_pause, "back", "BACK" if options_from_menu else "RESUME")
 	if btn_save_quit:
-		btn_save_quit.visible = not options_from_menu
-		if is_wave_running:
-			btn_save_quit.text = "ABANDON RUN"
-		else:
-			btn_save_quit.text = "SAVE & QUIT RUN"
+		btn_save_quit.visible = has_started and not options_from_menu
+		_apply_button_input_icon(btn_save_quit, "ui_accept", "EXIT TO MENU")
 	if pause_dark_backdrop:
 		pause_dark_backdrop.visible = not options_from_menu
 
 func toggle_pause() -> void:
+	if is_instance_valid(_abandon_overlay):
+		_close_abandon_confirmation()
+		return
 	if options_from_menu:
 		close_options_to_main_menu()
 		return
@@ -739,6 +1015,7 @@ func _pause_cycle_tab(delta: int) -> void:
 	_wire_pause_focus_chain()
 
 func show_main_menu() -> void:
+	_close_abandon_confirmation(false)
 	has_started = false
 	is_run_in_progress = false
 	is_paused = false
@@ -765,6 +1042,11 @@ func show_main_menu() -> void:
 		btn_start_game.grab_focus()
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_abandon_overlay):
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("back") or event.is_action_pressed("pause"):
+			_close_abandon_confirmation()
+			get_viewport().set_input_as_handled()
+		return
 	if _listening_action != "":
 		if not event.is_pressed() or event.is_echo():
 			return
@@ -789,20 +1071,39 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	## Catch tab cycling before Control focus steals Left/Right.
-	var pause_open := pause_menu_overlay != null and pause_menu_overlay.visible
-	var defeat_open := defeat_overlay != null and defeat_overlay.visible
-	if not pause_open and not defeat_open and has_started and not is_paused:
-		var toggle_hud_nav: bool = event.is_action_pressed("ui_focus_next") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK)
-		if toggle_hud_nav and not _ui_nav_enabled:
-			set_ui_nav_enabled(true)
-			board_nav_mode_changed.emit(false)
-			if btn_start_wave and not btn_start_wave.disabled:
-				btn_start_wave.grab_focus()
-			elif btn_menu:
-				btn_menu.grab_focus()
+	var text_input := get_viewport().gui_get_focus_owner() as LineEdit
+	if event is InputEventJoypadButton and event.is_action_pressed("ui_accept") and text_input and text_input.editable:
+		text_input.edit()
+		text_input.caret_column = text_input.text.length()
+		get_viewport().set_input_as_handled()
+		return
+
+	if event.is_action("focus_ui"):
+		if event.is_pressed() and not event.is_echo():
+			_advance_ui_focus(event is InputEventKey and event.shift_pressed)
+		get_viewport().set_input_as_handled()
+		return
+
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("back"):
+		if _context_open and not is_paused and not defeat_overlay.visible:
+			close_inspector()
 			get_viewport().set_input_as_handled()
 			return
+		if _runs_panel and _runs_panel.visible:
+			_close_runs_menu()
+			get_viewport().set_input_as_handled()
+			return
+		if defeat_overlay and defeat_overlay.visible:
+			btn_restart_run.pressed.emit()
+			get_viewport().set_input_as_handled()
+			return
+		if pause_menu_overlay and pause_menu_overlay.visible:
+			_on_close_pause_pressed()
+			get_viewport().set_input_as_handled()
+			return
+
+	## Catch tab cycling before Control focus steals Left/Right.
+	var pause_open := pause_menu_overlay != null and pause_menu_overlay.visible
 	if not pause_open:
 		return
 	if not event.is_pressed() or event.is_echo():
@@ -811,37 +1112,27 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(_abandon_overlay):
+		get_viewport().set_input_as_handled()
+		return
 	var pause_open := pause_menu_overlay != null and pause_menu_overlay.visible
 	var defeat_open := defeat_overlay != null and defeat_overlay.visible
 
 	if defeat_open:
 		return
 
-	# Direct Skip Tutorial shortcut (Backspace or Gamepad Select/Back)
+	# Backspace skips the tutorial; controller Back is reserved for UI navigation.
 	if _tutorial_panel and _tutorial_panel.visible:
 		var skip_key: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_BACKSPACE
-		var skip_pad: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK
-		if skip_key or skip_pad:
+		if skip_key:
 			_close_tutorial(true)
 			get_viewport().set_input_as_handled()
 			return
 
 	# Gamepad Start = toggle pause
-	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+	if event.is_action_pressed("pause"):
 		if has_started:
 			toggle_pause()
-			get_viewport().set_input_as_handled()
-			return
-
-	# Tab on board = focus TopBar (btn_start_wave / btn_menu) so all buttons are reachable without mouse
-	if event.is_action_pressed("ui_focus_next") and has_started and not is_paused and not pause_open:
-		if not _ui_nav_enabled:
-			set_ui_nav_enabled(true)
-			board_nav_mode_changed.emit(false)
-			if btn_start_wave and not btn_start_wave.disabled:
-				btn_start_wave.grab_focus()
-			elif btn_menu:
-				btn_menu.grab_focus()
 			get_viewport().set_input_as_handled()
 			return
 
@@ -882,7 +1173,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_tick_rate_slider_changed(val: float) -> void:
 	if tick_rate_label:
 		var tps = int(round(val * float(GameBalance.TICKS_PER_SECOND)))
-		tick_rate_label.text = "SIMULATION SPEED: %.1fx (%d TPS)" % [val, tps]
+		tick_rate_label.text = "SIMULATION SPEED: %.1fX (%d TPS)" % [val, tps]
 	time_scale_changed.emit(val)
 
 func select_defense(idx: int) -> void:
@@ -895,13 +1186,22 @@ func update_selection(idx: int) -> void:
 	selected_type = clampi(idx, 0, 4)
 	for i in range(buttons.size()):
 		if i == selected_type:
-			buttons[i].modulate = Color(1.25, 1.25, 0.45, 1.0)
+			buttons[i].modulate = Color.WHITE
+			for state in ["normal", "hover", "pressed", "disabled"]:
+				var outline := buttons[i].get_theme_stylebox(state).duplicate() as StyleBoxFlat
+				if outline:
+					outline.border_color = Color("4ade80")
+					outline.set_border_width_all(2)
+					buttons[i].add_theme_stylebox_override(state, outline)
 		else:
-			buttons[i].modulate = Color(0.85, 0.85, 0.9, 0.9)
+			buttons[i].modulate = Color.WHITE
+			for state in ["normal", "hover", "pressed", "disabled"]:
+				buttons[i].remove_theme_stylebox_override(state)
 
 func set_biomass(amount: int) -> void:
 	current_biomass = amount
 	_refresh_confirm_for_highlight()
+	_wire_context_focus()
 
 func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 	if not spore_health_bar or not spore_health_label:
@@ -909,10 +1209,7 @@ func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
 	spore_health_bar.max_value = max_hp
 	spore_health_bar.value = current
 	var pct = int((float(current) / float(max(1, max_hp))) * 100.0)
-	if current > 0:
-		spore_health_label.text = "CORE: %d%% | ACTIVE SPAWNERS: %d" % [pct, spore_count]
-	else:
-		spore_health_label.text = "CORE DESTROYED!"
+	spore_health_label.text = "CORE: %d / %d  |  SPAWNERS: %d" % [current, max_hp, spore_count]
 	if pct > 60:
 		spore_health_bar.modulate = Color(0.2, 0.9, 1.0, 1.0)
 	elif pct > 25:
@@ -924,16 +1221,25 @@ func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 
 	is_wave_running = is_active
 	if not wave_label or not btn_start_wave:
 		return
-	if is_active:
-		wave_label.text = "WAVE %d [IN: %d | FOES: %d]" % [wave_num, remaining_spawns, enemies_active]
+	_refresh_confirm_for_highlight()
+	btn_start_wave.visible = not is_game_over_inspect
+	if is_game_over_inspect:
+		wave_label.text = "GAME OVER - WAVE %d" % wave_num
+		btn_start_wave.disabled = true
+		btn_start_wave.text = "GAME OVER"
+	elif is_active:
+		wave_label.text = "WAVE %d  ENEMIES: %d / %d" % [wave_num, enemies_active, remaining_spawns + enemies_active]
 		wave_label.modulate = Color(1.0, 0.4, 0.4, 1.0)
 		btn_start_wave.disabled = true
+		btn_start_wave.icon = null
 		btn_start_wave.text = "WAVE RUNNING"
 	else:
 		wave_label.text = "BUILD — WAVE %d" % wave_num
 		wave_label.modulate = Color(0.4, 1.0, 0.6, 1.0)
 		btn_start_wave.disabled = false
 		_apply_button_input_icon(btn_start_wave, "start_wave", "START WAVE %d" % wave_num)
+
+	_wire_context_focus()
 
 func update_core_health(current: int, max_hp: int) -> void:
 	update_spore_health(current, max_hp, 1)
@@ -1030,8 +1336,10 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 	inspected_defense_coord = coord
 	inspected_attributes = null
 	_set_recycle_slot(false)
-	_set_stats_bars_visible(false)
 	_context_mode = "info"
+	inspector_stats.text = ""
+	inspector_notice.text = ""
+	_set_stats_bars_visible(false)
 
 	if node.type == HexDAG.NodeType.CORE:
 		_set_type_picker_visible(false)
@@ -1078,8 +1386,8 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 		var spike_n = int(_spike_counts.get(coord, 0))
 		inspector_title.text = "BIOLOGICAL TRAIL"
 		inspector_title.modulate = Color(0.65, 0.75, 0.85, 1.0)
-		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the Core.\n[b]FLAK CALTROPS:[/b] %d / 3" % spike_n
-		inspector_notice.text = "[color=#94a3b8]Cannot build here. Flak towers can scatter caltrops onto this trail.[/color]"
+		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the Core.\n[b]TRAPS ON TILE:[/b] %d (capacity: 3)" % spike_n
+		inspector_notice.text = "[color=#94a3b8]Cannot build here. Flak towers scatter caltrops onto trails; each trap damages an enemy that crosses it.[/color]"
 		_set_confirm(false)
 
 	_set_context_visible(true)
@@ -1093,7 +1401,7 @@ func open_fog_inspector(coord: Vector2i) -> void:
 	_set_stats_bars_visible(false)
 	inspector_title.text = "FOG FRONTIER"
 	inspector_title.modulate = Color(0.55, 0.7, 0.85, 1.0)
-	inspector_stats.text = "Unexplored hex — the colony frontier expands automatically after each cleared wave."
+	inspector_stats.text = "UNEXPLORED HEX — THE COLONY FRONTIER EXPANDS AUTOMATICALLY AFTER EACH CLEARED WAVE."
 	inspector_notice.text = "[color=#94a3b8]Cannot build here yet.[/color]"
 	_set_confirm(false)
 	_set_context_visible(true)
@@ -1107,7 +1415,7 @@ func open_inspector(coord: Vector2i, defense: Defense, donor_type: int = -1) -> 
 	inspected_defense_coord = coord
 	inspected_attributes = defense.attributes
 	var use_donor := donor_type if donor_type >= 0 else selected_type
-	inspector_title.text = "TIER %d: %s" % [inspected_attributes.merge_level, inspected_attributes.hybrid_title]
+	inspector_title.text = "TIER %d: %s" % [inspected_attributes.merge_level, inspected_attributes.hybrid_title.to_upper()]
 	match inspected_attributes.base_archetype:
 		Defense.Type.TURRET:
 			inspector_title.modulate = Color(1.0, 0.85, 0.35, 1.0)
@@ -1140,7 +1448,19 @@ func _fill_merge_preview(donor_type: int) -> void:
 	]
 
 func _refresh_confirm_for_highlight() -> void:
-	if not _context_open:
+	if is_game_over_inspect:
+		_set_type_picker_visible(false)
+		_set_recycle_slot(false)
+		_set_confirm(false)
+		inspector_notice.text = ""
+		if _context_mode == "ground":
+			inspector_stats.text = "An empty foundation. The run has ended."
+			_set_stats_bars_visible(false)
+		elif _context_mode == "defense" and inspected_attributes:
+			_apply_defense_stats_display(inspected_attributes)
+		if btn_start_wave:
+			btn_start_wave.disabled = true
+			btn_start_wave.visible = false
 		return
 	if _context_mode == "ground":
 		_set_type_picker_visible(true)
@@ -1148,21 +1468,24 @@ func _refresh_confirm_for_highlight() -> void:
 		var place_attr = DefenseAttributes.create_default(selected_type)
 		inspector_stats.text = "[b]%s[/b]\n%s" % [WEAPON_NAMES[selected_type], WEAPON_ROLES[selected_type]]
 		_apply_defense_stats_display(place_attr, null, false)
-		if is_wave_running and not GameBalance.DEBUG_TOOLS_ENABLED:
+		if is_wave_running:
 			inspector_notice.text = "[color=#ef4444]Cannot build during active wave.[/color]"
 			_set_confirm(false, "WAVE IN PROGRESS")
 		else:
-			inspector_notice.text = "[color=#94a3b8]Cost: %d Biomass[/color]" % GameBalance.DEFENSE_COST
 			var can := current_biomass >= GameBalance.DEFENSE_COST
+			inspector_notice.text = "[color=%s]COST: %d BIOMASS[/color]" % ["#4ade80" if can else "#ef4444", GameBalance.DEFENSE_COST]
 			_set_confirm(can, "CONFIRM")
 	elif _context_mode == "defense":
+		_set_recycle_slot(true)
 		_set_type_picker_visible(true)
 		_fill_merge_preview(selected_type)
-		if is_wave_running and not GameBalance.DEBUG_TOOLS_ENABLED:
+		if is_wave_running:
 			inspector_notice.text = "[color=#ef4444]Cannot merge during active wave.[/color]"
 			_set_confirm(false, "WAVE IN PROGRESS")
 		else:
 			var can_merge := inspected_attributes != null and inspected_attributes.merge_level < 3 and current_biomass >= GameBalance.DEFENSE_COST
+			if inspected_attributes != null and inspected_attributes.merge_level < 3:
+				inspector_notice.text += "\n[color=%s]COST: %d BIOMASS[/color]" % ["#4ade80" if current_biomass >= GameBalance.DEFENSE_COST else "#ef4444", GameBalance.DEFENSE_COST]
 			_set_confirm(can_merge, "CONFIRM")
 	else:
 		_set_type_picker_visible(false)
@@ -1174,9 +1497,9 @@ func _set_confirm(enabled: bool, label: String = "CONFIRM") -> void:
 	_confirm_enabled = enabled
 	if btn_confirm:
 		# Keep Confirm in layout for place/merge so Recycle appearing never shifts it.
-		btn_confirm.visible = enabled or _context_mode in ["ground", "defense"]
+		btn_confirm.visible = not is_game_over_inspect and (enabled or _context_mode in ["ground", "defense"])
 		btn_confirm.disabled = not enabled
-		btn_confirm.text = label if enabled else "UNAVAILABLE"
+		btn_confirm.text = label if enabled or label != "CONFIRM" else "UNAVAILABLE"
 
 func close_inspector() -> void:
 	var was_open = _context_open
@@ -1223,10 +1546,10 @@ func hide_defense_tooltip() -> void:
 
 func _set_recycle_slot(available: bool) -> void:
 	## Keep Recycle in the layout always so Confirm never jumps when it appears.
-	available = available and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED
+	available = available and not is_wave_running and not is_game_over_inspect and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED
 	if btn_sell_defense == null:
 		return
-	btn_sell_defense.visible = true
+	btn_sell_defense.visible = available
 	btn_sell_defense.disabled = not available
 	btn_sell_defense.modulate = Color(1, 1, 1, 1) if available else Color(1, 1, 1, 0)
 	btn_sell_defense.mouse_filter = Control.MOUSE_FILTER_STOP if available else Control.MOUSE_FILTER_IGNORE
@@ -1250,7 +1573,7 @@ func _set_stats_bars_visible(vis: bool) -> void:
 	## Keep bars mounted for ground/defense so Confirm position stays stable.
 	if stats_bars == null:
 		return
-	var reserved_h := float(STAT_BAR_LABELS.size()) * 20.0 + 4.0
+	var reserved_h := float(STAT_BAR_LABELS.size()) * StatCompareBar.ROW_H + 4.0
 	if _context_mode in ["ground", "defense"]:
 		stats_bars.visible = true
 		stats_bars.modulate = Color(1, 1, 1, 1) if vis else Color(1, 1, 1, 0)
@@ -1335,7 +1658,7 @@ func _rebuild_controls_panel() -> void:
 	var h_act := Label.new()
 	h_act.text = "ACTION"
 	h_act.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h_act.add_theme_font_size_override("font_size", 11)
+	h_act.add_theme_font_size_override("font_size", 16)
 	h_act.add_theme_color_override("font_color", Color(0.58, 0.65, 0.72, 1.0))
 	hdr.add_child(h_act)
 	for col_name in ["KBM", "CONTROLLER"]:
@@ -1343,7 +1666,7 @@ func _rebuild_controls_panel() -> void:
 		h_col.text = col_name
 		h_col.custom_minimum_size = Vector2(92, 0)
 		h_col.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		h_col.add_theme_font_size_override("font_size", 11)
+		h_col.add_theme_font_size_override("font_size", 16)
 		h_col.add_theme_color_override("font_color", Color(0.58, 0.65, 0.72, 1.0))
 		hdr.add_child(h_col)
 	root.add_child(hdr)
@@ -1359,9 +1682,9 @@ func _rebuild_controls_panel() -> void:
 		root.add_child(_controls_rebind_row(act, lbl, i == 0))
 
 	var tip := Label.new()
-	tip.text = "Click or press Enter/A on any binding to rebind. Esc cancels."
+	tip.text = "CLICK OR PRESS ENTER/A ON ANY BINDING TO REBIND. ESC CANCELS."
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tip.add_theme_font_size_override("font_size", 11)
+	tip.add_theme_font_size_override("font_size", 16)
 	tip.add_theme_color_override("font_color", Color(0.58, 0.65, 0.72, 1.0))
 	root.add_child(tip)
 
@@ -1378,9 +1701,12 @@ func _rebuild_controls_panel() -> void:
 		if ir_node:
 			ir_node.reset_to_defaults()
 	)
-	_btn_reset_bindings.focus_entered.connect(func(): _scroll_controls_to(_btn_reset_bindings, false, true))
+	_btn_reset_bindings.set_meta("focus_scroll_edge", "end")
 	btn_row.add_child(_btn_reset_bindings)
 
+	if is_instance_valid(_btn_reset_tutorial):
+		_btn_reset_tutorial.hide()
+		_btn_reset_tutorial.queue_free()
 	_btn_reset_tutorial = Button.new()
 	_btn_reset_tutorial.text = "RESET TUTORIAL"
 	_btn_reset_tutorial.custom_minimum_size = Vector2(0, 34)
@@ -1393,8 +1719,9 @@ func _rebuild_controls_panel() -> void:
 		else:
 			_btn_reset_tutorial.text = "TUTORIAL RESET!"
 	)
-	_btn_reset_tutorial.focus_entered.connect(func(): _scroll_controls_to(_btn_reset_tutorial, false, true))
-	btn_row.add_child(_btn_reset_tutorial)
+	_btn_reset_tutorial.set_meta("focus_scroll_edge", "end")
+	_general_content.add_child(_btn_reset_tutorial)
+	_general_content.move_child(_btn_reset_tutorial, 0)
 
 func _controls_rebind_row(action: String, label_text: String, is_first: bool = false) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -1405,26 +1732,32 @@ func _controls_rebind_row(action: String, label_text: String, is_first: bool = f
 	lab.text = label_text
 	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lab.add_theme_font_size_override("font_size", 12)
+	lab.add_theme_font_size_override("font_size", 16)
 	lab.add_theme_color_override("font_color", Color(0.85, 0.9, 0.96, 1.0))
 	row.add_child(lab)
 
 	var ir := get_node_or_null("/root/InputRouter")
 	var btn_kbm := Button.new()
-	btn_kbm.custom_minimum_size = Vector2(92, 34)
+	btn_kbm.custom_minimum_size = Vector2(92, 40)
 	_apply_rebind_btn_visual(btn_kbm, ir, action, "kbm")
 	btn_kbm.pressed.connect(func(): _start_listening(action, "kbm", btn_kbm))
-	btn_kbm.focus_entered.connect(func(): _scroll_controls_to(btn_kbm, is_first, false))
+	if is_first:
+		btn_kbm.set_meta("focus_scroll_edge", "start")
 	row.add_child(btn_kbm)
 	_rebind_kbm_buttons.append(btn_kbm)
 
 	var btn_pad := Button.new()
-	btn_pad.custom_minimum_size = Vector2(92, 34)
+	btn_pad.custom_minimum_size = Vector2(92, 40)
 	_apply_rebind_btn_visual(btn_pad, ir, action, "gamepad")
 	btn_pad.pressed.connect(func(): _start_listening(action, "gamepad", btn_pad))
-	btn_pad.focus_entered.connect(func(): _scroll_controls_to(btn_pad, is_first, false))
+	if is_first:
+		btn_pad.set_meta("focus_scroll_edge", "start")
 	row.add_child(btn_pad)
 	_rebind_pad_buttons.append(btn_pad)
+	if action == "space":
+		for button in [btn_kbm, btn_pad]:
+			button.disabled = true
+			button.tooltip_text = "Reserved for selecting tiles and activating focused UI controls (A / Enter / Space)."
 	return row
 
 func _apply_rebind_btn_visual(btn: Button, ir: Node, action: String, slot: String) -> void:
@@ -1435,38 +1768,11 @@ func _apply_rebind_btn_visual(btn: Button, ir: Node, action: String, slot: Strin
 		btn.icon = load(icon_path)
 		btn.expand_icon = true
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		btn.add_theme_constant_override("icon_max_width", 32)
+		btn.add_theme_constant_override("icon_max_width", 38 if action == "space" and slot == "kbm" else 26)
 		btn.text = ""
 	else:
 		btn.icon = null
 		btn.text = ir.get_action_label(action, slot) if ir else "—"
-
-func _scroll_controls_to(ctrl: Control, is_first: bool, is_last: bool) -> void:
-	var ctrl_scroll := pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
-	if ctrl_scroll == null or ctrl == null:
-		return
-	var target := ctrl_scroll.scroll_vertical
-	var vbar := ctrl_scroll.get_v_scroll_bar()
-	var max_scroll := int(vbar.max_value) if vbar else 9999
-	if is_first:
-		target = 0
-	elif is_last:
-		target = max_scroll
-	else:
-		var pad := 16.0
-		var top := ctrl.global_position.y - ctrl_scroll.global_position.y
-		var bot := top + ctrl.size.y
-		if top < pad:
-			target = maxi(0, target - int(pad - top))
-		elif bot > ctrl_scroll.size.y - pad:
-			target = mini(max_scroll, target + int(bot - (ctrl_scroll.size.y - pad)))
-	if target == ctrl_scroll.scroll_vertical:
-		return
-	if _controls_scroll_tween and _controls_scroll_tween.is_valid():
-		_controls_scroll_tween.kill()
-	_controls_scroll_tween = create_tween()
-	_controls_scroll_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_controls_scroll_tween.tween_property(ctrl_scroll, "scroll_vertical", target, 0.10).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _start_listening(action: String, slot: String, btn: Button) -> void:
 	_cancel_listening()
@@ -1488,33 +1794,112 @@ func _cancel_listening() -> void:
 func _apply_button_input_icon(btn: Button, action: String, label_text: String) -> void:
 	if btn == null:
 		return
+	# Generic activation is focus-dependent, not a direct action shortcut.
+	if action == "ui_accept":
+		btn.icon = null
+		btn.text = label_text.strip_edges().to_upper()
+		return
 	var ir := get_node_or_null("/root/InputRouter")
 	var icon_path: String = ir.get_action_icon_path(action) if ir else ""
 	if icon_path != "" and ResourceLoader.exists(icon_path):
 		btn.icon = load(icon_path)
 		btn.expand_icon = true
-		btn.add_theme_constant_override("icon_max_width", 22)
-		btn.text = " " + label_text.strip_edges() + " "
+		btn.add_theme_constant_override("icon_max_width", 28)
+		btn.custom_minimum_size.y = maxf(btn.custom_minimum_size.y, 44)
+		btn.text = " " + label_text.strip_edges().to_upper() + " "
+		var font := btn.get_theme_font("font")
+		var font_size := btn.get_theme_font_size("font_size")
+		var caption_width := font.get_string_size(btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		btn.custom_minimum_size.x = maxf(btn.custom_minimum_size.x, caption_width + 28 + 32)
 	else:
 		btn.icon = null
 		var lbl: String = ir.get_action_label(action) if ir else ""
 		btn.text = ("%s %s" % [lbl, label_text.strip_edges()]) if lbl != "" else label_text
 
 func _confirm_abandon_run() -> void:
-	var dlg := ConfirmationDialog.new()
-	dlg.title = "ABANDON RUN?"
-	dlg.dialog_text = "Abandoning during an active wave will end your current run. Are you sure?"
-	dlg.ok_button_text = "ABANDON"
-	dlg.cancel_button_text = "CANCEL"
-	dlg.process_mode = Node.PROCESS_MODE_ALWAYS
-	dlg.confirmed.connect(func():
-		dlg.queue_free()
-		toggle_pause()
+	if is_instance_valid(_abandon_overlay) or not is_wave_running or not is_paused:
+		return
+	_abandon_return_focus = get_viewport().gui_get_focus_owner()
+	_abandon_overlay = Control.new()
+	_abandon_overlay.name = "AbandonRunOverlay"
+	_abandon_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_abandon_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_abandon_overlay)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.01, 0.02, 0.04, 0.88)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_abandon_overlay.add_child(backdrop)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_abandon_overlay.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(420, 0)
+	center.add_child(panel)
+	var padding := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		padding.add_theme_constant_override("margin_" + side, 24)
+	panel.add_child(padding)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 18)
+	padding.add_child(column)
+	var modal_header := HBoxContainer.new()
+	column.add_child(modal_header)
+	var title := Label.new()
+	title.text = "ABANDON RUN?"
+	_style_menu_title(title)
+	modal_header.add_child(title)
+	var modal_back := Button.new()
+	modal_back.name = "ModalBack"
+	_apply_button_input_icon(modal_back, "back", "BACK")
+	modal_back.pressed.connect(_close_abandon_confirmation)
+	modal_header.add_child(modal_back)
+	var message := Label.new()
+	message.text = "Abandoning this wave ends your run permanently.\nYou can still inspect the board afterward."
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.custom_minimum_size.x = 360
+	column.add_child(message)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	column.add_child(row)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = "KEEP PLAYING"
+	cancel.custom_minimum_size = Vector2(0, 42)
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(cancel)
+	var confirm := Button.new()
+	confirm.name = "ConfirmAbandon"
+	confirm.text = "ABANDON RUN"
+	confirm.custom_minimum_size = Vector2(0, 42)
+	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(confirm)
+	var modal_buttons: Array[Button] = [cancel, confirm, modal_back]
+	for index in range(modal_buttons.size()):
+		var button := modal_buttons[index]
+		var next := modal_buttons[(index + 1) % modal_buttons.size()]
+		var previous := modal_buttons[(index + modal_buttons.size() - 1) % modal_buttons.size()]
+		button.focus_neighbor_left = button.get_path_to(previous)
+		button.focus_neighbor_right = button.get_path_to(next)
+		button.focus_next = button.get_path_to(next)
+		button.focus_previous = button.get_path_to(previous)
+	cancel.pressed.connect(_close_abandon_confirmation)
+	confirm.pressed.connect(func():
+		_close_abandon_confirmation(false)
+		# Stay paused through the terminal transition; never resume combat first.
 		abandon_run_requested.emit()
 	)
-	dlg.canceled.connect(func(): dlg.queue_free())
-	add_child(dlg)
-	dlg.popup_centered()
+	cancel.grab_focus()
+
+
+func _close_abandon_confirmation(restore_focus: bool = true) -> void:
+	if is_instance_valid(_abandon_overlay):
+		_abandon_overlay.hide()
+		_abandon_overlay.queue_free()
+	_abandon_overlay = null
+	if restore_focus and is_instance_valid(_abandon_return_focus) and _abandon_return_focus.is_visible_in_tree():
+		_abandon_return_focus.grab_focus()
+	_abandon_return_focus = null
+
 
 func _setup_pause_tab_hint() -> void:
 	if pause_menu_overlay == null:
@@ -1530,12 +1915,24 @@ func _setup_pause_tab_hint() -> void:
 			_tab_hint_rtl.bbcode_enabled = true
 			_tab_hint_rtl.fit_content = true
 			_tab_hint_rtl.scroll_active = false
-			_tab_hint_rtl.add_theme_font_size_override("normal_font_size", 12)
+			_tab_hint_rtl.add_theme_font_size_override("normal_font_size", 16)
 			vbox.add_child(_tab_hint_rtl)
 			vbox.move_child(_tab_hint_rtl, idx)
 			break
 
 func _refresh_input_prompts() -> void:
+	if is_instance_valid(_abandon_overlay):
+		_apply_button_input_icon(_abandon_overlay.find_child("ModalBack", true, false), "back", "BACK")
+	for button in [_runs_back, _defeat_back]:
+		if is_instance_valid(button):
+			_apply_button_input_icon(button, "back", "BACK")
+	_apply_button_input_icon(btn_close_inspector, "back", "CLOSE")
+	if btn_restart_run:
+		_apply_button_input_icon(btn_restart_run, "ui_accept", "VIEW BOARD")
+	if btn_quit_game:
+		_apply_button_input_icon(btn_quit_game, "ui_accept", "QUIT GAME")
+	if btn_defeat_quit:
+		_apply_button_input_icon(btn_defeat_quit, "ui_accept", "EXIT TO MENU")
 	if _tab_hint_rtl:
 		_tab_hint_rtl.text = "[center]%s %s to switch tabs[/center]" % [_fmt_input_badge("prev_defense", "Q"), _fmt_input_badge("next_defense", "E")]
 	if pause_menu_overlay and pause_menu_overlay.visible:
@@ -1551,7 +1948,7 @@ func _refresh_input_prompts() -> void:
 			if ResourceLoader.exists(start_icon):
 				btn_menu.icon = load(start_icon)
 				btn_menu.expand_icon = true
-				btn_menu.add_theme_constant_override("icon_max_width", 22)
+				btn_menu.add_theme_constant_override("icon_max_width", 28)
 				btn_menu.text = " MENU "
 			else:
 				btn_menu.icon = null
@@ -1591,7 +1988,7 @@ func _setup_video_tab() -> void:
 
 	var crt_toggle := CheckButton.new()
 	crt_toggle.name = "CrtToggle"
-	crt_toggle.text = "CRT / Arcade Filter"
+	crt_toggle.text = "CRT / ARCADE FILTER"
 	crt_toggle.set_pressed_no_signal(crt_on)
 	crt_toggle.toggled.connect(func(enabled: bool):
 		var c := ConfigFile.new()
@@ -1602,6 +1999,9 @@ func _setup_video_tab() -> void:
 	)
 	vbox.add_child(crt_toggle)
 	pause_tabs.add_child(scroll)
+	var debug_tab := pause_tabs.get_node_or_null("Debug")
+	if debug_tab:
+		pause_tabs.move_child(debug_tab, pause_tabs.get_child_count() - 1)
 
 func _rebuild_audio_panel() -> void:
 	var root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner") as VBoxContainer
@@ -1621,7 +2021,7 @@ func _rebuild_audio_panel() -> void:
 		var lab := Label.new()
 		lab.text = bus_name.to_upper()
 		lab.custom_minimum_size = Vector2(90, 0)
-		lab.add_theme_font_size_override("font_size", 12)
+		lab.add_theme_font_size_override("font_size", 16)
 		lab.add_theme_color_override("font_color", Color(0.85, 0.9, 0.96, 1.0))
 		row.add_child(lab)
 
@@ -1635,7 +2035,7 @@ func _rebuild_audio_panel() -> void:
 		pct.custom_minimum_size = Vector2(44, 0)
 		pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		pct.text = "%d%%" % int(round(slider.value * 100.0))
-		pct.add_theme_font_size_override("font_size", 12)
+		pct.add_theme_font_size_override("font_size", 16)
 		slider.value_changed.connect(func(val: float):
 			AudioManager.set_bus_linear(bus_name, val)
 			pct.text = "%d%%" % int(round(val * 100.0))
@@ -1646,7 +2046,7 @@ func _rebuild_audio_panel() -> void:
 		sliders.append(slider)
 
 	var arcade_toggle := CheckButton.new()
-	arcade_toggle.text = "Arcade / 8-Bit Audio Filter"
+	arcade_toggle.text = "ARCADE / 8-BIT AUDIO FILTER"
 	arcade_toggle.set_pressed_no_signal(AudioManager.arcade_audio_enabled)
 	arcade_toggle.toggled.connect(func(enabled: bool): AudioManager.set_arcade_audio_enabled(enabled))
 	root.add_child(arcade_toggle)
@@ -1664,7 +2064,7 @@ func _rebuild_audio_panel() -> void:
 func _controls_section_title(text: String) -> Label:
 	var lab := Label.new()
 	lab.text = text
-	lab.add_theme_font_size_override("font_size", 12)
+	lab.add_theme_font_size_override("font_size", 16)
 	lab.add_theme_color_override("font_color", Color(0.22, 0.74, 0.97, 1.0))
 	return lab
 
@@ -1688,7 +2088,7 @@ func _controls_binding_row(action: String, keys: String) -> HBoxContainer:
 	chip.text = action
 	chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	chip.add_theme_font_size_override("font_size", 11)
+	chip.add_theme_font_size_override("font_size", 16)
 	chip.add_theme_color_override("font_color", Color(0.98, 0.88, 0.35, 1.0))
 	chip_wrap.add_child(chip)
 	row.add_child(chip_wrap)
@@ -1697,20 +2097,20 @@ func _controls_binding_row(action: String, keys: String) -> HBoxContainer:
 	bind.text = keys
 	bind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bind.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	bind.add_theme_font_size_override("font_size", 12)
+	bind.add_theme_font_size_override("font_size", 16)
 	bind.add_theme_color_override("font_color", Color(0.82, 0.88, 0.94, 1.0))
 	row.add_child(bind)
 	return row
 
 func _on_pause_tab_changed(_tab: int) -> void:
-	AudioManager.play_sfx("ui_click", 0.04, 0.0)
+	_reset_tutorial_feedback()
+	if _ui_ready and pause_menu_overlay.is_visible_in_tree():
+		AudioManager.play_sfx("ui_click", 0.04, 0.0)
 	_collect_pause_focusables()
 	_wire_pause_focus_chain()
 
 func _collect_pause_focusables() -> void:
 	_pause_focusables.clear()
-	if btn_save_quit and btn_save_quit.visible:
-		_pause_focusables.append(btn_save_quit)
 	if btn_close_pause:
 		_pause_focusables.append(btn_close_pause)
 	if pause_tabs == null:
@@ -1719,6 +2119,13 @@ func _collect_pause_focusables() -> void:
 	var tab_control := pause_tabs.get_current_tab_control()
 	var tab_name := String(tab_control.name) if tab_control else ""
 	match tab_name:
+		"Statistics":
+			_pause_focusables.append(_statistics_tabs.get_tab_bar())
+			_pause_focusables.append(_statistics_labels[_statistics_tabs.current_tab])
+		"General":
+			for child in _general_content.get_children():
+				if child is Button and child.visible:
+					_pause_focusables.append(child)
 		"Controls":
 			var ctrl_root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls/ControlsPad/ControlsRoot") as VBoxContainer
 			if ctrl_root:
@@ -1774,9 +2181,7 @@ func _wire_pause_focus_chain() -> void:
 			cur.focus_neighbor_left = cur.get_path_to(prv)
 			cur.focus_previous = cur.get_path_to(prv)
 	# Horizontal row groups (header Save/Resume, Debug reset branches): prefer true left/right siblings.
-	_wire_pause_hbox_neighbors([btn_save_quit, btn_close_pause])
-	_wire_pause_hbox_neighbors([_btn_reset_bindings, _btn_reset_tutorial])
-	if pause_tabs and pause_tabs.current_tab == 0 and not _rebind_kbm_buttons.is_empty():
+	if pause_tabs and pause_tabs.get_current_tab_control().name == "Controls" and not _rebind_kbm_buttons.is_empty():
 		var n := mini(_rebind_kbm_buttons.size(), _rebind_pad_buttons.size())
 		for i in range(n):
 			var k := _rebind_kbm_buttons[i]
@@ -1796,9 +2201,8 @@ func _wire_pause_focus_chain() -> void:
 				if _btn_reset_bindings:
 					k.focus_neighbor_bottom = k.get_path_to(_btn_reset_bindings)
 					_btn_reset_bindings.focus_neighbor_top = _btn_reset_bindings.get_path_to(k)
-				if _btn_reset_tutorial:
-					p.focus_neighbor_bottom = p.get_path_to(_btn_reset_tutorial)
-					_btn_reset_tutorial.focus_neighbor_top = _btn_reset_tutorial.get_path_to(p)
+				if _btn_reset_bindings:
+					p.focus_neighbor_bottom = p.get_path_to(_btn_reset_bindings)
 	_wire_pause_hbox_neighbors([
 		pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset1") as Control,
 		pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset2") as Control,
@@ -1818,6 +2222,8 @@ func _wire_pause_hbox_neighbors(row: Array) -> void:
 			cur.focus_neighbor_right = cur.get_path_to(items[i + 1])
 
 func _focus_pause_default() -> void:
+	if is_instance_valid(_abandon_overlay):
+		return
 	_collect_pause_focusables()
 	if _pause_focusables.is_empty():
 		return
@@ -1830,12 +2236,7 @@ func _focus_pause_default() -> void:
 func _handle_pause_nav(event: InputEvent) -> bool:
 	# Mouse wheel scrolling inside pause menu tabs
 	if event is InputEventMouseButton and event.pressed:
-		var active_scroll: ScrollContainer = null
-		if pause_tabs:
-			match pause_tabs.current_tab:
-				0: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
-				1: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio") as ScrollContainer
-				2: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug") as ScrollContainer
+		var active_scroll := pause_tabs.get_current_tab_control() as ScrollContainer if pause_tabs else null
 		if active_scroll:
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 				active_scroll.scroll_vertical = maxi(0, active_scroll.scroll_vertical - 45)
@@ -1859,12 +2260,7 @@ func _handle_pause_nav(event: InputEvent) -> bool:
 
 	# Keyboard PageUp / PageDown / Up / Down scrolling for active tab scroll container
 	if event is InputEventKey and event.pressed:
-		var active_scroll: ScrollContainer = null
-		if pause_tabs:
-			match pause_tabs.current_tab:
-				0: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls") as ScrollContainer
-				1: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio") as ScrollContainer
-				2: active_scroll = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Debug") as ScrollContainer
+		var active_scroll := pause_tabs.get_current_tab_control() as ScrollContainer if pause_tabs else null
 		if active_scroll:
 			if event.keycode == KEY_PAGEUP:
 				active_scroll.scroll_vertical = maxi(0, active_scroll.scroll_vertical - 150)
@@ -1907,7 +2303,7 @@ func _setup_tutorial_panel() -> void:
 	_tutorial_panel.add_child(vbox)
 
 	_tutorial_title = Label.new()
-	_tutorial_title.add_theme_font_size_override("font_size", 14)
+	_tutorial_title.add_theme_font_size_override("font_size", 16)
 	_tutorial_title.add_theme_color_override("font_color", Color(0.22, 0.74, 0.97, 1.0))
 	vbox.add_child(_tutorial_title)
 
@@ -1916,8 +2312,8 @@ func _setup_tutorial_panel() -> void:
 	_tutorial_body.fit_content = true
 	_tutorial_body.scroll_active = false
 	_tutorial_body.custom_minimum_size = Vector2(350, 56)
-	_tutorial_body.add_theme_font_size_override("normal_font_size", 13)
-	_tutorial_body.add_theme_font_size_override("bold_font_size", 13)
+	_tutorial_body.add_theme_font_size_override("normal_font_size", 16)
+	_tutorial_body.add_theme_font_size_override("bold_font_size", 16)
 	vbox.add_child(_tutorial_body)
 
 	var hbox := HBoxContainer.new()
@@ -1962,28 +2358,18 @@ func maybe_show_tutorial() -> void:
 	_wire_tutorial_hud_neighbors()
 
 func _wire_tutorial_hud_neighbors() -> void:
-	if _tutorial_btn_skip == null or _tutorial_btn_next == null:
-		return
-	if btn_menu and btn_start_wave:
-		btn_menu.focus_next = btn_menu.get_path_to(btn_start_wave)
-		btn_menu.focus_previous = btn_menu.get_path_to(_tutorial_btn_next)
-	if btn_menu:
-		btn_menu.focus_neighbor_bottom = btn_menu.get_path_to(_tutorial_btn_skip)
-		_tutorial_btn_skip.focus_neighbor_top = _tutorial_btn_skip.get_path_to(btn_menu)
-		_tutorial_btn_skip.focus_previous = _tutorial_btn_skip.get_path_to(btn_start_wave if btn_start_wave else btn_menu)
-	if btn_start_wave:
-		btn_start_wave.focus_neighbor_bottom = btn_start_wave.get_path_to(_tutorial_btn_next)
-		btn_start_wave.focus_next = btn_start_wave.get_path_to(_tutorial_btn_skip)
-		_tutorial_btn_next.focus_neighbor_top = _tutorial_btn_next.get_path_to(btn_start_wave)
-	if btn_menu:
-		_tutorial_btn_next.focus_next = _tutorial_btn_next.get_path_to(btn_menu)
+	_wire_context_focus()
+
 
 func _fmt_input_badge(action: String, fallback: String) -> String:
 	var ir := get_node_or_null("/root/InputRouter")
 	if ir:
 		var icon_path: String = ir.get_action_icon_path(action)
 		if icon_path != "":
-			return "[img=22x22]%s[/img]" % icon_path
+			var texture: Texture2D = load(icon_path)
+			var height := 20 if action == "space" else 28
+			var width := roundi(float(height) * texture.get_width() / texture.get_height())
+			return "[bgcolor=#000000] [img=%dx%d]%s[/img] [/bgcolor]" % [width, height, icon_path]
 	var lbl: String = ir.get_action_label(action) if ir else fallback
 	return "[bgcolor=#0f172a][color=#f8fafc][b] %s [/b][/color][/bgcolor]" % lbl
 
@@ -2013,6 +2399,7 @@ func _close_tutorial(mark_completed: bool) -> void:
 		_tutorial_panel.visible = false
 	if mark_completed:
 		MetaProgression.set_tutorial_completed(true)
+	_wire_context_focus()
 	focus_board()
 
 func advance_tutorial_on_action(action_name: String) -> void:
@@ -2034,3 +2421,269 @@ func advance_tutorial_on_action(action_name: String) -> void:
 		3:
 			if action_name == "start_wave":
 				_close_tutorial(true)
+
+
+func _style_menu_title(title: Label) -> void:
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_color_override("font_color", Color("38bdf8"))
+	title.add_theme_font_size_override("font_size", 22)
+
+
+func _setup_menu_headers() -> void:
+	_style_menu_title(pause_title)
+	var column: VBoxContainer = defeat_overlay.get_node("Center/Panel/VBox")
+	var header: HBoxContainer = column.get_node("HeaderBox")
+	var title: Label = header.get_node("Title")
+	title.text = "GAME OVER"
+	_style_menu_title(title)
+	_defeat_back = Button.new()
+	_defeat_back.name = "BackToBoard"
+	_defeat_back.custom_minimum_size = Vector2(100, 36)
+	_apply_button_input_icon(_defeat_back, "back", "BACK")
+	_defeat_back.pressed.connect(func(): btn_restart_run.pressed.emit())
+	header.add_child(_defeat_back)
+	_copy_seed_button = Button.new()
+	_copy_seed_button.name = "CopySeed"
+	_copy_seed_button.text = "COPY SEED"
+	_copy_seed_button.custom_minimum_size = Vector2(110, 44)
+	_copy_seed_button.pressed.connect(func():
+		DisplayServer.clipboard_set(str(_copy_seed_button.get_meta("seed", run_seed_display)))
+		_copy_seed_button.text = "SEED COPIED"
+	)
+	var actions: HBoxContainer = column.get_node("HBoxButtons")
+	for button in [btn_restart_run, btn_defeat_quit]:
+		button.custom_minimum_size.x = 150
+	actions.add_child(_copy_seed_button)
+	# Explicit focus loop includes the header, summary, and every action.
+	_copy_seed_button.visible = GameBalance.DEBUG_TOOLS_ENABLED
+	btn_restart_run.remove_theme_stylebox_override("normal")
+	var controls: Array[Control] = [_defeat_back, defeat_stats_label, btn_restart_run]
+	if GameBalance.DEBUG_TOOLS_ENABLED:
+		controls.append(_copy_seed_button)
+	controls.append(btn_defeat_quit)
+	for index in range(controls.size()):
+		var item := controls[index]
+		var next := controls[(index + 1) % controls.size()]
+		var previous := controls[(index - 1 + controls.size()) % controls.size()]
+		item.focus_mode = Control.FOCUS_ALL
+		item.focus_next = item.get_path_to(next)
+		item.focus_previous = item.get_path_to(previous)
+		item.focus_neighbor_bottom = item.get_path_to(next)
+		item.focus_neighbor_top = item.get_path_to(previous)
+
+
+func _setup_general_tab() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.name = "General"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pause_tabs.add_child(scroll)
+	pause_tabs.move_child(scroll, 0)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	scroll.add_child(margin)
+	_general_content = VBoxContainer.new()
+	_general_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_general_content.add_theme_constant_override("separation", 12)
+	margin.add_child(_general_content)
+	if btn_save_quit:
+		btn_save_quit.reparent(_general_content)
+	pause_tabs.current_tab = 0
+
+
+func _reset_tutorial_feedback() -> void:
+	if is_instance_valid(_btn_reset_tutorial):
+		_btn_reset_tutorial.text = "RESET TUTORIAL"
+
+
+func _reset_delete_confirmation(button: Button) -> void:
+	if not is_instance_valid(button):
+		return
+	button.set_meta("confirming", false)
+	button.text = "DELETE"
+	button.self_modulate = Color.WHITE
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.remove_theme_color_override(key)
+
+
+func _wire_context_focus() -> void:
+	# Tab follows reading order; arrow keys follow the actual rows.
+	var types: Array[Control] = []
+	var actions: Array[Control] = []
+	if _context_open and type_picker.visible:
+		for button in buttons:
+			if button.visible and not button.disabled:
+				types.append(button)
+	if _context_open:
+		for button in [btn_confirm, btn_sell_defense]:
+			if button.visible and not button.disabled and button.modulate.a > 0.5:
+				actions.append(button)
+	var chrome: Array[Control] = [btn_menu]
+	if btn_start_wave.visible and not btn_start_wave.disabled:
+		chrome.append(btn_start_wave)
+	var controls: Array[Control] = []
+	controls.append_array(chrome)
+	if _context_open:
+		controls.append(btn_close_inspector)
+	controls.append_array(types)
+	controls.append_array(actions)
+	var tutorial_visible := _tutorial_panel != null and _tutorial_panel.visible
+	if tutorial_visible:
+		controls.append(_tutorial_btn_skip)
+		controls.append(_tutorial_btn_next)
+	for index in range(controls.size()):
+		var item := controls[index]
+		item.focus_next = item.get_path_to(controls[(index + 1) % controls.size()])
+		item.focus_previous = item.get_path_to(controls[(index - 1 + controls.size()) % controls.size()])
+	# Right enters the context rail. Vertical movement stays in the HUD/tutorial column.
+	btn_menu.focus_neighbor_left = btn_menu.get_path_to(btn_menu)
+	btn_menu.focus_neighbor_right = btn_menu.get_path_to(chrome[-1])
+	btn_start_wave.focus_neighbor_left = btn_start_wave.get_path_to(btn_menu)
+	btn_start_wave.focus_neighbor_right = btn_start_wave.get_path_to(btn_close_inspector if _context_open else btn_start_wave)
+	for item in chrome:
+		item.focus_neighbor_bottom = item.get_path_to(_tutorial_btn_skip if item == btn_menu else _tutorial_btn_next) if tutorial_visible else item.get_path_to(item)
+		item.focus_neighbor_top = item.get_path_to(item)
+	if tutorial_visible:
+		_tutorial_btn_skip.focus_neighbor_top = _tutorial_btn_skip.get_path_to(btn_menu)
+		_tutorial_btn_next.focus_neighbor_top = _tutorial_btn_next.get_path_to(chrome[-1])
+		_tutorial_btn_skip.focus_neighbor_bottom = _tutorial_btn_skip.get_path_to(_tutorial_btn_skip)
+		_tutorial_btn_next.focus_neighbor_bottom = _tutorial_btn_next.get_path_to(_tutorial_btn_next)
+		_tutorial_btn_skip.focus_neighbor_left = _tutorial_btn_skip.get_path_to(_tutorial_btn_skip)
+		_tutorial_btn_skip.focus_neighbor_right = _tutorial_btn_skip.get_path_to(_tutorial_btn_next)
+		_tutorial_btn_next.focus_neighbor_left = _tutorial_btn_next.get_path_to(_tutorial_btn_skip)
+		_tutorial_btn_next.focus_neighbor_right = _tutorial_btn_next.get_path_to(_tutorial_btn_next)
+	if not _context_open:
+		return
+	var first_content: Control = types[0] if not types.is_empty() else (actions[0] if not actions.is_empty() else chrome[-1])
+	btn_close_inspector.focus_neighbor_top = btn_close_inspector.get_path_to(btn_close_inspector)
+	btn_close_inspector.focus_neighbor_bottom = btn_close_inspector.get_path_to(first_content)
+	btn_close_inspector.focus_neighbor_left = btn_close_inspector.get_path_to(chrome[-1])
+	for index in range(types.size()):
+		var item := types[index]
+		var below: Control = actions[0] if not actions.is_empty() else btn_close_inspector
+		item.focus_neighbor_top = item.get_path_to(btn_close_inspector)
+		item.focus_neighbor_bottom = item.get_path_to(below)
+		item.focus_neighbor_left = item.get_path_to(types[maxi(0, index - 1)])
+		item.focus_neighbor_right = item.get_path_to(types[mini(types.size() - 1, index + 1)])
+	for index in range(actions.size()):
+		var item := actions[index]
+		var above: Control = types[selected_type] if types.size() > selected_type else btn_close_inspector
+		item.focus_neighbor_top = item.get_path_to(above if index == 0 else actions[index - 1])
+		item.focus_neighbor_bottom = item.get_path_to(actions[index + 1] if index + 1 < actions.size() else btn_close_inspector)
+
+
+func _uppercase_ui_captions(node: Node) -> void:
+	if node is Label:
+		node.uppercase = true
+	elif node is Button:
+		node.text = node.text.to_upper()
+	if node is TabContainer:
+		for index in range(node.get_tab_count()):
+			node.set_tab_title(index, node.get_tab_title(index).to_upper())
+	for child in node.get_children():
+		_uppercase_ui_captions(child)
+
+
+func _advance_ui_focus(backwards: bool = false) -> void:
+	var playing := has_started and not is_paused and not defeat_overlay.visible and not pause_menu_overlay.visible
+	if playing and not _ui_nav_enabled:
+		set_ui_nav_enabled(true)
+		board_nav_mode_changed.emit(false)
+		_wire_context_focus()
+		if btn_start_wave.visible and not btn_start_wave.disabled:
+			btn_start_wave.grab_focus()
+		else:
+			btn_menu.grab_focus()
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused and focused.is_visible_in_tree():
+		var next := focused.find_prev_valid_focus() if backwards else focused.find_next_valid_focus()
+		if next:
+			next.grab_focus()
+		return
+	if _runs_panel and _runs_panel.visible:
+		_new_run_name_edit.grab_focus()
+	elif defeat_overlay.visible:
+		btn_restart_run.grab_focus()
+	elif pause_menu_overlay.visible:
+		_focus_pause_default()
+	elif main_menu_overlay.visible:
+		btn_start_game.grab_focus()
+
+
+func _add_button_backing(button: Button) -> void:
+	if not is_instance_valid(button) or button.has_node("ContrastBacking"):
+		return
+	var backing := ColorRect.new()
+	backing.name = "ContrastBacking"
+	backing.color = Color.BLACK
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backing.show_behind_parent = true
+	button.add_child(backing)
+	backing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _setup_statistics() -> void:
+	_btn_statistics = Button.new()
+	_btn_statistics.text = "STATISTICS"
+	_btn_statistics.custom_minimum_size = Vector2(0, 38)
+	btn_start_game.get_parent().add_child(_btn_statistics)
+	btn_start_game.get_parent().move_child(_btn_statistics, btn_open_how_to_play.get_index())
+	_btn_statistics.pressed.connect(func():
+		open_options_from_main_menu()
+		pause_tabs.current_tab = _statistics_tabs.get_parent().get_parent().get_index()
+	)
+	var scroll := ScrollContainer.new()
+	scroll.name = "Statistics"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pause_tabs.add_child(scroll)
+	pause_tabs.move_child(scroll, pause_tabs.get_tab_count() - 2)
+	var padding := MarginContainer.new()
+	padding.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "top", "right", "bottom"]:
+		padding.add_theme_constant_override("margin_" + side, 16)
+	scroll.add_child(padding)
+	_statistics_tabs = TabContainer.new()
+	_statistics_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_statistics_tabs.get_tab_bar().focus_mode = Control.FOCUS_ALL
+	padding.add_child(_statistics_tabs)
+	for caption in ["TOTALS", "BESTS"]:
+		var label := RichTextLabel.new()
+		label.name = caption
+		label.bbcode_enabled = true
+		label.fit_content = true
+		label.focus_mode = Control.FOCUS_ALL
+		label.custom_minimum_size = Vector2(380, 280)
+		label.add_theme_constant_override("table_h_separation", 32)
+		_statistics_tabs.add_child(label)
+		_statistics_labels.append(label)
+	_statistics_tabs.tab_changed.connect(func(_index: int):
+		_collect_pause_focusables()
+		_wire_pause_focus_chain()
+	)
+	_refresh_statistics()
+	_wire_main_menu_focus_chain()
+
+
+func _refresh_statistics() -> void:
+	if _statistics_labels.is_empty():
+		return
+	var meta := MetaProgression.load_meta()
+	var totals: Dictionary = meta.get("totals", {})
+	var bests: Dictionary = meta.get("bests", {})
+	var rows := [
+		[["RUNS STARTED", totals.get("runs", 0)], ["RUNS COMPLETED", totals.get("completed_runs", 0)], ["ENEMIES DEFEATED", totals.get("kills", 0)], ["BIOMASS COLLECTED", totals.get("biomass_collected", 0)], ["DEFENSES PLACED", totals.get("defenses_placed", 0)], ["TIME PLAYED", _format_play_time(float(totals.get("run_time", 0)))]],
+		[["HIGHEST WAVE", maxi(MetaProgression.get_high_wave(), int(bests.get("wave", 1)))], ["MOST ENEMIES DEFEATED", bests.get("kills", 0)], ["MOST BIOMASS COLLECTED", bests.get("biomass_collected", 0)], ["MOST DEFENSES PLACED", bests.get("defenses_placed", 0)], ["MOST SIMULTANEOUS DEFENSES", bests.get("peak_defenses", 0)], ["LONGEST RUN", _format_play_time(float(bests.get("run_time", 0)))]]
+	]
+	for index in range(2):
+		var text := "[table=2]"
+		for row in rows[index]:
+			text += "[cell expand=1][color=#94a3b8]%s[/color][/cell][cell expand=1]%s[/cell]" % [row[0], str(int(row[1])) if row[1] is float else str(row[1])]
+		_statistics_labels[index].text = text + "[/table]"
+
+
+static func _format_play_time(seconds: float) -> String:
+	var total := int(seconds)
+	return "%dh %02dm %02ds" % [total / 3600, (total / 60) % 60, total % 60]

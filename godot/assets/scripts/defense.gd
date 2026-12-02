@@ -38,6 +38,8 @@ var current_barrel_recoil: float = 0.0
 
 var target_entity: Node2D = null
 var target_angle_rad: float = 0.0
+## Authoritative aiming advances only on simulation ticks, never render frames.
+var simulation_aim_rad: float = 0.0
 
 # Discrete Burst Cadence Simulation State
 var current_inter_burst_cooldown: int = 0
@@ -70,9 +72,9 @@ func _process(delta: float) -> void:
 	elif not turning_to_track:
 		turn_rate = 3.2
 	if head_pivot:
-		head_pivot.rotation = lerp_angle(head_pivot.rotation, target_angle_rad, turn_rate * delta)
+		head_pivot.rotation = lerp_angle(head_pivot.rotation, target_angle_rad, clampf(turn_rate * delta, 0.0, 1.0))
 	elif head_sprite:
-		head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, turn_rate * delta)
+		head_sprite.rotation = lerp_angle(head_sprite.rotation, target_angle_rad, clampf(turn_rate * delta, 0.0, 1.0))
 
 	# Smooth recoil decay across the entire rotating head assembly (turret head + outrigger modules)
 	if current_barrel_recoil > 0.0:
@@ -94,12 +96,13 @@ func _in_engagement_band(d: float) -> bool:
 	return d <= range_px + 0.01 and d >= min_range_px - 0.01
 
 func _aim_aligned() -> bool:
-	var cur := 0.0
-	if head_pivot:
-		cur = head_pivot.rotation
-	elif head_sprite:
-		cur = head_sprite.rotation
-	return absf(angle_difference(cur, target_angle_rad)) <= AIM_ALIGN_RAD
+	return absf(angle_difference(simulation_aim_rad, target_angle_rad)) <= AIM_ALIGN_RAD
+
+
+func _advance_combat_aim(target: Node2D) -> void:
+	target_angle_rad = (target.global_position - global_position).angle() + PI / 2.0
+	var slew_rate := 7.5 if defense_type == Type.FLAK else 18.0
+	simulation_aim_rad = lerp_angle(simulation_aim_rad, target_angle_rad, minf(1.0, slew_rate * TickManager.TICK_DURATION))
 
 func _update_idle_presence(delta: float) -> void:
 	# Only the center head pulses. Foundations / modules stay frozen.
@@ -127,6 +130,7 @@ func setup(p_coord: Vector2i, p_type: int, p_attr: DefenseAttributes = null) -> 
 	coord = p_coord
 	defense_type = p_type
 	position = HexMath.hex_to_pixel(coord)
+	simulation_aim_rad = 0.0
 
 	if p_attr != null:
 		attributes = p_attr
@@ -164,7 +168,8 @@ func _sync_attributes_to_local() -> void:
 	range_px = HexMath.tiles_to_pixel_dist(range_tiles)
 
 ## Absorb another defense's attribute vector into this defense
-func merge_with(donor_attr: DefenseAttributes) -> bool:
+func merge_with(donor_attr: DefenseAttributes, animate: bool = true) -> bool:
+	set_merge_preview(null)
 	if attributes == null:
 		attributes = DefenseAttributes.create_default(defense_type)
 	var success = attributes.merge_donor(donor_attr)
@@ -175,6 +180,8 @@ func merge_with(donor_attr: DefenseAttributes) -> bool:
 	_setup_range_indicator()
 	_update_merge_visuals()
 
+	if not animate:
+		return true
 	# Visual pop / flash celebrating the fusion
 	var t = create_tween().set_parallel(true)
 	modulate = Color(2.5, 2.2, 1.2, 1.0)
@@ -183,21 +190,15 @@ func merge_with(donor_attr: DefenseAttributes) -> bool:
 	t.chain().tween_property(self, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	return true
 
-var _saved_attrs_for_preview: DefenseAttributes = null
+# Render-only preview; live attributes must never be swapped by selection.
+var _preview_attributes: DefenseAttributes = null
 
 func set_merge_preview(preview_attrs: DefenseAttributes) -> void:
-	if preview_attrs == null:
-		if _saved_attrs_for_preview != null:
-			attributes = _saved_attrs_for_preview
-			_saved_attrs_for_preview = null
-			_update_merge_visuals()
-			modulate = Color(1.0, 1.0, 1.0, 1.0)
+	if _preview_attributes == preview_attrs:
 		return
-	if _saved_attrs_for_preview == null:
-		_saved_attrs_for_preview = attributes
-	attributes = preview_attrs
+	_preview_attributes = preview_attrs
 	_update_merge_visuals()
-	modulate = Color(1.15, 1.15, 1.15, 0.85)
+	modulate = Color(1.15, 1.15, 1.15, 0.85) if preview_attrs != null else Color.WHITE
 
 func _update_merge_visuals() -> void:
 	if attributes == null:
@@ -216,7 +217,7 @@ func _update_merge_visuals() -> void:
 		head_sprite.visible = false
 
 	# Resolve modular parts from the extensible registry
-	var resolved_parts = DefensePartRegistry.resolve_composite(attributes)
+	var resolved_parts = DefensePartRegistry.resolve_composite(_preview_attributes if _preview_attributes != null else attributes)
 
 	for slot_idx in [
 		DefensePartRegistry.Slot.BASE_MOUNT,
@@ -229,6 +230,7 @@ func _update_merge_visuals() -> void:
 
 		if def == null:
 			if is_instance_valid(existing_spr):
+				existing_spr.hide()
 				existing_spr.queue_free()
 				slot_sprites.erase(slot_idx)
 			continue
@@ -240,6 +242,7 @@ func _update_merge_visuals() -> void:
 			continue
 
 		if is_instance_valid(existing_spr):
+			existing_spr.hide()
 			existing_spr.queue_free()
 
 		if ResourceLoader.exists(def["path"]):
@@ -337,13 +340,17 @@ func _is_target_valid(tgt) -> bool:
 	return false
 
 func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG = null, is_wave_active: bool = true) -> void:
+	if is_preview or attributes == null or is_queued_for_deletion():
+		return
 	# 1. Intra-burst firing progression
 	if is_in_active_burst:
+		if _is_target_valid(target_entity):
+			_advance_combat_aim(target_entity)
 		if current_intra_burst_delay > 0:
 			current_intra_burst_delay -= 1
 
 		if current_intra_burst_delay <= 0:
-			if _is_target_valid(target_entity):
+			if _is_target_valid(target_entity) and _in_engagement_band(global_position.distance_to(target_entity.global_position)):
 				_dispatch_single_shot(target_entity)
 				shots_fired_in_burst += 1
 				if shots_fired_in_burst >= attributes.burst_count:
@@ -376,8 +383,7 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG
 
 	# 4. Stay aimed/locked on track through the inner deadzone; only the shot is gated.
 	if is_instance_valid(track_entity):
-		var aim_angle = (track_entity.global_position - global_position).angle()
-		target_angle_rad = aim_angle + PI / 2.0
+		_advance_combat_aim(track_entity)
 		current_lock_on_ticks += 1
 
 		var can_fire := _in_engagement_band(global_position.distance_to(track_entity.global_position))
@@ -556,6 +562,7 @@ func _seed_area_denial_spikes(dag: HexDAG = null) -> void:
 	target_angle_rad = aim_angle + PI / 2.0
 
 	seed_burst_anchor = Node2D.new()
+	seed_burst_anchor.top_level = true
 	seed_burst_anchor.name = "FlakSeedBurstAnchor"
 	add_child(seed_burst_anchor)
 	seed_burst_anchor.global_position = seed_target_pos
@@ -591,6 +598,7 @@ func serialize() -> Dictionary:
 		"donor_2": attributes.donor_2 if attributes else -1,
 		"head_rotation": head_pivot.rotation if head_pivot else (head_sprite.rotation if head_sprite else 0.0),
 		"target_angle_rad": target_angle_rad,
+		"simulation_aim_rad": simulation_aim_rad,
 		"current_inter_burst_cooldown": current_inter_burst_cooldown,
 		"current_lock_on_ticks": current_lock_on_ticks,
 		"shots_fired_in_burst": shots_fired_in_burst,
@@ -608,6 +616,7 @@ func serialize() -> Dictionary:
 
 func restore_simulation_state(data: Dictionary) -> void:
 	target_angle_rad = float(data.get("target_angle_rad", 0.0))
+	simulation_aim_rad = float(data.get("simulation_aim_rad", target_angle_rad))
 	var rot = float(data.get("head_rotation", target_angle_rad))
 	if head_pivot:
 		head_pivot.rotation = rot
@@ -625,6 +634,7 @@ func restore_simulation_state(data: Dictionary) -> void:
 	if str(data.get("target_type", "")) == "seed_anchor":
 		var t_pos = Vector2(float(data.get("target_pos_x", 0.0)), float(data.get("target_pos_y", 0.0)))
 		seed_burst_anchor = Node2D.new()
+		seed_burst_anchor.top_level = true
 		seed_burst_anchor.name = "FlakSeedBurstAnchor"
 		add_child(seed_burst_anchor)
 		seed_burst_anchor.global_position = t_pos

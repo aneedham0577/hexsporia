@@ -43,6 +43,7 @@ func build_from_attributes(attrs: DefenseAttributes) -> void:
 		var existing_spr: Sprite2D = slot_sprites.get(slot_idx)
 		if def == null:
 			if is_instance_valid(existing_spr):
+				existing_spr.hide()
 				existing_spr.queue_free()
 				slot_sprites.erase(slot_idx)
 			continue
@@ -52,6 +53,7 @@ func build_from_attributes(attrs: DefenseAttributes) -> void:
 				existing_spr.frame = 0
 			continue
 		if is_instance_valid(existing_spr):
+			existing_spr.hide()
 			existing_spr.queue_free()
 		if ResourceLoader.exists(def["path"]):
 			var spr := Sprite2D.new()
@@ -91,7 +93,7 @@ func step_idle(delta: float, is_engaged: bool = false) -> void:
 
 func step_aim_and_recoil(delta: float, turn_rate: float = 3.2) -> void:
 	if head_pivot:
-		head_pivot.rotation = lerp_angle(head_pivot.rotation, target_angle_rad, turn_rate * delta)
+		head_pivot.rotation = lerp_angle(head_pivot.rotation, target_angle_rad, clampf(turn_rate * delta, 0.0, 1.0))
 	if current_barrel_recoil > 0.0:
 		current_barrel_recoil = maxf(0.0, current_barrel_recoil - 25.0 * delta)
 		if head_pivot:

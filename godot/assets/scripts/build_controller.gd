@@ -12,6 +12,7 @@ signal start_wave_requested()
 signal reset_board_requested(branches: int)
 signal confirm_requested() ## optional: Enter when context wants confirm
 
+var mutations_enabled: bool = false
 var dag: HexDAG
 var highlighted_type: int = Defense.Type.TURRET
 var selected_tile: Vector2i = Vector2i(-999, -999)
@@ -75,12 +76,12 @@ func get_selected_node() -> HexDAG.HexNode:
 
 func can_confirm_place(biomass: int) -> bool:
 	var node = get_selected_node()
-	if node == null or node.type != HexDAG.NodeType.GROUND:
+	if not mutations_enabled or node == null or node.type != HexDAG.NodeType.GROUND:
 		return false
 	return biomass >= GameBalance.DEFENSE_COST
 
 func can_confirm_merge(biomass: int, defense: Defense) -> bool:
-	if not is_instance_valid(defense) or defense.attributes == null:
+	if not mutations_enabled or not is_instance_valid(defense) or defense.is_queued_for_deletion() or defense.coord != selected_tile or defense.attributes == null:
 		return false
 	if defense.attributes.merge_level >= 3:
 		return false
@@ -88,7 +89,7 @@ func can_confirm_merge(biomass: int, defense: Defense) -> bool:
 
 func confirm_action(biomass: int, defense: Defense = null) -> Dictionary:
 	## Returns place/merge/none dict for main to apply.
-	if not has_selection() or dag == null:
+	if not mutations_enabled or not has_selection() or dag == null or highlighted_type not in range(5):
 		return {"action": "none"}
 	var node = dag.get_node(selected_tile)
 	if node == null:
@@ -109,7 +110,7 @@ func confirm_action(biomass: int, defense: Defense = null) -> Dictionary:
 		return {"action": "none"}
 
 	if node.type == HexDAG.NodeType.DEFENSE:
-		if not is_instance_valid(defense):
+		if not is_instance_valid(defense) or defense.is_queued_for_deletion() or defense.coord != selected_tile or defense.attributes == null:
 			return {"action": "none"}
 		if defense.attributes and defense.attributes.merge_level >= 3:
 			AudioManager.play_sfx("error_deny", 0.0)
@@ -191,7 +192,7 @@ func try_click_hex(clicked_hex: Vector2i, _current_biomass: int = 999999, is_sec
 		return {"action": "none"}
 
 	if node.type == HexDAG.NodeType.DEFENSE:
-		if is_secondary or InputRouter.is_secondary_modifier():
+		if mutations_enabled and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED and (is_secondary or InputRouter.is_secondary_modifier()):
 			# Gamepad / explicit recycle action only — shift-click removed
 			if dag.place_defense(clicked_hex, -1):
 				AudioManager.play_sfx("defense_sell")
