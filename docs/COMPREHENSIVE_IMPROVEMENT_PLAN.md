@@ -1,4 +1,8 @@
 # Comprehensive Hexsporia Engineering & Execution Plan
+
+Historical design proposal: mechanics and controls described here are not a current specification. Saves remain available at game over; Spore splits produce level-1 Spore slimes.
+
+Vocabulary reference: [glossary.md](../glossary.md). Current runtime terms and definitions take precedence over historical examples below.
 *Detailed breakdown across all 15 user-requested issues and subsystems*
 
 ---
@@ -20,7 +24,7 @@
    - **Occupied Defense Hex Selected:**
      - Displays the **Unified Inspector Card** showing the defense's archetype, tier, current level, modules, and target priority.
      - Shows the **Upgrade/Merge Palette**: clicking any of the 5 defense types previews/executes a merge.
-     - Shows a prominent **[ Recycle / Sell (+50 Biomass) ]** action button.
+     - Shows a prominent **[ Recycle (+50 Biomass) ]** action button.
    - **Spawner Hex Selected:**
      - Shows the spawner node inspector: Spawner Element (Acid, Magma, Void, Crystal, Spore), spawn cadence, incoming wave count, and scheduled enemy stats (speed, HP, immunities).
      - **Eliminate the intrusive hover enemy tooltip:** enemy details are read predictably from the spawner or by clicking a spawner.

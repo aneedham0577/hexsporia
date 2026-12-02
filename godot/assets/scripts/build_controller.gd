@@ -75,14 +75,14 @@ func get_selected_node() -> HexDAG.HexNode:
 
 func can_confirm_place(biomass: int) -> bool:
 	var node = get_selected_node()
-	if not mutations_enabled or node == null or node.type != HexDAG.NodeType.GROUND:
+	if not mutations_enabled or node == null or node.type != HexDAG.NodeType.FOUNDATION:
 		return false
 	return biomass >= GameBalance.DEFENSE_COST
 
 func can_confirm_merge(biomass: int, defense: Defense) -> bool:
 	if not mutations_enabled or not is_instance_valid(defense) or defense.is_queued_for_deletion() or defense.coord != selected_tile or defense.attributes == null:
 		return false
-	if defense.attributes.merge_level >= 3:
+	if defense.attributes.tier >= 3:
 		return false
 	return biomass >= GameBalance.DEFENSE_COST
 
@@ -94,7 +94,7 @@ func confirm_action(biomass: int, defense: Defense = null) -> Dictionary:
 	if node == null:
 		return {"action": "none"}
 
-	if node.type == HexDAG.NodeType.GROUND:
+	if node.type == HexDAG.NodeType.FOUNDATION:
 		if biomass < GameBalance.DEFENSE_COST:
 			AudioManager.play_sfx("error_deny", 0.0)
 			return {"action": "none"}
@@ -111,7 +111,7 @@ func confirm_action(biomass: int, defense: Defense = null) -> Dictionary:
 	if node.type == HexDAG.NodeType.DEFENSE:
 		if not is_instance_valid(defense) or defense.is_queued_for_deletion() or defense.coord != selected_tile or defense.attributes == null:
 			return {"action": "none"}
-		if defense.attributes and defense.attributes.merge_level >= 3:
+		if defense.attributes and defense.attributes.tier >= 3:
 			AudioManager.play_sfx("error_deny", 0.0)
 			return {"action": "none"}
 		if biomass < GameBalance.DEFENSE_COST:
@@ -193,13 +193,13 @@ func try_click_hex(clicked_hex: Vector2i, _current_biomass: int = 999999, is_sec
 				AudioManager.play_sfx("defense_sell")
 				clear_selection()
 				return {
-					"action": "sell",
+					"action": "recycle",
 					"coord": clicked_hex,
 					"refund": GameBalance.DEFENSE_COST
 				}
 		return {"action": "inspect", "coord": clicked_hex}
 
-	if node.type in [HexDAG.NodeType.GROUND, HexDAG.NodeType.CORE, HexDAG.NodeType.SPAWNER, HexDAG.NodeType.PATH]:
+	if node.type in [HexDAG.NodeType.FOUNDATION, HexDAG.NodeType.CORE, HexDAG.NodeType.SPAWNER, HexDAG.NodeType.ROUTE]:
 		return {"action": "inspect_tile", "coord": clicked_hex}
 
 	return {"action": "none"}

@@ -1,5 +1,7 @@
 # Asset cleanup - 2026-11-12
 
+Vocabulary reference: [glossary.md](../glossary.md). Current runtime terms and definitions take precedence over historical examples below.
+
 User approved removal of all identified obsolete audio and generated assets, including previously retained historical exports.
 
 Removed 1,380 files, approximately 788 MiB: superseded soundtrack auditions, historical audio/LMMS exports, disposable audio caches and logs, the Python sprite-preview cache, eight retired pylon/tesla impact WAVs with import sidecars, and 68 unused generated sprite folders. Exact paths, sizes and pre-cleanup hashes of preserved game assets are in [the manifest](asset_cleanup_2026-11-12.json).

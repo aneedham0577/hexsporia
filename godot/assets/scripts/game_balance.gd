@@ -24,19 +24,19 @@ const BASE_MERGE_CHANCE: float = 0.25
 
 ## Pacing exponents:
 ## - THREAT_EXPONENT: dictates the growth rate of enemy threat/HP (O(w^1.6)).
-## - INCOME_EXPONENT: dictates the growth rate of per-wave resource bounty (O(w^0.5)).
+## - INCOME_EXPONENT: dictates the growth rate of per-wave biomass yield (O(w^0.5)).
 ## Cumulative defenses grow as the integral of income O(w^1.5), so threat O(w^1.6)
 ## gradually tightens the pressure, making AOE, pierce, and tactical placement essential!
 const THREAT_EXPONENT: float = 1.6
 const INCOME_EXPONENT: float = 0.5
 
-## Spawner expansion exponent: controls the maximum frontier spores allowed.
+## Spawner expansion exponent: controls the maximum frontier spawners allowed.
 ## Kept separate from combat pacing because the explorer spawner drives linear
 ## directional expansion on the 2D hex grid.
 const SPAWNER_EXPONENT: float = 0.67 # O(step^0.67) ~ O(step^(2/3))
 
-## Maximum number of spores allowed as map expands with step count
-static func get_max_spores(step_count: int, num_branches: int) -> int:
+## Maximum number of spawners allowed as map expands with step count
+static func get_max_spawners(step_count: int, num_branches: int) -> int:
 	return maxi(num_branches, int(round(pow(float(step_count), SPAWNER_EXPONENT))))
 
 # ==============================================================================
@@ -121,7 +121,7 @@ const CLUSTER_SIZE_RANGE: Dictionary = {
 	SpawnerType.SPORE: Vector2i(4, 6)
 }
 
-## Base Biomatter bounty awarded per level when killed at 100% distance from core
+## Legacy, unused enemy-bounty formula. Active combat grants biomass only from resource blobs.
 const BASE_BOUNTY_PER_LEVEL: int = 15
 
 ## Calculate decaying biomass / bounty based on current progress towards core
@@ -176,7 +176,7 @@ const SLIME_BASE_STATS: Dictionary = {
 		"speed": 1.30,          # Fast swarm runner
 		"base_hp": 45,
 		"core_damage": 10,
-		"split_on_death": true  # Spawns mini-spores upon defeat
+		"split_on_death": true  # Spawns two level-1 Spore slimes upon defeat
 	}
 }
 
@@ -200,8 +200,8 @@ static func get_enemy_visual_scale(hp: int) -> float:
 # 5. DEFENSES & WEAPONS
 # ==============================================================================
 const DEFENSE_COST: int = 100
-const STARTING_BIOMATTER: int = 250
-const WAVE_CLEAR_BONUS: int = 25
+const STARTING_BIOMASS: int = 250
+const WAVE_CLEAR_BONUS: int = 25 # Legacy tuning value; no wave-clear payout is applied.
 ## Flat linear damage gained whenever a defense absorbs another defense in a merge
 const MERGE_BONUS_DAMAGE: int = 15
 
@@ -212,8 +212,8 @@ static func get_core_max_hp(wave_num: int) -> int:
 # ==============================================================================
 # 6. RESOURCE BUDGETING & FRONTIER HARVEST
 # ==============================================================================
-const BASE_BOUNTY_PER_SPAWNER: int = 50
-const CORE_BLOB_BOUNTY: int = 40
+const BASE_BIOMASS_PER_SPAWNER: int = 50
+const CORE_BLOB_YIELD: int = 40
 ## Resource targets can overlap the engagement band by this radius.
 const RESOURCE_BLOB_TARGET_RADIUS_TILES: float = 0.4
 
@@ -221,18 +221,18 @@ const RESOURCE_BLOB_TARGET_RADIUS_TILES: float = 0.4
 ## Scales strictly with O(w^INCOME_EXPONENT). Since cumulative defenses scale as the integral
 ## O(w^(INCOME_EXPONENT + 1)) = O(w^1.5), threat scaling at O(w^1.6) creates an escalating
 ## tactical demand where single-target DPS alone will fall behind without AOE/pierce.
-static func get_total_resource_budget(step_count: int, _num_spawners: int = 0) -> int:
+static func get_spawner_biomass_budget(step_count: int, _num_spawners: int = 0) -> int:
 	var w = float(maxi(1, step_count))
 	return int(round(50.0 + 26.0 * pow(w, INCOME_EXPONENT)))
 
-## Minimum Biomatter bounty required for a spawner to cultivate a resource blob.
-## Spawners whose share falls below this threshold will not spawn blobs, focusing blooms on the frontier.
-const MIN_BLOB_BOUNTY_THRESHOLD: int = 15
+## Minimum biomass yield required for a spawner to cultivate a resource blob.
+## Spawners whose share falls below this threshold will not spawn blobs, concentrating resource blobs on the frontier.
+const MIN_BLOB_YIELD: int = 15
 
 ## Distributes total resource budget across spawners proportionally to distance from core.
-## Spawners that do not qualify for MIN_BLOB_BOUNTY_THRESHOLD receive 0 (no blob), and their
+## Spawners that do not qualify for MIN_BLOB_YIELD receive 0 (no blob), and their
 ## budget is consolidated into the qualifying frontier spawners, preserving 100% of the wave budget.
-static func distribute_spawner_resources(spawners: Array[Vector2i], dist_map: Dictionary, core: Vector2i, total_budget: int) -> Dictionary:
+static func distribute_spawner_biomass(spawners: Array[Vector2i], dist_map: Dictionary, core: Vector2i, total_budget: int) -> Dictionary:
 	var result: Dictionary = {}
 	if spawners.is_empty() or total_budget <= 0:
 		return result
@@ -248,14 +248,14 @@ static func distribute_spawner_resources(spawners: Array[Vector2i], dist_map: Di
 		sp_dists.append(d)
 		total_dist += d
 
-	# Identify qualifying spawners (share >= MIN_BLOB_BOUNTY_THRESHOLD)
+	# Identify qualifying spawners (share >= MIN_BLOB_YIELD)
 	var qualifying: Array[Vector2i] = []
 	var qual_dists: Array[float] = []
 	var qual_total_dist: float = 0.0
 
 	for i in range(spawners.size()):
 		var exact_share = (sp_dists[i] / total_dist) * float(total_budget)
-		if exact_share >= float(MIN_BLOB_BOUNTY_THRESHOLD):
+		if exact_share >= float(MIN_BLOB_YIELD):
 			qualifying.append(spawners[i])
 			qual_dists.append(sp_dists[i])
 			qual_total_dist += sp_dists[i]
@@ -296,13 +296,13 @@ static func distribute_spawner_resources(spawners: Array[Vector2i], dist_map: Di
 	return result
 
 ## Resource Blobs HP scaling:
-## Scales directly with the Biomatter bounty contained within the blob.
+## Scales directly with the biomass yield contained within the blob.
 ## Rich frontier blooms are thick and durable, while small inner blooms are harvested quickly.
 const RESOURCE_BLOB_BASE_HP: int = 60
-const RESOURCE_BLOB_HP_PER_BOUNTY: float = 2.0
+const RESOURCE_BLOB_HP_PER_BIOMASS: float = 2.0
 
-static func get_resource_blob_hp(bounty: int) -> int:
-	return RESOURCE_BLOB_BASE_HP + int(round(float(bounty) * RESOURCE_BLOB_HP_PER_BOUNTY))
+static func get_resource_blob_hp(biomass_yield: int) -> int:
+	return RESOURCE_BLOB_BASE_HP + int(round(float(biomass_yield) * RESOURCE_BLOB_HP_PER_BIOMASS))
 
 const DEFENSE_STATS: Dictionary = {
 	0: { # Defense.Type.TURRET

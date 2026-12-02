@@ -436,7 +436,7 @@ func play_weapon_fire(def_type: int, attr, origin: Vector2) -> void:
 	var keys := ["turret_fire", "artillery_launch", "pylon_beam", "tesla_fire", "flak_fire"]
 	var key: String = keys[clampi(def_type, 0, 4)]
 	play_sfx(key, 0.025, 0.0, origin)
-	if attr == null or attr.merge_level <= 1:
+	if attr == null or attr.tier <= 1:
 		return
 	# One subtle modifier preserves identity without doubling every voice.
 	var poison_dpt = attr.get("poison_damage_per_tick")

@@ -37,17 +37,17 @@ func run_checks() -> void:
 	if target:
 		target.take_damage(int(target.max_health / 2.0))
 		check(hud._wave_resource_remaining == total - target.harvested_amount, "Incremental harvest must reduce wave resources")
-		check(hud._resource_yield_label.text.contains("%d / %d BIOMASS" % [target.bounty_value - target.harvested_amount, target.bounty_value]), "Context must show remaining and total for the selected tile")
+		check(hud._resource_yield_label.text.contains("%d / %d BIOMASS" % [target.biomass_yield - target.harvested_amount, target.biomass_yield]), "Context must show remaining and total for the selected tile")
 		target.take_damage(target.max_health)
-		check(hud._resource_yield_label.text.contains("0 / %d BIOMASS" % target.bounty_value), "Fully harvested tile must show zero remaining")
-	check(hud.step_label.text.contains("WAVE BIOMASS:"), "Top HUD must show wave resources")
+		check(hud._resource_yield_label.text.contains("0 / %d BIOMASS" % target.biomass_yield), "Fully harvested tile must show zero remaining")
+	check(hud.biomass_label.text.contains("WAVE BIOMASS:"), "Top HUD must show wave resources")
 	scene._clear_active_enemy_entities()
 	scene._on_wave_cleared()
-	check(not hud.step_label.text.contains("WAVE BIOMASS:"), "Wave resource count must disappear between waves")
+	check(not hud.biomass_label.text.contains("WAVE BIOMASS:"), "Wave resource count must disappear between waves")
 	var node = scene.dag.get_node(sp)
 	check(hud.inspected_defense_coord == sp and hud._inspected_tile_type == node.type, "Wave end must inspect the selected tile's current type")
-	if node.type == HexDAG.NodeType.PATH:
-		check(hud.inspector_title.text == "BIOLOGICAL TRAIL" and not hud._resource_yield_label.visible, "Old spawner must show route details and hide obsolete yield")
+	if node.type == HexDAG.NodeType.ROUTE:
+		check(hud.inspector_title.text == "ROUTE" and not hud._resource_yield_label.visible, "Old spawner must show route details and hide obsolete yield")
 	for grid in hud._statistics_labels:
 		check(grid.get_theme_constant("v_separation") == hud.defeat_stats_label.get_theme_constant("table_v_separation"), "Stats and summary must use the same row spacing")
 		check(grid.custom_minimum_size.y == 0, "Stats rows must not stretch to fill a forced table height")

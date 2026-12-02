@@ -21,14 +21,14 @@ def get_texture_uid(import_path):
                 return m.group(1)
     return None
 
-def generate_tower_spriteframes(tower_name, sprites_dir, out_dir):
+def generate_defense_spriteframes(defense_name, sprites_dir, out_dir):
     """
-    Creates a unified tower SpriteFrames (.tres) resource with:
+    Creates a unified defense SpriteFrames (.tres) resource with:
       - 'idle': 10 frames @ 10.0 FPS from tower_{type}_idle/sheet.png (loop: true)
       - 'attack': 10 frames @ 10.0 FPS from tower_{type}_attack/sheet.png (loop: false)
     """
-    idle_dir = os.path.join(sprites_dir, f"{tower_name}_idle")
-    attack_dir = os.path.join(sprites_dir, f"{tower_name}_attack")
+    idle_dir = os.path.join(sprites_dir, f"{defense_name}_idle")
+    attack_dir = os.path.join(sprites_dir, f"{defense_name}_attack")
     if not os.path.exists(idle_dir) or not os.path.exists(attack_dir):
         return None
         
@@ -37,8 +37,8 @@ def generate_tower_spriteframes(tower_name, sprites_dir, out_dir):
     idle_uid = get_texture_uid(idle_import)
     attack_uid = get_texture_uid(attack_import)
     
-    idle_rel = f"res://assets/sprites/{tower_name}_idle/sheet.png"
-    attack_rel = f"res://assets/sprites/{tower_name}_attack/sheet.png"
+    idle_rel = f"res://assets/sprites/{defense_name}_idle/sheet.png"
+    attack_rel = f"res://assets/sprites/{defense_name}_attack/sheet.png"
     
     lines = [
         '[gd_resource type="SpriteFrames" format=3]',
@@ -104,7 +104,7 @@ def generate_tower_spriteframes(tower_name, sprites_dir, out_dir):
     lines.append('}]')
     lines.append('')
     
-    out_file = os.path.join(out_dir, f"{tower_name}.tres")
+    out_file = os.path.join(out_dir, f"{defense_name}.tres")
     with open(out_file, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     print(f"Generated Tower: {out_file} (attack & idle @ 10.0 FPS)")
@@ -210,7 +210,7 @@ def generate_slime_spriteframes(slime_name, sprites_dir, out_dir):
 
 def generate_standard_spriteframes(sprite_dir, out_dir):
     name = os.path.basename(sprite_dir)
-    # Skip individual idle/attack sheets since they are combined by generate_tower_spriteframes
+    # Skip individual idle/attack sheets since they are combined by generate_defense_spriteframes
     if name.endswith("_idle") or name.endswith("_attack"):
         return None
     if name in ["tower_turret", "tower_artillery", "tower_pylon"]:
@@ -287,9 +287,9 @@ def main():
         if os.path.isdir(p):
             generate_standard_spriteframes(p, out_dir)
             
-    # 2. Combined Tower assets (idle + attack)
-    for tower in ["tower_turret", "tower_artillery", "tower_pylon"]:
-        generate_tower_spriteframes(tower, sprites_dir, out_dir)
+    # 2. Combined Defense assets (idle + attack)
+    for defense_asset in ["tower_turret", "tower_artillery", "tower_pylon"]:
+        generate_defense_spriteframes(defense_asset, sprites_dir, out_dir)
 
     # 3. Combined Slime assets (default + spawn)
     for slime in SLIME_NAMES:

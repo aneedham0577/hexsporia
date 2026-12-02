@@ -2,17 +2,17 @@ class_name DefenseAttributes
 extends RefCounted
 
 ## Universal 3-Slot Modular Defense Attribute Model
-## Slot 0: Base Tower Chassis
+## Slot 0: Base Defense Chassis
 ## Slot 1: Left Module (First Merge)
 ## Slot 2: Right Module (Second Merge)
 
 var base_archetype: int = 0
 var donor_1: int = -1 # -1 if not merged
 var donor_2: int = -1 # -1 if not merged
-var merge_level: int = 1
+var tier: int = 1
 var hybrid_title: String = "TURRET"
 
-# Firing & Burst Cadence (Tower properties)
+# Firing & Burst Timing (Defense properties)
 var damage: int = 25
 var burst_count: int = 1
 var intra_burst_ticks: int = 0
@@ -89,7 +89,7 @@ static func create_default(def_type: int) -> DefenseAttributes:
 	attr.base_archetype = def_type
 	attr.donor_1 = -1
 	attr.donor_2 = -1
-	attr.merge_level = 1
+	attr.tier = 1
 	attr.recalculate()
 	return attr
 
@@ -185,7 +185,7 @@ var _payload_key: Array = []
 var _cached_payload: ProjectilePayload
 
 func create_projectile_payload() -> ProjectilePayload:
-	var key := [base_archetype, donor_1, donor_2, merge_level, damage]
+	var key := [base_archetype, donor_1, donor_2, tier, damage]
 	if key == _payload_key and _cached_payload != null:
 		return _cached_payload
 	_payload_key = key
@@ -206,7 +206,7 @@ func create_projectile_payload() -> ProjectilePayload:
 		payload.projectile_modulate = Color(1.2, 0.7, 2.5, 1.0) # Electric violet
 	elif payload.status_slow_ratio > 0.0:
 		payload.projectile_modulate = Color(0.4, 1.8, 2.5, 1.0) # Glacial cyan
-	elif merge_level >= 2:
+	elif tier >= 2:
 		payload.projectile_modulate = Color(2.0, 1.8, 0.6, 1.0) # High-energy gold
 
 	# Combat has always used final chassis damage for the direct hit. Keep that
@@ -251,18 +251,18 @@ func _contribute_projectile_payload(donor_type: int, p: ProjectilePayload) -> vo
 
 func _generate_title() -> void:
 	var prefix = ""
-	var core_name = ""
+	var defense_name = ""
 	var suffix = ""
 
 	match base_archetype:
-		0: core_name = "VULCAN"
-		1: core_name = "MORTAR"
-		2: core_name = "PYLON"
-		3: core_name = "TESLA"
-		4: core_name = "FLAK"
+		0: defense_name = "TURRET"
+		1: defense_name = "ARTILLERY"
+		2: defense_name = "PYLON"
+		3: defense_name = "TESLA"
+		4: defense_name = "FLAK"
 
-	if merge_level == 1:
-		hybrid_title = core_name
+	if tier == 1:
+		hybrid_title = defense_name
 		return
 
 	# First donor prefix
@@ -283,12 +283,12 @@ func _generate_title() -> void:
 			4: suffix = "BARRAGE"
 
 	if suffix != "":
-		hybrid_title = "%s %s %s" % [prefix, core_name, suffix]
+		hybrid_title = "%s %s %s" % [prefix, defense_name, suffix]
 	else:
-		hybrid_title = "%s %s" % [prefix, core_name]
+		hybrid_title = "%s %s" % [prefix, defense_name]
 
 func merge_donor(donor: DefenseAttributes) -> bool:
-	if merge_level >= 3:
+	if tier >= 3:
 		return false
 
 	if donor_1 == -1:
@@ -296,7 +296,7 @@ func merge_donor(donor: DefenseAttributes) -> bool:
 	elif donor_2 == -1:
 		donor_2 = donor.base_archetype
 
-	merge_level += 1
+	tier += 1
 	recalculate()
 	damage += GameBalance.MERGE_BONUS_DAMAGE
 	return true
@@ -315,7 +315,7 @@ func get_display_stats() -> Dictionary:
 		"PIERCE": float(maxi(0, payload.pierce_count - 1)),
 		"CHAIN": float(payload.chain_count),
 		"BLAST": payload.aoe_radius_tiles,
-		"CALTROPS": float(payload.ground_hazard_damage) if payload.ground_hazard_type == "caltrop_spike" else 0.0,
+		"SPIKE DAMAGE": float(payload.direct_damage) if payload.ground_hazard_type == "caltrop_spike" else 0.0,
 	}
 
 

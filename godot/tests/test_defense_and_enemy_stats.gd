@@ -110,7 +110,7 @@ func run_checks() -> void:
 		await settle()
 	var ground := Vector2i.ZERO
 	for coord in scene.dag.nodes:
-		if scene.dag.nodes[coord].type == HexDAG.NodeType.GROUND:
+		if scene.dag.nodes[coord].type == HexDAG.NodeType.FOUNDATION:
 			ground = coord
 			break
 	scene._on_hex_clicked(ground)

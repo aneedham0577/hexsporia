@@ -60,7 +60,7 @@ func _scenario(frame_delta: float, speed: float, engine_speed: float, inspect: b
 	scene.biomass = 100000
 	var grounds: Array = []
 	for c in scene.dag.nodes:
-		if scene.dag.nodes[c].type == HexDAG.NodeType.GROUND:
+		if scene.dag.nodes[c].type == HexDAG.NodeType.FOUNDATION:
 			grounds.append(c)
 	for index in range(grounds.size() if fortified else 0):
 		scene.build_controller.select_tile(grounds[index])
@@ -122,27 +122,27 @@ func _test_preview_and_placement() -> void:
 	var rid: String = scene.active_run_id
 	var ground := Vector2i.ZERO
 	for c in scene.dag.nodes:
-		if scene.dag.nodes[c].type == HexDAG.NodeType.GROUND:
+		if scene.dag.nodes[c].type == HexDAG.NodeType.FOUNDATION:
 			ground = c
 			break
 	scene.biomass = GameBalance.DEFENSE_COST - 1
 	scene.build_controller.select_tile(ground)
 	scene._on_confirm_action_requested()
-	check(scene.dag.get_node(ground).type == HexDAG.NodeType.GROUND and scene.active_defenses.is_empty(), "Unaffordable builds must be side-effect free")
+	check(scene.dag.get_node(ground).type == HexDAG.NodeType.FOUNDATION and scene.active_defenses.is_empty(), "Unaffordable builds must be side-effect free")
 	scene.biomass = GameBalance.DEFENSE_COST * 10
 	scene._on_confirm_action_requested()
-	var tower = scene.active_defenses[0]
-	var original: DefenseAttributes = tower.attributes
-	var before: Dictionary = tower.serialize()
+	var defense = scene.active_defenses[0]
+	var original: DefenseAttributes = defense.attributes
+	var before: Dictionary = defense.serialize()
 	var preview := DefenseAttributes.create_default(3)
 	preview.merge_donor(DefenseAttributes.create_default(4))
-	tower.set_merge_preview(preview)
-	check(tower.attributes == original and tower.serialize() == before, "Merge ghosts must not change live stats or saves")
-	check(tower.merge_with(DefenseAttributes.create_default(1)), "Merging while previewing should succeed")
-	check(tower.attributes.merge_level == 2 and tower.attributes.donor_1 == 1, "Real merge must use purchased donor only")
-	tower.set_merge_preview(null)
-	check(tower.attributes.merge_level == 2, "Clearing ghost must not revert real merge")
-	check(not scene.dag.place_defense(ground, 3), "Repeated placement must not sell a tower")
+	defense.set_merge_preview(preview)
+	check(defense.attributes == original and defense.serialize() == before, "Merge ghosts must not change live stats or saves")
+	check(defense.merge_with(DefenseAttributes.create_default(1)), "Merging while previewing should succeed")
+	check(defense.attributes.tier == 2 and defense.attributes.donor_1 == 1, "Real merge must use purchased donor only")
+	defense.set_merge_preview(null)
+	check(defense.attributes.tier == 2, "Clearing ghost must not revert real merge")
+	check(not scene.dag.place_defense(ground, 3), "Repeated placement must not sell a defense")
 	scene.board_view.preview.update_selection(scene.dag, Vector2i(-999, -999), 0, scene.active_defenses)
 	check(not scene.board_view.preview.ghost_rig.visible, "Cleared selection must hide ghost")
 	var deaths := [0]

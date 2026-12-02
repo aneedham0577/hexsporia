@@ -64,7 +64,7 @@ var core_health: int = 100
 var core_max_health: int = 100
 var wave_enemies_spawned: int = 0
 var wave_enemies_reached_core: int = 0
-var biomass: int = GameBalance.STARTING_BIOMATTER
+var biomass: int = GameBalance.STARTING_BIOMASS
 var biomass_collected: int = 0
 var defenses_placed: int = 0
 var waves_completed: int = 0
@@ -420,7 +420,7 @@ func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
 	var allow_recycle := _can_modify_board() and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED
 	build_controller.mutations_enabled = _can_modify_board()
 	var result = build_controller.try_click_hex(clicked_hex, biomass, is_secondary and allow_recycle)
-	if result["action"] == "sell":
+	if result["action"] == "recycle":
 		biomass += result["refund"]
 		_remove_defense_instance(result["coord"])
 		if board_view:
@@ -574,7 +574,7 @@ func _on_confirm_action_requested() -> void:
 		defenses_placed += 1
 		biomass -= result["cost"]
 		_spawn_defense_instance(result["coord"], result["defense_type"])
-		# Keep selection on the new tower and open its inspector
+		# Keep selection on the new defense and open its inspector
 		var placed: Defense = null
 		for d in active_defenses:
 			if is_instance_valid(d) and d.coord == result["coord"]:
@@ -839,8 +839,8 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	if dag == null:
 		return
 
-	# 1. Reactor Core Freebie Resource Blob (constant reliable harvest on the core)
-	var core_bounty = GameBalance.CORE_BLOB_BOUNTY
+	# 1. Core resource blob (constant reliable harvest on the core)
+	var core_bounty = GameBalance.CORE_BLOB_YIELD
 	var core_blob_hp = 60
 	var core_blob = ResourceBlob.new()
 	effects_node.add_child(core_blob)
@@ -850,8 +850,8 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	active_resource_blobs.append(core_blob)
 
 	# 2. Frontier Spawner Resource Blobs (archetype-themed)
-	var total_resource_budget = GameBalance.get_total_resource_budget(wave_num, dag.spawners.size())
-	var spawner_bounties = GameBalance.distribute_spawner_resources(dag.spawners, dag.dist_from_core, dag.core, total_resource_budget)
+	var total_resource_budget = GameBalance.get_spawner_biomass_budget(wave_num, dag.spawners.size())
+	var spawner_biomass_yields = GameBalance.distribute_spawner_biomass(dag.spawners, dag.dist_from_core, dag.core, total_resource_budget)
 
 	var spawner_blob_frames: Dictionary = {
 		GameBalance.SpawnerType.ACID: SF_BLOB_ACID,
@@ -862,22 +862,22 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	}
 
 	for sp in dag.spawners:
-		var sp_bounty = spawner_bounties.get(sp, 0)
-		if sp_bounty < GameBalance.MIN_BLOB_BOUNTY_THRESHOLD:
+		var spawner_yield = spawner_biomass_yields.get(sp, 0)
+		if spawner_yield < GameBalance.MIN_BLOB_YIELD:
 			continue
-		var blob_hp = GameBalance.get_resource_blob_hp(sp_bounty)
+		var blob_hp = GameBalance.get_resource_blob_hp(spawner_yield)
 		var sp_type = dag.spawner_types.get(sp, GameBalance.SpawnerType.ACID)
 		var sf = spawner_blob_frames.get(sp_type, SF_BLOB_SPORE)
 
 		var blob = ResourceBlob.new()
 		effects_node.add_child(blob)
-		blob.setup(sp, blob_hp, sp_bounty, sf)
+		blob.setup(sp, blob_hp, spawner_yield, sf)
 		blob.harvest_chunk.connect(_on_resource_blob_chunk_harvested)
 		blob.harvested.connect(_on_resource_blob_harvested)
 		active_resource_blobs.append(blob)
 
 	for blob in active_resource_blobs:
-		wave_resource_totals[blob.coord] = blob.bounty_value
+		wave_resource_totals[blob.coord] = blob.biomass_yield
 	if board_view:
 		board_view.update_spawner_resource_states(active_resource_blobs)
 
@@ -888,7 +888,7 @@ func _on_resource_blob_chunk_harvested(_blob: ResourceBlob, amount: int) -> void
 	biomass += amount
 	_update_hud_display()
 
-func _on_resource_blob_harvested(blob: ResourceBlob, _total_bounty: int) -> void:
+func _on_resource_blob_harvested(blob: ResourceBlob, _total_yield: int) -> void:
 	active_resource_blobs.erase(blob)
 	AudioManager.play_sfx("resource_harvest", 0.025, 0.0, blob.global_position)
 	if board_view:
@@ -987,7 +987,7 @@ func _on_restart_run_requested() -> void:
 	is_run_in_progress = true
 	_save_current_run()
 	core_health = core_max_health
-	biomass = GameBalance.STARTING_BIOMATTER
+	biomass = GameBalance.STARTING_BIOMASS
 	_update_hud_display()
 	AudioManager.start_build_phase_music(1.0)
 
@@ -1051,7 +1051,7 @@ func _on_resume_run_requested() -> void:
 	if not state.has("run_seed"):
 		_roll_new_run_seed()
 	_apply_run_seeds()
-	biomass = int(state.get("biomass", GameBalance.STARTING_BIOMATTER))
+	biomass = int(state.get("biomass", GameBalance.STARTING_BIOMASS))
 	var wave_num = int(state.get("wave", 1))
 	core_max_health = GameBalance.get_core_max_hp(wave_num)
 	core_health = clampi(int(state.get("core_health", state.get("core_hp", core_max_health))), 0, core_max_health)
@@ -1136,7 +1136,7 @@ func _restore_defenses_from_save(defs: Array) -> void:
 		if dag == null or not dag.nodes.has(c) or restored.has(c) or t not in range(5):
 			continue
 		var node = dag.get_node(c)
-		if node and node.type == HexDAG.NodeType.GROUND:
+		if node and node.type == HexDAG.NodeType.FOUNDATION:
 			dag.place_defense(c, t)
 		elif node == null or node.type != HexDAG.NodeType.DEFENSE:
 			continue
@@ -1184,7 +1184,7 @@ func _on_quit_to_menu_requested() -> void:
 func rebuild_board() -> void:
 	for defense in active_defenses:
 		if is_instance_valid(defense):
-			defense.invalidate_path_cache()
+			defense.invalidate_route_cache()
 	if board_view:
 		board_view.sync_board()
 
@@ -1232,7 +1232,7 @@ func reset_board(num_branches: int, seed_override: Variant = null) -> void:
 	active_defenses.clear()
 
 	core_health = core_max_health
-	biomass = GameBalance.STARTING_BIOMATTER
+	biomass = GameBalance.STARTING_BIOMASS
 
 	current_wave = 1
 	is_wave_active = false
@@ -1275,8 +1275,8 @@ func _update_hud_display() -> void:
 		hud.update_selection(build_controller.selected_defense_type if build_controller else 0)
 		if dag:
 			_update_resource_preview()
-			hud.update_step_count(dag.step_count, biomass)
-			hud.update_spore_health(core_health, core_max_health, dag.spawners.size())
+			hud.update_biomass_status(biomass)
+			hud.update_core_status(core_health, core_max_health, dag.spawners.size())
 			var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
 			var display_wave = maxi(1, dag.step_count)
 			hud.update_wave_status(display_wave, is_wave_active, remaining_spawns, active_enemies.size())
@@ -1298,17 +1298,17 @@ func _update_resource_preview() -> void:
 	if not hud or not dag:
 		return
 	var wave_num := maxi(1, dag.step_count)
-	var budget := GameBalance.get_total_resource_budget(wave_num, dag.spawners.size())
-	var bounties := GameBalance.distribute_spawner_resources(dag.spawners, dag.dist_from_core, dag.core, budget)
-	bounties[dag.core] = GameBalance.CORE_BLOB_BOUNTY
+	var budget := GameBalance.get_spawner_biomass_budget(wave_num, dag.spawners.size())
+	var biomass_yields := GameBalance.distribute_spawner_biomass(dag.spawners, dag.dist_from_core, dag.core, budget)
+	biomass_yields[dag.core] = GameBalance.CORE_BLOB_YIELD
 	var remaining: Dictionary = {}
 	if is_wave_active:
 		for coord in wave_resource_totals:
 			remaining[coord] = 0
 		for blob in active_resource_blobs:
 			if is_instance_valid(blob):
-				remaining[blob.coord] = maxi(0, blob.bounty_value - blob.harvested_amount)
-	hud.set_resource_preview(bounties, wave_num, is_wave_active, remaining, wave_resource_totals if is_wave_active else {})
+				remaining[blob.coord] = maxi(0, blob.biomass_yield - blob.harvested_amount)
+	hud.set_resource_preview(biomass_yields, wave_num, is_wave_active, remaining, wave_resource_totals if is_wave_active else {})
 	_update_enemy_previews(wave_num)
 
 

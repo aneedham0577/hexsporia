@@ -74,7 +74,7 @@ func _run() -> void:
 	scene._update_hud_display()
 	var damaged_hp: int = scene.core_health
 	var maximum_hp: int = scene.core_max_health
-	check(hud.spore_health_label.text.contains("%d / %d" % [damaged_hp, maximum_hp]) and not hud.spore_health_label.text.contains("%"), "HUD must display raw core health")
+	check(hud.core_health_label.text.contains("%d / %d" % [damaged_hp, maximum_hp]) and not hud.core_health_label.text.contains("%"), "HUD must display raw core health")
 	scene._on_save_and_quit_requested()
 	hud._start_new_run_confirmed()
 	scene._on_run_selected(second_id)

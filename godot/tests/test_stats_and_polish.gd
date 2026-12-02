@@ -54,7 +54,7 @@ func run_checks() -> void:
 	var rid: String = scene.active_run_id
 	var ground := Vector2i.ZERO
 	for coord in scene.dag.nodes:
-		if scene.dag.nodes[coord].type == HexDAG.NodeType.GROUND:
+		if scene.dag.nodes[coord].type == HexDAG.NodeType.FOUNDATION:
 			ground = coord
 			break
 	scene._on_resource_blob_chunk_harvested(null, 75)
@@ -63,11 +63,11 @@ func run_checks() -> void:
 	scene._on_confirm_action_requested()
 	check(scene.defenses_placed == 1 and scene.biomass_collected == 75, "Run counters must count placement and collected biomass")
 	scene._on_confirm_action_requested()
-	check(scene.active_defenses[0].attributes.merge_level == 2, "Prepare an upgraded defense")
+	check(scene.active_defenses[0].attributes.tier == 2, "Prepare an upgraded defense")
 	hud.update_wave_status(1, true, 5, 0)
-	check(not hud.btn_sell_defense.visible and hud.btn_sell_defense.disabled, "Recycle must hide when wave starts")
+	check(not hud.btn_recycle_defense.visible and hud.btn_recycle_defense.disabled, "Recycle must hide when wave starts")
 	hud.update_wave_status(1, false)
-	check(hud.btn_sell_defense.visible == (GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED), "Recycle must return between waves")
+	check(hud.btn_recycle_defense.visible == (GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED), "Recycle must return between waves")
 	scene._save_current_run()
 	var totals: Dictionary = MetaProgression.load_meta().totals.duplicate()
 	scene._save_current_run()
@@ -77,7 +77,7 @@ func run_checks() -> void:
 	scene._on_run_selected(rid)
 	check(scene.biomass_collected == 75 and scene.defenses_placed == 1, "Run counters must survive loading")
 	check(scene.active_defenses[0].modulate == Color.WHITE and scene.active_defenses[0].scale == Vector2.ONE, "Loading upgrade must not replay fusion pop")
-	check(scene.active_defenses[0].attributes.merge_level == 2, "Loaded upgrade must retain its attributes")
+	check(scene.active_defenses[0].attributes.tier == 2, "Loaded upgrade must retain its attributes")
 	scene._on_game_over(false, false)
 	check(hud.defeat_stats_label.text.contains("BIOMASS COLLECTED") and hud.defeat_stats_label.text.contains("DEFENSES PLACED"), "Summary must contain new totals")
 	check(hud._copy_seed_button.visible == GameBalance.DEBUG_TOOLS_ENABLED, "Copy seed must follow debug mode")

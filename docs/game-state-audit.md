@@ -1,5 +1,7 @@
 # Game state and persistence audit
 
+Vocabulary reference: [glossary.md](../glossary.md). Current runtime terms and definitions take precedence over historical examples below.
+
 Scope: run creation/loading, defeat and inspection, wave transitions, command handlers, build controller, board model/view, save parsing/writing, and regression coverage. This is a targeted gameplay-state audit, not a claim that all rendering, balance, assets, or tools have been exhaustively verified.
 
 ## Findings fixed
@@ -7,11 +9,11 @@ Scope: run creation/loading, defeat and inspection, wave transitions, command ha
 | Failure | Change |
 | --- | --- |
 | Starting combat deleted the save and run ID | Retain identity and persist an interrupted-combat marker before spawning. A failed write prevents wave start. |
-| Defeat only paused the scene | Stop both wave flags, cancel scheduled spawns, clear enemies/resources/projectiles, reset tower attack state, stop further simulation ticks. |
+| Defeat only paused the scene | Stop both wave flags, cancel scheduled spawns, clear enemies/resources/projectiles, reset defense attack state, stop further simulation ticks. |
 | Inspection unpaused combat and allowed mutations | Simulation and command handlers reject defeated runs independently of the scene pause and button state. Debug reset, secondary recycle, merge, and wave hotkeys are covered. |
 | HUD refresh re-enabled Start Wave | Refresh derives defeat permissions from the coordinator and preserves disabled commands. |
 | Defeated-run loading skipped board restoration | Restore seed, graph, defenses, counters, and health before showing defeat. Reopening defeat does not grant progression again. |
-| First breached enemy could end a wave with enemies still scheduled | All-breached defeat requires spawning to be complete. |
+| First breached enemy could end a wave with enemies still scheduled | Only actual core HP loss ends the run; enemies breaching never triggers an independent automatic defeat. |
 | Saves used inconsistent health keys and omitted defeat | Unified snapshot includes canonical core_health, defeat, wave status, graph, defenses, statistics, and version 5. Legacy core_hp remains readable. |
 | Writes could truncate the previous save | Write and flush a sibling temporary file, then rename into place; report failures. Quit only follows a successful save. |
 | Unvalidated IDs could escape the runs directory | Restrict IDs to bounded ASCII letters, digits, underscores, and hyphens. |
@@ -52,14 +54,14 @@ The speed-dependent combat failure was caused by mixed clocks: firing waited for
 
 Changes:
 
-- Authoritative tower aim now advances by fixed simulation steps and is saved separately. Visual idle scans, ghost pose, recoil, and interpolation do not decide whether a shot may fire. Visual angular interpolation is clamped to prevent overshoot on large engine deltas. Burst continuation checks the engagement band.
+- Authoritative defense aim now advances by fixed simulation steps and is saved separately. Visual idle scans, ghost pose, recoil, and interpolation do not decide whether a shot may fire. Visual angular interpolation is clamped to prevent overshoot on large engine deltas. Burst continuation checks the engagement band.
 - Emergence duration is converted from the authored spawn animation into ticks; completion and post-spawn grace no longer wait for an animation callback. Shock pauses movement strategy progression. Void dashes now use the documented three movement slices. Fusion recomputes movement speed. Targeting positions are updated after edge crossings.
-- Merge previews use render-only attributes. Inspection cannot alter damage, cadence, tier, donor slots, or serialized upgrades; clearing previews cannot undo a purchased upgrade. Ghost idle pose transfers only to a matching tile/type, and queued old modular parts hide immediately. Placement/merge reject invalid types and mismatched defense instances. Read-only board inspection hides placement/merge ghosts while retaining range information.
+- Merge previews use render-only attributes. Inspection cannot alter damage, fire rate, tier, donor slots, or serialized upgrades; clearing previews cannot undo a purchased upgrade. Ghost idle pose transfers only to a matching tile/type, and queued old modular parts hide immediately. Placement/merge reject invalid types and mismatched defense instances. Read-only board inspection hides placement/merge ghosts while retaining range information.
 - Dead/queued enemies cannot move, receive further damage, or emit death repeatedly within a frame. Split children are preserved and join the next tick. Split children are counted in the wave population. Target arrays and projectile passes use stable snapshots, so newly spawned hazards/children cannot unexpectedly run halfway through the current pass.
 - Projectile spread and crater trap positions use the seeded combat RNG, separate from cosmetic global randomness. Phased/emerging enemies no longer consume ground traps, chain selections, or piercing capacity as though they had been damaged. Flak seed anchors ignore cosmetic parent scale transforms.
 - Catch-up work is capped at 256 fixed steps per frame independently of speed. Unexecuted time remains as debt, exposed as `pending_ticks`; invalid frame times/speeds cannot poison the clock. Zero simulation speed freezes debt as well. Extreme acceleration can fall behind wall time rather than sacrifice combat steps. The supported simulation multiplier is bounded to 0–1000; Godot engine speed compounds with it through the delivered frame delta.
 
-Verification: `godot/tests/test_simulation_determinism.gd` compares every tick of the same seeded mixed-enemy/hybrid-defense wave across 60 FPS input, 0.5-second hitch frames, 100x simulation speed, combined 10x simulation/20x Godot speed, and extreme backlog. Real engine frames are allowed between batches to exercise animations and deferred frees. Traces include enemy state, defense cadence/aim, health, currency, kills, projectile/hazard state, and combat RNG state. The clock test executes exactly 200 ticks for 10 seconds at 60 FPS and drains a 20,000-tick hitch without loss. Additional cases check affordability, ghost immutability, merge persistence, repeated placement, all five spawn animations without rendered frames, and repeated lethal hits.
+Verification: `godot/tests/test_simulation_determinism.gd` compares every tick of the same seeded mixed-enemy/hybrid-defense wave across 60 FPS input, 0.5-second hitch frames, 100x simulation speed, combined 10x simulation/20x Godot speed, and extreme backlog. Real engine frames are allowed between batches to exercise animations and deferred frees. Traces include enemy state, defense fire rate/aim, health, currency, kills, projectile/hazard state, and combat RNG state. The clock test executes exactly 200 ticks for 10 seconds at 60 FPS and drains a 20,000-tick hitch without loss. Additional cases check affordability, ghost immutability, merge persistence, repeated placement, all five spawn animations without rendered frames, and repeated lethal hits.
 
 These fixes intentionally change previously frame-dependent balance and the erroneous four-slice void dash. They establish deterministic behavior for the tested layouts; they do not establish that every possible layout is balanced. Full mid-wave save/resume is still outside the current Ironman persistence model.
 

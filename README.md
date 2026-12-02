@@ -4,7 +4,9 @@ A slime-mold themed, procedurally generated, hexagonal, tower defense, roguelite
 
 ## Overview
 
-**Hexsporia** combines hexagonal grid tactics with the organic growth patterns of slime mold. The player defends an expanding network of frontier spores against waves of slimes emerging from a central hive spawner and traversing an outward-growing Directed Acyclic Graph (DAG) network across a hex grid.
+**Hexsporia** combines hexagonal board tactics with an expanding biological route network. Place and merge defenses on foundations, harvest biomass from resource blobs, and stop enemies traveling inward from frontier spawners to the core. The frontier expands after each completed wave.
+
+Use [glossary.md](glossary.md) for player-facing names, internal identifiers, exact stat definitions and compatibility conventions.
 
 The name comes from a combination of the words "hexagon" and "spore" and the Greek word "poreia" ("πορεία") which means "journey", "march", or "path".
 
@@ -45,19 +47,19 @@ Only required if you want to generate or modify sprites from the SVG templates.
 
 ## Controls
 
-Primary loop is one finger / one action at a time: **tap tile → pick type → Confirm**. Mouse, hotkeys, and chords are convenience only.
+The build loop is **select tile → choose defense type → CONFIRM**. Start the wave when ready. Input shortcuts are device-aware and shown in-game; rebindable actions are listed under OPTIONS → CONTROLS.
 
-| Action | Keyboard / Mouse | Controller | Touch |
-| :--- | :--- | :--- | :--- |
-| Select tile | Click / Space on hover | A on cursor | Tap hex |
-| Choose tower type | Context icons / `1`–`5` / `Q` `E` | `LB` / `RB` | Context icons |
-| Place or Merge | Confirm in right context | A again on selected tile / Confirm | Tap Confirm |
-| Deselect | Context X / Esc | B | Tap X |
-| Recycle tower | Recycle in context (Shift+click optional) | Recycle button / Y | Recycle button |
-| Start Wave | Top bar / Enter (when no Confirm) | X | Top Start Wave |
-| Pan / Zoom | MMB·RMB / wheel | Right stick / `LT` `RT` | Drag / pinch |
-| Recenter | `R` | Right Stick Click | — |
-| Pause / Menu | Esc (when nothing selected) | Start | Menu button |
+| Action | Meaning |
+| --- | --- |
+| SELECT TILE / ACTIVATE | Select the board cursor's tile or activate the focused UI control. A / Enter / Space are activation controls. |
+| PLACE / MERGE | Use CONFIRM to place a defense on a foundation or add a donor type to an existing defense. |
+| CLOSE | Close the context menu with its button or the displayed back shortcut. |
+| START WAVE | Begin combat; unavailable while a wave is active or the run is over. |
+| RECYCLE | Debug-only removal of a defense for a biomass refund. |
+| UI NAVIGATION | Move focus between board controls, the context menu and the tutorial using the rebindable Tab/controller action. |
+| MENU | Pause an active run and open options. SAVE & QUIT is available during the build phase; abandoning combat ends the run. |
+
+A run saves at creation, wave launch, wave completion, game over, and SAVE & QUIT. Closing during combat makes that checkpoint game over on reload. Closing during the build phase restores the latest checkpoint; unsaved build changes are lost.
 
 ## License
 

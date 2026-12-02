@@ -23,7 +23,7 @@ func run_check() -> void:
 			var best := Vector2i.ZERO
 			var score := INF
 			for coord in scene.dag.nodes:
-				if scene.dag.nodes[coord].type == HexDAG.NodeType.GROUND:
+				if scene.dag.nodes[coord].type == HexDAG.NodeType.FOUNDATION:
 					var p: Vector2 = HexMath.hex_to_pixel(coord)
 					var distance := p.distance_to(HexMath.hex_to_pixel(sp)) + p.distance_to(Vector2.ZERO)
 					if distance < score:

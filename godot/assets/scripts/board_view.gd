@@ -125,7 +125,7 @@ func sync_board() -> void:
 
 	for coord in dag.nodes.keys():
 		var node = dag.nodes[coord]
-		var desired_tex = TEX_PATH if (node.type == HexDAG.NodeType.PATH or node.type == HexDAG.NodeType.CORE) else TEX_GROUND
+		var desired_tex = TEX_PATH if (node.type == HexDAG.NodeType.ROUTE or node.type == HexDAG.NodeType.CORE) else TEX_GROUND
 		if not tile_sprites.has(coord):
 			var tile = Sprite2D.new()
 			tile.texture = desired_tex
@@ -180,14 +180,14 @@ func sync_board() -> void:
 
 	# 5. Centers (for PATH nodes) — prune centers that are no longer PATH
 	for coord in center_sprites.keys():
-		var keep: bool = dag.nodes.has(coord) and dag.nodes[coord].type == HexDAG.NodeType.PATH
+		var keep: bool = dag.nodes.has(coord) and dag.nodes[coord].type == HexDAG.NodeType.ROUTE
 		if not keep:
 			center_sprites[coord].queue_free()
 			center_sprites.erase(coord)
 
 	for coord in dag.nodes.keys():
 		var node = dag.nodes[coord]
-		if node.type == HexDAG.NodeType.PATH:
+		if node.type == HexDAG.NodeType.ROUTE:
 			if spawner_sprites.has(coord):
 				spawner_sprites[coord].queue_free()
 				spawner_sprites.erase(coord)
@@ -282,7 +282,7 @@ func set_selected_defense_coord(p_coord: Vector2i, active_defenses: Array = []) 
 			for d in active_defenses:
 				if is_instance_valid(d):
 					d.set_highlight(selection_ranges_enabled and d.coord == selected_defense_coord)
-		elif node and node.type == HexDAG.NodeType.GROUND:
+		elif node and node.type == HexDAG.NodeType.FOUNDATION:
 			for d in active_defenses:
 				if is_instance_valid(d):
 					d.set_highlight(false)
@@ -298,7 +298,7 @@ func set_selected_defense_coord(p_coord: Vector2i, active_defenses: Array = []) 
 				d.set_highlight(false)
 
 func clear_selection_overlays(active_defenses: Array = []) -> void:
-	## Instant clear — call on deselect/sell before any UI tween.
+	## Instant clear — call on deselect/recycle before any UI tween.
 	selected_defense_coord = Vector2i(-999, -999)
 	if selection_outline:
 		selection_outline.visible = false

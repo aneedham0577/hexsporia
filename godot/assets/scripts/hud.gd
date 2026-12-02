@@ -25,13 +25,13 @@ signal new_run_requested(run_name: String, seed_text: String)
 
 const WEAPON_NAMES := ["TURRET", "ARTILLERY", "PYLON", "TESLA", "FLAK"]
 const WEAPON_ROLES := [
-	"Kinetic DPS — single-target vulcan",
+	"Kinetic DPS — single-target fire",
 	"Siege lob — AoE mortar with min range",
 	"Pierce beam — lane clear optics",
 	"Chain shock — voltaic crowd control",
-	"Shrapnel + path traps — swarm denial",
+	"Shrapnel + route spikes — swarm denial",
 ]
-const TOWER_SHEETS := [
+const DEFENSE_ICON_SHEETS := [
 	"res://assets/sprites/ui_icon_tower_turret/sheet.png",
 	"res://assets/sprites/ui_icon_tower_artillery/sheet.png",
 	"res://assets/sprites/ui_icon_tower_pylon/sheet.png",
@@ -43,15 +43,15 @@ const CONTEXT_HIDDEN_X := 380.0
 const CONTEXT_VISIBLE_X := -24.0
 const STAT_BAR_LABELS := [
 	"DAMAGE", "BURSTS", "FIRE RATE", "RANGE", "MIN RANGE",
-	"PIERCE", "CHAIN", "BLAST", "CALTROPS",
+	"PIERCE", "CHAIN", "BLAST", "SPIKE DAMAGE",
 ]
 
 var is_run_in_progress: bool = false
 
-@onready var spore_health_label: Label = $TopBar/Panel/VBox/CoreHealthLabel
-@onready var spore_health_bar: ProgressBar = $TopBar/Panel/VBox/CoreHealthBar
+@onready var core_health_label: Label = $TopBar/Panel/VBox/CoreHealthLabel
+@onready var core_health_bar: ProgressBar = $TopBar/Panel/VBox/CoreHealthBar
 @onready var wave_label: Label = $TopBar/Panel/VBox/HBoxStatus/WaveLabel
-@onready var step_label: Label = $TopBar/Panel/VBox/HBoxStatus/StepLabel
+@onready var biomass_label: Label = $TopBar/Panel/VBox/HBoxStatus/BiomassLabel
 @onready var btn_start_wave: Button = $TopBar/Panel/VBox/HBoxStatus/BtnStartWave
 @onready var btn_menu: Button = $TopLeftControls/BtnMenu
 
@@ -70,7 +70,7 @@ var is_run_in_progress: bool = false
 @onready var stats_bars: VBoxContainer = $ContextRail/Panel/VBox/StatsBars
 @onready var inspector_notice: RichTextLabel = $ContextRail/Panel/VBox/UpgradeNotice
 @onready var btn_confirm: Button = $ContextRail/Panel/VBox/BtnConfirm
-@onready var btn_sell_defense: Button = $ContextRail/Panel/VBox/BtnSell
+@onready var btn_recycle_defense: Button = $ContextRail/Panel/VBox/BtnRecycle
 @onready var btn_close_inspector: Button = $ContextRail/Panel/VBox/HeaderHBox/BtnCloseInspector
 
 var inspected_defense_coord: Vector2i = Vector2i(-999, -999)
@@ -114,7 +114,7 @@ var _pause_focusables: Array[Control] = []
 var buttons: Array[Button] = []
 var is_paused: bool = false
 var has_started: bool = false
-var is_wave_running: bool = false
+var is_wave_active: bool = false
 var is_game_over_inspect: bool = false
 var run_seed_display: int = 0
 var _menu_buttons_wired: bool = false
@@ -134,7 +134,7 @@ var _enemy_stat_rows: Array[StatCompareBar] = []
 var _enemy_profiles: Dictionary = {}
 var _enemy_stat_bounds: Dictionary = {}
 var _resource_yield_label: RichTextLabel
-var _resource_bounties: Dictionary = {}
+var _resource_yields: Dictionary = {}
 var _resource_wave: int = 1
 var _resource_wave_active: bool = false
 var _inspected_tile_type: int = -1
@@ -169,18 +169,18 @@ var _tutorial_step: int = 0
 const TUTORIAL_STEPS := [
 	{
 		"title": "TACTICAL BRIEFING (1/4) — SELECT TILE",
-		"body": "Click, press [b]Space[/b], or press Gamepad [b]A[/b] on any green [color=#4ade80]Foundation[/color] hex to inspect it.",
+		"body": "Click, press [b]Space[/b], or press Gamepad [b]A[/b] on any green [color=#4ade80]foundation[/color] hex to inspect it.",
 	},
 	{
 		"title": "TACTICAL BRIEFING (2/4) — PLACE DEFENSE",
-		"body": "Choose a turret with [b]1–5[/b], [b]Q/E[/b], or [b]LB/RB[/b], then press [b]Confirm[/b] ([b]Enter[/b] / [b]A[/b]) to deploy.",
+		"body": "Choose a defense with [b]1–5[/b], [b]Q/E[/b], or [b]LB/RB[/b], then press [b]CONFIRM[/b] ([b]Enter[/b] / [b]A[/b]) to deploy.",
 	},
 	{
-		"title": "TACTICAL BRIEFING (3/4) — MERGE & UPGRADE",
-		"body": "Select an existing defense and merge another turret into it to evolve hybrid traits (up to [color=#facc15]Tier 3[/color]).",
+		"title": "TACTICAL BRIEFING (3/4) — MERGE DEFENSE",
+		"body": "Select an existing defense and merge a donor defense into it to evolve hybrid traits (up to [color=#facc15]tier 3[/color]).",
 	},
 	{
-		"title": "TACTICAL BRIEFING (4/4) — LAUNCH WAVE",
+		"title": "TACTICAL BRIEFING (4/4) — START WAVE",
 		"body": "Press [b]START WAVE[/b] ([b]F[/b] / [b]X[/b]) when ready. [color=#94a3b8]Note: Save & Quit is only available between waves.[/color]",
 	},
 ]
@@ -190,14 +190,14 @@ func show_defeat_screen(stats: Dictionary) -> void:
 	_close_abandon_confirmation(false)
 	is_game_over_inspect = true
 	is_run_in_progress = false
-	is_wave_running = false
+	is_wave_active = false
 	is_paused = false
 	if pause_menu_overlay:
 		pause_menu_overlay.visible = false
 	if _tutorial_panel:
 		_tutorial_panel.visible = false
 	var wave = int(stats.get("wave", 1))
-	var biomass_harvested = int(stats.get("biomass", 0))
+	var biomass_remaining = int(stats.get("biomass", 0))
 	var kills = int(stats.get("kills", 0))
 	var run_time = float(stats.get("run_time", 0.0))
 	var seed_val = int(stats.get("run_seed", run_seed_display))
@@ -208,7 +208,7 @@ func show_defeat_screen(stats: Dictionary) -> void:
 			["Wave reached", str(wave), "#38bdf8"],
 			["Waves completed", str(stats.get("waves_completed", 0)), "#f8fafc"],
 			["Enemies defeated", str(kills), "#f8fafc"],
-			["Biomatter remaining", str(biomass_harvested), "#4ade80"],
+			["Biomass remaining", str(biomass_remaining), "#4ade80"],
 			["Biomass collected", str(stats.get("biomass_collected", 0)), "#4ade80"],
 			["Defenses placed", str(stats.get("defenses_placed", 0)), "#f8fafc"],
 			["Time played", "%02d:%02d" % [mins, secs], "#f8fafc"],
@@ -240,15 +240,15 @@ func _setup_defeat_overlay() -> void:
 			hide_defeat_screen()
 			is_game_over_inspect = true
 			get_tree().paused = false
-			is_wave_running = false
+			is_wave_active = false
 			if btn_start_wave:
 				btn_start_wave.disabled = true
 				btn_start_wave.visible = false
 			if btn_confirm:
 				btn_confirm.disabled = true
 				btn_confirm.visible = false
-			if btn_sell_defense:
-				btn_sell_defense.disabled = true
+			if btn_recycle_defense:
+				btn_recycle_defense.disabled = true
 			focus_board()
 		)
 	if btn_defeat_quit:
@@ -281,7 +281,7 @@ func _ready() -> void:
 		movement_toggle.visible = false
 
 	buttons = [btn_turret, btn_artillery, btn_pylon, btn_tesla, btn_flak]
-	_setup_tower_icons()
+	_setup_defense_icons()
 	for i in range(buttons.size()):
 		var idx = i
 		buttons[i].pressed.connect(func(): select_defense(idx))
@@ -290,8 +290,8 @@ func _ready() -> void:
 		btn_start_wave.pressed.connect(func(): start_wave_requested.emit())
 	if btn_confirm:
 		btn_confirm.pressed.connect(func(): confirm_action_requested.emit())
-	if btn_sell_defense:
-		btn_sell_defense.pressed.connect(func():
+	if btn_recycle_defense:
+		btn_recycle_defense.pressed.connect(func():
 			if inspected_defense_coord != Vector2i(-999, -999):
 				defense_recycle_requested.emit(inspected_defense_coord)
 				close_inspector()
@@ -335,7 +335,7 @@ func _ready() -> void:
 	btn_save_quit.text = "SAVE & QUIT RUN"
 	btn_save_quit.custom_minimum_size = Vector2(0, 40)
 	btn_save_quit.pressed.connect(func():
-		if is_wave_running:
+		if is_wave_active:
 			call("_confirm_abandon_run")
 		else:
 			toggle_pause()
@@ -390,11 +390,11 @@ func _ready() -> void:
 	_ui_ready = true
 	call_deferred("_focus_main_menu_default")
 
-func _setup_tower_icons() -> void:
-	for i in range(mini(buttons.size(), TOWER_SHEETS.size())):
-		if not ResourceLoader.exists(TOWER_SHEETS[i]):
+func _setup_defense_icons() -> void:
+	for i in range(mini(buttons.size(), DEFENSE_ICON_SHEETS.size())):
+		if not ResourceLoader.exists(DEFENSE_ICON_SHEETS[i]):
 			continue
-		var tex: Texture2D = load(TOWER_SHEETS[i])
+		var tex: Texture2D = load(DEFENSE_ICON_SHEETS[i])
 		if tex == null:
 			continue
 		var atlas := AtlasTexture.new()
@@ -528,8 +528,8 @@ func _play_focusables() -> Array[Control]:
 		out.append(btn_close_inspector)
 	if btn_confirm:
 		out.append(btn_confirm)
-	if btn_sell_defense and btn_sell_defense.modulate.a > 0.5:
-		out.append(btn_sell_defense)
+	if btn_recycle_defense and btn_recycle_defense.modulate.a > 0.5:
+		out.append(btn_recycle_defense)
 	if _tutorial_panel and _tutorial_panel.visible:
 		if _tutorial_btn_skip:
 			out.append(_tutorial_btn_skip)
@@ -584,15 +584,15 @@ func _setup_focus_neighbors() -> void:
 
 	if btn_close_inspector and buttons.size() > 0 and buttons[0]:
 		btn_close_inspector.focus_next = btn_close_inspector.get_path_to(buttons[0])
-	if btn_confirm and btn_sell_defense:
-		btn_confirm.focus_next = btn_confirm.get_path_to(btn_sell_defense)
-		btn_sell_defense.focus_previous = btn_sell_defense.get_path_to(btn_confirm)
+	if btn_confirm and btn_recycle_defense:
+		btn_confirm.focus_next = btn_confirm.get_path_to(btn_recycle_defense)
+		btn_recycle_defense.focus_previous = btn_recycle_defense.get_path_to(btn_confirm)
 		if btn_close_inspector:
-			btn_sell_defense.focus_next = btn_sell_defense.get_path_to(btn_close_inspector)
+			btn_recycle_defense.focus_next = btn_recycle_defense.get_path_to(btn_close_inspector)
 
 	if buttons.size() > 0 and buttons[0] and btn_confirm:
 		_link_focus(buttons[0], btn_confirm, "down")
-	_link_focus(btn_confirm, btn_sell_defense, "down")
+	_link_focus(btn_confirm, btn_recycle_defense, "down")
 	if btn_close_inspector and btn_start_wave:
 		btn_close_inspector.focus_neighbor_left = btn_close_inspector.get_path_to(btn_start_wave)
 	if btn_confirm and buttons.size() > 0 and buttons[2]:
@@ -1041,7 +1041,7 @@ func show_main_menu() -> void:
 	has_started = false
 	is_run_in_progress = false
 	is_paused = false
-	is_wave_running = false
+	is_wave_active = false
 	options_from_menu = false
 	if pause_menu_overlay:
 		pause_menu_overlay.visible = false
@@ -1229,24 +1229,24 @@ func set_biomass(amount: int) -> void:
 	_refresh_confirm_for_highlight()
 	_wire_context_focus()
 
-func update_spore_health(current: int, max_hp: int, spore_count: int) -> void:
-	if not spore_health_bar or not spore_health_label:
+func update_core_status(current: int, max_hp: int, spawner_count: int) -> void:
+	if not core_health_bar or not core_health_label:
 		return
-	spore_health_bar.max_value = max_hp
-	spore_health_bar.value = current
+	core_health_bar.max_value = max_hp
+	core_health_bar.value = current
 	var pct = int((float(current) / float(max(1, max_hp))) * 100.0)
-	spore_health_label.text = "CORE: %d / %d  |  SPAWNERS: %d" % [current, max_hp, spore_count]
+	core_health_label.text = "CORE HP: %d / %d  |  SPAWNERS: %d" % [current, max_hp, spawner_count]
 	if pct > 60:
-		spore_health_bar.modulate = Color(0.2, 0.9, 1.0, 1.0)
+		core_health_bar.modulate = Color(0.2, 0.9, 1.0, 1.0)
 	elif pct > 25:
-		spore_health_bar.modulate = Color(1.0, 0.8, 0.2, 1.0)
+		core_health_bar.modulate = Color(1.0, 0.8, 0.2, 1.0)
 	else:
-		spore_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
+		core_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
 
 var _wave_status_key: Array = []
 
 func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 0, enemies_active: int = 0) -> void:
-	is_wave_running = is_active
+	is_wave_active = is_active
 	var status_key := [wave_num, is_active, remaining_spawns, enemies_active, is_game_over_inspect]
 	if status_key == _wave_status_key:
 		return
@@ -1275,26 +1275,23 @@ func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 
 
 	_wire_context_focus()
 
-func update_core_health(current: int, max_hp: int) -> void:
-	update_spore_health(current, max_hp, 1)
-
-func update_step_count(_steps: int, biomass_amount: int = 100) -> void:
-	if step_label:
-		step_label.text = "BIOMATTER: %d" % biomass_amount
+func update_biomass_status(biomass_amount: int = 100) -> void:
+	if biomass_label:
+		biomass_label.text = "BIOMASS: %d" % biomass_amount
 		if _resource_wave_active and not is_game_over_inspect:
-			step_label.text += "  |  WAVE BIOMASS: %d / %d" % [_wave_resource_remaining, _wave_resource_total]
-		step_label.add_theme_color_override("font_color", Color("4ade80"))
+			biomass_label.text += "  |  WAVE BIOMASS: %d / %d" % [_wave_resource_remaining, _wave_resource_total]
+		biomass_label.add_theme_color_override("font_color", Color("4ade80"))
 	set_biomass(biomass_amount)
 
 func is_inspecting_route() -> bool:
-	return _context_open and _context_mode == "info" and _inspected_tile_type == HexDAG.NodeType.PATH
+	return _context_open and _context_mode == "info" and _inspected_tile_type == HexDAG.NodeType.ROUTE
 
 func set_spike_counts(counts: Dictionary) -> void:
 	if _spike_counts == counts:
 		return
 	_spike_counts = counts
-	if _context_open and _context_mode == "info" and _inspected_tile_type == HexDAG.NodeType.PATH:
-		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the Core.\n[b]SPIKE CHARGES:[/b] %d" % int(_spike_counts.get(inspected_defense_coord, 0))
+	if _context_open and _context_mode == "info" and _inspected_tile_type == HexDAG.NodeType.ROUTE:
+		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the core.\n[b]SPIKE CHARGES:[/b] %d" % int(_spike_counts.get(inspected_defense_coord, 0))
 
 func is_confirm_available() -> bool:
 	return _context_open and _confirm_enabled and btn_confirm and btn_confirm.visible and not btn_confirm.disabled
@@ -1326,7 +1323,7 @@ static func _preview_merged_attributes(attr: DefenseAttributes, donor_type: int)
 	var dummy = DefenseAttributes.create_default(attr.base_archetype)
 	dummy.donor_1 = attr.donor_1
 	dummy.donor_2 = attr.donor_2
-	dummy.merge_level = attr.merge_level
+	dummy.tier = attr.tier
 	dummy.merge_donor(DefenseAttributes.create_default(donor_type))
 	return dummy
 
@@ -1336,7 +1333,7 @@ static func _format_defense_stats_bbcode(attr: DefenseAttributes, preview: Defen
 	var bounds := DefenseAttributes.get_display_stat_bounds()
 	var lines: Array[String] = []
 	for key in STAT_BAR_LABELS:
-		lines.append(_stat_row(key, current[key], next[key], bounds[key]["max"], "#38bdf8", key in ["DAMAGE", "BURSTS", "PIERCE", "CHAIN", "CALTROPS"]))
+		lines.append(_stat_row(key, current[key], next[key], bounds[key]["max"], "#38bdf8", key in ["DAMAGE", "BURSTS", "PIERCE", "CHAIN", "SPIKE DAMAGE"]))
 	return "\n".join(lines)
 
 func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: int = 0) -> void:
@@ -1351,10 +1348,10 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 
 	if node.type == HexDAG.NodeType.CORE:
 		_set_type_picker_visible(false)
-		inspector_title.text = "REACTOR CORE"
+		inspector_title.text = "CORE"
 		inspector_title.modulate = Color(0.3, 0.9, 1.0, 1.0)
-		inspector_stats.text = "[b]STATUS:[/b] OPERATIONAL\nHeart of the colony. If Core HP reaches 0, the run ends.\n[color=#4ade80]Spawns a reliable Resource Blob during each wave.[/color]"
-		inspector_notice.text = "[color=#94a3b8]Core HP restores and scales up after each cleared wave.[/color]"
+		inspector_stats.text = "[b]STATUS:[/b] OPERATIONAL\nDefend this tile. If core HP reaches 0, the run ends.\n[color=#4ade80]Spawns a reliable resource blob during each wave.[/color]"
+		inspector_notice.text = "[color=#94a3b8]Core HP restores and its maximum increases after each completed wave.[/color]"
 		_set_confirm(false)
 	elif node.type == HexDAG.NodeType.SPAWNER:
 		_set_type_picker_visible(false)
@@ -1375,27 +1372,27 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 			color = Color(0.2, 0.7, 1.0)
 		elif spawner_type == GameBalance.SpawnerType.SPORE:
 			type_name = "SPORE SPAWNER"
-			trait_desc = "Volatile runners that split into mini-spores on death."
+			trait_desc = "Volatile runners that split into level-1 Spore slimes on death."
 			color = Color(0.9, 0.8, 0.2)
 		inspector_title.text = type_name
 		inspector_title.modulate = color
 		inspector_stats.text = "[b]THREAT PROFILE:[/b]\n%s" % trait_desc
-		inspector_notice.text = "[color=#fde047]Place defenses in range to harvest its Resource Blob for Biomatter.[/color]"
+		inspector_notice.text = "[color=#fde047]Place defenses in range to harvest its resource blob for biomass.[/color]"
 		_set_confirm(false)
-	elif node.type == HexDAG.NodeType.GROUND:
-		_context_mode = "ground"
+	elif node.type == HexDAG.NodeType.FOUNDATION:
+		_context_mode = "foundation"
 		_set_type_picker_visible(true)
-		inspector_title.text = "EMPTY FOUNDATION"
+		inspector_title.text = "FOUNDATION"
 		inspector_title.modulate = Color(0.7, 0.8, 0.9, 1.0)
 		_refresh_confirm_for_highlight()
 		advance_tutorial_on_action("select_tile")
-	elif node.type == HexDAG.NodeType.PATH:
+	elif node.type == HexDAG.NodeType.ROUTE:
 		_set_type_picker_visible(false)
 		var spike_n = int(_spike_counts.get(coord, 0))
-		inspector_title.text = "BIOLOGICAL TRAIL"
+		inspector_title.text = "ROUTE"
 		inspector_title.modulate = Color(0.65, 0.75, 0.85, 1.0)
-		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the Core.\n[b]SPIKE CHARGES:[/b] %d" % spike_n
-		inspector_notice.text = "[color=#94a3b8]Cannot build here. Flak towers scatter caltrops onto trails; each charge damages an enemy that crosses it. Unused spikes clear at wave end.[/color]"
+		inspector_stats.text = "[b]ROUTE:[/b] Enemy traversal lane toward the core.\n[b]SPIKE CHARGES:[/b] %d" % spike_n
+		inspector_notice.text = "[color=#94a3b8]Cannot build here. Flak defenses scatter spikes onto routes; each charge damages an enemy that crosses it. Unused spikes clear at wave end.[/color]"
 		_set_confirm(false)
 
 	_set_context_visible(true)
@@ -1408,9 +1405,9 @@ func open_fog_inspector(coord: Vector2i) -> void:
 	_set_type_picker_visible(false)
 	_set_recycle_slot(false)
 	_set_stats_bars_visible(false)
-	inspector_title.text = "FOG FRONTIER"
+	inspector_title.text = "FOG"
 	inspector_title.modulate = Color(0.55, 0.7, 0.85, 1.0)
-	inspector_stats.text = "UNEXPLORED HEX — THE COLONY FRONTIER EXPANDS AUTOMATICALLY AFTER EACH CLEARED WAVE."
+	inspector_stats.text = "Unexplored tile. The frontier expands automatically after each completed wave."
 	inspector_notice.text = "[color=#94a3b8]Cannot build here yet.[/color]"
 	_set_confirm(false)
 	_set_context_visible(true)
@@ -1424,7 +1421,7 @@ func open_inspector(coord: Vector2i, defense: Defense, donor_type: int = -1) -> 
 	inspected_defense_coord = coord
 	inspected_attributes = defense.attributes
 	var use_donor := donor_type if donor_type >= 0 else selected_type
-	inspector_title.text = "TIER %d: %s" % [inspected_attributes.merge_level, inspected_attributes.hybrid_title.to_upper()]
+	inspector_title.text = "TIER %d: %s" % [inspected_attributes.tier, inspected_attributes.hybrid_title.to_upper()]
 	match inspected_attributes.base_archetype:
 		Defense.Type.TURRET:
 			inspector_title.modulate = Color(1.0, 0.85, 0.35, 1.0)
@@ -1446,14 +1443,14 @@ func _fill_merge_preview(donor_type: int) -> void:
 		inspector_notice.text = ""
 		_set_stats_bars_visible(false)
 		return
-	if inspected_attributes.merge_level >= 3:
+	if inspected_attributes.tier >= 3:
 		_apply_defense_stats_display(inspected_attributes, null)
 		inspector_notice.text = "[color=#ef4444][b]MAX TIER REACHED[/b][/color]"
 		return
 	var preview = _preview_merged_attributes(inspected_attributes, donor_type)
 	_apply_defense_stats_display(inspected_attributes, preview)
-	inspector_notice.text = "[color=#fde047]Merge → %s (Tier %d)[/color]  [color=#94a3b8]+%s (−100)[/color]" % [
-		preview.hybrid_title, preview.merge_level, WEAPON_NAMES[donor_type]
+	inspector_notice.text = "[color=#fde047]Merge → %s (TIER %d)[/color]  [color=#94a3b8]+%s (−100)[/color]" % [
+		preview.hybrid_title, preview.tier, WEAPON_NAMES[donor_type]
 	]
 
 func _refresh_confirm_for_highlight() -> void:
@@ -1462,7 +1459,7 @@ func _refresh_confirm_for_highlight() -> void:
 		_set_recycle_slot(false)
 		_set_confirm(false)
 		inspector_notice.text = ""
-		if _context_mode == "ground":
+		if _context_mode == "foundation":
 			inspector_stats.text = "An empty foundation. The run has ended."
 			_set_stats_bars_visible(false)
 		elif _context_mode == "defense" and inspected_attributes:
@@ -1471,13 +1468,13 @@ func _refresh_confirm_for_highlight() -> void:
 			btn_start_wave.disabled = true
 			btn_start_wave.visible = false
 		return
-	if _context_mode == "ground":
+	if _context_mode == "foundation":
 		_set_type_picker_visible(true)
 		_set_recycle_slot(false)
 		var place_attr = DefenseAttributes.create_default(selected_type)
 		inspector_stats.text = "[b]%s[/b]\n%s" % [WEAPON_NAMES[selected_type], WEAPON_ROLES[selected_type]]
 		_apply_defense_stats_display(place_attr, null, false)
-		if is_wave_running:
+		if is_wave_active:
 			inspector_notice.text = "[color=#ef4444]Cannot build during active wave.[/color]"
 			_set_confirm(false, "WAVE IN PROGRESS")
 		else:
@@ -1488,12 +1485,12 @@ func _refresh_confirm_for_highlight() -> void:
 		_set_recycle_slot(true)
 		_set_type_picker_visible(true)
 		_fill_merge_preview(selected_type)
-		if is_wave_running:
+		if is_wave_active:
 			inspector_notice.text = "[color=#ef4444]Cannot merge during active wave.[/color]"
 			_set_confirm(false, "WAVE IN PROGRESS")
 		else:
-			var can_merge := inspected_attributes != null and inspected_attributes.merge_level < 3 and current_biomass >= GameBalance.DEFENSE_COST
-			if inspected_attributes != null and inspected_attributes.merge_level < 3:
+			var can_merge := inspected_attributes != null and inspected_attributes.tier < 3 and current_biomass >= GameBalance.DEFENSE_COST
+			if inspected_attributes != null and inspected_attributes.tier < 3:
 				inspector_notice.text += "\n" + _format_biomass_cost(current_biomass >= GameBalance.DEFENSE_COST)
 			_set_confirm(can_merge, "CONFIRM")
 	else:
@@ -1506,7 +1503,7 @@ func _set_confirm(enabled: bool, label: String = "CONFIRM") -> void:
 	_confirm_enabled = enabled
 	if btn_confirm:
 		# Keep Confirm in layout for place/merge so Recycle appearing never shifts it.
-		btn_confirm.visible = not is_game_over_inspect and (enabled or _context_mode in ["ground", "defense"])
+		btn_confirm.visible = not is_game_over_inspect and (enabled or _context_mode in ["foundation", "defense"])
 		btn_confirm.disabled = not enabled
 		btn_confirm.text = label if enabled or label != "CONFIRM" else "UNAVAILABLE"
 
@@ -1555,14 +1552,14 @@ func hide_defense_tooltip() -> void:
 
 func _set_recycle_slot(available: bool) -> void:
 	## Keep Recycle in the layout always so Confirm never jumps when it appears.
-	available = available and not is_wave_running and not is_game_over_inspect and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED
-	if btn_sell_defense == null:
+	available = available and not is_wave_active and not is_game_over_inspect and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED
+	if btn_recycle_defense == null:
 		return
-	btn_sell_defense.visible = available
-	btn_sell_defense.disabled = not available
-	btn_sell_defense.modulate = Color(1, 1, 1, 1) if available else Color(1, 1, 1, 0)
-	btn_sell_defense.mouse_filter = Control.MOUSE_FILTER_STOP if available else Control.MOUSE_FILTER_IGNORE
-	btn_sell_defense.focus_mode = Control.FOCUS_ALL if available and _ui_nav_enabled else Control.FOCUS_NONE
+	btn_recycle_defense.visible = available
+	btn_recycle_defense.disabled = not available
+	btn_recycle_defense.modulate = Color(1, 1, 1, 1) if available else Color(1, 1, 1, 0)
+	btn_recycle_defense.mouse_filter = Control.MOUSE_FILTER_STOP if available else Control.MOUSE_FILTER_IGNORE
+	btn_recycle_defense.focus_mode = Control.FOCUS_ALL if available and _ui_nav_enabled else Control.FOCUS_NONE
 
 func _setup_stat_bars() -> void:
 	DefenseAttributes.get_display_stat_bounds()
@@ -1584,7 +1581,7 @@ func _set_stats_bars_visible(vis: bool) -> void:
 	if stats_bars == null:
 		return
 	var reserved_h := float(STAT_BAR_LABELS.size()) * StatCompareBar.ROW_H + 4.0
-	if _context_mode in ["ground", "defense"]:
+	if _context_mode in ["foundation", "defense"]:
 		stats_bars.visible = true
 		stats_bars.modulate = Color(1, 1, 1, 1) if vis else Color(1, 1, 1, 0)
 		stats_bars.custom_minimum_size = Vector2(0, reserved_h)
@@ -1602,22 +1599,22 @@ func _apply_defense_stats_display(attr: DefenseAttributes, preview: DefenseAttri
 	var bounds := DefenseAttributes.get_display_stat_bounds()
 	for index in range(mini(_stat_bar_rows.size(), STAT_BAR_LABELS.size())):
 		var key: String = STAT_BAR_LABELS[index]
-		_stat_bar_rows[index].set_values(key, current[key], next[key], bounds[key]["max"], key in ["DAMAGE", "BURSTS", "PIERCE", "CHAIN", "CALTROPS"])
+		_stat_bar_rows[index].set_values(key, current[key], next[key], bounds[key]["max"], key in ["DAMAGE", "BURSTS", "PIERCE", "CHAIN", "SPIKE DAMAGE"])
 	_set_stats_bars_visible(true)
 
 	if inspector_stats and include_badge:
 		var badge := ""
 		match attr.base_archetype:
 			Defense.Type.TURRET:
-				badge = "[color=#fef08a][KINETIC CORE][/color]"
+				badge = "[color=#fef08a][TURRET CHASSIS][/color]"
 			Defense.Type.ARTILLERY:
-				badge = "[color=#fed7aa][SIEGE CORE][/color]"
+				badge = "[color=#fed7aa][ARTILLERY CHASSIS][/color]"
 			Defense.Type.PYLON:
-				badge = "[color=#bae6fd][OPTICS CORE][/color]"
+				badge = "[color=#bae6fd][PYLON CHASSIS][/color]"
 			Defense.Type.TESLA:
-				badge = "[color=#e9d5ff][VOLTAIC CORE][/color]"
+				badge = "[color=#e9d5ff][TESLA CHASSIS][/color]"
 			Defense.Type.FLAK:
-				badge = "[color=#fed7aa][SHRAPNEL CORE][/color]"
+				badge = "[color=#fed7aa][FLAK CHASSIS][/color]"
 		inspector_stats.text = badge
 		stats_bars.tooltip_text = "Damage is per shot. Bursts is shots per burst. Fire rate is average shots per second during continuous fire."
 
@@ -1800,7 +1797,7 @@ func _apply_button_input_icon(btn: Button, action: String, label_text: String) -
 func _confirm_abandon_run(reset_data: bool = false) -> void:
 	if reset_data and not GameBalance.DEBUG_TOOLS_ENABLED:
 		return
-	if is_instance_valid(_abandon_overlay) or (not reset_data and (not is_wave_running or not is_paused)):
+	if is_instance_valid(_abandon_overlay) or (not reset_data and (not is_wave_active or not is_paused)):
 		return
 	_abandon_return_focus = get_viewport().gui_get_focus_owner()
 	_abandon_overlay = Control.new()
@@ -1930,7 +1927,7 @@ func _refresh_input_prompts() -> void:
 				btn_menu.text = " [START] MENU "
 		else:
 			_apply_button_input_icon(btn_menu, "back", "MENU")
-	if btn_start_wave and not is_wave_running:
+	if btn_start_wave and not is_wave_active:
 		var txt := btn_start_wave.text
 		var idx := txt.find(" [")
 		var base := txt.substr(0, idx) if idx != -1 else txt
@@ -2368,11 +2365,11 @@ func _refresh_tutorial_step() -> void:
 	if _tutorial_body:
 		match _tutorial_step:
 			0:
-				_tutorial_body.text = "Select any green [color=#4ade80]Foundation[/color] hex with %s to inspect it." % _fmt_input_badge("space", "Space")
+				_tutorial_body.text = "Select any green [color=#4ade80]foundation[/color] hex with %s to inspect it." % _fmt_input_badge("space", "Space")
 			1:
-				_tutorial_body.text = "Pick a turret (%s / %s) and confirm to deploy. [color=#fde047]Place defenses in range of the Core or Spawners to harvest resource blobs![/color]" % [_fmt_input_badge("prev_defense", "Q"), _fmt_input_badge("next_defense", "E")]
+				_tutorial_body.text = "Pick a defense (%s / %s) and confirm to deploy. [color=#fde047]Place defenses in range of the core or spawners to harvest resource blobs![/color]" % [_fmt_input_badge("prev_defense", "Q"), _fmt_input_badge("next_defense", "E")]
 			2:
-				_tutorial_body.text = "Select an existing defense and merge a donor turret into it to evolve hybrid traits (up to [color=#facc15]Tier 3[/color])."
+				_tutorial_body.text = "Select an existing defense and merge a donor defense into it to evolve hybrid traits (up to [color=#facc15]tier 3[/color])."
 			3:
 				_tutorial_body.text = "Press %s to launch the wave. [color=#94a3b8]Note: Save & Quit is only available between waves.[/color]" % _fmt_input_badge("start_wave", "F")
 			_:
@@ -2516,7 +2513,7 @@ func _wire_context_focus() -> void:
 			if button.visible and not button.disabled:
 				types.append(button)
 	if _context_open:
-		for button in [btn_confirm, btn_sell_defense]:
+		for button in [btn_confirm, btn_recycle_defense]:
 			if button.visible and not button.disabled and button.modulate.a > 0.5:
 				actions.append(button)
 	var chrome: Array[Control] = [btn_menu]
@@ -2714,8 +2711,8 @@ func _setup_resource_yield_label() -> void:
 	inspector_stats.get_parent().move_child(_resource_yield_label, inspector_stats.get_index() + 1)
 
 
-func set_resource_preview(bounties: Dictionary, wave_num: int, active: bool, remaining: Dictionary = {}, totals: Dictionary = {}) -> void:
-	_resource_bounties = bounties
+func set_resource_preview(biomass_yields: Dictionary, wave_num: int, active: bool, remaining: Dictionary = {}, totals: Dictionary = {}) -> void:
+	_resource_yields = biomass_yields
 	_resource_remaining = remaining
 	_resource_totals = totals
 	_wave_resource_remaining = 0
@@ -2735,7 +2732,7 @@ func _refresh_resource_yield() -> void:
 	_resource_yield_label.visible = _context_open and _context_mode == "info" and _inspected_tile_type in [HexDAG.NodeType.CORE, HexDAG.NodeType.SPAWNER] and not is_game_over_inspect
 	if not _resource_yield_label.visible:
 		return
-	var amount := int(_resource_bounties.get(inspected_defense_coord, 0))
+	var amount := int(_resource_yields.get(inspected_defense_coord, 0))
 	var heading := "THIS WAVE" if _resource_wave_active else "NEXT WAVE"
 	_resource_yield_label.text = "[b]%s (%d):[/b] [color=#4ade80]%d BIOMASS[/color]" % [heading, _resource_wave, amount]
 	if _resource_wave_active:

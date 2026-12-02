@@ -65,7 +65,7 @@ alignment = 1
 [node name="CoreHealthLabel" type="Label" parent="TopBar/Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "CORE: 100 / 100 | SPAWNERS: 1"
+text = "CORE HP: 100 / 100 | SPAWNERS: 1"
 horizontal_alignment = 1
 
 [node name="CoreHealthBar" type="ProgressBar" parent="TopBar/Panel/VBox"]
@@ -86,11 +86,11 @@ theme_override_colors/font_color = Color(0.4, 1.0, 0.6, 1.0)
 theme_override_font_sizes/font_size = 16
 text = "BUILD PHASE"
 
-[node name="StepLabel" type="Label" parent="TopBar/Panel/VBox/HBoxStatus"]
+[node name="BiomassLabel" type="Label" parent="TopBar/Panel/VBox/HBoxStatus"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.78, 0.9, 0.85)
 theme_override_font_sizes/font_size = 16
-text = "BIOMATTER: 100"
+text = "BIOMASS: 100"
 
 [node name="BtnStartWave" type="Button" parent="TopBar/Panel/VBox/HBoxStatus"]
 custom_minimum_size = Vector2(150, 36)
@@ -219,7 +219,7 @@ layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_wave_btn")
 text = "CONFIRM"
 
-[node name="BtnSell" type="Button" parent="ContextRail/Panel/VBox"]
+[node name="BtnRecycle" type="Button" parent="ContextRail/Panel/VBox"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 disabled = true
@@ -444,7 +444,7 @@ theme_override_constants/separation = 16
 [node name="MovementToggle" type="CheckButton" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner"]
 layout_mode = 2
 focus_mode = 2
-text = "Enemy movement sounds"
+text = "ENEMY MOVEMENT SOUNDS"
 
 [node name="MovementHelp" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner"]
 layout_mode = 2
@@ -499,24 +499,24 @@ theme_override_constants/separation = 8
 [node name="BtnReset1" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "1 Branch"
+text = "1 BRANCH"
 
 [node name="BtnReset2" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "2 Branches"
+text = "2 BRANCHES"
 
 [node name="BtnReset3" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "3 Branches"
+text = "3 BRANCHES"
 
 [node name="HSeparator2" type="HSeparator" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
 
 [node name="BtnAddBiomass" type="Button" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
-text = "+10000 Biomatter"
+text = "+10000 BIOMASS"
 
 [node name="LabelStepTip" type="Label" parent="PauseMenuOverlay/Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner"]
 layout_mode = 2
@@ -569,7 +569,7 @@ layout_mode = 2
 theme_override_fonts/font = ExtResource("5_orbitron")
 theme_override_colors/font_color = Color(0.22, 0.74, 0.97, 1.0)
 theme_override_font_sizes/font_size = 22
-text = "Game over"
+text = "GAME OVER"
 horizontal_alignment = 0
 
 [node name="HSeparator1" type="HSeparator" parent="DefeatMenuOverlay/Center/Panel/VBox"]

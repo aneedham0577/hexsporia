@@ -1,11 +1,11 @@
 class_name DefensePartRegistry
 extends RefCounted
 
-## Universal 3-Part Modular Visual Assembly System:
+## Universal 4-Part Modular Visual Assembly System:
 ## 1. BASE: Ground hex mount
 ## 2. CHASSIS HEAD: Center swivel head of base archetype (Turret, Artillery, Pylon)
-## 3. LEFT MODULE: Outrigger module representing Donor 1 (Merge Level 2+)
-## 4. RIGHT MODULE: Outrigger module representing Donor 2 (Merge Level 3)
+## 3. LEFT MODULE: Outrigger module representing Donor 1 (Tier 2+)
+## 4. RIGHT MODULE: Outrigger module representing Donor 2 (Tier 3)
 ##
 ## This system scales cleanly to N archetypes without hand-coding N^3 combinations.
 ## Any combination of Base + Donor 1 + Donor 2 generates a distinct, non-overlapping composite!
@@ -17,9 +17,9 @@ enum Slot {
 	MODULE_RIGHT
 }
 
-# Texture paths for Core Swivel Heads by Archetype and Level [archetype][level]
-# Level 1: Standard, Level 2: Reinforced, Level 3: Heavy / Overcharged
-const HEAD_LEVEL_TEXTURES: Dictionary = {
+# Texture paths for Swivel heads by defense type and tier [type][tier]
+# Tier 1: Standard, Tier 2: Reinforced, Tier 3: Heavy / Overcharged
+const HEAD_TIER_TEXTURES: Dictionary = {
 	0: { # Turret
 		1: "res://assets/sprites/tower_turret_lvl1/sheet.png",
 		2: "res://assets/sprites/tower_turret_lvl2/sheet.png",
@@ -48,7 +48,7 @@ const HEAD_LEVEL_TEXTURES: Dictionary = {
 }
 
 # Left Modular Pods (Donor 1): 2 Levels (Level 1 for Tier 2 defense, Level 2 for Tier 3 defense)
-const MODULE_LEFT_LEVEL_TEXTURES: Dictionary = {
+const MODULE_LEFT_STAGE_TEXTURES: Dictionary = {
 	0: { # Turret: Ammo Link
 		1: "res://assets/sprites/part_module_turret_l_lvl1/sheet.png",
 		2: "res://assets/sprites/part_module_turret_l_lvl2/sheet.png",
@@ -81,7 +81,7 @@ const MODULE_RIGHT_TEXTURES: Dictionary = {
 }
 
 # Ground mount textures by Archetype and Level [archetype][level]
-const BASE_LEVEL_TEXTURES: Dictionary = {
+const BASE_TIER_TEXTURES: Dictionary = {
 	0: { # Turret: Carbon-steel hex mount with ball-bearing raceway & cyan accents
 		1: "res://assets/sprites/part_foundation_turret_lvl1/sheet.png",
 		2: "res://assets/sprites/part_foundation_turret_lvl2/sheet.png",
@@ -134,34 +134,34 @@ static func resolve_composite(attr: DefenseAttributes) -> Dictionary:
 		Slot.MODULE_RIGHT: null,
 	}
 
-	var lvl = clampi(attr.merge_level, 1, 3)
+	var tier = clampi(attr.tier, 1, 3)
 
-	# 1. Base Ground Mount: Evolving Level 1 -> 2 -> 3 customized to the Base Archetype
-	var base_dict: Dictionary = BASE_LEVEL_TEXTURES.get(attr.base_archetype, BASE_LEVEL_TEXTURES[0])
-	var mount_path: String = base_dict.get(lvl, BASE_MOUNTS.get(lvl, BASE_MOUNTS[1]))
+	# 1. Base Ground Mount: Evolving Tier 1 -> 2 -> 3 customized to the Base Archetype
+	var base_dict: Dictionary = BASE_TIER_TEXTURES.get(attr.base_archetype, BASE_TIER_TEXTURES[0])
+	var mount_path: String = base_dict.get(tier, BASE_MOUNTS.get(tier, BASE_MOUNTS[1]))
 	result[Slot.BASE_MOUNT] = {
-		"id": "mount_" + str(attr.base_archetype) + "_lvl" + str(lvl),
+		"id": "mount_" + str(attr.base_archetype) + "_lvl" + str(tier),
 		"path": mount_path,
 		"z_index": 20,
 		"hframes": 1, # Foundations stay locked — never idle-animate the tile.
 	}
 
-	# 2. Center Swivel Head: Directly anchored by the Base Archetype across Levels 1 -> 2 -> 3
-	var head_dict: Dictionary = HEAD_LEVEL_TEXTURES.get(attr.base_archetype, HEAD_LEVEL_TEXTURES[0])
-	var head_path: String = head_dict.get(lvl, head_dict[1])
+	# 2. Center Swivel Head: Directly anchored by the Base Archetype across Tiers 1 -> 2 -> 3
+	var head_dict: Dictionary = HEAD_TIER_TEXTURES.get(attr.base_archetype, HEAD_TIER_TEXTURES[0])
+	var head_path: String = head_dict.get(tier, head_dict[1])
 	result[Slot.CENTER_HEAD] = {
-		"id": "head_" + str(attr.base_archetype) + "_lvl" + str(lvl),
+		"id": "head_" + str(attr.base_archetype) + "_lvl" + str(tier),
 		"path": head_path,
 		"z_index": 23,
 		"hframes": 20, # Soft centered pulse strip only.
 	}
 
 	# 3. Left Module (Donor 1): 2 Levels (L1 for Tier 2 defense, L2 for Tier 3 defense)
-	if attr.donor_1 != -1 and MODULE_LEFT_LEVEL_TEXTURES.has(attr.donor_1):
-		var mod_lvl = 1 if lvl <= 2 else 2
-		var left_tex = MODULE_LEFT_LEVEL_TEXTURES[attr.donor_1].get(mod_lvl, MODULE_LEFT_LEVEL_TEXTURES[attr.donor_1][1])
+	if attr.donor_1 != -1 and MODULE_LEFT_STAGE_TEXTURES.has(attr.donor_1):
+		var module_stage = 1 if tier <= 2 else 2
+		var left_tex = MODULE_LEFT_STAGE_TEXTURES[attr.donor_1].get(module_stage, MODULE_LEFT_STAGE_TEXTURES[attr.donor_1][1])
 		result[Slot.MODULE_LEFT] = {
-			"id": "mod_left_" + str(attr.donor_1) + "_lvl" + str(mod_lvl),
+			"id": "mod_left_" + str(attr.donor_1) + "_lvl" + str(module_stage),
 			"path": left_tex,
 			"z_index": 24,
 			"hframes": 1,

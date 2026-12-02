@@ -41,7 +41,7 @@ var target_angle_rad: float = 0.0
 ## Authoritative aiming advances only on simulation ticks, never render frames.
 var simulation_aim_rad: float = 0.0
 
-# Discrete Burst Cadence Simulation State
+# Discrete Burst Timing Simulation State
 var current_inter_burst_cooldown: int = 0
 var current_lock_on_ticks: int = 0
 var shots_fired_in_burst: int = 0
@@ -50,11 +50,11 @@ var is_in_active_burst: bool = false
 var is_attacking: bool = false
 var combat_rng: RandomNumberGenerator = null
 var seed_burst_anchor: Node2D = null
-var _path_cache_key: Array = []
-var _path_candidates: Array[Vector2i] = []
+var _route_cache_key: Array = []
+var _route_candidates: Array[Vector2i] = []
 
-func invalidate_path_cache() -> void:
-	_path_cache_key.clear()
+func invalidate_route_cache() -> void:
+	_route_cache_key.clear()
 
 ## Ambient life: modular part sheets are horizontal strips (hframes); cycle them as idle.
 const IDLE_PART_FPS: float = 10.0
@@ -177,7 +177,7 @@ func setup(p_coord: Vector2i, p_type: int, p_attr: DefenseAttributes = null) -> 
 			head_sprite.frame = 15
 			head_sprite.stop()
 
-	# Stagger idle scans so a field of towers doesn't twitch in lockstep.
+	# Stagger idle scans so a field of defenses doesn't twitch in lockstep.
 	_idle_scan_cd = randf_range(0.4, IDLE_SCAN_MAX_SEC)
 	_part_anim_accum = randf() * (1.0 / IDLE_PART_FPS)
 
@@ -322,7 +322,7 @@ func _setup_range_indicator() -> void:
 	var inner_radius := 0.0
 	if min_range_tiles > 0.0:
 		inner_radius = HexMath.range_to_indicator_radius(min_range_tiles)
-	# Built tower range ring: solid outline with subtle transparency
+	# Built defense range ring: solid outline with subtle transparency
 	range_sprite.configure(indicator_radius, _archetype_range_color(), false, inner_radius, false)
 	range_sprite.visible = false
 
@@ -528,7 +528,7 @@ func _rng_unit() -> float:
 		return combat_rng.randf()
 	return randf()
 
-func _path_perpendicular_jitter(dag: HexDAG, coord_key: Vector2i, node_px: Vector2) -> Vector2:
+func _route_perpendicular_jitter(dag: HexDAG, coord_key: Vector2i, node_px: Vector2) -> Vector2:
 	var along: Vector2 = HexMath.hex_to_pixel(dag.core) - node_px
 	if dag.dag.has(coord_key):
 		var kids: Array = dag.dag[coord_key]
@@ -542,7 +542,7 @@ func _path_perpendicular_jitter(dag: HexDAG, coord_key: Vector2i, node_px: Vecto
 	var jitter_mag := _rng_unit() * 3.0 - 1.5
 	return perp * jitter_mag
 
-func _pick_weighted_path_seed(candidates: Array) -> Vector2:
+func _pick_weighted_route_seed(candidates: Array) -> Vector2:
 	var total_w: float = 0.0
 	for c in candidates:
 		total_w += c["weight"]
@@ -569,17 +569,17 @@ func _seed_area_denial_spikes(dag: HexDAG = null) -> void:
 		return # Already slewing onto / holding a seed aim point.
 
 	var cache_key := [dag.get_instance_id(), dag.step_count, range_px, min_range_px, global_position]
-	if _path_cache_key != cache_key:
-		_path_cache_key = cache_key
-		_path_candidates.clear()
+	if _route_cache_key != cache_key:
+		_route_cache_key = cache_key
+		_route_candidates.clear()
 		for tile in dag.nodes:
-			if dag.nodes[tile].type == HexDAG.NodeType.PATH and _in_engagement_band(global_position.distance_to(HexMath.hex_to_pixel(tile))):
-				_path_candidates.append(tile)
+			if dag.nodes[tile].type == HexDAG.NodeType.ROUTE and _in_engagement_band(global_position.distance_to(HexMath.hex_to_pixel(tile))):
+				_route_candidates.append(tile)
 	var candidates: Array = []
-	for coord_key in _path_candidates:
+	for coord_key in _route_candidates:
 		var node_px = HexMath.hex_to_pixel(coord_key)
 		var dist_core: int = dag.dist_from_core.get(coord_key, 999)
-		var jitter = _path_perpendicular_jitter(dag, coord_key, node_px)
+		var jitter = _route_perpendicular_jitter(dag, coord_key, node_px)
 		candidates.append({
 			"pos": node_px + jitter,
 			"weight": 1.0 / float(dist_core + 1)
@@ -588,17 +588,17 @@ func _seed_area_denial_spikes(dag: HexDAG = null) -> void:
 	if candidates.is_empty():
 		return
 
-	var seed_target_pos: Vector2 = _pick_weighted_path_seed(candidates)
+	var spike_target_pos: Vector2 = _pick_weighted_route_seed(candidates)
 
 	# Soft aim only — barrel eases toward the seed; fire waits for lock + alignment.
-	var aim_angle = (seed_target_pos - global_position).angle()
+	var aim_angle = (spike_target_pos - global_position).angle()
 	target_angle_rad = aim_angle + PI / 2.0
 
 	seed_burst_anchor = Node2D.new()
 	seed_burst_anchor.top_level = true
 	seed_burst_anchor.name = "FlakSeedBurstAnchor"
 	add_child(seed_burst_anchor)
-	seed_burst_anchor.global_position = seed_target_pos
+	seed_burst_anchor.global_position = spike_target_pos
 	track_entity = seed_burst_anchor
 	target_entity = seed_burst_anchor
 	current_lock_on_ticks = 0
@@ -626,7 +626,7 @@ func serialize() -> Dictionary:
 		"coord_x": coord.x,
 		"coord_y": coord.y,
 		"type": defense_type,
-		"merge_level": attributes.merge_level if attributes else 1,
+		"merge_level": attributes.tier if attributes else 1,
 		"donor_1": attributes.donor_1 if attributes else -1,
 		"donor_2": attributes.donor_2 if attributes else -1,
 		"head_rotation": head_pivot.rotation if head_pivot else (head_sprite.rotation if head_sprite else 0.0),

@@ -68,7 +68,7 @@ func update_selection(dag: HexDAG, selected_tile: Vector2i, highlighted_type: in
 		clear()
 		return
 
-	if sel_node.type == HexDAG.NodeType.GROUND and highlighted_type in range(5):
+	if sel_node.type == HexDAG.NodeType.FOUNDATION and highlighted_type in range(5):
 		_clear_merge_preview()
 		_show_range_ring(selected_tile, highlighted_type)
 		if allow_mutations:
@@ -91,13 +91,13 @@ func update_selection(dag: HexDAG, selected_tile: Vector2i, highlighted_type: in
 				d.set_highlight(d.coord == selected_tile)
 				if d.coord == selected_tile:
 					target_def = d
-		if allow_mutations and target_def and target_def.attributes and target_def.attributes.merge_level < 3 and highlighted_type in range(5):
+		if allow_mutations and target_def and target_def.attributes and target_def.attributes.tier < 3 and highlighted_type in range(5):
 			if _previewed_defense != target_def or _previewed_donor_type != highlighted_type:
 				_clear_merge_preview()
 				var base_attrs: DefenseAttributes = target_def.attributes
 				var merge_attrs := DefenseAttributes.new()
 				merge_attrs.base_archetype = base_attrs.base_archetype
-				merge_attrs.merge_level = base_attrs.merge_level + 1
+				merge_attrs.tier = base_attrs.tier + 1
 				merge_attrs.donor_1 = base_attrs.donor_1
 				merge_attrs.donor_2 = base_attrs.donor_2
 				if merge_attrs.donor_1 == -1:
@@ -122,7 +122,7 @@ func _show_place_ghost(coord: Vector2i, defense_type: int) -> void:
 	if not (ghost_rig.visible and _ghost_coord == coord and _ghost_type == defense_type):
 		var attrs := DefenseAttributes.new()
 		attrs.base_archetype = defense_type
-		attrs.merge_level = 1
+		attrs.tier = 1
 		ghost_rig.build_from_attributes(attrs)
 		ghost_rig.position = HexMath.hex_to_pixel(coord)
 		ghost_rig.visible = true

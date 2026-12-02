@@ -35,13 +35,13 @@ func run_checks() -> void:
 	check(hud._resource_yield_label.visible and hud._resource_yield_label.text.contains("NEXT WAVE") and hud._resource_yield_label.text.contains("40 BIOMASS"), "Core must preview next wave bounty")
 	var sp: Vector2i = scene.dag.spawners[0]
 	scene._on_hex_clicked(sp)
-	var expected: int = hud._resource_bounties[sp]
+	var expected: int = hud._resource_yields[sp]
 	check(hud._resource_yield_label.text.contains("%d BIOMASS" % expected), "Spawner must preview its allocated bounty")
 	scene._on_start_wave_requested()
 	var actual := 0
 	for blob in scene.active_resource_blobs:
 		if blob.coord == sp:
-			actual = blob.bounty_value
+			actual = blob.biomass_yield
 	check(expected == actual, "Preview must match actual spawned resource bounty")
 	check(hud._resource_yield_label.text.contains("THIS WAVE"), "Active wave must not claim an unknown future allocation")
 	scene._on_wave_cleared()

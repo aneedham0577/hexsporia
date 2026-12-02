@@ -21,7 +21,7 @@ func _run() -> void:
 	check(not rid.is_empty(), "Run creation failed")
 	var ground := Vector2i.ZERO
 	for c in scene.dag.nodes:
-		if scene.dag.nodes[c].type == HexDAG.NodeType.GROUND:
+		if scene.dag.nodes[c].type == HexDAG.NodeType.FOUNDATION:
 			ground = c
 			break
 	check(ground != Vector2i.ZERO, "Missing ground tile")

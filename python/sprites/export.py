@@ -142,9 +142,9 @@ def main():
         if item.is_dir():
             generate_spriteframes.generate_standard_spriteframes(str(item), str(args.godot_animations))
 
-    # 3b. Combined Tower SpriteFrames (attack + idle)
-    for tower in ["tower_turret", "tower_artillery", "tower_pylon"]:
-        generate_spriteframes.generate_tower_spriteframes(tower, str(args.godot_sprites), str(args.godot_animations))
+    # 3b. Combined Defense SpriteFrames (attack + idle)
+    for defense_asset in ["tower_turret", "tower_artillery", "tower_pylon"]:
+        generate_spriteframes.generate_defense_spriteframes(defense_asset, str(args.godot_sprites), str(args.godot_animations))
 
     # 3c. Combined Slime SpriteFrames (default + spawn)
     for slime in generate_spriteframes.SLIME_NAMES:

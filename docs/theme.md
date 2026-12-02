@@ -1,5 +1,7 @@
 # Hexsporia Theme & Design Bible
 
+Vocabulary reference: [glossary.md](../glossary.md). Current runtime terms and definitions take precedence over historical examples below.
+
 A comprehensive reference for visual aesthetics, color palettes, UI styling, music production, sound effects, and project naming conventions to maintain creative and technical consistency across Hexsporia.
 
 ---

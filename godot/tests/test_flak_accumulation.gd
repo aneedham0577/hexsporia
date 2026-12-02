@@ -54,7 +54,7 @@ func run_checks() -> void:
 	combat._resolve_projectile_impact(in_flight, victims, no_blobs)
 	check(combat.active_projectiles.size() == 1 and in_flight.ground_hazard_ticks == 0, "Late impacts must not replenish traps after wave end")
 	var trail := Vector2i(1, 0)
-	scene.hud.open_tile_inspector(trail, HexDAG.HexNode.new(trail, HexDAG.NodeType.PATH))
+	scene.hud.open_tile_inspector(trail, HexDAG.HexNode.new(trail, HexDAG.NodeType.ROUTE))
 	scene.hud.set_spike_counts({trail: 100})
 	check("100" in scene.hud.inspector_stats.text and "capacity" not in scene.hud.inspector_stats.text, "Route inspection must refresh charges without displaying a maximum")
 	scene.queue_free()

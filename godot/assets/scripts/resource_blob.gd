@@ -2,7 +2,7 @@ class_name ResourceBlob
 extends Node2D
 
 ## ResourceBlob: Spawns on frontier spawner tiles during waves.
-## Must be shot by defenses to harvest Biomatter before the wave ends.
+## Must be shot by defenses to harvest Biomass before the wave ends.
 ## Shrinks dynamically as it takes damage, granting currency on death (or per chunk).
 
 signal harvested(blob: ResourceBlob, amount: int)
@@ -12,7 +12,7 @@ signal expired(blob: ResourceBlob)
 @export var coord: Vector2i
 @export var max_health: int = 200
 @export var health: int = 200
-@export var bounty_value: int = 100
+@export var biomass_yield: int = 100
 
 var anim_sprite: AnimatedSprite2D
 var hit_tween: Tween = null
@@ -20,11 +20,11 @@ var base_scale: float = 1.0
 var _art_base_scale: Vector2 = Vector2.ONE
 var harvested_amount: int = 0
 
-func setup(p_coord: Vector2i, p_max_hp: int = 200, p_bounty: int = 100, frames: SpriteFrames = null) -> void:
+func setup(p_coord: Vector2i, p_max_hp: int = 200, p_biomass_yield: int = 100, frames: SpriteFrames = null) -> void:
 	coord = p_coord
 	max_health = p_max_hp
 	health = max_health
-	bounty_value = p_bounty
+	biomass_yield = p_biomass_yield
 	harvested_amount = 0
 	position = HexMath.hex_to_pixel(coord)
 	z_as_relative = false
@@ -65,8 +65,8 @@ func take_damage(amount: int) -> void:
 	var actual_damage = mini(amount, health)
 	health -= actual_damage
 
-	# Incremental Biomatter yield proportional to damage dealt
-	var total_earned = int(floor(float(max_health - health) / float(maxi(1, max_health)) * float(bounty_value)))
+	# Incremental Biomass yield proportional to damage dealt
+	var total_earned = int(floor(float(max_health - health) / float(maxi(1, max_health)) * float(biomass_yield)))
 	var payout = total_earned - harvested_amount
 	if payout > 0:
 		harvested_amount += payout
@@ -75,11 +75,11 @@ func take_damage(amount: int) -> void:
 	if health <= 0:
 		is_harvesting = true
 		health = 0
-		var remaining_bounty = bounty_value - harvested_amount
-		if remaining_bounty > 0:
-			harvested_amount += remaining_bounty
-			harvest_chunk.emit(self, remaining_bounty)
-		harvested.emit(self, bounty_value)
+		var remaining_yield = biomass_yield - harvested_amount
+		if remaining_yield > 0:
+			harvested_amount += remaining_yield
+			harvest_chunk.emit(self, remaining_yield)
+		harvested.emit(self, biomass_yield)
 		_play_harvest_shrink()
 		return
 
@@ -126,6 +126,6 @@ func serialize() -> Dictionary:
 		"coord_y": coord.y,
 		"health": health,
 		"max_health": max_health,
-		"bounty_value": bounty_value,
+		"bounty_value": biomass_yield,
 		"harvested_amount": harvested_amount,
 	}

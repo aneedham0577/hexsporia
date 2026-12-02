@@ -2,8 +2,8 @@ class_name WaveManager
 extends RefCounted
 
 ## WaveManager:
-## Manages convergent wave generation where frontier Spawners release Level 1 slimes
-## directed inward towards the Core at (0,0).
+## Manages convergent wave generation where frontier spawners release Level 1 slimes
+## directed inward toward the core at (0,0).
 ##
 ## Allocates threat budget (N level 1 slimes) across frontier spawners weighted by distance from core.
 ## Schedules arrival-aligned launches so slimes from distant and nearby spawners converge

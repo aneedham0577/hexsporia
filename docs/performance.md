@@ -1,10 +1,12 @@
 # Combat performance
 
+Vocabulary reference: [glossary.md](../glossary.md). Current runtime terms and definitions take precedence over historical examples below.
+
 ## Implementation
 
 - `spatial_index.gd` provides a world-space uniform grid (128 px cells). Radius and segment-box queries are conservative; callers retain exact range, deadzone, radius and segment tests. Query results preserve source-array order so nearest-target ties and piercing hit order remain deterministic. Small populations, dense candidate sets and very large query rectangles fall back to a linear scan.
 - Combat builds its enemy index before resolving projectiles. Defenses use a separate index rebuilt after movement. Resource indexes persist until their static entity membership changes. Death/damageability predicates remain at query consumers; newly split enemies keep the original phase semantics.
-- Defenses retain valid enemy targets without acquisition queries. Harvesting and flak seeding still yield to nearby enemies. Flak caches eligible path tiles, but generates jitter and chooses weighted seeds on each acquisition to preserve gameplay RNG calls.
+- Defenses retain valid enemy targets without acquisition queries. Harvesting and flak seeding still yield to nearby enemies. Flak caches eligible route tiles, but generates jitter and chooses weighted seeds on each acquisition to preserve gameplay RNG calls.
 - Enemy edge endpoints and core distances are cached until the edge changes. Cosmetic movement accents are applied at most once per rendered frame; authoritative positions and aiming remain on simulation ticks.
 - Camera limits use the DAG's existing cached bounds. HUD status text is updated only when displayed values change; context actions refresh on wave-phase changes, and focus links are written only when the reachable control layout changes.
 - Wave spawning advances a cursor through a sorted schedule instead of shifting the array. Pending-count, serialization, restoration and damage-total APIs account for the cursor.

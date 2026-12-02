@@ -16,7 +16,7 @@ func _run() -> void:
 	var rid: String = scene.active_run_id
 	var ground := Vector2i.ZERO
 	for c in scene.dag.nodes:
-		if scene.dag.nodes[c].type == HexDAG.NodeType.GROUND:
+		if scene.dag.nodes[c].type == HexDAG.NodeType.FOUNDATION:
 			ground = c
 			break
 	scene.biomass = 100000
@@ -64,7 +64,7 @@ func _run() -> void:
 	var fog: Vector2i = scene.dag.cached_boundary.keys()[0]
 	check(scene.camera._is_selectable_tile(fog), "Fog must support navigation")
 	scene._on_hex_clicked(fog)
-	check(scene.hud.inspector_title.text == "FOG FRONTIER", "Fog must be selectable")
+	check(scene.hud.inspector_title.text == "FOG", "Fog must be selectable")
 	scene.hud.is_game_over_inspect = false
 	scene.hud.update_wave_status(2, true, 5, 3)
 	check(scene.hud.wave_label.text == "WAVE 2  ENEMIES: 3 / 8", "Wave count must combine alive and pending enemies")

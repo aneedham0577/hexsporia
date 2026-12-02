@@ -2,11 +2,11 @@ class_name HexDAG
 extends RefCounted
 
 enum NodeType {
-	CORE,
-	PATH,
-	SPAWNER,
-	GROUND,
-	DEFENSE
+	CORE = 0,
+	ROUTE = 1,
+	SPAWNER = 2,
+	FOUNDATION = 3,
+	DEFENSE = 4
 }
 
 # Node wrapper representation
@@ -21,7 +21,7 @@ class HexNode extends RefCounted:
 		type = p_type
 		sub_type = p_sub_type
 
-var core: Vector2i = Vector2i.ZERO          # Central Core Heart at (0, 0)
+var core: Vector2i = Vector2i.ZERO          # Central defended core at (0, 0)
 var nodes: Dictionary = {}                  # Vector2i -> HexNode
 var dag: Dictionary = {}                    # Vector2i -> Array[Vector2i] (inward directed edges: parent -> children toward core)
 var outward_dag: Dictionary = {}            # Vector2i -> Array[Vector2i] (outward directed edges: core -> outward toward spawners)
@@ -90,7 +90,7 @@ func get_node(coord: Vector2i) -> HexNode:
 	return nodes.get(coord, null)
 
 func pave_path(coord: Vector2i) -> HexNode:
-	return set_node(coord, HexNode.new(coord, NodeType.PATH))
+	return set_node(coord, HexNode.new(coord, NodeType.ROUTE))
 
 func add_edge(from_coord: Vector2i, to_coord: Vector2i) -> void:
 	# Inward DAG
@@ -140,10 +140,10 @@ func place_defense(coord: Vector2i, sub_type: int = 0) -> bool:
 	if node == null:
 		return false
 	if node.type == NodeType.DEFENSE and sub_type == -1:
-		# Explicit recall only; placing twice must never sell a defense.
-		node.type = NodeType.GROUND
+		# Explicit recycle only; placing twice must never recycle a defense.
+		node.type = NodeType.FOUNDATION
 		return true
-	elif node.type == NodeType.GROUND and sub_type in range(5):
+	elif node.type == NodeType.FOUNDATION and sub_type in range(5):
 		node.type = NodeType.DEFENSE
 		node.sub_type = sub_type
 		return true
@@ -191,13 +191,13 @@ func reset(p_num_branches: int = 1) -> void:
 	# Initial ground adjacent to paths & core
 	var initial_paths: Array = []
 	for c in nodes.keys():
-		if nodes[c].type == NodeType.PATH or nodes[c].type == NodeType.CORE:
+		if nodes[c].type == NodeType.ROUTE or nodes[c].type == NodeType.CORE:
 			initial_paths.append(c)
 
 	for p in initial_paths:
 		for n in HexMath.get_neighbors(p):
 			if not nodes.has(n):
-				set_node(n, HexNode.new(n, NodeType.GROUND))
+				set_node(n, HexNode.new(n, NodeType.FOUNDATION))
 
 	var revealed_list: Array = []
 	for c in nodes.keys():
@@ -250,7 +250,7 @@ func _get_move_candidates(old_sp: Vector2i, is_explorer: bool) -> Array[Vector2i
 	for c in raw:
 		var has_adj = false
 		for nbr in HexMath.get_neighbors(c):
-			if nodes.has(nbr) and (nodes[nbr].type == NodeType.PATH or nodes[nbr].type == NodeType.SPAWNER) and nbr != old_sp:
+			if nodes.has(nbr) and (nodes[nbr].type == NodeType.ROUTE or nodes[nbr].type == NodeType.SPAWNER) and nbr != old_sp:
 				has_adj = true
 				break
 		if not has_adj:
@@ -263,7 +263,7 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 
 	if count_step:
 		step_count += 1
-	var max_allowed = GameBalance.get_max_spores(step_count, num_branches)
+	var max_allowed = GameBalance.get_max_spawners(step_count, num_branches)
 	var new_paths_paved: Array[Vector2i] = []
 	var newly_revealed: Array[Vector2i] = []
 	var newly_stuck: Dictionary = {}
@@ -364,7 +364,7 @@ func step(count_step: bool = true, can_split: bool = true) -> bool:
 	for p in new_paths_paved:
 		for n in HexMath.get_neighbors(p):
 			if not nodes.has(n) and not consolidated.has(n) and n != core:
-				set_node(n, HexNode.new(n, NodeType.GROUND))
+				set_node(n, HexNode.new(n, NodeType.FOUNDATION))
 				newly_revealed.append(n)
 
 	if not newly_revealed.is_empty():
@@ -431,7 +431,7 @@ func deserialize(data: Dictionary) -> void:
 
 	for entry in data.get("nodes", []):
 		var coord = Vector2i(int(entry.get("coord_x", 0)), int(entry.get("coord_y", 0)))
-		var ntype: NodeType = int(entry.get("type", NodeType.GROUND)) as NodeType
+		var ntype: NodeType = int(entry.get("type", NodeType.FOUNDATION)) as NodeType
 		var sub: int = int(entry.get("sub_type", 0))
 		var node = HexNode.new(coord, ntype, sub)
 		node.is_stuck = bool(entry.get("is_stuck", false))
