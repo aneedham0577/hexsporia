@@ -1,6 +1,20 @@
 class_name DefensePartRegistry
 extends RefCounted
 
+## Shared defense accent palette; range previews and placed defenses use the same hues.
+const TYPE_COLORS := [
+	Color("00e5ff"), # Turret: cyan
+	Color("f97316"), # Artillery: orange
+	Color("00e676"), # Pylon: green
+	Color("b388ff"), # Tesla: violet
+	Color("f59e0b"), # Flak: amber
+]
+
+static func get_type_color(defense_type: int, alpha: float = 0.9) -> Color:
+	var color: Color = TYPE_COLORS[defense_type] if defense_type in range(TYPE_COLORS.size()) else TYPE_COLORS[0]
+	color.a = alpha
+	return color
+
 ## Universal 4-Part Modular Visual Assembly System:
 ## 1. BASE: Ground hex mount
 ## 2. CHASSIS HEAD: Center swivel head of base archetype (Turret, Artillery, Pylon)

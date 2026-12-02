@@ -95,6 +95,68 @@ func _exit_tree() -> void:
 				node.free()
 	_visual_pool.clear()
 
+const SPIKE_TRIGGER_RADIUS := 14.0
+const ROUTE_CELL_SIZE := 64.0
+var _route_segments: Array = []
+var _route_segment_cells: Dictionary = {}
+
+func set_route_graph(dag: HexDAG) -> void:
+	_route_segments.clear()
+	_route_segment_cells.clear()
+	if dag == null:
+		return
+	for coord in dag.nodes:
+		if dag.nodes[coord].type not in [HexDAG.NodeType.ROUTE, HexDAG.NodeType.SPAWNER, HexDAG.NodeType.CORE]:
+			continue
+		var start := HexMath.hex_to_pixel(coord)
+		_add_route_segment(start, start)
+		for target in dag.dag.get(coord, []):
+			if dag.nodes.has(target) and dag.nodes[target].type in [HexDAG.NodeType.ROUTE, HexDAG.NodeType.SPAWNER, HexDAG.NodeType.CORE]:
+				_add_route_segment(start, HexMath.hex_to_pixel(target))
+
+func _add_route_segment(start: Vector2, end: Vector2) -> void:
+	var index := _route_segments.size()
+	_route_segments.append([start, end])
+	var bounds := Rect2(start, Vector2.ZERO).expand(end)
+	var first := Vector2i(floori(bounds.position.x / ROUTE_CELL_SIZE), floori(bounds.position.y / ROUTE_CELL_SIZE))
+	var last := Vector2i(floori(bounds.end.x / ROUTE_CELL_SIZE), floori(bounds.end.y / ROUTE_CELL_SIZE))
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var key := Vector2i(x, y)
+			if not _route_segment_cells.has(key):
+				_route_segment_cells[key] = []
+			_route_segment_cells[key].append(index)
+
+func _snap_spike_to_route(pos: Vector2) -> Vector2:
+	if _route_segments.is_empty():
+		return pos # Standalone combat tests may not attach a board.
+	var cell := Vector2i(floori(pos.x / ROUTE_CELL_SIZE), floori(pos.y / ROUTE_CELL_SIZE))
+	var candidates: Dictionary = {}
+	for y in range(cell.y - 1, cell.y + 2):
+		for x in range(cell.x - 1, cell.x + 2):
+			for index in _route_segment_cells.get(Vector2i(x, y), []):
+				candidates[index] = true
+	var best := pos
+	var best_distance := INF
+	# Stable segment order also resolves exact geometric ties deterministically.
+	var ordered: Array = candidates.keys()
+	ordered.sort()
+	for index in ordered:
+		var segment: Array = _route_segments[index]
+		var point := Geometry2D.get_closest_point_to_segment(pos, segment[0], segment[1])
+		var distance := point.distance_squared_to(pos)
+		if distance < best_distance:
+			best_distance = distance
+			best = point
+	if best_distance > ROUTE_CELL_SIZE * ROUTE_CELL_SIZE:
+		for segment in _route_segments:
+			var point := Geometry2D.get_closest_point_to_segment(pos, segment[0], segment[1])
+			var distance := point.distance_squared_to(pos)
+			if distance < best_distance:
+				best_distance = distance
+				best = point
+	return best
+
 var effects_node: Node2D
 var active_projectiles: Array[SimProjectile] = []
 var time_scale: float = 1.0
@@ -110,7 +172,7 @@ func clear() -> void:
 			p.visual_node.queue_free()
 	active_projectiles.clear()
 
-## Clears all grounded caltrop spikes and hazards after a wave, while letting in-flight shots play out
+## Remaining landed spike charges on each tile.
 func get_spike_counts() -> Dictionary:
 	var counts: Dictionary = {}
 	for p in active_projectiles:
@@ -121,19 +183,29 @@ func get_spike_counts() -> Dictionary:
 	return counts
 
 
+## Wave end discards all spikes, including airborne pellets; ordinary shots may finish.
 func clear_ground_hazards() -> void:
 	var remaining: Array[SimProjectile] = []
 	for p in active_projectiles:
-		if p.ticks_remaining > 0:
-			p.ground_hazard_ticks = 0 # Late impacts may finish, but cannot seed traps after wave end.
-			# Keep in-flight shells, bullets, and laser beams active so they finish their flight
-			remaining.append(p)
-		else:
-			# Despawn landed spike traps & ground hazards
+		if p.payload.ground_hazard_type == "caltrop_spike":
+			# Remove both airborne pellets and landed piles immediately, including
+			# visuals whose render tween has not caught up with simulation time.
+			p.ground_hazard_ticks = 0
+			p.pierce_remaining = 0
 			if is_instance_valid(p.visual_node):
-				var tw = create_tween().bind_node(p.visual_node)
-				tw.tween_property(p.visual_node, "modulate:a", 0.0, 0.25)
-				tw.tween_callback(p.visual_node.queue_free)
+				var flight_tween: Tween = p.visual_node.get_meta("flight_tween") if p.visual_node.has_meta("flight_tween") else null
+				if flight_tween != null and flight_tween.is_valid():
+					flight_tween.kill()
+				p.visual_node.hide()
+				p.visual_node.queue_free()
+				p.visual_node = null
+		elif p.ticks_remaining > 0:
+			p.ground_hazard_ticks = 0
+			remaining.append(p)
+		elif is_instance_valid(p.visual_node):
+			var tw = create_tween().bind_node(p.visual_node)
+			tw.tween_property(p.visual_node, "modulate:a", 0.0, 0.25)
+			tw.tween_callback(p.visual_node.queue_free)
 	active_projectiles = remaining
 
 func advance_tick(active_enemies: Array[Enemy], active_resource_blobs: Array[ResourceBlob]) -> void:
@@ -228,7 +300,7 @@ func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int
 			if is_instance_valid(target_ref) and not target_ref.is_queued_for_deletion():
 				spread_mag = 6.0
 			var spread = Vector2(combat_rng.randf_range(-spread_mag, spread_mag), combat_rng.randf_range(-spread_mag, spread_mag))
-			sim_p.target_pos = target + spread
+			sim_p.target_pos = _snap_spike_to_route(target + spread) if payload.ground_hazard_type == "caltrop_spike" else target + spread
 			sim_p.visual_node = _spawn_scatter_pellet(origin, sim_p.target_pos, payload)
 
 	active_projectiles.append(sim_p)
@@ -345,7 +417,9 @@ func _trigger_modular_impact_payloads(p: SimProjectile, impact_pos: Vector2, act
 		_resolve_chain_lightning(impact_pos, p.payload.chain_damage, p.payload.chain_count, p.payload, active_enemies)
 
 func _spawn_ground_spike_hazard(pos: Vector2, payload: ProjectilePayload, play_sound: bool = true) -> void:
-	# Check if an existing caltrop spike is already deployed on this hex tile to stack hits!
+	# All deposits, including explosion clusters, lie on the enemy movement centerline.
+	pos = _snap_spike_to_route(pos)
+	# Combine nearby compatible piles without losing charges.
 	var snap_radius = 12.0
 	for p in active_projectiles:
 		if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0 and p.ticks_remaining <= 0 and p.pierce_remaining > 0:
@@ -443,7 +517,7 @@ func _resolve_chain_lightning(origin_pos: Vector2, dmg: int, max_chains: int, pa
 func _resolve_ground_hazard_tick(p: SimProjectile, active_enemies: Array[Enemy]) -> void:
 	if p.payload.ground_hazard_type == "caltrop_spike" and p.ground_hazard_ticks != 0:
 		# Caltrop trap detonates when an enemy walks over it
-		var trigger_radius: float = 14.0
+		var trigger_radius: float = SPIKE_TRIGGER_RADIUS
 		for e in _near_enemies(active_enemies, p.target_pos, trigger_radius):
 			if is_instance_valid(e) and e.is_damageable():
 				if e.global_position.distance_squared_to(p.target_pos) <= trigger_radius * trigger_radius:
@@ -707,6 +781,7 @@ func _spawn_scatter_pellet(origin: Vector2, target: Vector2, payload: Projectile
 		duration /= time_scale
 
 	var tween = create_tween().bind_node(pellet)
+	pellet.set_meta("flight_tween", tween)
 	tween.tween_property(pellet, "position", target, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(pellet, "rotation", randf_range(0.0, TAU), 0.05)
 	return pellet

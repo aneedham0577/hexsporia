@@ -46,13 +46,41 @@ func run_checks() -> void:
 	in_flight.ticks_remaining = 1
 	in_flight.ground_hazard_ticks = -1
 	in_flight.target_pos = Vector2(10000, 10000)
+	in_flight.visual_node = combat._spawn_scatter_pellet(Vector2.ZERO, in_flight.target_pos, payload)
+	var airborne_visual: Node2D = in_flight.visual_node
+	var flight_tween: Tween = airborne_visual.get_meta("flight_tween")
 	combat.active_projectiles.append(in_flight)
+	var ordinary_shot = combat.SimProjectile.new()
+	ordinary_shot.payload = load("res://assets/scripts/projectile_payload.gd").create_default(0)
+	ordinary_shot.ticks_remaining = 2
+	combat.active_projectiles.append(ordinary_shot)
 	combat.clear_ground_hazards()
-	check(combat.active_projectiles.size() == 1 and combat.get_spike_counts().is_empty(), "Wave end must clear all stored spike charges")
+	check(combat.active_projectiles.size() == 1 and combat.active_projectiles[0] == ordinary_shot and combat.get_spike_counts().is_empty(), "Wave end must remove airborne spikes and landed piles while preserving ordinary shots")
+	check(not airborne_visual.visible and airborne_visual.is_queued_for_deletion() and not flight_tween.is_running(), "Airborne spike visuals and their tweens must stop immediately")
 	victims.clear()
 	var no_blobs = scene.active_resource_blobs.duplicate()
 	combat._resolve_projectile_impact(in_flight, victims, no_blobs)
 	check(combat.active_projectiles.size() == 1 and in_flight.ground_hazard_ticks == 0, "Late impacts must not replenish traps after wave end")
+	var defense = load("res://assets/scripts/defense.gd").new()
+	root.add_child(defense)
+	defense.setup(Vector2i.ZERO, 4)
+	var anchor := Node2D.new()
+	defense.add_child(anchor)
+	defense.seed_burst_anchor = anchor
+	defense.track_entity = anchor
+	defense.target_entity = anchor
+	defense.is_in_active_burst = true
+	var shots := [0]
+	defense.projectile_fired.connect(func(_origin, _target, _type, _damage, _entity, _attributes): shots[0] += 1)
+	for tick in range(20):
+		defense.update_combat(GameBalance.TICK_DELTA, victims, no_blobs, scene.dag, false)
+	check(shots[0] == 0 and defense.track_entity == null and defense.seed_burst_anchor == null and not defense.is_in_active_burst, "Build-phase updates must cancel old aiming anchors and bursts without firing")
+	scene.is_game_active = true
+	scene.is_wave_active = false
+	var projectile_count: int = combat.active_projectiles.size()
+	scene._on_defense_projectile_fired(Vector2.ZERO, Vector2.ONE, 4, 22, null, defense.attributes)
+	check(combat.active_projectiles.size() == projectile_count, "Late shot signals must be rejected outside combat")
+	defense.queue_free()
 	var trail := Vector2i(1, 0)
 	scene.hud.open_tile_inspector(trail, HexDAG.HexNode.new(trail, HexDAG.NodeType.ROUTE))
 	scene.hud.set_spike_counts({trail: 100})

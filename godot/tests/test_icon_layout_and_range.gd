@@ -66,6 +66,14 @@ func run_checks() -> void:
 	check(not defense._target_in_outer_range(point), "Blob radius allowance must not extend other targets' range")
 	point.queue_free()
 	check(is_equal_approx(defense.range_sprite.radius_px, defense.range_px), "Displayed circle must match actual targeting range")
+	var expected_colors := [Color("00e5ff"), Color("f97316"), Color("00e676"), Color("b388ff"), Color("f59e0b")]
+	for type_index in range(5):
+		defense.defense_type = type_index
+		defense._setup_range_indicator()
+		scene.board_view.preview._show_range_ring(Vector2i.ZERO, type_index)
+		var expected: Color = expected_colors[type_index]
+		expected.a = 0.9
+		check(defense.range_sprite.ring_color == expected and scene.board_view.preview.range_ring.ring_color == expected, "Built and preview range colors must match the defense type palette")
 	defense.queue_free()
 	blob.queue_free()
 	scene.queue_free()

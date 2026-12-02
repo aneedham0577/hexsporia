@@ -137,18 +137,7 @@ func _show_range_ring(center_coord: Vector2i, defense_type: int) -> void:
 	var min_range_tiles: float = GameBalance.get_defense_stat(defense_type, "min_range_tiles", 0.0)
 	var indicator_radius := HexMath.range_to_indicator_radius(range_tiles)
 	var inner_radius: float = HexMath.range_to_indicator_radius(min_range_tiles) if min_range_tiles > 0.0 else 0.0
-	var col := Color(0.22, 0.74, 0.97, 0.9)
-	match defense_type:
-		Defense.Type.TURRET:
-			col = Color(1.0, 0.85, 0.2, 0.9)
-		Defense.Type.ARTILLERY:
-			col = Color(1.0, 0.35, 0.25, 0.9)
-		Defense.Type.PYLON:
-			col = Color(0.2, 0.9, 1.0, 0.9)
-		Defense.Type.TESLA:
-			col = Color(0.75, 0.4, 1.0, 0.9)
-		Defense.Type.FLAK:
-			col = Color(0.2, 0.95, 0.55, 0.9)
+	var col := DefensePartRegistry.get_type_color(defense_type)
 	range_ring.position = HexMath.hex_to_pixel(center_coord)
 	range_ring.configure(indicator_radius, col, false, inner_radius, true)
 	range_ring.visible = true

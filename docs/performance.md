@@ -36,3 +36,5 @@ The combat benchmark runs the same mixed-defense scenario with 60 additional ene
 The determinism suite compares ordinary, hitch-frame, high-speed and extreme-backlog runs. It additionally compares spatial versus brute-force mixed combat and a crowded scenario with 60 additional enemies, including Fission Slime splits. It records projectiles, RNG state, enemy health/movement, defense cooldown/aim, core HP, biomass and outcomes on every tick.
 
 Spatial filtering reduces work when relevant entities are local. It does not remove the dense worst case where every enemy lies in every defense's range. No threading, native-language rewrite or broad simulation-frequency reduction is required by these changes.
+
+Spike landing positions use a separate cached 64 px route-segment grid. Scatter and explosion clusters project onto the closest traversable centerline; board rebuilds refresh this cache.

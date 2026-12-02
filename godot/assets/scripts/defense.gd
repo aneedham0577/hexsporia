@@ -293,18 +293,7 @@ func _update_merge_visuals() -> void:
 			slot_sprites[slot_idx] = spr
 
 func _archetype_range_color() -> Color:
-	match defense_type:
-		Type.TURRET:
-			return Color(1.0, 0.85, 0.2, 0.9)
-		Type.ARTILLERY:
-			return Color(1.0, 0.4, 0.15, 0.9)
-		Type.PYLON:
-			return Color(0.05, 0.9, 0.55, 0.9)
-		Type.TESLA:
-			return Color(0.75, 0.45, 1.0, 0.9)
-		Type.FLAK:
-			return Color(0.96, 0.62, 0.04, 0.9)
-	return Color(0.4, 0.85, 1.0, 0.9)
+	return DefensePartRegistry.get_type_color(defense_type)
 
 func _setup_range_indicator() -> void:
 	if has_node("RangeIndicator"):
@@ -353,6 +342,12 @@ func _transition_to_idle() -> void:
 	current_intra_burst_delay = 0
 	_release_seed_burst_anchor()
 
+func stop_combat() -> void:
+	_transition_to_idle()
+	track_entity = null
+	target_entity = null
+	current_lock_on_ticks = 0
+
 func _is_target_valid(tgt) -> bool:
 	if not is_instance_valid(tgt):
 		return false
@@ -368,6 +363,9 @@ func _is_target_valid(tgt) -> bool:
 
 func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG = null, is_wave_active: bool = true, enemy_index = null, blob_index = null) -> void:
 	if is_preview or attributes == null or is_queued_for_deletion():
+		return
+	if not is_wave_active:
+		stop_combat()
 		return
 	# 1. Intra-burst firing progression
 	if is_in_active_burst:

@@ -721,7 +721,7 @@ func _remove_defense_instance(coord: Vector2i) -> void:
 			d.queue_free()
 
 func _on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int, dmg: int, target_ref: Node2D, attr: DefenseAttributes = null) -> void:
-	if is_game_over or not is_game_active:
+	if is_game_over or not is_game_active or not is_wave_active:
 		return
 	combat_system.on_defense_projectile_fired(origin, target, def_type, dmg, target_ref, active_enemies, active_resource_blobs, attr)
 
@@ -911,9 +911,7 @@ func _on_wave_cleared() -> void:
 	# Also reset defense attack states
 	for d in active_defenses:
 		if is_instance_valid(d):
-			d.is_attacking = false
-			d.is_in_active_burst = false
-			d.target_entity = null
+			d.stop_combat()
 
 	for b in active_resource_blobs:
 		if is_instance_valid(b):
@@ -948,9 +946,7 @@ func _on_game_over(record_result: bool = true, play_sound: bool = true) -> void:
 		combat_system.clear()
 	for d in active_defenses:
 		if is_instance_valid(d):
-			d.is_attacking = false
-			d.is_in_active_burst = false
-			d.target_entity = null
+			d.stop_combat()
 	_clear_active_enemy_entities()
 	_clear_active_resource_blobs()
 	clear_session_selection(true)
@@ -1182,6 +1178,8 @@ func _on_quit_to_menu_requested() -> void:
 		hud.show_main_menu()
 
 func rebuild_board() -> void:
+	if combat_system:
+		combat_system.set_route_graph(dag)
 	for defense in active_defenses:
 		if is_instance_valid(defense):
 			defense.invalidate_route_cache()
