@@ -307,12 +307,6 @@ theme_override_font_sizes/font_size = 28
 text = "HEXSPORIA"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="MainMenuOverlay/Center/Panel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 0.8)
-theme_override_font_sizes/font_size = 16
-text = "PROCEDURAL HEX DEFENSE & MUTATION"
-horizontal_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="MainMenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
