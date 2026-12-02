@@ -338,10 +338,7 @@ func _setup_main_menu_buttons() -> void:
 	if btn_resume_run:
 		btn_resume_run.visible = has_save
 	if btn_start_game:
-		if has_save:
-			btn_start_game.text = "ABANDON & NEW RUN"
-		else:
-			btn_start_game.text = "NEW RUN"
+		btn_start_game.text = "NEW RUN"
 	_wire_main_menu_focus_chain()
 	if _menu_buttons_wired:
 		return
