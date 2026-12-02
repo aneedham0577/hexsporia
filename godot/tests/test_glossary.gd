@@ -29,6 +29,13 @@ func run_checks() -> void:
 	check(hud.core_health_label.text.begins_with("CORE HP: 25 / 50"), "Core health must not be named after spores")
 	hud.open_tile_inspector(scene.dag.core, scene.dag.nodes[scene.dag.core])
 	check(hud.inspector_title.text == "CORE", "Core context must use its canonical name")
+	var spore_coord: Vector2i = scene.dag.spawners[0]
+	hud.open_tile_inspector(spore_coord, scene.dag.nodes[spore_coord], GameBalance.SpawnerType.FISSION)
+	check(hud.inspector_title.text == "FISSION SPORE" and "ENEMY PROFILE" in hud.inspector_stats.text and "THREAT" not in hud.inspector_stats.text, "Spores must show Fission names without Threat labels")
+	check("biomass deposit" in hud.inspector_notice.text, "Harvest instructions must use biomass deposit")
+	check(GameBalance.SpawnerType.FISSION == 4 and GameBalance.SPAWNER_TYPE_NAMES[4] == "slime_spore", "Fission rename must preserve numeric families and saved enemy IDs")
+	check("SPORES: 3" in hud.core_health_label.text, "The core HUD must count spores")
+
 	for entry in root.get_node("InputRouter").REBINDABLE_ACTIONS:
 		check(entry.label not in ["PREV TURRET", "NEXT TURRET"], "Generic defense selection must not name only Turret")
 	# Persisted field names remain stable even though runtime fields have canonical names.

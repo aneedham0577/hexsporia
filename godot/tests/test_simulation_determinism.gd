@@ -54,7 +54,7 @@ func _scenario(frame_delta: float, speed: float, engine_speed: float, inspect: b
 		scene.dag.step()
 	var type_index := 0
 	for sp in scene.dag.spawners:
-		scene.dag.spawner_types[sp] = [GameBalance.SpawnerType.VOID, GameBalance.SpawnerType.SPORE, GameBalance.SpawnerType.CRYSTAL][type_index % 3]
+		scene.dag.spawner_types[sp] = [GameBalance.SpawnerType.VOID, GameBalance.SpawnerType.FISSION, GameBalance.SpawnerType.CRYSTAL][type_index % 3]
 		type_index += 1
 	scene.rebuild_board()
 	scene.biomass = 100000

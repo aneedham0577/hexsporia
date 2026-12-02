@@ -4,7 +4,7 @@ A slime-mold themed, procedurally generated, hexagonal, tower defense, roguelite
 
 ## Overview
 
-**Hexsporia** combines hexagonal board tactics with an expanding biological route network. Place and merge defenses on foundations, harvest biomass from resource blobs, and stop enemies traveling inward from frontier spawners to the core. The frontier expands after each completed wave.
+**Hexsporia** combines hexagonal board tactics with an expanding biological route network. Place and merge defenses on foundations, harvest biomass from biomass deposits, and stop enemies traveling inward from frontier spores to the core. The frontier expands after each completed wave.
 
 Use [glossary.md](glossary.md) for player-facing names, internal identifiers, exact stat definitions and compatibility conventions.
 

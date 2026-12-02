@@ -1,6 +1,6 @@
 # Comprehensive Hexsporia Engineering & Execution Plan
 
-Historical design proposal: mechanics and controls described here are not a current specification. Saves remain available at game over; Spore splits produce level-1 Spore slimes.
+Historical design proposal: mechanics and controls described here are not a current specification. Saves remain available at game over; Fission Slime splits produce level-1 Fission Slimes.
 
 Vocabulary reference: [glossary.md](../glossary.md). Current runtime terms and definitions take precedence over historical examples below.
 *Detailed breakdown across all 15 user-requested issues and subsystems*

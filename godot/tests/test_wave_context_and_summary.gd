@@ -33,7 +33,7 @@ func run_checks() -> void:
 	for blob in scene.active_resource_blobs:
 		if blob.coord == sp:
 			target = blob
-	check(is_instance_valid(target), "Selected spawner must have a resource blob")
+	check(is_instance_valid(target), "Selected spawner must have a biomass deposit")
 	if target:
 		target.take_damage(int(target.max_health / 2.0))
 		check(hud._wave_resource_remaining == total - target.harvested_amount, "Incremental harvest must reduce wave resources")

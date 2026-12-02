@@ -784,7 +784,7 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	enemies_killed += 1
 	combat_system.spawn_enemy_death_fx(enemy)
 
-	# If enemy has split_on_death (e.g. slime_spore), spawn mini runner spores
+	# Fission Slimes above level 1 split into two level-1 Fission Slimes.
 	var stats = GameBalance.SLIME_BASE_STATS.get(enemy.slime_type, {})
 	if stats.get("split_on_death", false) and enemy.level >= 2:
 		var split_count = 2
@@ -839,7 +839,7 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	if dag == null:
 		return
 
-	# 1. Core resource blob (constant reliable harvest on the core)
+	# 1. Core biomass deposit (constant reliable harvest on the core)
 	var core_bounty = GameBalance.CORE_BLOB_YIELD
 	var core_blob_hp = 60
 	var core_blob = ResourceBlob.new()
@@ -849,7 +849,7 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 	core_blob.harvested.connect(_on_resource_blob_harvested)
 	active_resource_blobs.append(core_blob)
 
-	# 2. Frontier Spawner Resource Blobs (archetype-themed)
+	# 2. Frontier Spawner Biomass deposits (archetype-themed)
 	var total_resource_budget = GameBalance.get_spawner_biomass_budget(wave_num, dag.spawners.size())
 	var spawner_biomass_yields = GameBalance.distribute_spawner_biomass(dag.spawners, dag.dist_from_core, dag.core, total_resource_budget)
 
@@ -858,7 +858,7 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 		GameBalance.SpawnerType.MAGMA: SF_BLOB_MAGMA,
 		GameBalance.SpawnerType.VOID: SF_BLOB_VOID,
 		GameBalance.SpawnerType.CRYSTAL: SF_BLOB_CRYSTAL,
-		GameBalance.SpawnerType.SPORE: SF_BLOB_SPORE,
+		GameBalance.SpawnerType.FISSION: SF_BLOB_SPORE,
 	}
 
 	for sp in dag.spawners:

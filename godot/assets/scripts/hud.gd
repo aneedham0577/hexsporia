@@ -1235,7 +1235,7 @@ func update_core_status(current: int, max_hp: int, spawner_count: int) -> void:
 	core_health_bar.max_value = max_hp
 	core_health_bar.value = current
 	var pct = int((float(current) / float(max(1, max_hp))) * 100.0)
-	core_health_label.text = "CORE HP: %d / %d  |  SPAWNERS: %d" % [current, max_hp, spawner_count]
+	core_health_label.text = "CORE HP: %d / %d  |  SPORES: %d" % [current, max_hp, spawner_count]
 	if pct > 60:
 		core_health_bar.modulate = Color(0.2, 0.9, 1.0, 1.0)
 	elif pct > 25:
@@ -1350,34 +1350,34 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 		_set_type_picker_visible(false)
 		inspector_title.text = "CORE"
 		inspector_title.modulate = Color(0.3, 0.9, 1.0, 1.0)
-		inspector_stats.text = "[b]STATUS:[/b] OPERATIONAL\nDefend this tile. If core HP reaches 0, the run ends.\n[color=#4ade80]Spawns a reliable resource blob during each wave.[/color]"
+		inspector_stats.text = "[b]STATUS:[/b] OPERATIONAL\nDefend this tile. If core HP reaches 0, the run ends.\n[color=#4ade80]Produces a biomass deposit during each wave.[/color]"
 		inspector_notice.text = "[color=#94a3b8]Core HP restores and its maximum increases after each completed wave.[/color]"
 		_set_confirm(false)
 	elif node.type == HexDAG.NodeType.SPAWNER:
 		_set_type_picker_visible(false)
-		var type_name := "ACID SPAWNER"
+		var type_name := "ACID SPORE"
 		var trait_desc := "Balanced escort squads with steady movement."
 		var color := Color(0.4, 0.9, 0.3)
 		if spawner_type == GameBalance.SpawnerType.MAGMA:
-			type_name = "MAGMA SPAWNER"
+			type_name = "MAGMA SPORE"
 			trait_desc = "Heavy, high-HP bruisers. High-damage single-target or AoE recommended."
 			color = Color(1.0, 0.5, 0.2)
 		elif spawner_type == GameBalance.SpawnerType.VOID:
-			type_name = "VOID SPAWNER"
+			type_name = "VOID SPORE"
 			trait_desc = "Fast, high-density swarms. Chain shock and shrapnel excel here."
 			color = Color(0.8, 0.4, 1.0)
 		elif spawner_type == GameBalance.SpawnerType.CRYSTAL:
-			type_name = "CRYSTAL SPAWNER"
+			type_name = "CRYSTAL SPORE"
 			trait_desc = "Armored vanguard units with high durability."
 			color = Color(0.2, 0.7, 1.0)
-		elif spawner_type == GameBalance.SpawnerType.SPORE:
-			type_name = "SPORE SPAWNER"
-			trait_desc = "Volatile runners that split into level-1 Spore slimes on death."
+		elif spawner_type == GameBalance.SpawnerType.FISSION:
+			type_name = "FISSION SPORE"
+			trait_desc = "Volatile runners that split into level-1 Fission slimes on death."
 			color = Color(0.9, 0.8, 0.2)
 		inspector_title.text = type_name
 		inspector_title.modulate = color
-		inspector_stats.text = "[b]THREAT PROFILE:[/b]\n%s" % trait_desc
-		inspector_notice.text = "[color=#fde047]Place defenses in range to harvest its resource blob for biomass.[/color]"
+		inspector_stats.text = "[b]ENEMY PROFILE:[/b]\n%s" % trait_desc
+		inspector_notice.text = "[color=#fde047]Place defenses in range to harvest its biomass deposit for biomass.[/color]"
 		_set_confirm(false)
 	elif node.type == HexDAG.NodeType.FOUNDATION:
 		_context_mode = "foundation"
@@ -2367,7 +2367,7 @@ func _refresh_tutorial_step() -> void:
 			0:
 				_tutorial_body.text = "Select any green [color=#4ade80]foundation[/color] hex with %s to inspect it." % _fmt_input_badge("space", "Space")
 			1:
-				_tutorial_body.text = "Pick a defense (%s / %s) and confirm to deploy. [color=#fde047]Place defenses in range of the core or spawners to harvest resource blobs![/color]" % [_fmt_input_badge("prev_defense", "Q"), _fmt_input_badge("next_defense", "E")]
+				_tutorial_body.text = "Pick a defense (%s / %s) and confirm to deploy. [color=#fde047]Place defenses in range of the core or spores to harvest biomass deposits![/color]" % [_fmt_input_badge("prev_defense", "Q"), _fmt_input_badge("next_defense", "E")]
 			2:
 				_tutorial_body.text = "Select an existing defense and merge a donor defense into it to evolve hybrid traits (up to [color=#facc15]tier 3[/color])."
 			3:
@@ -2741,7 +2741,7 @@ func _refresh_resource_yield() -> void:
 		_resource_yield_label.text = "[b]THIS WAVE (%d):[/b] [color=#4ade80]%d / %d BIOMASS[/color]" % [_resource_wave, remaining, total]
 		_resource_yield_label.text += "\nRemaining / total. Next-wave yield updates after the frontier expands."
 	elif amount == 0:
-		_resource_yield_label.text += "\nNo resource blob will spawn here next wave."
+		_resource_yield_label.text += "\nNo biomass deposit will spawn here next wave."
 
 
 func _setup_reset_data_button() -> void:
@@ -2782,7 +2782,7 @@ func _setup_enemy_stat_bars() -> void:
 	_enemy_potential_damage_label = Label.new()
 	_enemy_potential_damage_label.name = "PotentialCoreDamage"
 	_enemy_potential_damage_label.add_theme_font_size_override("font_size", 16)
-	_enemy_potential_damage_label.tooltip_text = "Total core damage if every enemy scheduled from this spawner reaches the core intact. Killing spore parents can change this total."
+	_enemy_potential_damage_label.tooltip_text = "Total core damage if every enemy scheduled from this spore reaches the core intact. Killing Fission Slime parents can change this total."
 	_enemy_stats_container.add_child(_enemy_potential_damage_label)
 	for key in ["MAX HP", "SPEED", "ARMOR"]:
 		var row := StatCompareBar.new()
@@ -2806,7 +2806,7 @@ func _refresh_enemy_stats() -> void:
 		return
 	var profile: Dictionary = _enemy_profiles.get(inspected_defense_coord, {})
 	_enemy_potential_damage_label.text = "POTENTIAL CORE DAMAGE: %d" % int(profile.get("potential_core_damage", 0))
-	_enemy_profile_label.text = "SPAWN STATS — WAVE %d\n%d ENEMIES · LEVELS %d–%d" % [_resource_wave, profile.get("count", 0), profile.get("min_level", 0), profile.get("max_level", 0)]
+	_enemy_profile_label.text = "ENEMY STATS — WAVE %d\n%d ENEMIES · LEVELS %d–%d" % [_resource_wave, profile.get("count", 0), profile.get("min_level", 0), profile.get("max_level", 0)]
 	var keys := ["MAX HP", "SPEED", "ARMOR"]
 	for index in range(keys.size()):
 		var key: String = keys[index]

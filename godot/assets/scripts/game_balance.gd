@@ -86,7 +86,7 @@ const ARCHETYPE_COUNT_RANGES: Dictionary = {
 	SpawnerType.ACID: Vector2i(6, 12),   # Solid escort squads
 	SpawnerType.VOID: Vector2i(10, 20),  # High-density fast swarms
 	SpawnerType.CRYSTAL: Vector2i(2, 4), # Heavy armored crystal vanguard
-	SpawnerType.SPORE: Vector2i(12, 24)  # High-volume spore runners
+	SpawnerType.FISSION: Vector2i(12, 24)  # High-volume spore runners
 }
 
 ## Partitions a spawner's total level budget into N slimes of uniform level
@@ -118,10 +118,10 @@ const CLUSTER_SIZE_RANGE: Dictionary = {
 	SpawnerType.ACID: Vector2i(2, 3),
 	SpawnerType.VOID: Vector2i(3, 5),
 	SpawnerType.CRYSTAL: Vector2i(1, 2),
-	SpawnerType.SPORE: Vector2i(4, 6)
+	SpawnerType.FISSION: Vector2i(4, 6)
 }
 
-## Legacy, unused enemy-bounty formula. Active combat grants biomass only from resource blobs.
+## Legacy, unused enemy-bounty formula. Active combat grants biomass only from biomass deposits.
 const BASE_BOUNTY_PER_LEVEL: int = 15
 
 ## Calculate decaying biomass / bounty based on current progress towards core
@@ -139,7 +139,7 @@ enum SpawnerType {
 	MAGMA = 1,
 	VOID = 2,
 	CRYSTAL = 3,
-	SPORE = 4
+	FISSION = 4
 }
 
 const SPAWNER_TYPE_NAMES: Dictionary = {
@@ -147,7 +147,7 @@ const SPAWNER_TYPE_NAMES: Dictionary = {
 	SpawnerType.MAGMA: "slime_magma",
 	SpawnerType.VOID: "slime_void",
 	SpawnerType.CRYSTAL: "slime_crystal",
-	SpawnerType.SPORE: "slime_spore"
+	SpawnerType.FISSION: "slime_spore"
 }
 
 const SLIME_BASE_STATS: Dictionary = {
@@ -176,7 +176,7 @@ const SLIME_BASE_STATS: Dictionary = {
 		"speed": 1.30,          # Fast swarm runner
 		"base_hp": 45,
 		"core_damage": 10,
-		"split_on_death": true  # Spawns two level-1 Spore slimes upon defeat
+		"split_on_death": true  # Spawns two level-1 Fission slimes upon defeat
 	}
 }
 
@@ -225,8 +225,8 @@ static func get_spawner_biomass_budget(step_count: int, _num_spawners: int = 0) 
 	var w = float(maxi(1, step_count))
 	return int(round(50.0 + 26.0 * pow(w, INCOME_EXPONENT)))
 
-## Minimum biomass yield required for a spawner to cultivate a resource blob.
-## Spawners whose share falls below this threshold will not spawn blobs, concentrating resource blobs on the frontier.
+## Minimum biomass yield required for a spawner to cultivate a biomass deposit.
+## Spawners whose share falls below this threshold will not spawn blobs, concentrating biomass deposits on the frontier.
 const MIN_BLOB_YIELD: int = 15
 
 ## Distributes total resource budget across spawners proportionally to distance from core.
@@ -295,7 +295,7 @@ static func distribute_spawner_biomass(spawners: Array[Vector2i], dist_map: Dict
 
 	return result
 
-## Resource Blobs HP scaling:
+## Biomass deposits HP scaling:
 ## Scales directly with the biomass yield contained within the blob.
 ## Rich frontier blooms are thick and durable, while small inner blooms are harvested quickly.
 const RESOURCE_BLOB_BASE_HP: int = 60

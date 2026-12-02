@@ -13,12 +13,12 @@ const TEX_FOG: Texture2D = preload("res://assets/sprites/tile_fog/sheet.png")
 
 # Preloaded Animations
 const SF_CORE: SpriteFrames = preload("res://assets/animations/core_nucleus.tres")
-const SF_SPAWNERS: Dictionary = {
+const SF_SPORES: Dictionary = {
 	GameBalance.SpawnerType.ACID: preload("res://assets/animations/spawner_acid.tres"),
 	GameBalance.SpawnerType.MAGMA: preload("res://assets/animations/spawner_magma.tres"),
 	GameBalance.SpawnerType.VOID: preload("res://assets/animations/spawner_void.tres"),
 	GameBalance.SpawnerType.CRYSTAL: preload("res://assets/animations/spawner_crystal.tres"),
-	GameBalance.SpawnerType.SPORE: preload("res://assets/animations/spawner_spore.tres"),
+	GameBalance.SpawnerType.FISSION: preload("res://assets/animations/spawner_spore.tres"),
 }
 const SF_CONNECTOR: SpriteFrames = preload("res://assets/animations/path_connector.tres")
 const SF_CENTER: SpriteFrames = preload("res://assets/animations/path_seg_center.tres")
@@ -210,7 +210,7 @@ func sync_board() -> void:
 			spawner_sprites.erase(coord)
 	for coord in dag.spawners:
 		var sp_type = dag.spawner_types.get(coord, GameBalance.SpawnerType.ACID)
-		var sf = SF_SPAWNERS.get(sp_type, SF_SPAWNERS[GameBalance.SpawnerType.ACID])
+		var sf = SF_SPORES.get(sp_type, SF_SPORES[GameBalance.SpawnerType.ACID])
 
 		if not spawner_sprites.has(coord):
 			var sp_spr = AnimatedSprite2D.new()
