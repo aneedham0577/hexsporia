@@ -70,7 +70,7 @@ static func record_run_progress(run_id: String, stats: Dictionary) -> void:
 	var bests: Dictionary = meta.get("bests", {})
 	if previous.is_empty():
 		totals["runs"] = int(totals.get("runs", 0)) + 1
-	for key in ["kills", "biomass_collected", "defenses_placed", "run_time"]:
+	for key in ["kills", "biomass_collected", "defenses_placed", "waves_completed", "run_time"]:
 		var value := maxf(float(stats.get(key, 0)), float(previous.get(key, 0)))
 		totals[key] = float(totals.get(key, 0)) + value - float(previous.get(key, 0))
 		previous[key] = value

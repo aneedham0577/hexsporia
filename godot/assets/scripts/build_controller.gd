@@ -10,7 +10,6 @@ signal tile_selected(coord: Vector2i) ## selected tile changed (-999,-999 = none
 signal defense_inspected(coord: Vector2i, defense: Defense) ## legacy inspect signal for HUD fill
 signal start_wave_requested()
 signal reset_board_requested(branches: int)
-signal confirm_requested() ## optional: Enter when context wants confirm
 
 var mutations_enabled: bool = false
 var dag: HexDAG
@@ -168,10 +167,6 @@ func handle_input(event: InputEvent) -> bool:
 		elif event.keycode in [KEY_5, KEY_KP_5]:
 			set_highlighted_type(Defense.Type.FLAK)
 			return true
-		elif event.keycode == KEY_ENTER or event.physical_keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.physical_keycode == KEY_KP_ENTER:
-			# Enter confirms place/merge only — never starts a wave.
-			confirm_requested.emit()
-			return true
 
 	# start_wave is intentionally not bound to Enter (see project.godot).
 	if event.is_action_pressed("start_wave"):
@@ -192,7 +187,7 @@ func try_click_hex(clicked_hex: Vector2i, _current_biomass: int = 999999, is_sec
 		return {"action": "none"}
 
 	if node.type == HexDAG.NodeType.DEFENSE:
-		if mutations_enabled and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED and (is_secondary or InputRouter.is_secondary_modifier()):
+		if mutations_enabled and GameBalance.DEBUG_TOOLS_ENABLED and GameBalance.RECYCLE_ENABLED and (is_secondary or Input.is_action_pressed("recycle")):
 			# Gamepad / explicit recycle action only — shift-click removed
 			if dag.place_defense(clicked_hex, -1):
 				AudioManager.play_sfx("defense_sell")

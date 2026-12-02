@@ -202,6 +202,9 @@ func create_projectile_payload() -> ProjectilePayload:
 	elif merge_level >= 2:
 		payload.projectile_modulate = Color(2.0, 1.8, 0.6, 1.0) # High-energy gold
 
+	# Combat has always used final chassis damage for the direct hit. Keep that
+	# value authoritative in the payload too, so UI and projectiles agree.
+	payload.direct_damage = damage
 	return payload
 
 func _contribute_projectile_payload(donor_type: int, p: ProjectilePayload) -> void:
@@ -289,3 +292,44 @@ func merge_donor(donor: DefenseAttributes) -> bool:
 	recalculate()
 	damage += GameBalance.MERGE_BONUS_DAMAGE
 	return true
+
+
+func get_display_stats() -> Dictionary:
+	var payload := create_projectile_payload()
+	var cycle_ticks := inter_burst_cooldown_ticks + maxi(0, burst_count - 1) * maxi(1, intra_burst_ticks)
+	var shots_per_second := float(burst_count * GameBalance.TICKS_PER_SECOND) / maxi(1, cycle_ticks)
+	return {
+		"DAMAGE": float(payload.direct_damage),
+		"BURSTS": float(burst_count),
+		"FIRE RATE": shots_per_second,
+		"RANGE": range_tiles,
+		"MIN RANGE": min_range_tiles,
+		"PIERCE": float(maxi(0, payload.pierce_count - 1)),
+		"CHAIN": float(payload.chain_count),
+		"BLAST": payload.aoe_radius_tiles,
+		"CALTROPS": float(payload.ground_hazard_damage) if payload.ground_hazard_type == "caltrop_spike" else 0.0,
+	}
+
+
+static var _display_stat_bounds: Dictionary = {}
+
+static func get_display_stat_bounds() -> Dictionary:
+	if not _display_stat_bounds.is_empty():
+		return _display_stat_bounds
+	for base in range(5):
+		for first in range(-1, 5):
+			for second in range(-1, 5):
+				if first == -1 and second != -1:
+					continue
+				var build := create_default(base)
+				if first >= 0:
+					build.merge_donor(create_default(first))
+				if second >= 0:
+					build.merge_donor(create_default(second))
+				var stats := build.get_display_stats()
+				for key in stats:
+					if not _display_stat_bounds.has(key):
+						_display_stat_bounds[key] = {"min": 0.0, "max": 0.0, "observed_min": float(stats[key])}
+					_display_stat_bounds[key]["max"] = maxf(_display_stat_bounds[key]["max"], stats[key])
+					_display_stat_bounds[key]["observed_min"] = minf(_display_stat_bounds[key]["observed_min"], stats[key])
+	return _display_stat_bounds

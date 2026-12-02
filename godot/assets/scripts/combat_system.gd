@@ -111,7 +111,6 @@ func on_defense_projectile_fired(origin: Vector2, target: Vector2, def_type: int
 	var payload: ProjectilePayload
 	if attr != null:
 		payload = attr.create_projectile_payload()
-		payload.direct_damage = dmg
 	else:
 		payload = ProjectilePayload.create_default(def_type)
 		payload.direct_damage = dmg

@@ -46,7 +46,7 @@ func run_checks() -> void:
 	check(hud._new_run_name_edit.is_editing(), "A must enter text editing")
 	event.pressed = false
 	Input.parse_input_event(event)
-	check(hud._runs_back.get_node("ContrastBacking").color == Color.BLACK, "Buttons need black contrast backing")
+	check(not hud._runs_back.has_node("ContrastBacking"), "Buttons must not add black contrast backing")
 	check(hud._runs_list_vbox.get_parent() is MarginContainer, "Saved list needs space for focus outlines")
 	hud._close_runs_menu()
 	hud._start_new_run_confirmed()

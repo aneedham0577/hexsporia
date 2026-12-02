@@ -18,6 +18,7 @@ signal defense_recycle_requested(coord: Vector2i)
 signal inspector_closed()
 signal board_nav_mode_changed(enabled: bool)
 signal abandon_run_requested()
+signal reset_all_data_requested()
 signal crt_toggled(enabled: bool)
 signal run_selected(run_id: String)
 signal new_run_requested(run_name: String, seed_text: String)
@@ -41,7 +42,7 @@ const TOWER_SHEETS := [
 const CONTEXT_HIDDEN_X := 380.0
 const CONTEXT_VISIBLE_X := -24.0
 const STAT_BAR_LABELS := [
-	"FIREPOWER", "CADENCE", "RANGE", "MIN RANGE",
+	"DAMAGE", "BURSTS", "FIRE RATE", "RANGE", "MIN RANGE",
 	"PIERCE", "CHAIN", "BLAST", "CALTROPS",
 ]
 
@@ -119,8 +120,26 @@ var run_seed_display: int = 0
 var _menu_buttons_wired: bool = false
 var _ui_ready: bool = false
 var _btn_statistics: Button
+var _view_summary_button: Button
+var _last_defeat_stats: Dictionary = {}
+var _wave_resource_remaining: int = 0
+var _wave_resource_total: int = 0
+var _resource_remaining: Dictionary = {}
+var _resource_totals: Dictionary = {}
+var _reset_data_button: Button
+var _enemy_stats_container: VBoxContainer
+var _enemy_profile_label: RichTextLabel
+var _enemy_potential_damage_label: Label
+var _enemy_stat_rows: Array[StatCompareBar] = []
+var _enemy_profiles: Dictionary = {}
+var _enemy_stat_bounds: Dictionary = {}
+var _resource_yield_label: RichTextLabel
+var _resource_bounties: Dictionary = {}
+var _resource_wave: int = 1
+var _resource_wave_active: bool = false
+var _inspected_tile_type: int = -1
 var _statistics_tabs: TabContainer
-var _statistics_labels: Array[RichTextLabel] = []
+var _statistics_labels: Array[GridContainer] = []
 var _context_tween: Tween = null
 var _ui_nav_enabled: bool = false
 var board_focus_proxy: Control = null
@@ -167,6 +186,7 @@ const TUTORIAL_STEPS := [
 ]
 
 func show_defeat_screen(stats: Dictionary) -> void:
+	_last_defeat_stats = stats.duplicate(true)
 	_close_abandon_confirmation(false)
 	is_game_over_inspect = true
 	is_run_in_progress = false
@@ -179,21 +199,18 @@ func show_defeat_screen(stats: Dictionary) -> void:
 	var wave = int(stats.get("wave", 1))
 	var biomass_harvested = int(stats.get("biomass", 0))
 	var kills = int(stats.get("kills", 0))
-	var peak_defenses = int(stats.get("peak_defenses", 0))
 	var run_time = float(stats.get("run_time", 0.0))
 	var seed_val = int(stats.get("run_seed", run_seed_display))
 	var mins = int(run_time / 60.0)
 	var secs = int(run_time) % 60
-	var high_wave = MetaProgression.get_high_wave()
 	if defeat_stats_label:
 		var rows := [
 			["Wave reached", str(wave), "#38bdf8"],
-			["Best wave", str(high_wave), "#cbd5e1"],
+			["Waves completed", str(stats.get("waves_completed", 0)), "#f8fafc"],
 			["Enemies defeated", str(kills), "#f8fafc"],
 			["Biomatter remaining", str(biomass_harvested), "#4ade80"],
 			["Biomass collected", str(stats.get("biomass_collected", 0)), "#4ade80"],
 			["Defenses placed", str(stats.get("defenses_placed", 0)), "#f8fafc"],
-			["Most defenses", str(peak_defenses), "#f8fafc"],
 			["Time played", "%02d:%02d" % [mins, secs], "#f8fafc"],
 		]
 		if GameBalance.DEBUG_TOOLS_ENABLED:
@@ -338,6 +355,9 @@ func _ready() -> void:
 	_setup_stat_bars()
 	_setup_general_tab()
 	_setup_statistics()
+	_setup_reset_data_button()
+	_setup_resource_yield_label()
+	_setup_enemy_stat_bars()
 	_rebuild_controls_panel()
 	_rebuild_audio_panel()
 	_setup_video_tab()
@@ -368,12 +388,6 @@ func _ready() -> void:
 	_refresh_input_prompts()
 	_uppercase_ui_captions(self)
 	_ui_ready = true
-	for button in find_children("*", "Button", true, false):
-		_add_button_backing(button)
-	get_tree().node_added.connect(func(node: Node):
-		if node is Button and is_ancestor_of(node):
-			call_deferred("_add_button_backing", node)
-	)
 	call_deferred("_focus_main_menu_default")
 
 func _setup_tower_icons() -> void:
@@ -658,6 +672,8 @@ func _set_context_visible(vis: bool, instant: bool = false) -> void:
 	if not context_rail:
 		return
 	_context_open = vis
+	_refresh_resource_yield()
+	_refresh_enemy_stats()
 	_wire_context_focus()
 	context_rail.visible = true
 	var target_right := CONTEXT_VISIBLE_X if vis else CONTEXT_HIDDEN_X
@@ -860,15 +876,19 @@ func _refresh_runs_list() -> void:
 		)
 		info_vbox.add_child(name_edit)
 
-		var stats_lbl := Label.new()
-		var go_tag := "  [GAME OVER]" if bool(run.get("is_game_over", false)) else ""
-		stats_lbl.text = "WAVE %d  |  BIOMASS %d  |  CORE HP %d%s" % [
+		var stats_lbl := RichTextLabel.new()
+		stats_lbl.bbcode_enabled = true
+		stats_lbl.fit_content = true
+		stats_lbl.scroll_active = false
+		stats_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var go_tag := "  [color=#ef4444]GAME OVER[/color]" if bool(run.get("is_game_over", false)) else ""
+		stats_lbl.text = "WAVE %d  |  BIOMASS [color=#4ade80]%d[/color]  |  CORE HP %d%s" % [
 			int(run.get("wave", 1)),
 			int(run.get("biomass", 0)),
 			int(run.get("core_hp", 0)),
 			go_tag,
 		]
-		stats_lbl.add_theme_font_size_override("font_size", 16)
+		stats_lbl.add_theme_font_size_override("normal_font_size", 16)
 		info_vbox.add_child(stats_lbl)
 
 		var btn_play := Button.new()
@@ -964,6 +984,8 @@ func _apply_pause_chrome() -> void:
 	if btn_close_pause:
 		btn_close_pause.custom_minimum_size = Vector2(110, 0)
 		_apply_button_input_icon(btn_close_pause, "back", "BACK" if options_from_menu else "RESUME")
+	if _view_summary_button:
+		_view_summary_button.visible = is_game_over_inspect and has_started and not options_from_menu
 	if btn_save_quit:
 		btn_save_quit.visible = has_started and not options_from_menu
 		_apply_button_input_icon(btn_save_quit, "ui_accept", "EXIT TO MENU")
@@ -1184,19 +1206,23 @@ func select_defense(idx: int) -> void:
 
 func update_selection(idx: int) -> void:
 	selected_type = clampi(idx, 0, 4)
-	for i in range(buttons.size()):
-		if i == selected_type:
-			buttons[i].modulate = Color.WHITE
-			for state in ["normal", "hover", "pressed", "disabled"]:
-				var outline := buttons[i].get_theme_stylebox(state).duplicate() as StyleBoxFlat
-				if outline:
-					outline.border_color = Color("4ade80")
-					outline.set_border_width_all(2)
-					buttons[i].add_theme_stylebox_override(state, outline)
-		else:
-			buttons[i].modulate = Color.WHITE
-			for state in ["normal", "hover", "pressed", "disabled"]:
-				buttons[i].remove_theme_stylebox_override(state)
+	for index in range(buttons.size()):
+		var button := buttons[index]
+		button.modulate = Color.WHITE
+		var outline := button.get_node_or_null("SelectedTypeOutline") as Panel
+		if outline == null:
+			outline = Panel.new()
+			outline.name = "SelectedTypeOutline"
+			outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var border := StyleBoxFlat.new()
+			border.bg_color = Color.TRANSPARENT
+			border.border_color = Color("4ade80")
+			border.set_border_width_all(2)
+			outline.add_theme_stylebox_override("panel", border)
+			button.add_child(outline)
+			outline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		outline.visible = index == selected_type
+
 
 func set_biomass(amount: int) -> void:
 	current_biomass = amount
@@ -1247,6 +1273,9 @@ func update_core_health(current: int, max_hp: int) -> void:
 func update_step_count(_steps: int, biomass_amount: int = 100) -> void:
 	if step_label:
 		step_label.text = "BIOMATTER: %d" % biomass_amount
+		if _resource_wave_active and not is_game_over_inspect:
+			step_label.text += "  |  WAVE BIOMASS: %d / %d" % [_wave_resource_remaining, _wave_resource_total]
+		step_label.add_theme_color_override("font_color", Color("4ade80"))
 	set_biomass(biomass_amount)
 
 func set_spike_counts(counts: Dictionary) -> void:
@@ -1287,54 +1316,18 @@ static func _preview_merged_attributes(attr: DefenseAttributes, donor_type: int)
 	return dummy
 
 static func _format_defense_stats_bbcode(attr: DefenseAttributes, preview: DefenseAttributes = null) -> String:
-	var tps: float = float(GameBalance.TICKS_PER_SECOND)
+	var current := attr.get_display_stats()
+	var next := preview.get_display_stats() if preview else current
+	var bounds := DefenseAttributes.get_display_stat_bounds()
 	var lines: Array[String] = []
-	var badge = ""
-	match attr.base_archetype:
-		Defense.Type.TURRET:
-			badge = "[color=#fef08a][KINETIC CORE][/color]"
-		Defense.Type.ARTILLERY:
-			badge = "[color=#fed7aa][SIEGE CORE][/color]"
-		Defense.Type.PYLON:
-			badge = "[color=#bae6fd][OPTICS CORE][/color]"
-		Defense.Type.TESLA:
-			badge = "[color=#e9d5ff][VOLTAIC CORE][/color]"
-		Defense.Type.FLAK:
-			badge = "[color=#fed7aa][SHRAPNEL CORE][/color]"
-	lines.append(badge)
-	var cur_dmg := float(attr.damage * attr.burst_count)
-	var nxt_dmg := cur_dmg
-	var cur_cad := tps / float(max(1, attr.inter_burst_cooldown_ticks))
-	var nxt_cad := cur_cad
-	var cur_rng := attr.range_tiles
-	var nxt_rng := cur_rng
-	if preview:
-		nxt_dmg = float(preview.damage * preview.burst_count)
-		nxt_cad = tps / float(max(1, preview.inter_burst_cooldown_ticks))
-		nxt_rng = preview.range_tiles
-	lines.append(_stat_row("FIREPOWER", cur_dmg, nxt_dmg, 220.0, "#fbbf24", true))
-	lines.append(_stat_row("CADENCE /s", cur_cad, nxt_cad, 6.0, "#34d399", false))
-	var min_txt := ""
-	if attr.min_range_tiles > 0.0:
-		min_txt = "\n[color=#94a3b8]min range %.1f[/color]" % attr.min_range_tiles
-	lines.append(_stat_row("RANGE", cur_rng, nxt_rng, 8.0, "#38bdf8", false) + min_txt)
-	var payload = attr.create_projectile_payload()
-	var extras: Array[String] = []
-	if payload.pierce_count > 1:
-		extras.append("Pierce %d" % payload.pierce_count)
-	if payload.chain_count > 0:
-		extras.append("Chain %d" % payload.chain_count)
-	if payload.aoe_radius_tiles > 0.0:
-		extras.append("Blast %d@%.1f" % [payload.aoe_damage, payload.aoe_radius_tiles])
-	if payload.ground_hazard_type == "caltrop_spike":
-		extras.append("Caltrops %d" % payload.ground_hazard_damage)
-	if not extras.is_empty():
-		lines.append("[color=#94a3b8]%s[/color]" % " · ".join(extras))
+	for key in STAT_BAR_LABELS:
+		lines.append(_stat_row(key, current[key], next[key], bounds[key]["max"], "#38bdf8", key in ["DAMAGE", "BURSTS", "PIERCE", "CHAIN", "CALTROPS"]))
 	return "\n".join(lines)
 
 func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: int = 0) -> void:
 	inspected_defense_coord = coord
 	inspected_attributes = null
+	_inspected_tile_type = node.type
 	_set_recycle_slot(false)
 	_context_mode = "info"
 	inspector_stats.text = ""
@@ -1393,6 +1386,7 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 	_set_context_visible(true)
 
 func open_fog_inspector(coord: Vector2i) -> void:
+	_inspected_tile_type = -1
 	inspected_defense_coord = coord
 	inspected_attributes = null
 	_context_mode = "info"
@@ -1473,7 +1467,7 @@ func _refresh_confirm_for_highlight() -> void:
 			_set_confirm(false, "WAVE IN PROGRESS")
 		else:
 			var can := current_biomass >= GameBalance.DEFENSE_COST
-			inspector_notice.text = "[color=%s]COST: %d BIOMASS[/color]" % ["#4ade80" if can else "#ef4444", GameBalance.DEFENSE_COST]
+			inspector_notice.text = _format_biomass_cost(can)
 			_set_confirm(can, "CONFIRM")
 	elif _context_mode == "defense":
 		_set_recycle_slot(true)
@@ -1485,7 +1479,7 @@ func _refresh_confirm_for_highlight() -> void:
 		else:
 			var can_merge := inspected_attributes != null and inspected_attributes.merge_level < 3 and current_biomass >= GameBalance.DEFENSE_COST
 			if inspected_attributes != null and inspected_attributes.merge_level < 3:
-				inspector_notice.text += "\n[color=%s]COST: %d BIOMASS[/color]" % ["#4ade80" if current_biomass >= GameBalance.DEFENSE_COST else "#ef4444", GameBalance.DEFENSE_COST]
+				inspector_notice.text += "\n" + _format_biomass_cost(current_biomass >= GameBalance.DEFENSE_COST)
 			_set_confirm(can_merge, "CONFIRM")
 	else:
 		_set_type_picker_visible(false)
@@ -1556,6 +1550,7 @@ func _set_recycle_slot(available: bool) -> void:
 	btn_sell_defense.focus_mode = Control.FOCUS_ALL if available and _ui_nav_enabled else Control.FOCUS_NONE
 
 func _setup_stat_bars() -> void:
+	DefenseAttributes.get_display_stat_bounds()
 	_stat_bar_rows.clear()
 	if stats_bars == null:
 		return
@@ -1587,42 +1582,12 @@ func _apply_defense_stats_display(attr: DefenseAttributes, preview: DefenseAttri
 	if attr == null:
 		_set_stats_bars_visible(false)
 		return
-	var tps: float = float(GameBalance.TICKS_PER_SECOND)
-	var cur_p := attr.create_projectile_payload()
-	var nxt_p := cur_p
-	var cur_dmg := float(attr.damage * attr.burst_count)
-	var nxt_dmg := cur_dmg
-	var cur_cad := tps / float(max(1, attr.inter_burst_cooldown_ticks))
-	var nxt_cad := cur_cad
-	var cur_rng := attr.range_tiles
-	var nxt_rng := cur_rng
-	var cur_min := attr.min_range_tiles
-	var nxt_min := cur_min
-	if preview:
-		nxt_p = preview.create_projectile_payload()
-		nxt_dmg = float(preview.damage * preview.burst_count)
-		nxt_cad = tps / float(max(1, preview.inter_burst_cooldown_ticks))
-		nxt_rng = preview.range_tiles
-		nxt_min = preview.min_range_tiles
-
-	var cur_pierce := float(maxi(0, cur_p.pierce_count - 1)) # 0 = no pierce bonus
-	var nxt_pierce := float(maxi(0, nxt_p.pierce_count - 1))
-	var cur_chain := float(cur_p.chain_count)
-	var nxt_chain := float(nxt_p.chain_count)
-	var cur_blast := cur_p.aoe_radius_tiles
-	var nxt_blast := nxt_p.aoe_radius_tiles
-	var cur_cal := 1.0 if cur_p.ground_hazard_type == "caltrop_spike" else 0.0
-	var nxt_cal := 1.0 if nxt_p.ground_hazard_type == "caltrop_spike" else 0.0
-
-	if _stat_bar_rows.size() >= 8:
-		_stat_bar_rows[0].set_values("FIREPOWER", cur_dmg, nxt_dmg, 320.0, true, false)
-		_stat_bar_rows[1].set_values("CADENCE", cur_cad, nxt_cad, 8.0, false, false)
-		_stat_bar_rows[2].set_values("RANGE", cur_rng, nxt_rng, 9.0, false, false)
-		_stat_bar_rows[3].set_values("MIN RANGE", cur_min, nxt_min, 4.0, false, false)
-		_stat_bar_rows[4].set_values("PIERCE", cur_pierce, nxt_pierce, 6.0, true, false)
-		_stat_bar_rows[5].set_values("CHAIN", cur_chain, nxt_chain, 6.0, true, false)
-		_stat_bar_rows[6].set_values("BLAST", cur_blast, nxt_blast, 3.5, false, false)
-		_stat_bar_rows[7].set_values("CALTROPS", cur_cal, nxt_cal, 1.0, false, true)
+	var current := attr.get_display_stats()
+	var next := preview.get_display_stats() if preview else current
+	var bounds := DefenseAttributes.get_display_stat_bounds()
+	for index in range(mini(_stat_bar_rows.size(), STAT_BAR_LABELS.size())):
+		var key: String = STAT_BAR_LABELS[index]
+		_stat_bar_rows[index].set_values(key, current[key], next[key], bounds[key]["max"], key in ["DAMAGE", "BURSTS", "PIERCE", "CHAIN", "CALTROPS"])
 	_set_stats_bars_visible(true)
 
 	if inspector_stats and include_badge:
@@ -1639,6 +1604,7 @@ func _apply_defense_stats_display(attr: DefenseAttributes, preview: DefenseAttri
 			Defense.Type.FLAK:
 				badge = "[color=#fed7aa][SHRAPNEL CORE][/color]"
 		inspector_stats.text = badge
+		stats_bars.tooltip_text = "Damage is per shot. Bursts is shots per burst. Fire rate is average shots per second during continuous fire."
 
 func _rebuild_controls_panel() -> void:
 	var root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Controls/ControlsPad/ControlsRoot") as VBoxContainer
@@ -1816,8 +1782,10 @@ func _apply_button_input_icon(btn: Button, action: String, label_text: String) -
 		var lbl: String = ir.get_action_label(action) if ir else ""
 		btn.text = ("%s %s" % [lbl, label_text.strip_edges()]) if lbl != "" else label_text
 
-func _confirm_abandon_run() -> void:
-	if is_instance_valid(_abandon_overlay) or not is_wave_running or not is_paused:
+func _confirm_abandon_run(reset_data: bool = false) -> void:
+	if reset_data and not GameBalance.DEBUG_TOOLS_ENABLED:
+		return
+	if is_instance_valid(_abandon_overlay) or (not reset_data and (not is_wave_running or not is_paused)):
 		return
 	_abandon_return_focus = get_viewport().gui_get_focus_owner()
 	_abandon_overlay = Control.new()
@@ -1845,7 +1813,7 @@ func _confirm_abandon_run() -> void:
 	var modal_header := HBoxContainer.new()
 	column.add_child(modal_header)
 	var title := Label.new()
-	title.text = "ABANDON RUN?"
+	title.text = "RESET ALL DATA?" if reset_data else "ABANDON RUN?"
 	_style_menu_title(title)
 	modal_header.add_child(title)
 	var modal_back := Button.new()
@@ -1854,7 +1822,7 @@ func _confirm_abandon_run() -> void:
 	modal_back.pressed.connect(_close_abandon_confirmation)
 	modal_header.add_child(modal_back)
 	var message := Label.new()
-	message.text = "Abandoning this wave ends your run permanently.\nYou can still inspect the board afterward."
+	message.text = "This permanently deletes every saved run, lifetime statistic, tutorial progress, key binding, and audio/video setting, including the current run." if reset_data else "Abandoning this wave ends your run permanently.\nYou can still inspect the board afterward."
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.custom_minimum_size.x = 360
 	column.add_child(message)
@@ -1863,13 +1831,13 @@ func _confirm_abandon_run() -> void:
 	column.add_child(row)
 	var cancel := Button.new()
 	cancel.name = "Cancel"
-	cancel.text = "KEEP PLAYING"
+	cancel.text = "CANCEL" if reset_data else "KEEP PLAYING"
 	cancel.custom_minimum_size = Vector2(0, 42)
 	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(cancel)
 	var confirm := Button.new()
-	confirm.name = "ConfirmAbandon"
-	confirm.text = "ABANDON RUN"
+	confirm.name = "ConfirmResetAllData" if reset_data else "ConfirmAbandon"
+	confirm.text = "RESET ALL DATA" if reset_data else "ABANDON RUN"
 	confirm.custom_minimum_size = Vector2(0, 42)
 	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(confirm)
@@ -1886,7 +1854,10 @@ func _confirm_abandon_run() -> void:
 	confirm.pressed.connect(func():
 		_close_abandon_confirmation(false)
 		# Stay paused through the terminal transition; never resume combat first.
-		abandon_run_requested.emit()
+		if reset_data:
+			reset_all_data_requested.emit()
+		else:
+			abandon_run_requested.emit()
 	)
 	cancel.grab_focus()
 
@@ -1902,23 +1873,12 @@ func _close_abandon_confirmation(restore_focus: bool = true) -> void:
 
 
 func _setup_pause_tab_hint() -> void:
-	if pause_menu_overlay == null:
-		return
-	var vbox: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox") as VBoxContainer
-	if vbox == null:
-		return
-	for child in vbox.get_children():
-		if child is Label and "switch tabs" in child.text:
-			var idx := child.get_index()
-			child.visible = false
-			_tab_hint_rtl = RichTextLabel.new()
-			_tab_hint_rtl.bbcode_enabled = true
-			_tab_hint_rtl.fit_content = true
-			_tab_hint_rtl.scroll_active = false
-			_tab_hint_rtl.add_theme_font_size_override("normal_font_size", 16)
-			vbox.add_child(_tab_hint_rtl)
-			vbox.move_child(_tab_hint_rtl, idx)
-			break
+	var hint := pause_menu_overlay.get_node_or_null("Center/Panel/VBox/TabHint")
+	if hint:
+		hint.hide()
+	pause_tabs.get_tab_bar().focus_mode = Control.FOCUS_ALL
+	pause_tabs.get_tab_bar().clip_tabs = true
+
 
 func _refresh_input_prompts() -> void:
 	if is_instance_valid(_abandon_overlay):
@@ -2002,6 +1962,9 @@ func _setup_video_tab() -> void:
 	var debug_tab := pause_tabs.get_node_or_null("Debug")
 	if debug_tab:
 		pause_tabs.move_child(debug_tab, pause_tabs.get_child_count() - 1)
+	var stats_tab := pause_tabs.get_node_or_null("Statistics")
+	if stats_tab:
+		pause_tabs.move_child(stats_tab, pause_tabs.get_tab_count() - 2)
 
 func _rebuild_audio_panel() -> void:
 	var root: VBoxContainer = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Audio/AudioPad/AudioInner") as VBoxContainer
@@ -2115,6 +2078,7 @@ func _collect_pause_focusables() -> void:
 		_pause_focusables.append(btn_close_pause)
 	if pause_tabs == null:
 		return
+	_pause_focusables.append(pause_tabs.get_tab_bar())
 	# Prefer in-tab controls; TabContainer itself is awkward for KBM.
 	var tab_control := pause_tabs.get_current_tab_control()
 	var tab_name := String(tab_control.name) if tab_control else ""
@@ -2157,6 +2121,7 @@ func _collect_pause_focusables() -> void:
 				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset2",
 				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/HBoxReset/BtnReset3",
 				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/BtnAddBiomass",
+				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/ResetAllData",
 			]:
 				var c: Control = pause_menu_overlay.get_node_or_null(path)
 				if c:
@@ -2180,6 +2145,12 @@ func _wire_pause_focus_chain() -> void:
 			cur.focus_neighbor_top = cur.get_path_to(prv)
 			cur.focus_neighbor_left = cur.get_path_to(prv)
 			cur.focus_previous = cur.get_path_to(prv)
+	if pause_tabs and btn_close_pause:
+		var bar := pause_tabs.get_tab_bar()
+		btn_close_pause.focus_neighbor_bottom = btn_close_pause.get_path_to(bar)
+		bar.focus_neighbor_top = bar.get_path_to(btn_close_pause)
+		if _pause_focusables.size() > 2:
+			bar.focus_neighbor_bottom = bar.get_path_to(_pause_focusables[2])
 	# Horizontal row groups (header Save/Resume, Debug reset branches): prefer true left/right siblings.
 	if pause_tabs and pause_tabs.get_current_tab_control().name == "Controls" and not _rebind_kbm_buttons.is_empty():
 		var n := mini(_rebind_kbm_buttons.size(), _rebind_pad_buttons.size())
@@ -2192,8 +2163,8 @@ func _wire_pause_focus_chain() -> void:
 				k.focus_neighbor_top = k.get_path_to(_rebind_kbm_buttons[i - 1])
 				p.focus_neighbor_top = p.get_path_to(_rebind_pad_buttons[i - 1])
 			elif btn_close_pause:
-				k.focus_neighbor_top = k.get_path_to(btn_close_pause)
-				p.focus_neighbor_top = p.get_path_to(btn_close_pause)
+				k.focus_neighbor_top = k.get_path_to(pause_tabs.get_tab_bar())
+				p.focus_neighbor_top = p.get_path_to(pause_tabs.get_tab_bar())
 			if i < n - 1:
 				k.focus_neighbor_bottom = k.get_path_to(_rebind_kbm_buttons[i + 1])
 				p.focus_neighbor_bottom = p.get_path_to(_rebind_pad_buttons[i + 1])
@@ -2369,9 +2340,9 @@ func _fmt_input_badge(action: String, fallback: String) -> String:
 			var texture: Texture2D = load(icon_path)
 			var height := 20 if action == "space" else 28
 			var width := roundi(float(height) * texture.get_width() / texture.get_height())
-			return "[bgcolor=#000000] [img=%dx%d]%s[/img] [/bgcolor]" % [width, height, icon_path]
+			return "[img=%dx%d]%s[/img]" % [width, height, icon_path]
 	var lbl: String = ir.get_action_label(action) if ir else fallback
-	return "[bgcolor=#0f172a][color=#f8fafc][b] %s [/b][/color][/bgcolor]" % lbl
+	return "[color=#f8fafc][b]%s[/b][/color]" % lbl
 
 func _refresh_tutorial_step() -> void:
 	if _tutorial_step < 0 or _tutorial_step >= TUTORIAL_STEPS.size():
@@ -2490,6 +2461,17 @@ func _setup_general_tab() -> void:
 	margin.add_child(_general_content)
 	if btn_save_quit:
 		btn_save_quit.reparent(_general_content)
+	_view_summary_button = Button.new()
+	_view_summary_button.name = "ViewSummary"
+	_view_summary_button.text = "VIEW SUMMARY"
+	_view_summary_button.custom_minimum_size = Vector2(0, 40)
+	_view_summary_button.hide()
+	_general_content.add_child(_view_summary_button)
+	_view_summary_button.pressed.connect(func():
+		if is_game_over_inspect and not _last_defeat_stats.is_empty():
+			get_tree().paused = true
+			show_defeat_screen(_last_defeat_stats)
+	)
 	pause_tabs.current_tab = 0
 
 
@@ -2613,18 +2595,6 @@ func _advance_ui_focus(backwards: bool = false) -> void:
 		btn_start_game.grab_focus()
 
 
-func _add_button_backing(button: Button) -> void:
-	if not is_instance_valid(button) or button.has_node("ContrastBacking"):
-		return
-	var backing := ColorRect.new()
-	backing.name = "ContrastBacking"
-	backing.color = Color.BLACK
-	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backing.show_behind_parent = true
-	button.add_child(backing)
-	backing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-
 func _setup_statistics() -> void:
 	_btn_statistics = Button.new()
 	_btn_statistics.text = "STATISTICS"
@@ -2643,22 +2613,28 @@ func _setup_statistics() -> void:
 	var padding := MarginContainer.new()
 	padding.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "top", "right", "bottom"]:
-		padding.add_theme_constant_override("margin_" + side, 16)
+		padding.add_theme_constant_override("margin_" + side, 24)
 	scroll.add_child(padding)
 	_statistics_tabs = TabContainer.new()
 	_statistics_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_statistics_tabs.get_tab_bar().focus_mode = Control.FOCUS_ALL
 	padding.add_child(_statistics_tabs)
 	for caption in ["TOTALS", "BESTS"]:
-		var label := RichTextLabel.new()
-		label.name = caption
-		label.bbcode_enabled = true
-		label.fit_content = true
-		label.focus_mode = Control.FOCUS_ALL
-		label.custom_minimum_size = Vector2(380, 280)
-		label.add_theme_constant_override("table_h_separation", 32)
-		_statistics_tabs.add_child(label)
-		_statistics_labels.append(label)
+		var grid := GridContainer.new()
+		var table_padding := MarginContainer.new()
+		table_padding.name = caption
+		for side in ["left", "top", "right", "bottom"]:
+			table_padding.add_theme_constant_override("margin_" + side, 20)
+		_statistics_tabs.add_child(table_padding)
+		grid.name = "StatsTable"
+		grid.columns = 2
+		grid.focus_mode = Control.FOCUS_ALL
+		grid.custom_minimum_size = Vector2.ZERO
+		grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		grid.add_theme_constant_override("h_separation", 32)
+		grid.add_theme_constant_override("v_separation", defeat_stats_label.get_theme_constant("table_v_separation"))
+		table_padding.add_child(grid)
+		_statistics_labels.append(grid)
 	_statistics_tabs.tab_changed.connect(func(_index: int):
 		_collect_pause_focusables()
 		_wire_pause_focus_chain()
@@ -2674,16 +2650,147 @@ func _refresh_statistics() -> void:
 	var totals: Dictionary = meta.get("totals", {})
 	var bests: Dictionary = meta.get("bests", {})
 	var rows := [
-		[["RUNS STARTED", totals.get("runs", 0)], ["RUNS COMPLETED", totals.get("completed_runs", 0)], ["ENEMIES DEFEATED", totals.get("kills", 0)], ["BIOMASS COLLECTED", totals.get("biomass_collected", 0)], ["DEFENSES PLACED", totals.get("defenses_placed", 0)], ["TIME PLAYED", _format_play_time(float(totals.get("run_time", 0)))]],
-		[["HIGHEST WAVE", maxi(MetaProgression.get_high_wave(), int(bests.get("wave", 1)))], ["MOST ENEMIES DEFEATED", bests.get("kills", 0)], ["MOST BIOMASS COLLECTED", bests.get("biomass_collected", 0)], ["MOST DEFENSES PLACED", bests.get("defenses_placed", 0)], ["MOST SIMULTANEOUS DEFENSES", bests.get("peak_defenses", 0)], ["LONGEST RUN", _format_play_time(float(bests.get("run_time", 0)))]]
+		[["RUNS STARTED", totals.get("runs", 0)], ["RUNS COMPLETED", totals.get("completed_runs", 0)], ["ENEMIES DEFEATED", totals.get("kills", 0)], ["BIOMASS COLLECTED", totals.get("biomass_collected", 0)], ["DEFENSES PLACED", totals.get("defenses_placed", 0)], ["WAVES COMPLETED", totals.get("waves_completed", 0)], ["TIME PLAYED", _format_play_time(float(totals.get("run_time", 0)))]],
+		[["HIGHEST WAVE", maxi(MetaProgression.get_high_wave(), int(bests.get("wave", 1)))], ["MOST ENEMIES DEFEATED", bests.get("kills", 0)], ["MOST BIOMASS COLLECTED", bests.get("biomass_collected", 0)], ["MOST DEFENSES", bests.get("defenses_placed", 0)], ["MOST WAVES COMPLETED", bests.get("waves_completed", 0)], ["LONGEST RUN", _format_play_time(float(bests.get("run_time", 0)))]]
 	]
 	for index in range(2):
-		var text := "[table=2]"
+		var grid := _statistics_labels[index]
+		for child in grid.get_children():
+			grid.remove_child(child)
+			child.queue_free()
 		for row in rows[index]:
-			text += "[cell expand=1][color=#94a3b8]%s[/color][/cell][cell expand=1]%s[/cell]" % [row[0], str(int(row[1])) if row[1] is float else str(row[1])]
-		_statistics_labels[index].text = text + "[/table]"
+			for column in range(2):
+				var label := Label.new()
+				var row_height := ceilf(defeat_stats_label.get_theme_font("normal_font").get_height(defeat_stats_label.get_theme_font_size("normal_font_size")))
+				label.custom_minimum_size = Vector2(0, row_height)
+				label.clip_text = true
+				label.add_theme_font_size_override("font_size", defeat_stats_label.get_theme_font_size("normal_font_size"))
+				label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				label.size_flags_stretch_ratio = 3.0 if column == 0 else 1.0
+				label.text = str(int(row[column])) if row[column] is float else str(row[column])
+				label.add_theme_color_override("font_color", Color("94a3b8") if column == 0 else (Color("4ade80") if str(row[0]).contains("BIOMASS") else Color.WHITE))
+				grid.add_child(label)
 
 
 static func _format_play_time(seconds: float) -> String:
 	var total := int(seconds)
-	return "%dh %02dm %02ds" % [total / 3600, (total / 60) % 60, total % 60]
+	return "%dh %02dm %02ds" % [floori(total / 3600.0), floori(total / 60.0) % 60, total % 60]
+
+
+static func _format_biomass_cost(affordable: bool) -> String:
+	return "[color=%s]COST:[/color] [color=#4ade80]%d BIOMASS[/color]" % ["#4ade80" if affordable else "#ef4444", GameBalance.DEFENSE_COST]
+
+
+func _setup_resource_yield_label() -> void:
+	_resource_yield_label = RichTextLabel.new()
+	_resource_yield_label.name = "ResourceYield"
+	_resource_yield_label.bbcode_enabled = true
+	_resource_yield_label.fit_content = true
+	_resource_yield_label.scroll_active = false
+	_resource_yield_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_resource_yield_label.hide()
+	inspector_stats.get_parent().add_child(_resource_yield_label)
+	inspector_stats.get_parent().move_child(_resource_yield_label, inspector_stats.get_index() + 1)
+
+
+func set_resource_preview(bounties: Dictionary, wave_num: int, active: bool, remaining: Dictionary = {}, totals: Dictionary = {}) -> void:
+	_resource_bounties = bounties
+	_resource_remaining = remaining
+	_resource_totals = totals
+	_wave_resource_remaining = 0
+	_wave_resource_total = 0
+	for amount in remaining.values():
+		_wave_resource_remaining += int(amount)
+	for amount in totals.values():
+		_wave_resource_total += int(amount)
+	_resource_wave = wave_num
+	_resource_wave_active = active
+	_refresh_resource_yield()
+
+
+func _refresh_resource_yield() -> void:
+	if not is_instance_valid(_resource_yield_label):
+		return
+	_resource_yield_label.visible = _context_open and _context_mode == "info" and _inspected_tile_type in [HexDAG.NodeType.CORE, HexDAG.NodeType.SPAWNER] and not is_game_over_inspect
+	if not _resource_yield_label.visible:
+		return
+	var amount := int(_resource_bounties.get(inspected_defense_coord, 0))
+	var heading := "THIS WAVE" if _resource_wave_active else "NEXT WAVE"
+	_resource_yield_label.text = "[b]%s (%d):[/b] [color=#4ade80]%d BIOMASS[/color]" % [heading, _resource_wave, amount]
+	if _resource_wave_active:
+		var remaining := int(_resource_remaining.get(inspected_defense_coord, 0))
+		var total := int(_resource_totals.get(inspected_defense_coord, 0))
+		_resource_yield_label.text = "[b]THIS WAVE (%d):[/b] [color=#4ade80]%d / %d BIOMASS[/color]" % [_resource_wave, remaining, total]
+		_resource_yield_label.text += "\nRemaining / total. Next-wave yield updates after the frontier expands."
+	elif amount == 0:
+		_resource_yield_label.text += "\nNo resource blob will spawn here next wave."
+
+
+func _setup_reset_data_button() -> void:
+	if not GameBalance.DEBUG_TOOLS_ENABLED:
+		return
+	_reset_data_button = Button.new()
+	_reset_data_button.name = "ResetAllData"
+	_reset_data_button.text = "RESET ALL DATA"
+	_reset_data_button.custom_minimum_size = Vector2(0, 40)
+	_reset_data_button.add_theme_color_override("font_color", Color("ef4444"))
+	btn_add_biomass.get_parent().add_child(_reset_data_button)
+	_reset_data_button.pressed.connect(func(): _confirm_abandon_run(true))
+
+
+func refresh_after_data_reset(success: bool) -> void:
+	_refresh_statistics()
+	if _runs_list_vbox:
+		_refresh_runs_list()
+	_rebuild_controls_panel()
+	_rebuild_audio_panel()
+	var video_toggle := pause_menu_overlay.find_child("CrtToggle", true, false) as BaseButton
+	if video_toggle:
+		video_toggle.set_pressed_no_signal(true)
+	if is_instance_valid(_reset_data_button):
+		_reset_data_button.text = "RESET ALL DATA" if success else "RESET INCOMPLETE - CHECK LOG"
+
+
+func _setup_enemy_stat_bars() -> void:
+	_enemy_stats_container = VBoxContainer.new()
+	_enemy_stats_container.name = "EnemyStats"
+	inspector_stats.get_parent().add_child(_enemy_stats_container)
+	inspector_stats.get_parent().move_child(_enemy_stats_container, _resource_yield_label.get_index() + 1)
+	_enemy_profile_label = RichTextLabel.new()
+	_enemy_profile_label.bbcode_enabled = true
+	_enemy_profile_label.fit_content = true
+	_enemy_profile_label.scroll_active = false
+	_enemy_stats_container.add_child(_enemy_profile_label)
+	_enemy_potential_damage_label = Label.new()
+	_enemy_potential_damage_label.name = "PotentialCoreDamage"
+	_enemy_potential_damage_label.add_theme_font_size_override("font_size", 16)
+	_enemy_potential_damage_label.tooltip_text = "Total core damage if every enemy scheduled from this spawner reaches the core intact. Killing spore parents can change this total."
+	_enemy_stats_container.add_child(_enemy_potential_damage_label)
+	for key in ["MAX HP", "SPEED", "ARMOR"]:
+		var row := StatCompareBar.new()
+		row.set_values(key, 0, 0, 1)
+		_enemy_stats_container.add_child(row)
+		_enemy_stat_rows.append(row)
+	_enemy_stats_container.hide()
+
+
+func set_enemy_profiles(profiles: Dictionary, bounds: Dictionary) -> void:
+	_enemy_profiles = profiles
+	_enemy_stat_bounds = bounds
+	_refresh_enemy_stats()
+
+
+func _refresh_enemy_stats() -> void:
+	if not is_instance_valid(_enemy_stats_container):
+		return
+	_enemy_stats_container.visible = _context_open and _context_mode == "info" and _inspected_tile_type == HexDAG.NodeType.SPAWNER
+	if not _enemy_stats_container.visible:
+		return
+	var profile: Dictionary = _enemy_profiles.get(inspected_defense_coord, {})
+	_enemy_potential_damage_label.text = "POTENTIAL CORE DAMAGE: %d" % int(profile.get("potential_core_damage", 0))
+	_enemy_profile_label.text = "SPAWN STATS — WAVE %d\n%d ENEMIES · LEVELS %d–%d" % [_resource_wave, profile.get("count", 0), profile.get("min_level", 0), profile.get("max_level", 0)]
+	var keys := ["MAX HP", "SPEED", "ARMOR"]
+	for index in range(keys.size()):
+		var key: String = keys[index]
+		var value := float(profile.get(key, 0))
+		_enemy_stat_rows[index].set_values(key, value, value, _enemy_stat_bounds.get(key, 1), key != "SPEED")

@@ -17,6 +17,7 @@ const ROW_H := 26.0
 const FONT_SIZE := 16
 const COL_CURRENT := Color(0.22, 0.65, 0.95, 1.0) # blue
 const COL_PREVIEW := Color(0.30, 0.85, 0.45, 1.0) # green
+const COL_LOSS := Color(0.95, 0.3, 0.3, 1.0)
 const COL_TRACK := Color(0.12, 0.16, 0.22, 1.0)
 const COL_LABEL := Color(0.75, 0.82, 0.90, 1.0)
 const COL_VALUE := Color(0.85, 0.90, 0.95, 1.0)
@@ -72,19 +73,20 @@ func _draw() -> void:
 
 	var cur_t := clampf(cur / mx, 0.0, 1.0)
 	var pre_t := clampf(pre / mx, 0.0, 1.0)
-	if pre_t < cur_t:
-		pre_t = cur_t
 
 	var baseline := 19.0
 	draw_string(font, Vector2(0, baseline), label_text, HORIZONTAL_ALIGNMENT_LEFT, LABEL_W - 6, FONT_SIZE, COL_LABEL)
 
 	draw_rect(Rect2(bar_x, bar_y, bar_w, BAR_H), COL_TRACK)
-	var cur_w := bar_w * cur_t
+	var cur_w := bar_w * minf(cur_t, pre_t)
 	if cur_w > 0.5:
 		draw_rect(Rect2(bar_x, bar_y, cur_w, BAR_H), COL_CURRENT)
-	var pre_w := bar_w * pre_t
+	var pre_w := bar_w * maxf(pre_t, cur_t)
 	if pre_w > cur_w + 0.5:
-		draw_rect(Rect2(bar_x + cur_w, bar_y, pre_w - cur_w, BAR_H), COL_PREVIEW)
+		var improved := preview_value > current_value
+		if label_text == "MIN RANGE":
+			improved = not improved
+		draw_rect(Rect2(bar_x + cur_w, bar_y, pre_w - cur_w, BAR_H), COL_PREVIEW if improved else COL_LOSS)
 
 	var val: String
 	if as_flag:

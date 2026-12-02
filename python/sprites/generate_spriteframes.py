@@ -9,6 +9,8 @@ if str(_PYTHON_DIR) not in sys.path:
     sys.path.insert(0, str(_PYTHON_DIR))
 from sprite_config import FRAME_PX
 
+SLIME_NAMES = ("slime_acid", "slime_magma", "slime_void", "slime_crystal", "slime_spore")
+
 def get_texture_uid(import_path):
     if not os.path.exists(import_path):
         return None
@@ -215,7 +217,7 @@ def generate_standard_spriteframes(sprite_dir, out_dir):
         return None
 
     # Skip slime spawn sheets and base slime sheets (combined by generate_slime_spriteframes)
-    if name.endswith("_spawn") or name in ["slime_acid", "slime_magma", "slime_void", "slime_crystal", "slime_spore"]:
+    if name.endswith("_spawn") or name in SLIME_NAMES:
         return None
 
     meta_path = os.path.join(sprite_dir, "meta.json")
@@ -274,7 +276,7 @@ def generate_standard_spriteframes(sprite_dir, out_dir):
 
 def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    project_root = os.path.dirname(base_dir)
+    project_root = str(Path(__file__).resolve().parents[2])
     sprites_dir = os.path.join(project_root, "godot", "assets", "sprites")
     out_dir = os.path.join(project_root, "godot", "assets", "animations")
     os.makedirs(out_dir, exist_ok=True)
@@ -290,7 +292,7 @@ def main():
         generate_tower_spriteframes(tower, sprites_dir, out_dir)
 
     # 3. Combined Slime assets (default + spawn)
-    for slime in ["slime_acid", "slime_magma", "slime_void", "slime_crystal", "slime_spore"]:
+    for slime in SLIME_NAMES:
         generate_slime_spriteframes(slime, sprites_dir, out_dir)
 
 if __name__ == "__main__":

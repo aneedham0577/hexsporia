@@ -147,7 +147,7 @@ def main():
         generate_spriteframes.generate_tower_spriteframes(tower, str(args.godot_sprites), str(args.godot_animations))
 
     # 3c. Combined Slime SpriteFrames (default + spawn)
-    for slime in ["slime_acid", "slime_magma", "slime_void"]:
+    for slime in generate_spriteframes.SLIME_NAMES:
         generate_spriteframes.generate_slime_spriteframes(slime, str(args.godot_sprites), str(args.godot_animations))
 
     elapsed = time.perf_counter() - start_time

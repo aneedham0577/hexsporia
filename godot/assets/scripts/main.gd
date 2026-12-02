@@ -67,6 +67,9 @@ var wave_enemies_reached_core: int = 0
 var biomass: int = GameBalance.STARTING_BIOMATTER
 var biomass_collected: int = 0
 var defenses_placed: int = 0
+var waves_completed: int = 0
+var wave_resource_totals: Dictionary = {}
+var _enemy_preview_key: String = ""
 var enemies_killed: int = 0
 var peak_defenses: int = 0
 var run_time_seconds: float = 0.0
@@ -140,7 +143,6 @@ func _init_subsystems() -> void:
 	build_controller.tile_selected.connect(_on_tile_selected)
 	build_controller.start_wave_requested.connect(_on_start_wave_requested)
 	build_controller.reset_board_requested.connect(_on_reset_board_requested)
-	build_controller.confirm_requested.connect(_on_confirm_or_start_wave)
 	add_child(build_controller)
 
 	# 5. HUD
@@ -156,6 +158,7 @@ func _init_subsystems() -> void:
 	hud.restart_run_requested.connect(_on_restart_run_requested)
 	hud.save_and_quit_requested.connect(_on_save_and_quit_requested)
 	hud.abandon_run_requested.connect(_on_abandon_run_requested)
+	hud.reset_all_data_requested.connect(_on_reset_all_data_requested)
 	hud.resume_run_requested.connect(_on_resume_run_requested)
 	hud.quit_to_menu_requested.connect(_on_quit_to_menu_requested)
 	hud.defense_recycle_requested.connect(_on_defense_recycle_requested)
@@ -402,6 +405,7 @@ func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
 			if board_view:
 				board_view.set_selected_defense_coord(result["coord"], active_defenses)
 			var s_type = dag.spawner_types.get(result["coord"], 0)
+			_update_resource_preview()
 			hud.open_tile_inspector(result["coord"], node, s_type)
 	elif result["action"] == "inspect_fog":
 		if hud:
@@ -555,11 +559,6 @@ func _on_confirm_action_requested() -> void:
 			hud.advance_tutorial_on_action("merge")
 	_update_hud_display()
 	_refresh_hover_overlay()
-
-func _on_confirm_or_start_wave() -> void:
-	# Enter confirms only — never starts a wave (too easy to misclick).
-	if hud and hud.is_confirm_available():
-		_on_confirm_action_requested()
 
 func _on_defense_recycle_requested(coord: Vector2i) -> void:
 	if not _can_modify_board() or not GameBalance.DEBUG_TOOLS_ENABLED or not GameBalance.RECYCLE_ENABLED:
@@ -725,9 +724,7 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 	if is_game_over or not is_wave_active:
 		return
 	wave_enemies_reached_core += 1
-	var stats = GameBalance.SLIME_BASE_STATS.get(enemy.slime_type, {})
-	var base_dmg: int = stats.get("core_damage", 10)
-	var scaled_dmg = base_dmg * maxi(1, enemy.level)
+	var scaled_dmg := wave_manager.get_core_damage(enemy.slime_type, enemy.level)
 
 	core_health = maxi(0, core_health - scaled_dmg)
 	AudioManager.play_sfx("core_hit")
@@ -736,9 +733,8 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 	if board_view:
 		board_view.flash_core_damage()
 
-	# If all spawned enemies breached the core or health drops to 0, run is defeated
-	var all_breached = (wave_manager.is_spawning_complete() and wave_enemies_spawned > 0 and wave_enemies_reached_core >= wave_enemies_spawned)
-	if core_health <= 0 or all_breached:
+	# Breaches only defeat the run through actual core damage.
+	if core_health <= 0:
 		core_health = 0
 		_update_hud_display()
 		_on_game_over()
@@ -791,9 +787,11 @@ func _on_start_wave_requested() -> void:
 	hud.update_wave_status(wave_num, true, wave_manager.get_remaining_spawns_count() if wave_manager else 0, 0)
 	hud.advance_tutorial_on_action("start_wave")
 	_update_hud_display()
+	_refresh_selected_tile_context()
 	_refresh_hover_overlay()
 
 func _spawn_wave_resource_blobs(wave_num: int) -> void:
+	wave_resource_totals.clear()
 	for b in active_resource_blobs:
 		if is_instance_valid(b):
 			b.queue_free()
@@ -803,7 +801,7 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 		return
 
 	# 1. Reactor Core Freebie Resource Blob (constant reliable harvest on the core)
-	var core_bounty = 40
+	var core_bounty = GameBalance.CORE_BLOB_BOUNTY
 	var core_blob_hp = 60
 	var core_blob = ResourceBlob.new()
 	effects_node.add_child(core_blob)
@@ -839,6 +837,8 @@ func _spawn_wave_resource_blobs(wave_num: int) -> void:
 		blob.harvested.connect(_on_resource_blob_harvested)
 		active_resource_blobs.append(blob)
 
+	for blob in active_resource_blobs:
+		wave_resource_totals[blob.coord] = blob.bounty_value
 	if board_view:
 		board_view.update_spawner_resource_states(active_resource_blobs)
 
@@ -859,6 +859,7 @@ func _on_resource_blob_harvested(blob: ResourceBlob, _total_bounty: int) -> void
 func _on_wave_cleared() -> void:
 	if is_game_over or not is_wave_active:
 		return
+	waves_completed += 1
 	is_wave_active = false
 	wave_manager.stop()
 	AudioManager.play_sfx("wave_clear")
@@ -891,6 +892,8 @@ func _on_wave_cleared() -> void:
 		rebuild_board()
 
 	_update_hud_display()
+	_refresh_selected_tile_context()
+	_refresh_hover_overlay()
 	_save_current_run()
 
 func _on_game_over(record_result: bool = true, play_sound: bool = true) -> void:
@@ -925,6 +928,7 @@ func _on_game_over(record_result: bool = true, play_sound: bool = true) -> void:
 		"kills": enemies_killed,
 		"biomass_collected": biomass_collected,
 		"defenses_placed": defenses_placed,
+		"waves_completed": waves_completed,
 		"peak_defenses": peak_defenses,
 		"run_time": run_time_seconds,
 		"run_seed": run_seed,
@@ -972,6 +976,7 @@ func _save_current_run() -> bool:
 		"kills": enemies_killed,
 		"biomass_collected": biomass_collected,
 		"defenses_placed": defenses_placed,
+		"waves_completed": waves_completed,
 		"peak_defenses": peak_defenses,
 		"run_time": run_time_seconds,
 	}
@@ -1010,10 +1015,10 @@ func _on_resume_run_requested() -> void:
 	biomass = int(state.get("biomass", GameBalance.STARTING_BIOMATTER))
 	var wave_num = int(state.get("wave", 1))
 	core_max_health = GameBalance.get_core_max_hp(wave_num)
-	core_max_health = maxi(1, int(state.get("core_max_health", core_max_health)))
 	core_health = clampi(int(state.get("core_health", state.get("core_hp", core_max_health))), 0, core_max_health)
 	restore_defeat = restore_defeat or core_health <= 0
 	biomass_collected = int(state.get("biomass_collected", 0))
+	waves_completed = int(state.get("waves_completed", 0))
 	defenses_placed = int(state.get("defenses_placed", state.get("defenses", []).size()))
 	enemies_killed = int(state.get("kills", 0))
 	peak_defenses = int(state.get("peak_defenses", 0))
@@ -1191,6 +1196,7 @@ func reset_board(num_branches: int, seed_override: Variant = null) -> void:
 	is_wave_active = false
 	biomass_collected = 0
 	defenses_placed = 0
+	waves_completed = 0
 	enemies_killed = 0
 	peak_defenses = 0
 	run_time_seconds = 0.0
@@ -1226,6 +1232,7 @@ func _update_hud_display() -> void:
 			hud.set_spike_counts(combat_system.get_spike_counts())
 		hud.update_selection(build_controller.selected_defense_type if build_controller else 0)
 		if dag:
+			_update_resource_preview()
 			hud.update_step_count(dag.step_count, biomass)
 			hud.update_spore_health(core_health, core_max_health, dag.spawners.size())
 			var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
@@ -1243,3 +1250,95 @@ func _advance_debug_steps(count: int) -> void:
 	core_health = core_max_health
 	rebuild_board()
 	_save_current_run()
+
+
+func _update_resource_preview() -> void:
+	if not hud or not dag:
+		return
+	var wave_num := maxi(1, dag.step_count)
+	var budget := GameBalance.get_total_resource_budget(wave_num, dag.spawners.size())
+	var bounties := GameBalance.distribute_spawner_resources(dag.spawners, dag.dist_from_core, dag.core, budget)
+	bounties[dag.core] = GameBalance.CORE_BLOB_BOUNTY
+	var remaining: Dictionary = {}
+	if is_wave_active:
+		for coord in wave_resource_totals:
+			remaining[coord] = 0
+		for blob in active_resource_blobs:
+			if is_instance_valid(blob):
+				remaining[blob.coord] = maxi(0, blob.bounty_value - blob.harvested_amount)
+	hud.set_resource_preview(bounties, wave_num, is_wave_active, remaining, wave_resource_totals if is_wave_active else {})
+	_update_enemy_previews(wave_num)
+
+
+func _on_reset_all_data_requested() -> void:
+	if not GameBalance.DEBUG_TOOLS_ENABLED:
+		return
+	# Stop the current run without saving or awarding progression.
+	_on_quit_to_menu_requested()
+	var router := get_node_or_null("/root/InputRouter")
+	if router:
+		router.reset_to_defaults()
+	AudioManager.reset_mixer_defaults()
+	AudioManager.set_arcade_audio_enabled(false, false)
+	if hud:
+		hud.crt_toggled.emit(true)
+	var reset_ok := SaveManager.reset_all_data()
+	if hud:
+		hud.refresh_after_data_reset(reset_ok)
+
+
+func _refresh_selected_tile_context() -> void:
+	if not hud or not hud._context_open or not build_controller.has_selection():
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	var coord := build_controller.selected_tile
+	var node := dag.get_node(coord)
+	if node == null:
+		if dag.cached_boundary.has(coord):
+			hud.open_fog_inspector(coord)
+		else:
+			build_controller.clear_selection()
+		return
+	if node.type == HexDAG.NodeType.DEFENSE:
+		for defense in active_defenses:
+			if is_instance_valid(defense) and defense.coord == coord:
+				hud.open_inspector(coord, defense, build_controller.highlighted_type)
+				break
+	else:
+		hud.open_tile_inspector(coord, node, dag.spawner_types.get(coord, 0))
+	# If a transition removed the focused action, leave focus on the reachable header.
+	if focused and (not focused.is_visible_in_tree() or focused is BaseButton and focused.disabled):
+		hud.btn_close_inspector.grab_focus()
+
+
+func _update_enemy_previews(wave_num: int) -> void:
+	var key := "%d:%d:%d:%d:%d" % [run_seed, wave_num, dag.spawners.hash(), dag.spawner_types.hash(), dag.dist_from_core.hash()]
+	if key == _enemy_preview_key:
+		return
+	_enemy_preview_key = key
+	# A separate RNG previews the exact schedule without advancing gameplay RNG state.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = RunRng.hash_seed(run_seed, "wave", wave_num)
+	var plan := WaveManager.new(dag)
+	plan.prepare_wave(wave_num, rng)
+	var profiles: Dictionary = {}
+	var max_level := 1
+	for event in plan.scheduled_spawns:
+		max_level = maxi(max_level, event.level)
+		var profile: Dictionary = profiles.get(event.spawner_coord, {"count": 0, "min_level": event.level, "max_level": event.level})
+		profile["count"] += 1
+		profile["potential_core_damage"] = int(profile.get("potential_core_damage", 0)) + plan.get_core_damage(event.slime_type, event.level)
+		profile["min_level"] = mini(profile["min_level"], event.level)
+		profile["max_level"] = maxi(profile["max_level"], event.level)
+		var stats: Dictionary = GameBalance.SLIME_BASE_STATS[event.slime_type]
+		profile["MAX HP"] = GameBalance.get_enemy_max_hp(stats["base_hp"], profile["max_level"])
+		profile["SPEED"] = stats["speed"]
+		profile["ARMOR"] = stats.get("flat_armor", 0)
+		profile["CORE DAMAGE"] = plan.get_core_damage(event.slime_type, profile["max_level"])
+		profiles[event.spawner_coord] = profile
+	var bounds := {"MAX HP": 1.0, "SPEED": 1.0, "ARMOR": 1.0, "CORE DAMAGE": float(max_level * 10)}
+	for stats in GameBalance.SLIME_BASE_STATS.values():
+		bounds["MAX HP"] = maxf(bounds["MAX HP"], GameBalance.get_enemy_max_hp(stats["base_hp"], max_level))
+		bounds["SPEED"] = maxf(bounds["SPEED"], stats["speed"])
+		bounds["ARMOR"] = maxf(bounds["ARMOR"], stats.get("flat_armor", 0))
+	hud.set_enemy_profiles(profiles, bounds)

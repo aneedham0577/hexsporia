@@ -91,6 +91,7 @@ func prepare_wave(wave_num: int, wave_rng: RandomNumberGenerator = null) -> void
 				event.spawn_seed = wave_rng.randi() if wave_rng else (c_idx * 1000 + member_idx)
 				scheduled_spawns.append(event)
 
+
 	# Sort by launch tick ascending
 	scheduled_spawns.sort_custom(func(a, b): return a.launch_tick < b.launch_tick)
 
@@ -157,3 +158,14 @@ func deserialize(data: Dictionary) -> void:
 		ev.level = int(entry.get("level", 1))
 		ev.spawn_seed = int(entry.get("spawn_seed", 0))
 		scheduled_spawns.append(ev)
+
+
+func get_core_damage(slime_type: String, level: int) -> int:
+	return GameBalance.get_enemy_core_damage(slime_type, level)
+
+
+func get_scheduled_core_damage() -> int:
+	var damage := 0
+	for event in scheduled_spawns:
+		damage += get_core_damage(event.slime_type, event.level)
+	return damage

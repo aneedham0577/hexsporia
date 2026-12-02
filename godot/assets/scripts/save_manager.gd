@@ -186,7 +186,7 @@ static func load_game() -> Dictionary:
 
 ## Reject malformed input before it reaches typed model/entity restoration.
 static func _valid_state(data: Dictionary) -> bool:
-	for key in ["version", "wave", "biomass", "core_health", "core_max_health", "core_hp", "kills", "biomass_collected", "defenses_placed", "peak_defenses", "run_time", "updated_at"]:
+	for key in ["version", "wave", "biomass", "core_health", "core_max_health", "core_hp", "kills", "biomass_collected", "defenses_placed", "waves_completed", "peak_defenses", "run_time", "updated_at"]:
 		if data.has(key) and not _number(data[key]):
 			return false
 	if data.has("run_seed"):
@@ -204,7 +204,7 @@ static func _valid_state(data: Dictionary) -> bool:
 	for key in ["is_game_over", "is_wave_active"]:
 		if data.has(key) and not data[key] is bool:
 			return false
-	for key in ["wave", "biomass", "core_health", "core_max_health", "core_hp", "kills", "biomass_collected", "defenses_placed", "peak_defenses", "run_time"]:
+	for key in ["wave", "biomass", "core_health", "core_max_health", "core_hp", "kills", "biomass_collected", "defenses_placed", "waves_completed", "peak_defenses", "run_time"]:
 		if float(data.get(key, 0)) < 0 or float(data.get(key, 0)) > 1.0e9:
 			return false
 	if int(data.get("wave", 1)) < 1 or int(data.get("wave", 1)) > 100000:
@@ -245,3 +245,18 @@ static func _valid_state(data: Dictionary) -> bool:
 
 static func _number(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and absf(float(value)) <= 1.0e15
+
+
+static func reset_all_data() -> bool:
+	# Delete only this game's known saves and settings; leave logs and unrelated files alone.
+	var paths: Array[String] = [SAVE_PATH, SAVE_PATH + ".tmp", "user://meta_progression.json", "user://audio_settings.cfg", "user://video_settings.cfg", "user://input_bindings.cfg"]
+	if DirAccess.dir_exists_absolute(RUNS_DIR):
+		for filename in DirAccess.get_files_at(RUNS_DIR):
+			if filename.ends_with(".json") or filename.ends_with(".json.tmp"):
+				paths.append(RUNS_DIR.path_join(filename))
+	var success := true
+	for path in paths:
+		if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK:
+			push_error("Could not reset game data: " + path)
+			success = false
+	return success

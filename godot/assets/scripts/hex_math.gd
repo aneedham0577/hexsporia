@@ -99,11 +99,9 @@ static func tiles_to_pixel_dist(tiles: float, radius: float = DEFAULT_HEX_RADIUS
 static func pixel_to_tiles_dist(pixels: float, radius: float = DEFAULT_HEX_RADIUS) -> float:
 	return pixels / (SQRT3 * radius)
 
-## Computes the corner vertex radius for a hexagonal Line2D indicator
-## so that its flat edges align flush with the tile boundaries at range_tiles distance.
-## (Formula: flat_edge_dist / cos(30 deg) = 2.0 * range_tiles * radius)
+## Circular indicators use the same center-to-center Euclidean radius as targeting.
 static func range_to_indicator_radius(range_tiles: float, radius: float = DEFAULT_HEX_RADIUS) -> float:
-	return 2.0 * range_tiles * radius
+	return tiles_to_pixel_dist(range_tiles, radius)
 
 ## Axial distance between two hex coordinates (cube coordinate Manhattan metric / 2)
 static func hex_distance(a: Vector2i, b: Vector2i = Vector2i.ZERO) -> int:

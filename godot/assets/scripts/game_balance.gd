@@ -45,9 +45,9 @@ static func get_max_spores(step_count: int, num_branches: int) -> int:
 ## Total wave threat budget (total levels across all spawners): scales as O(w^THREAT_EXPONENT)
 static func get_total_threat(step_count: int, num_spawners: int) -> int:
 	var w = float(maxi(1, step_count))
-	var base = int(round(pow(w, THREAT_EXPONENT) * 3.2))
-	# Ensure each spawner gets at least 3 levels
-	return maxi(num_spawners * 3, base)
+	var base = int(round(pow(w, THREAT_EXPONENT) * 3.0))
+	# Frontier floor averages 2.5 levels per spawner.
+	return maxi(ceili(num_spawners * 2.5), base)
 
 ## Distributes total threat (levels) across spawners proportionally to distance from core
 static func distribute_spawner_threat(spawners: Array[Vector2i], dist_map: Dictionary, core: Vector2i, total_threat: int) -> Dictionary:
@@ -62,24 +62,21 @@ static func distribute_spawner_threat(spawners: Array[Vector2i], dist_map: Dicti
 		sp_dists.append(d)
 		total_dist += d
 
+	# Reserve the same minimum for every spawner, then apportion the remainder.
+	# Clamping independent weighted shares can otherwise exceed the total budget.
+	var minimum := mini(2, floori(float(maxi(0, total_threat)) / spawners.size()))
+	var remaining := maxi(0, total_threat - minimum * spawners.size())
 	var remainders: Array[Dictionary] = []
-	var allocated_sum: int = 0
-
+	var allocated_sum := 0
 	for i in range(spawners.size()):
-		var sp = spawners[i]
-		var exact_share = (sp_dists[i] / total_dist) * float(total_threat)
-		var int_part = maxi(2, int(floor(exact_share)))
-		var rem = exact_share - float(int_part)
-		result[sp] = int_part
-		allocated_sum += int_part
-		remainders.append({"spawner": sp, "rem": rem})
-
-	if allocated_sum < total_threat:
-		remainders.sort_custom(func(a, b): return a["rem"] > b["rem"])
-		var diff = total_threat - allocated_sum
-		for i in range(mini(diff, remainders.size())):
-			var sp = remainders[i]["spawner"]
-			result[sp] += 1
+		var exact_share: float = remaining * sp_dists[i] / total_dist
+		var units := floori(exact_share)
+		result[spawners[i]] = minimum + units
+		allocated_sum += minimum + units
+		remainders.append({"spawner": spawners[i], "rem": exact_share - units})
+	remainders.sort_custom(func(a, b): return a["rem"] > b["rem"])
+	for i in range(total_threat - allocated_sum):
+		result[remainders[i]["spawner"]] += 1
 
 	return result
 
@@ -162,23 +159,23 @@ const SLIME_BASE_STATS: Dictionary = {
 	"slime_magma": {
 		"speed": 0.90,
 		"base_hp": 125,         # Slightly increased from 100
-		"core_damage": 25
+		"core_damage": 10
 	},
 	"slime_void": {
 		"speed": 1.10,
 		"base_hp": 75,          # Slightly increased from 60
-		"core_damage": 15
+		"core_damage": 10
 	},
 	"slime_crystal": {
 		"speed": 0.65,          # Slow, heavily armored tank
 		"base_hp": 180,
-		"core_damage": 30,
+		"core_damage": 10,
 		"flat_armor": 4         # Takes -4 damage from kinetic bullet hits
 	},
 	"slime_spore": {
 		"speed": 1.30,          # Fast swarm runner
 		"base_hp": 45,
-		"core_damage": 8,
+		"core_damage": 10,
 		"split_on_death": true  # Spawns mini-spores upon defeat
 	}
 }
@@ -210,12 +207,15 @@ const MERGE_BONUS_DAMAGE: int = 15
 
 ## Core maximum hit points scaling per wave
 static func get_core_max_hp(wave_num: int) -> int:
-	return 100 + (maxi(1, wave_num) - 1) * 25
+	return 25 * maxi(1, wave_num)
 
 # ==============================================================================
 # 6. RESOURCE BUDGETING & FRONTIER HARVEST
 # ==============================================================================
 const BASE_BOUNTY_PER_SPAWNER: int = 50
+const CORE_BLOB_BOUNTY: int = 40
+## Resource targets can overlap the engagement band by this radius.
+const RESOURCE_BLOB_TARGET_RADIUS_TILES: float = 0.4
 
 ## Total resource budget per wave:
 ## Scales strictly with O(w^INCOME_EXPONENT). Since cumulative defenses scale as the integral
@@ -371,3 +371,7 @@ static func get_defense_stat(def_type: int, key: String, default_val = null):
 	if DEFENSE_STATS.has(def_type):
 		return DEFENSE_STATS[def_type].get(key, default_val)
 	return default_val
+
+
+static func get_enemy_core_damage(_slime_type: String, level: int) -> int:
+	return 10 * maxi(1, level)

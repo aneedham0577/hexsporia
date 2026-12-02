@@ -95,6 +95,19 @@ func _in_engagement_band(d: float) -> bool:
 	## Outside inner deadzone, inside outer reach — the only band that may open fire.
 	return d <= range_px + 0.01 and d >= min_range_px - 0.01
 
+func _target_radius_px(target: Node2D) -> float:
+	return HexMath.tiles_to_pixel_dist(GameBalance.RESOURCE_BLOB_TARGET_RADIUS_TILES) if target is ResourceBlob else 0.0
+
+
+func _target_in_outer_range(target: Node2D) -> bool:
+	return global_position.distance_to(target.global_position) <= range_px + _target_radius_px(target) + 0.01
+
+
+func _target_in_engagement_band(target: Node2D) -> bool:
+	var distance := global_position.distance_to(target.global_position)
+	var radius := _target_radius_px(target)
+	return distance <= range_px + radius + 0.01 and distance + radius >= min_range_px - 0.01
+
 func _aim_aligned() -> bool:
 	return absf(angle_difference(simulation_aim_rad, target_angle_rad)) <= AIM_ALIGN_RAD
 
@@ -314,8 +327,7 @@ func is_targeting_blob() -> bool:
 func can_reach_any_blob(blobs: Array) -> bool:
 	for b in blobs:
 		if is_instance_valid(b) and not b.is_queued_for_deletion() and b.health > 0:
-			var d = global_position.distance_to(b.global_position)
-			if d >= min_range_px and d <= range_px:
+			if _target_in_engagement_band(b):
 				return true
 	return false
 
@@ -350,7 +362,7 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG
 			current_intra_burst_delay -= 1
 
 		if current_intra_burst_delay <= 0:
-			if _is_target_valid(target_entity) and _in_engagement_band(global_position.distance_to(target_entity.global_position)):
+			if _is_target_valid(target_entity) and _target_in_engagement_band(target_entity):
 				_dispatch_single_shot(target_entity)
 				shots_fired_in_burst += 1
 				if shots_fired_in_burst >= attributes.burst_count:
@@ -386,7 +398,7 @@ func update_combat(_delta: float, enemies: Array, blobs: Array = [], dag: HexDAG
 		_advance_combat_aim(track_entity)
 		current_lock_on_ticks += 1
 
-		var can_fire := _in_engagement_band(global_position.distance_to(track_entity.global_position))
+		var can_fire := _target_in_engagement_band(track_entity)
 		if can_fire \
 		and current_lock_on_ticks >= attributes.targeting_ticks \
 		and current_inter_burst_cooldown <= 0 \
@@ -409,8 +421,7 @@ func _refresh_track_and_fire_targets(enemies: Array, blobs: Array) -> void:
 					_release_seed_burst_anchor()
 					break
 		else:
-			var td = global_position.distance_to(track_entity.global_position)
-			if not _is_target_valid(track_entity) or not _in_outer_range(td):
+			if not _is_target_valid(track_entity) or not _target_in_outer_range(track_entity):
 				track_entity = null
 				target_entity = null
 				current_lock_on_ticks = 0
@@ -428,9 +439,9 @@ func _refresh_track_and_fire_targets(enemies: Array, blobs: Array) -> void:
 		current_lock_on_ticks = 0
 		# Prefer a fireable (engagement-band) contact; otherwise track closest in outer range.
 		var best_engage: Node2D = null
-		var best_engage_d := range_px
+		var best_engage_d := INF
 		var best_outer: Node2D = null
-		var best_outer_d := range_px
+		var best_outer_d := INF
 		for e in enemies:
 			if not _is_target_valid(e):
 				continue
@@ -449,12 +460,12 @@ func _refresh_track_and_fire_targets(enemies: Array, blobs: Array) -> void:
 				if not _is_target_valid(b):
 					continue
 				var d = global_position.distance_to(b.global_position)
-				if not _in_outer_range(d):
+				if not _target_in_outer_range(b):
 					continue
 				if d < best_outer_d:
 					best_outer_d = d
 					best_outer = b
-				if _in_engagement_band(d) and d < best_engage_d:
+				if _target_in_engagement_band(b) and d < best_engage_d:
 					best_engage_d = d
 					best_engage = b
 

@@ -276,7 +276,15 @@ func setup(p_type: String, p_start: Vector2i, p_target: Vector2i, p_level: int =
 	if anim_sprite:
 		anim_sprite.rotation_degrees = current_angle
 
-func merge_with(other: Enemy) -> void:
+func can_merge_with(other: Enemy) -> bool:
+	if not is_instance_valid(other) or other == self or is_queued_for_deletion() or other.is_queued_for_deletion() or health <= 0 or other.health <= 0:
+		return false
+	return not (slime_type == "slime_spore" and other.slime_type == "slime_spore")
+
+
+func merge_with(other: Enemy) -> bool:
+	if not can_merge_with(other):
+		return false
 	# Calculate new level and dominant type
 	var new_lvl = level + other.level
 	var dominant_type = slime_type
@@ -309,6 +317,8 @@ func merge_with(other: Enemy) -> void:
 		anim_sprite.modulate = Color(2.5, 2.5, 1.2, 1.0)
 		t.tween_property(anim_sprite, "modulate", Color.WHITE, 0.22)
 		t.tween_property(self, "scale", Vector2(base_scale, base_scale), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	return true
 
 func _finish_emergence() -> void:
 	is_emerging = false
