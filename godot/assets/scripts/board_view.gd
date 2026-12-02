@@ -41,6 +41,9 @@ const TEX_SELECT: Texture2D = preload("res://assets/sprites/overlay_selection/sh
 var hover_outline: Sprite2D = null
 var selection_outline: Sprite2D = null
 var preview_range_sprite: RangeRingDrawer = null
+var preview_ghost: Defense = null
+var _previewed_defense: Defense = null
+var _previewed_donor_type: int = -1
 var selected_defense_coord: Vector2i = Vector2i(-999, -999)
 
 var dag: HexDAG = null
@@ -77,6 +80,14 @@ func _setup_overlays() -> void:
 	preview_range_sprite.z_as_relative = false
 	preview_range_sprite.z_index = 35
 	add_child(preview_range_sprite)
+
+	preview_ghost = Defense.new()
+	preview_ghost.is_preview = true
+	preview_ghost.visible = false
+	preview_ghost.modulate = Color(1.0, 1.0, 1.0, 0.55)
+	preview_ghost.z_as_relative = false
+	preview_ghost.z_index = 40
+	add_child(preview_ghost)
 
 func clear_board() -> void:
 	if tiles_node:
@@ -296,6 +307,7 @@ func clear_selection_overlays(active_defenses: Array = []) -> void:
 	for d in active_defenses:
 		if is_instance_valid(d):
 			d.set_highlight(false)
+			d.set_merge_preview(null)
 
 func _apply_selection_range(selected_tile: Vector2i, highlighted_type: int, active_defenses: Array) -> void:
 	var has_selection := selected_tile != Vector2i(-999, -999) and dag != null and dag.nodes.has(selected_tile)
@@ -315,15 +327,53 @@ func _apply_selection_range(selected_tile: Vector2i, highlighted_type: int, acti
 		return
 
 	if sel_node.type == HexDAG.NodeType.GROUND and highlighted_type >= 0:
+		if is_instance_valid(_previewed_defense):
+			_previewed_defense.set_merge_preview(null)
+			_previewed_defense = null
+			_previewed_donor_type = -1
 		_update_preview_range(selected_tile, highlighted_type)
+		var place_attrs := DefenseAttributes.new()
+		place_attrs.base_archetype = highlighted_type
+		place_attrs.merge_level = 1
+		_update_preview_ghost(selected_tile, place_attrs)
 		for d in active_defenses:
 			if is_instance_valid(d):
 				d.set_highlight(false)
 	elif sel_node.type == HexDAG.NodeType.DEFENSE:
-		_hide_preview_range()
+		if preview_range_sprite:
+			preview_range_sprite.visible = false
+		if preview_ghost:
+			preview_ghost.visible = false
+		var target_def: Defense = null
 		for d in active_defenses:
 			if is_instance_valid(d):
 				d.set_highlight(d.coord == selected_tile)
+				if d.coord == selected_tile:
+					target_def = d
+				else:
+					d.set_merge_preview(null)
+		if target_def and target_def.attributes and target_def.attributes.merge_level < 3 and highlighted_type >= 0:
+			if _previewed_defense != target_def or _previewed_donor_type != highlighted_type:
+				if is_instance_valid(_previewed_defense) and _previewed_defense != target_def:
+					_previewed_defense.set_merge_preview(null)
+				var base_attrs: DefenseAttributes = target_def._saved_attrs_for_preview if target_def._saved_attrs_for_preview != null else target_def.attributes
+				var merge_attrs := DefenseAttributes.new()
+				merge_attrs.base_archetype = base_attrs.base_archetype
+				merge_attrs.merge_level = base_attrs.merge_level + 1
+				merge_attrs.donor_1 = base_attrs.donor_1
+				merge_attrs.donor_2 = base_attrs.donor_2
+				if merge_attrs.donor_1 == -1:
+					merge_attrs.donor_1 = highlighted_type
+				else:
+					merge_attrs.donor_2 = highlighted_type
+				_previewed_defense = target_def
+				_previewed_donor_type = highlighted_type
+				target_def.set_merge_preview(merge_attrs)
+		elif target_def:
+			target_def.set_merge_preview(null)
+			if _previewed_defense == target_def:
+				_previewed_defense = null
+				_previewed_donor_type = -1
 	else:
 		_hide_preview_range()
 		for d in active_defenses:
@@ -333,6 +383,41 @@ func _apply_selection_range(selected_tile: Vector2i, highlighted_type: int, acti
 func _hide_preview_range() -> void:
 	if preview_range_sprite:
 		preview_range_sprite.visible = false
+	_hide_preview_ghost()
+
+func _hide_preview_ghost() -> void:
+	if preview_ghost:
+		preview_ghost.visible = false
+	if is_instance_valid(_previewed_defense):
+		_previewed_defense.set_merge_preview(null)
+		_previewed_defense = null
+		_previewed_donor_type = -1
+
+func get_preview_idle_state() -> Dictionary:
+	if preview_ghost == null:
+		return {}
+	var rot := preview_ghost.head_pivot.rotation if preview_ghost.head_pivot else 0.0
+	return {
+		"rotation": rot,
+		"target_angle_rad": preview_ghost.target_angle_rad,
+	}
+
+func _update_preview_ghost(center_coord: Vector2i, attrs: DefenseAttributes) -> void:
+	if preview_ghost == null or attrs == null:
+		return
+	var target_pos := HexMath.hex_to_pixel(center_coord)
+	if (
+		preview_ghost.visible
+		and preview_ghost.position == target_pos
+		and preview_ghost.attributes != null
+		and preview_ghost.attributes.base_archetype == attrs.base_archetype
+		and preview_ghost.attributes.merge_level == attrs.merge_level
+	):
+		return
+	preview_ghost.attributes = attrs
+	preview_ghost._update_merge_visuals()
+	preview_ghost.position = target_pos
+	preview_ghost.visible = true
 
 func _update_preview_range(center_coord: Vector2i, selected_defense_type: int) -> void:
 	if not preview_range_sprite or selected_defense_type == -1:

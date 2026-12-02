@@ -177,3 +177,42 @@ static func resolve_composite(attr: DefenseAttributes) -> Dictionary:
 		}
 
 	return result
+
+static func build_composite_sprites(
+	attrs: DefenseAttributes,
+	base_parent: Node2D,
+	head_parent: Node2D,
+	randomize_frame: bool = false,
+) -> Dictionary:
+	var sprites: Dictionary = {}
+	var resolved := resolve_composite(attrs)
+	for slot_idx in [
+		Slot.BASE_MOUNT,
+		Slot.CENTER_HEAD,
+		Slot.MODULE_LEFT,
+		Slot.MODULE_RIGHT,
+	]:
+		var def = resolved.get(slot_idx)
+		if def == null or not ResourceLoader.exists(def["path"]):
+			continue
+		var spr := Sprite2D.new()
+		spr.name = "Part_" + def["id"]
+		spr.texture = load(def["path"])
+		spr.hframes = def["hframes"]
+		spr.frame = (randi() % def["hframes"]) if (randomize_frame and def["hframes"] > 1) else 0
+		HexMath.apply_art_scale(spr)
+		spr.z_index = def["z_index"]
+		spr.set_meta("part_id", def["id"])
+		if slot_idx == Slot.BASE_MOUNT:
+			base_parent.add_child(spr)
+		else:
+			head_parent.add_child(spr)
+		sprites[slot_idx] = spr
+	return sprites
+
+static func step_idle_frames(nodes: Array, steps: int) -> void:
+	if steps <= 0:
+		return
+	for node in nodes:
+		if is_instance_valid(node) and node is Sprite2D and node.hframes > 1:
+			node.frame = (node.frame + steps) % node.hframes

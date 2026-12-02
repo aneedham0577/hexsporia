@@ -603,6 +603,12 @@ func _spawn_defense_instance(coord: Vector2i, sub_type: int) -> void:
 
 	defenses_node.add_child(def)
 	def.setup(coord, sub_type)
+	if board_view:
+		var idle_state: Dictionary = board_view.get_preview_idle_state()
+		if not idle_state.is_empty():
+			def.target_angle_rad = float(idle_state.get("target_angle_rad", 0.0))
+			if def.head_pivot:
+				def.head_pivot.rotation = float(idle_state.get("rotation", 0.0))
 	def.combat_rng = combat_rng
 	def.projectile_fired.connect(_on_defense_projectile_fired)
 	active_defenses.append(def)

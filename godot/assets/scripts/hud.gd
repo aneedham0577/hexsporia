@@ -1155,9 +1155,9 @@ func _refresh_confirm_for_highlight() -> void:
 			inspector_notice.text = "[color=#ef4444]Cannot build during active wave.[/color]"
 			_set_confirm(false, "WAVE IN PROGRESS")
 		else:
-			inspector_notice.text = "[color=#94a3b8]Pick a type, then Confirm Place (100).[/color]"
+			inspector_notice.text = "[color=#94a3b8]Cost: %d Biomass[/color]" % GameBalance.DEFENSE_COST
 			var can := current_biomass >= GameBalance.DEFENSE_COST
-			_set_confirm(can, "CONFIRM PLACE — %s (100)" % WEAPON_NAMES[selected_type])
+			_set_confirm(can, "CONFIRM")
 	elif _context_mode == "defense":
 		_set_type_picker_visible(true)
 		_fill_merge_preview(selected_type)
@@ -1166,7 +1166,7 @@ func _refresh_confirm_for_highlight() -> void:
 			_set_confirm(false, "WAVE IN PROGRESS")
 		else:
 			var can_merge := inspected_attributes != null and inspected_attributes.merge_level < 3 and current_biomass >= GameBalance.DEFENSE_COST
-			_set_confirm(can_merge, "CONFIRM MERGE — +%s (100)" % WEAPON_NAMES[selected_type])
+			_set_confirm(can_merge, "CONFIRM")
 	else:
 		_set_type_picker_visible(false)
 		_set_recycle_slot(false)
@@ -1179,7 +1179,7 @@ func _set_confirm(enabled: bool, label: String = "CONFIRM") -> void:
 		# Keep Confirm in layout for place/merge so Recycle appearing never shifts it.
 		btn_confirm.visible = enabled or _context_mode in ["ground", "defense"]
 		btn_confirm.disabled = not enabled
-		btn_confirm.text = label if enabled else "CONFIRM (UNAVAILABLE)"
+		btn_confirm.text = label if enabled else "UNAVAILABLE"
 
 func close_inspector() -> void:
 	var was_open = _context_open

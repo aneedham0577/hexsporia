@@ -22,8 +22,8 @@ var min_range_px: float = 0.0
 var coord: Vector2i
 var attributes: DefenseAttributes = null
 
-@onready var base_sprite: Sprite2D = $BaseSprite
-@onready var head_sprite: AnimatedSprite2D = $HeadSprite
+@onready var base_sprite: Sprite2D = get_node_or_null("BaseSprite")
+@onready var head_sprite: AnimatedSprite2D = get_node_or_null("HeadSprite")
 var range_sprite: RangeRingDrawer = null
 var min_range_sprite: RangeRingDrawer = null
 
@@ -31,6 +31,7 @@ var min_range_sprite: RangeRingDrawer = null
 var tier_pips_node: Node2D = null
 
 # Modular Visual Component Slots
+var is_preview: bool = false
 var head_pivot: Node2D = null
 var slot_sprites: Dictionary = {} # slot (int) -> Sprite2D
 var current_barrel_recoil: float = 0.0
@@ -181,6 +182,22 @@ func merge_with(donor_attr: DefenseAttributes) -> bool:
 	t.tween_property(self, "scale", Vector2(1.25, 1.25), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.chain().tween_property(self, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	return true
+
+var _saved_attrs_for_preview: DefenseAttributes = null
+
+func set_merge_preview(preview_attrs: DefenseAttributes) -> void:
+	if preview_attrs == null:
+		if _saved_attrs_for_preview != null:
+			attributes = _saved_attrs_for_preview
+			_saved_attrs_for_preview = null
+			_update_merge_visuals()
+			modulate = Color(1.0, 1.0, 1.0, 1.0)
+		return
+	if _saved_attrs_for_preview == null:
+		_saved_attrs_for_preview = attributes
+	attributes = preview_attrs
+	_update_merge_visuals()
+	modulate = Color(1.15, 1.15, 1.15, 0.85)
 
 func _update_merge_visuals() -> void:
 	if attributes == null:
