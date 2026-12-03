@@ -2101,11 +2101,6 @@ func _rebuild_audio_panel() -> void:
 		root.add_child(row)
 		sliders.append(slider)
 
-	var arcade_toggle := CheckButton.new()
-	arcade_toggle.text = "ARCADE / 8-BIT AUDIO FILTER"
-	arcade_toggle.set_pressed_no_signal(AudioManager.arcade_audio_enabled)
-	arcade_toggle.toggled.connect(func(enabled: bool): AudioManager.set_arcade_audio_enabled(enabled))
-	root.add_child(arcade_toggle)
 
 	var btn_reset_audio := Button.new()
 	btn_reset_audio.text = "RESET AUDIO"
