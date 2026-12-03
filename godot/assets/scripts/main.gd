@@ -74,7 +74,8 @@ var _enemy_preview_key: String = ""
 var enemies_killed: int = 0
 var peak_defenses: int = 0
 var run_time_seconds: float = 0.0
-var last_selected_tile: Vector2i = Vector2i(-999, -999)
+var last_selected_tile: Vector2i = Vector2i.ZERO
+var _has_last_selected: bool = false
 
 func _ready() -> void:
 	_init_layers()
@@ -100,6 +101,11 @@ func _init_subsystems() -> void:
 	camera = CameraController.new()
 	camera.hex_clicked.connect(_on_hex_clicked)
 	camera.hex_hovered.connect(_on_hex_hovered)
+	if hud:
+		hud.mouse_hidden.connect(func():
+			if hud._context_open or (camera and not camera.is_gamepad_mode):
+				_clear_hex_hover()
+		)
 	add_child(camera)
 	AudioManager.register_camera(camera)
 
@@ -455,7 +461,7 @@ func _on_hex_clicked(clicked_hex: Vector2i, is_secondary: bool = false) -> void:
 	_refresh_hover_overlay()
 
 func _on_tile_selected(coord: Vector2i) -> void:
-	if coord == Vector2i(-999, -999):
+	if not build_controller.has_selection():
 		if board_view:
 			board_view.clear_selection_overlays(active_defenses)
 		_set_camera_safe_margins(false)
@@ -475,7 +481,7 @@ func _on_tile_selected(coord: Vector2i) -> void:
 	_refresh_hover_overlay()
 
 func _on_defense_inspected(coord: Vector2i, defense: Defense) -> void:
-	if coord == Vector2i(-999, -999):
+	if not build_controller.has_selection():
 		if board_view:
 			board_view.clear_selection_overlays(active_defenses)
 		_set_camera_safe_margins(false)
@@ -508,7 +514,7 @@ func _on_board_nav_mode_changed(enabled: bool) -> void:
 
 func _restore_hover_to_last_selected() -> void:
 	## After context closes, keep the cursor on the tile you just left.
-	if last_selected_tile == Vector2i(-999, -999) or camera == null:
+	if not _has_last_selected or camera == null:
 		return
 	if dag and not (dag.nodes.has(last_selected_tile) or dag.cached_boundary.has(last_selected_tile)):
 		return
@@ -521,12 +527,12 @@ func _on_inspector_closed() -> void:
 	if board_view:
 		board_view.clear_selection_overlays(active_defenses)
 	if build_controller and build_controller.has_selection():
-		build_controller.selected_tile = Vector2i(-999, -999)
+		build_controller.clear_selection()
 	_set_camera_safe_margins(false)
 	_set_board_nav_mode(true)
 	if hud:
 		hud.focus_board()
-	if restore != Vector2i(-999, -999):
+	if _has_last_selected:
 		last_selected_tile = restore
 		_restore_hover_to_last_selected()
 	_refresh_hover_overlay()
@@ -540,9 +546,10 @@ func _set_camera_safe_margins(context_open: bool) -> void:
 
 func clear_session_selection(reset_hover: bool = true) -> void:
 	## Full UI/selection reset for menu transitions and load boundaries.
-	last_selected_tile = Vector2i(-999, -999)
+	last_selected_tile = Vector2i.ZERO
+	_has_last_selected = false
 	if build_controller:
-		build_controller.selected_tile = Vector2i(-999, -999)
+		build_controller.clear_selection()
 	if board_view:
 		board_view.clear_selection_overlays(active_defenses)
 	if hud:
@@ -610,7 +617,7 @@ func _on_defense_recycle_requested(coord: Vector2i) -> void:
 		if board_view:
 			board_view.clear_selection_overlays(active_defenses)
 		if build_controller:
-			build_controller.selected_tile = Vector2i(-999, -999)
+			build_controller.clear_selection()
 		_set_camera_safe_margins(false)
 		_set_board_nav_mode(true)
 		if hud:
@@ -633,10 +640,17 @@ func _merge_defense_instance(coord: Vector2i, donor_type: int) -> void:
 				biomass += GameBalance.DEFENSE_COST
 			break
 
-var _last_hovered_hex: Vector2i = Vector2i(-999, -999)
+var _has_hovered_hex: bool = false
+var _last_hovered_hex: Vector2i = Vector2i.ZERO
+
+func _clear_hex_hover() -> void:
+	_has_hovered_hex = false
+	if board_view:
+		board_view.clear_hover()
 
 func _on_hex_hovered(hover_hex: Vector2i) -> void:
-	if hover_hex != _last_hovered_hex:
+	if not _has_hovered_hex or hover_hex != _last_hovered_hex:
+		_has_hovered_hex = true
 		_last_hovered_hex = hover_hex
 		var on_board := dag != null and (dag.nodes.has(hover_hex) or dag.cached_boundary.has(hover_hex))
 		if is_game_active and on_board:
@@ -653,8 +667,9 @@ func _on_hex_hovered(hover_hex: Vector2i) -> void:
 func _refresh_hover_overlay() -> void:
 	var hover_coord = Vector2i.ZERO
 	if camera:
-		if not camera.is_gamepad_mode and get_viewport().gui_get_hovered_control() != null:
-			hover_coord = Vector2i(-999, -999)
+		if (hud and hud._last_input_was_mouse) or (not camera.is_gamepad_mode and get_viewport().gui_get_hovered_control() != null):
+			_clear_hex_hover()
+			return
 		else:
 			if camera.board_dag and not camera.board_dag.nodes.has(camera.selector_coord):
 				camera.selector_coord = camera._get_nearest_valid_tile(camera.selector_coord)

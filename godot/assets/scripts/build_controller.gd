@@ -6,7 +6,7 @@ extends Node
 ## Place and merge commit only through confirm_action().
 
 signal selection_changed(defense_type: int) ## highlighted_type changed
-signal tile_selected(coord: Vector2i) ## selected tile changed (-999,-999 = none)
+signal tile_selected(coord: Vector2i) ## selected tile changed
 signal defense_inspected(coord: Vector2i, defense: Defense) ## legacy inspect signal for HUD fill
 signal start_wave_requested()
 signal reset_board_requested(branches: int)
@@ -14,7 +14,8 @@ signal reset_board_requested(branches: int)
 var mutations_enabled: bool = false
 var dag: HexDAG
 var highlighted_type: int = Defense.Type.TURRET
-var selected_tile: Vector2i = Vector2i(-999, -999)
+var selected_tile: Vector2i = Vector2i.ZERO
+var _has_selection: bool = false
 ## Kept as alias for older call sites / HUD
 var selected_defense_type: int:
 	get:
@@ -44,17 +45,20 @@ func cycle_defense(direction: int) -> void:
 	set_highlighted_type((highlighted_type + direction + 5) % 5)
 
 func select_tile(coord: Vector2i) -> void:
+	_has_selection = true
 	selected_tile = coord
 	tile_selected.emit(selected_tile)
 
 func clear_selection() -> void:
-	if selected_tile == Vector2i(-999, -999):
+	if not _has_selection:
 		return
-	selected_tile = Vector2i(-999, -999)
+	_has_selection = false
+	selected_tile = Vector2i.ZERO
 	tile_selected.emit(selected_tile)
 	defense_inspected.emit(selected_tile, null)
 
 func set_inspected(coord: Vector2i, defense: Defense) -> void:
+	_has_selection = true
 	selected_tile = coord
 	tile_selected.emit(selected_tile)
 	defense_inspected.emit(coord, defense)
@@ -66,7 +70,7 @@ func deselect() -> void:
 	clear_selection()
 
 func has_selection() -> bool:
-	return selected_tile != Vector2i(-999, -999)
+	return _has_selection
 
 func get_selected_node() -> HexDAG.HexNode:
 	if dag == null or not has_selection():

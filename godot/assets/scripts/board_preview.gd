@@ -8,7 +8,8 @@ var ghost_rig: DefenseVisualRig = null
 
 var _previewed_defense: Defense = null
 var _previewed_donor_type: int = -1
-var _ghost_coord: Vector2i = Vector2i(-999, -999)
+var _ghost_coord: Vector2i = Vector2i.ZERO
+var _has_ghost: bool = false
 var _ghost_type: int = -1
 
 
@@ -38,7 +39,8 @@ func clear() -> void:
 		range_ring.visible = false
 	if ghost_rig:
 		ghost_rig.visible = false
-	_ghost_coord = Vector2i(-999, -999)
+	_ghost_coord = Vector2i.ZERO
+	_has_ghost = false
 	_ghost_type = -1
 	_clear_merge_preview()
 
@@ -55,7 +57,7 @@ func get_ghost_idle_state(coord: Vector2i, defense_type: int) -> Dictionary:
 
 
 func update_selection(dag: HexDAG, selected_tile: Vector2i, highlighted_type: int, active_defenses: Array, allow_mutations: bool = true) -> void:
-	var has_selection := selected_tile != Vector2i(-999, -999) and dag != null and dag.nodes.has(selected_tile)
+	var has_selection := dag != null and dag.nodes.has(selected_tile)
 	if not has_selection:
 		clear()
 		for d in active_defenses:
@@ -83,7 +85,8 @@ func update_selection(dag: HexDAG, selected_tile: Vector2i, highlighted_type: in
 			range_ring.visible = false
 		if ghost_rig:
 			ghost_rig.visible = false
-		_ghost_coord = Vector2i(-999, -999)
+		_ghost_coord = Vector2i.ZERO
+		_has_ghost = false
 		_ghost_type = -1
 		var target_def: Defense = null
 		for d in active_defenses:

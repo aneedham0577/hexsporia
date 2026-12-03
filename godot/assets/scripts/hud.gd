@@ -17,6 +17,7 @@ signal quit_to_menu_requested()
 signal defense_recycle_requested(coord: Vector2i)
 signal inspector_closed()
 signal board_nav_mode_changed(enabled: bool)
+signal mouse_hidden
 signal abandon_run_requested()
 signal reset_all_data_requested()
 signal crt_toggled(enabled: bool)
@@ -73,7 +74,8 @@ var is_run_in_progress: bool = false
 @onready var btn_recycle_defense: Button = $ContextRail/Panel/VBox/BtnRecycle
 @onready var btn_close_inspector: Button = $ContextRail/Panel/VBox/HeaderHBox/BtnCloseInspector
 
-var inspected_defense_coord: Vector2i = Vector2i(-999, -999)
+var inspected_defense_coord: Vector2i = Vector2i.ZERO
+var _has_inspected_defense: bool = false
 var inspected_attributes: DefenseAttributes = null
 var _context_open: bool = false
 var _confirm_enabled: bool = false
@@ -376,7 +378,7 @@ func _ready() -> void:
 		btn_confirm.pressed.connect(func(): confirm_action_requested.emit())
 	if btn_recycle_defense:
 		btn_recycle_defense.pressed.connect(func():
-			if inspected_defense_coord != Vector2i(-999, -999):
+			if _has_inspected_defense:
 				defense_recycle_requested.emit(inspected_defense_coord)
 				close_inspector()
 		)
@@ -1157,11 +1159,21 @@ func show_main_menu() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		_last_input_was_mouse = true
+		if not _last_input_was_mouse:
+			_last_input_was_mouse = true
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and event.relative.length_squared() > 1.0:
-		_last_input_was_mouse = true
+		if not _last_input_was_mouse:
+			_last_input_was_mouse = true
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif (event is InputEventKey and event.pressed) or (event is InputEventJoypadButton and event.pressed) or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.25):
-		_last_input_was_mouse = false
+		if _last_input_was_mouse:
+			_last_input_was_mouse = false
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+			var hovered := get_viewport().gui_get_hovered_control()
+			if hovered:
+				hovered.notification(Control.NOTIFICATION_MOUSE_EXIT)
+			mouse_hidden.emit()
 	# Built-in shortcut: deliberately excluded from rebindable controls.
 	if event is InputEventKey and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
 		if event.pressed and not event.echo:
@@ -1635,7 +1647,8 @@ func _set_confirm(enabled: bool, label: String = "CONFIRM") -> void:
 
 func close_inspector() -> void:
 	var was_open = _context_open
-	inspected_defense_coord = Vector2i(-999, -999)
+	inspected_defense_coord = Vector2i.ZERO
+	_has_inspected_defense = false
 	inspected_attributes = null
 	_context_mode = "none"
 	_set_type_picker_visible(false)
@@ -1650,7 +1663,8 @@ func close_inspector() -> void:
 func force_clear_context() -> void:
 	## Clears context/selection UI even if already marked closed (menu/load boundaries).
 	var was_open = _context_open
-	inspected_defense_coord = Vector2i(-999, -999)
+	inspected_defense_coord = Vector2i.ZERO
+	_has_inspected_defense = false
 	inspected_attributes = null
 	_context_mode = "none"
 	_set_type_picker_visible(false)

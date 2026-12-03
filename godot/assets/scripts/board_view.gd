@@ -41,7 +41,8 @@ const TEX_SELECT: Texture2D = preload("res://assets/sprites/overlay_selection/sh
 var hover_outline: Sprite2D = null
 var selection_outline: Sprite2D = null
 var preview: BoardPreview = null
-var selected_defense_coord: Vector2i = Vector2i(-999, -999)
+var selected_defense_coord: Vector2i = Vector2i.ZERO
+var _has_selected_defense: bool = false
 
 var dag: HexDAG = null
 var selection_ranges_enabled: bool = true
@@ -239,7 +240,11 @@ func update_spawner_resource_states(_active_blobs: Array) -> void:
 		if is_instance_valid(sp):
 			sp.modulate = Color(1.0, 1.0, 1.0, 1.0)
 
-func update_hover(coord: Vector2i, highlighted_type: int, active_defenses: Array, selected_tile: Vector2i = Vector2i(-999, -999)) -> void:
+func clear_hover() -> void:
+	if hover_outline:
+		hover_outline.visible = false
+
+func update_hover(coord: Vector2i, highlighted_type: int, active_defenses: Array, selected_tile: Vector2i = Vector2i.ZERO, has_selection: bool = false) -> void:
 	## Dotted hover outline only. Range preview attaches to selected tile + type.
 	if not hover_outline or dag == null:
 		return
@@ -247,7 +252,7 @@ func update_hover(coord: Vector2i, highlighted_type: int, active_defenses: Array
 	hover_outline.position = HexMath.hex_to_pixel(coord)
 	var node = dag.get_node(coord)
 	# Hide hover outline on the already-selected tile (selection outline owns it)
-	if selected_tile != Vector2i(-999, -999) and coord == selected_tile:
+	if has_selection and coord == selected_tile:
 		hover_outline.visible = false
 	elif node != null:
 		hover_outline.visible = true
@@ -263,7 +268,7 @@ func update_hover(coord: Vector2i, highlighted_type: int, active_defenses: Array
 
 func set_selected_defense_coord(p_coord: Vector2i, active_defenses: Array = []) -> void:
 	# Deselect must clear range immediately (don't wait for context slide / next hover).
-	if p_coord == Vector2i(-999, -999):
+	if dag == null or not dag.nodes.has(p_coord):
 		clear_selection_overlays(active_defenses)
 		return
 	selected_defense_coord = p_coord
@@ -299,7 +304,8 @@ func set_selected_defense_coord(p_coord: Vector2i, active_defenses: Array = []) 
 
 func clear_selection_overlays(active_defenses: Array = []) -> void:
 	## Instant clear — call on deselect/recycle before any UI tween.
-	selected_defense_coord = Vector2i(-999, -999)
+	selected_defense_coord = Vector2i.ZERO
+	_has_selected_defense = false
 	if selection_outline:
 		selection_outline.visible = false
 	_hide_preview_range()

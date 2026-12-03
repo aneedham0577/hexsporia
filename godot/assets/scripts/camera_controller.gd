@@ -278,8 +278,6 @@ func reset_camera(instant: bool = false) -> void:
 		position = target_cam_pos
 		zoom = target_zoom
 	selector_coord = Vector2i.ZERO
-	if not is_gamepad_mode:
-		selector_coord = HexMath.pixel_to_hex(get_global_mouse_position())
 	hex_hovered.emit(selector_coord)
 
 func _point_in_playfield(screen_pos: Vector2) -> bool:

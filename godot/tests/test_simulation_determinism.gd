@@ -143,7 +143,7 @@ func _test_preview_and_placement() -> void:
 	defense.set_merge_preview(null)
 	check(defense.attributes.tier == 2, "Clearing ghost must not revert real merge")
 	check(not scene.dag.place_defense(ground, 3), "Repeated placement must not sell a defense")
-	scene.board_view.preview.update_selection(scene.dag, Vector2i(-999, -999), 0, scene.active_defenses)
+	scene.board_view.preview.clear()
 	check(not scene.board_view.preview.ghost_rig.visible, "Cleared selection must hide ghost")
 	var deaths := [0]
 	var enemy = scene._spawn_enemy_instance("slime_acid", Vector2i(1, 0), Vector2i.ZERO, 1)
