@@ -1472,6 +1472,7 @@ static func _format_defense_stats_bbcode(attr: DefenseAttributes, preview: Defen
 
 func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: int = 0) -> void:
 	inspected_defense_coord = coord
+	_has_inspected_defense = true
 	inspected_attributes = null
 	_inspected_tile_type = node.type
 	_set_recycle_slot(false)
@@ -1534,6 +1535,7 @@ func open_tile_inspector(coord: Vector2i, node: HexDAG.HexNode, spawner_type: in
 func open_fog_inspector(coord: Vector2i) -> void:
 	_inspected_tile_type = -1
 	inspected_defense_coord = coord
+	_has_inspected_defense = true
 	inspected_attributes = null
 	_context_mode = "info"
 	_set_type_picker_visible(false)
@@ -1553,6 +1555,7 @@ func open_inspector(coord: Vector2i, defense: Defense, donor_type: int = -1) -> 
 	_context_mode = "defense"
 	_set_type_picker_visible(true)
 	inspected_defense_coord = coord
+	_has_inspected_defense = true
 	inspected_attributes = defense.attributes
 	var use_donor := donor_type if donor_type >= 0 else selected_type
 	inspector_title.text = "TIER %d: %s" % [inspected_attributes.tier, inspected_attributes.hybrid_title.to_upper()]
