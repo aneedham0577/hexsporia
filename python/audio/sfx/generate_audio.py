@@ -1,4 +1,4 @@
-"""Generate the approved UI, tile, wave, and defeat SFX directly into godot/assets/audio/."""
+"""Generate approved UI, building, wave, and warm gameplay SFX into godot/assets/audio/sfx/."""
 
 from __future__ import annotations
 
@@ -20,10 +20,6 @@ def _env(n: int, attack: float = 0.004, decay: float = 0.08) -> np.ndarray:
     return env
 
 
-def _sine(freq: float | np.ndarray, dur: float) -> np.ndarray:
-    n = int(SR * dur)
-    phase = 2.0 * np.pi * (float(freq) * (np.arange(n, dtype=np.float64) / SR) if np.ndim(freq) == 0 else np.cumsum(freq) / SR)
-    return np.sin(phase)
 
 
 def _pulse(freq: float | np.ndarray, dur: float, duty: float = 0.5) -> np.ndarray:
@@ -32,9 +28,6 @@ def _pulse(freq: float | np.ndarray, dur: float, duty: float = 0.5) -> np.ndarra
     return np.where(phase < duty, 1.0, -1.0)
 
 
-def _bp(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
-    sos = signal.butter(2, [lo, min(hi, SR * 0.45)], btype="bandpass", fs=SR, output="sos")
-    return signal.sosfilt(sos, x)
 
 
 def _saw(freq: float, dur: float) -> np.ndarray:
@@ -59,12 +52,93 @@ def _detuned_chord(freqs: tuple[float, ...], dur: float, cutoff: float, attack: 
     return _lp(sig, cutoff) * _env(int(SR * dur), attack, decay) * 0.8
 
 
+
+
+
+
 def _save(out_path: Path, audio: np.ndarray) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     peak = float(np.max(np.abs(audio)))
     if peak > 0.9:
         audio = audio * (0.88 / peak)
     sf.write(out_path, audio.astype(np.float32), SR)
+
+
+def _warm_filt(x, cutoff, kind='lowpass'):
+    return signal.sosfilt(signal.butter(2, cutoff, btype=kind, fs=SR, output='sos'), x)
+
+def _warm_env(t, decay, attack=0.001):
+    return np.minimum(t / attack, 1) * np.exp(-t / decay)
+
+def _warm_osc(t, start, end=None, fall=0.04, fm=0):
+    f = start if end is None else end + (start - end) * np.exp(-t / fall)
+    phase = 2 * np.pi * np.cumsum(np.broadcast_to(f, t.shape)) / SR
+    return np.sin(phase + fm * np.sin(phase * 1.97) * np.exp(-t / 0.045))
+
+def _warm_gameplay(name, seed):
+    rng = np.random.default_rng(seed)
+    duration = 0.65 if name == 'artillery_hit' else 0.38 if name in ('core_hit', 'artillery_fire') else 0.23
+    t = np.arange(int(SR * duration)) / SR
+    noise = rng.normal(size=len(t))
+    k = 1.0
+    body = lambda a, b, d, dec, amp=1: amp * _warm_osc(t, a * k, b * k, d) * _warm_env(t, dec)
+    grit = lambda lo, hi, dec, amp=1: amp * _warm_filt(noise, [lo, hi], 'bandpass') * _warm_env(t, dec)
+    if name == 'turret_fire':
+        x = body(310, 115, 0.012, 0.028, 0.65) + grit(1300, 4200, 0.008, 0.35)
+    elif name == 'artillery_fire':
+        x = body(180, 48, 0.028, 0.085, 0.8) + grit(180, 1800, 0.035, 0.7)
+        x += grit(1600, 4500, 0.005, 0.2)
+    elif name == 'artillery_hit':
+        x = body(130, 39, 0.05, 0.15, 0.8) + grit(100, 2200, 0.105, 0.85) + grit(2300, 6500, 0.016, 0.3)
+        for delay, amp in [(0.055, 0.18), (0.105, 0.12), (0.17, 0.07)]:
+            u = np.maximum(0, t - delay)
+            x += (t >= delay) * _warm_filt(noise, 1800) * _warm_env(u, 0.024) * amp
+    elif name == 'pylon_fire':
+        f = 380 * k + 1050 * k * np.exp(-t / 0.035)
+        phase = 2 * np.pi * np.cumsum(f) / SR
+        x = (np.sin(phase + (0.7 + 0 * 0.35) * np.sin(phase * 2) * np.exp(-t / 0.04)) * 0.65 + 0.15 * np.sin(phase * 1.5)) * _warm_env(t, 0.043)
+        x += grit(2200, 5200, 0.006, 0.12)
+    elif name in ('tesla_fire', 'tesla_chain'):
+        chain = name == 'tesla_chain'
+        x = np.zeros_like(t)
+        for delay, amp in [(0, 1), (0.012, 0.55), (0.029, 0.28)]:
+            u = np.maximum(0, t - delay)
+            hz = (1050 if chain else 760) * k
+            x += (t >= delay) * amp * (_warm_osc(u, hz, hz * 0.4, 0.012, fm=2.6) * 0.32 + _warm_filt(noise, [1700, 6500], 'bandpass') * 0.55) * _warm_env(u, 0.009 if chain else 0.014)
+        x += body(200, 90, 0.018, 0.025, 0.18 if chain else 0.3)
+    elif name == 'flak_fire':
+        x = body(260, 85, 0.018, 0.032, 0.55) + grit(600, 5200, 0.016, 0.65)
+        for delay in [0.009, 0.021]:
+            u = np.maximum(0, t - delay)
+            x += (t >= delay) * _warm_osc(u, 700 * k, 240 * k, 0.006) * _warm_env(u, 0.007) * 0.2
+    elif name == 'core_hit':
+        x = body(155, 52, 0.04, 0.12, 0.65) + body(247, 172, 0.08, 0.085, 0.27) + grit(220, 1200, 0.025, 0.25)
+        x += _warm_osc(t, 92 * k, fm=1.2) * _warm_env(t, 0.11) * 0.2
+    elif name == 'resource_harvest':
+        x = np.zeros_like(t)
+        for delay, hz, amp in [(0, 330, 0.42), (0.037, 495, 0.32), (0.075, 660, 0.28)]:
+            u = np.maximum(0, t - delay)
+            x += (t >= delay) * _warm_osc(u, hz * k, fm=0.55 + 0 * 0.25) * _warm_env(u, 0.034) * amp
+        x += grit(800, 2200, 0.005, 0.08)
+    else:
+        material = name.removeprefix('enemy_pop_') if name != 'enemy_pop' else 'acid'
+        hz = {'acid': 620, 'magma': 240, 'void': 190, 'crystal': 1250, 'spore': 440}[material]
+        x = body(hz, hz * 0.28, 0.018, 0.035, 0.55)
+        if material == 'acid':
+            x += _warm_osc(t, 820 * k, 180 * k, 0.025, fm=1.6) * _warm_env(t, 0.026) * 0.23 + grit(900, 3400, 0.018, 0.18)
+        elif material == 'magma':
+            x += body(110, 45, 0.025, 0.065, 0.4) + grit(150, 1400, 0.026, 0.3)
+        elif material == 'void':
+            x += _warm_osc(t, 280 * k, 65 * k, 0.03, fm=2) * _warm_env(t, 0.05) * 0.32
+        elif material == 'crystal':
+            x = 0.3 * _warm_osc(t, hz * k) * _warm_env(t, 0.045) + 0.2 * _warm_osc(t, hz * k * 1.487) * _warm_env(t, 0.03) + grit(2500, 7200, 0.006, 0.22)
+        elif material == 'spore':
+            x += grit(400, 2400, 0.026, 0.28) + body(760, 350, 0.009, 0.019, 0.2)
+    x -= np.mean(x)
+    x *= np.minimum(t / 0.0007, 1) * np.minimum((duration - t) / 0.012, 1)
+    peak = np.max(np.abs(x))
+    x *= min(1, 0.82 / max(peak, 1e-12))
+    return x
 
 
 def main() -> None:
@@ -82,35 +156,10 @@ def main() -> None:
     _save(SFX_OUT / "wave_clear.wav", _detuned_chord((196.0, 233.08, 293.66, 392.0), 2.0, 1800, 0.04, 0.85))
     _save(SFX_OUT / "defeat.wav", _detuned_chord((110.0, 130.81, 164.81), 3.0, 1100, 0.08, 1.2))
 
-    # Defense, enemy, resource, and building SFX
-    rng = np.random.default_rng(23)
-    n_tur = int(SR * 0.11)
-    _save(SFX_OUT / "turret_fire.wav", _lp(_pulse(np.linspace(520, 140, n_tur), 0.11, 0.35), 2200) * _env(n_tur, 0.001, 0.025) * 0.45)
-    n_art = int(SR * 0.42)
-    _save(SFX_OUT / "artillery_fire.wav", (np.tanh(2.4 * _lp(rng.normal(0, 1, n_art), 650)) * 0.85 + _sine(np.linspace(95, 28, n_art), 0.42) * 0.6) * _env(n_art, 0.002, 0.14) * 0.85)
-    n_exp = int(SR * 0.50)
-    _save(SFX_OUT / "artillery_hit.wav", (np.tanh(2.8 * _lp(rng.normal(0, 1, n_exp), 520)) * 0.9 + _sine(np.linspace(80, 24, n_exp), 0.50) * 0.65) * _env(n_exp, 0.003, 0.18) * 0.88)
-    n_py = int(SR * 0.20)
-    _save(SFX_OUT / "pylon_fire.wav", (_sine(np.linspace(680, 520, n_py), 0.20) * 0.7 + _sine(1040, 0.20) * 0.25) * _env(n_py, 0.004, 0.065) * 0.45)
-    n_tf = int(SR * 0.16)
-    _save(SFX_OUT / "tesla_fire.wav", _bp(_pulse(rng.choice([180, 420, 950, 1600], size=n_tf), 0.16, 0.25) * 0.6 + rng.normal(0, 0.6, n_tf), 800, 6200) * _env(n_tf, 0.001, 0.045) * 0.6)
-    n_tc = int(SR * 0.11)
-    _save(SFX_OUT / "tesla_chain.wav", _bp(_pulse(rng.choice([240, 620, 1300, 2100], size=n_tc), 0.11, 0.2) * 0.6 + rng.normal(0, 0.55, n_tc), 1100, 6500) * _env(n_tc, 0.001, 0.032) * 0.55)
-    n_fl = int(SR * 0.15)
-    spikes = rng.normal(0, 1, n_fl) * (rng.random(n_fl) > 0.65)
-    _save(SFX_OUT / "flak_fire.wav", (_bp(spikes, 900, 5800) * 1.1 + _bp(_pulse(np.linspace(420, 120, n_fl), 0.15, 0.2), 300, 2600) * 0.5) * _env(n_fl, 0.001, 0.032) * 0.75)
-    n_ch = int(SR * 0.38)
-    _save(SFX_OUT / "core_hit.wav", (_sine(np.linspace(120, 36, n_ch), 0.38) * 0.75 + _lp(_pulse(220, 0.38, 0.4), 900) * 0.45) * _env(n_ch, 0.002, 0.14) * 0.75)
-    n_res = int(SR * 0.14)
-    _save(SFX_OUT / "resource_harvest.wav", _sine(np.linspace(440, 880, n_res), 0.14) * _env(n_res, 0.003, 0.045) * 0.45)
-
-    n_pop = int(SR * 0.14)
-    _save(SFX_OUT / "enemy_pop_acid.wav", _sine(np.linspace(260, 760, n_pop), 0.14) * _env(n_pop, 0.002, 0.035) * 0.55)
-    _save(SFX_OUT / "enemy_pop.wav", _sine(np.linspace(260, 760, n_pop), 0.14) * _env(n_pop, 0.002, 0.035) * 0.55)
-    _save(SFX_OUT / "enemy_pop_magma.wav", _sine(np.linspace(190, 480, n_pop), 0.14) * _env(n_pop, 0.003, 0.042) * 0.60)
-    _save(SFX_OUT / "enemy_pop_void.wav", _sine(np.linspace(380, 140, n_pop), 0.14) * _env(n_pop, 0.002, 0.045) * 0.55)
-    _save(SFX_OUT / "enemy_pop_crystal.wav", (_sine(np.linspace(620, 1240, n_pop), 0.14) + 0.4 * _sine(1860, 0.14)) * _env(n_pop, 0.001, 0.04) * 0.45)
-    _save(SFX_OUT / "enemy_pop_spore.wav", _sine(np.linspace(220, 560, n_pop), 0.14) * _env(n_pop, 0.003, 0.04) * 0.55)
+    # Approved warm gameplay set. Stable order preserves the audition seeds.
+    gameplay_names = ('turret_fire', 'artillery_fire', 'artillery_hit', 'pylon_fire', 'tesla_fire', 'tesla_chain', 'flak_fire', 'core_hit', 'resource_harvest', 'enemy_pop', 'enemy_pop_acid', 'enemy_pop_magma', 'enemy_pop_void', 'enemy_pop_crystal', 'enemy_pop_spore')
+    for index, name in enumerate(gameplay_names):
+        sf.write(SFX_OUT / f"{name}.wav", _warm_gameplay(name, 2300 + index), SR, subtype="PCM_16")
 
     _save(SFX_OUT / "defense_place.wav", _two_sq(180.0, 270.0, 0.05, 0.10, 1100) * 0.45)
     _save(SFX_OUT / "defense_merge.wav", _two_sq(293.66, 440.0, 0.06, 0.14, 1600) * 0.45)
