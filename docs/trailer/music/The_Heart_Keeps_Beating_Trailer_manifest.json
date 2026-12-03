@@ -1,0 +1,18 @@
+{
+  "title": "The Heart Keeps Beating",
+  "version": "Trailer",
+  "seconds": 60,
+  "usage": "Trailer video only; not installed or played in the main menu.",
+  "files": {
+    "json": "The_Heart_Keeps_Beating_Trailer.json",
+    "mid": "The_Heart_Keeps_Beating_Trailer.mid",
+    "ogg": "The_Heart_Keeps_Beating_Trailer.ogg",
+    "wav": "The_Heart_Keeps_Beating_Trailer.wav"
+  },
+  "sha256": {
+    "The_Heart_Keeps_Beating_Trailer.json": "86a7766f1e47fd641ad215bbfe32b355b44a11c369b15d9fb509c98ab6774a5b",
+    "The_Heart_Keeps_Beating_Trailer.mid": "a0b7340540f1de752f395048aa45671ae2fbc7b3ec25b7b54dd4b4e4854d706e",
+    "The_Heart_Keeps_Beating_Trailer.ogg": "9b9afcd641efafe78c81369d726b9b8401833f0c1ad61448e8e81fc16dc56101",
+    "The_Heart_Keeps_Beating_Trailer.wav": "2cade3012130c4104253e3ef68a2ce7b58e644da3e60626aef0cd6f95dd762d9"
+  }
+}

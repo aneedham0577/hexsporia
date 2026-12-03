@@ -1,18 +1,582 @@
-{
-  "title": "The Heart Keeps Beating",
-  "version": "Trailer",
-  "seconds": 60,
-  "usage": "Trailer video only; not installed or played in the main menu.",
-  "files": {
-    "json": "The_Heart_Keeps_Beating_Trailer.json",
-    "mid": "The_Heart_Keeps_Beating_Trailer.mid",
-    "ogg": "The_Heart_Keeps_Beating_Trailer.ogg",
-    "wav": "The_Heart_Keeps_Beating_Trailer.wav"
+[
+  {
+    "title": "Chain Reaction",
+    "description": "Industrial breakbeat: a clipped guitar-like hook, syncopated low riff, percussion-only pivot and an octave-lift action payoff.",
+    "bpm": 144,
+    "seconds": 60,
+    "file": "Chain_Reaction.ogg",
+    "wav": "Chain_Reaction.wav",
+    "midi": "Chain_Reaction.mid",
+    "score": "Chain_Reaction.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 3.3333333333333335,
+        "bars": 6
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 13.333333333333334,
+        "bars": 4
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 20.0,
+        "bars": 4
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 26.666666666666668,
+        "bars": 8
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 40.0,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 53.333333333333336
+      }
+    ],
+    "section_opening_rms": [
+      0.13180239498615265,
+      0.191433385014534,
+      0.20795801281929016,
+      0.12050070613622665,
+      0.15202301740646362,
+      0.24198539555072784,
+      0.2029312402009964
+    ],
+    "melody_over_harmony_db": 9.825636622335288,
+    "peak_dbfs": -1.5083569288253784,
+    "sha256": "26267ba0002f6380ec4f1418f980ce7df3205a751cbfce2fa110ead5fb40c9c9"
   },
-  "sha256": {
-    "The_Heart_Keeps_Beating_Trailer.json": "86a7766f1e47fd641ad215bbfe32b355b44a11c369b15d9fb509c98ab6774a5b",
-    "The_Heart_Keeps_Beating_Trailer.mid": "a0b7340540f1de752f395048aa45671ae2fbc7b3ec25b7b54dd4b4e4854d706e",
-    "The_Heart_Keeps_Beating_Trailer.ogg": "9b9afcd641efafe78c81369d726b9b8401833f0c1ad61448e8e81fc16dc56101",
-    "The_Heart_Keeps_Beating_Trailer.wav": "2cade3012130c4104253e3ef68a2ce7b58e644da3e60626aef0cd6f95dd762d9"
+  {
+    "title": "A World Worth Defending",
+    "description": "Emotional piano-to-cinema arc: intimate complete opening phrase, lyrical string response, rising toms and a warm major-tonic title resolution.",
+    "bpm": 108,
+    "seconds": 60,
+    "file": "A_World_Worth_Defending.ogg",
+    "wav": "A_World_Worth_Defending.wav",
+    "midi": "A_World_Worth_Defending.mid",
+    "score": "A_World_Worth_Defending.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 4.444444444444445,
+        "bars": 4
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 13.333333333333334,
+        "bars": 4
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 22.22222222222222,
+        "bars": 2
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 26.666666666666668,
+        "bars": 4
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 35.55555555555556,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 53.333333333333336
+      }
+    ],
+    "section_opening_rms": [
+      0.15277795493602753,
+      0.182407945394516,
+      0.21482311189174652,
+      0.12595286965370178,
+      0.229800745844841,
+      0.25459951162338257,
+      0.17829738557338715
+    ],
+    "melody_over_harmony_db": 14.298837414858623,
+    "peak_dbfs": -1.595535397529602,
+    "sha256": "3f19d589d7a829bac392066c5d5d563ed777b65d55b4546184c29dcfaea70a59"
+  },
+  {
+    "title": "Overgrowth",
+    "description": "Dark biological reveal: low pulse, chromatic harmonic threat, half-time impacts and a sustained synth/string climax; dramatic without brass.",
+    "bpm": 120,
+    "seconds": 60,
+    "file": "Overgrowth.ogg",
+    "wav": "Overgrowth.wav",
+    "midi": "Overgrowth.mid",
+    "score": "Overgrowth.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 4.0,
+        "bars": 4
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 12.0,
+        "bars": 6
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 24.0,
+        "bars": 2
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 28.0,
+        "bars": 6
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 40.0,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 56.0
+      }
+    ],
+    "section_opening_rms": [
+      0.11944755911827087,
+      0.1657755821943283,
+      0.20043350756168365,
+      0.19936376810073853,
+      0.15143637359142303,
+      0.23830102384090424,
+      0.19442731142044067
+    ],
+    "melody_over_harmony_db": 8.189886873285447,
+    "peak_dbfs": -1.5028001070022583,
+    "sha256": "4e76e7eea94436fa5e8f356ee917ec1c2f2d57025b6c746aba938db9f9e32583"
+  },
+  {
+    "title": "Critical Mass",
+    "description": "Electronic rock sprint: muscular bass riff, straight kick/snare drive, a stripped riff break and a bigger double-time final lead statement.",
+    "bpm": 150,
+    "seconds": 60,
+    "file": "Critical_Mass.ogg",
+    "wav": "Critical_Mass.wav",
+    "midi": "Critical_Mass.mid",
+    "score": "Critical_Mass.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 3.2,
+        "bars": 6
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 12.8,
+        "bars": 4
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 19.200000000000003,
+        "bars": 4
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 25.6,
+        "bars": 10
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 41.6,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 54.400000000000006
+      }
+    ],
+    "section_opening_rms": [
+      0.11325111240148544,
+      0.1732763797044754,
+      0.19356510043144226,
+      0.11623773723840714,
+      0.16638071835041046,
+      0.22651244699954987,
+      0.18562167882919312
+    ],
+    "melody_over_harmony_db": 7.17933021952523,
+    "peak_dbfs": -1.4680265188217163,
+    "sha256": "ddd610b4511385399031d4c880f974d816055be8ada20bb94eef18eff2ac0eb9"
+  },
+  {
+    "title": "Against All Odds",
+    "description": "Hopeful cinematic anthem: a broad rising theme, rolling tom crescendo, full octave melody return and an expansive final title chord.",
+    "bpm": 132,
+    "seconds": 60,
+    "file": "Against_All_Odds.ogg",
+    "wav": "Against_All_Odds.wav",
+    "midi": "Against_All_Odds.mid",
+    "score": "Against_All_Odds.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 3.6363636363636362,
+        "bars": 4
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 10.909090909090908,
+        "bars": 6
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 21.818181818181817,
+        "bars": 2
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 25.454545454545453,
+        "bars": 8
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 40.0,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 54.54545454545455
+      }
+    ],
+    "section_opening_rms": [
+      0.1109696477651596,
+      0.15728746354579926,
+      0.19227983057498932,
+      0.18108852207660675,
+      0.16990862786769867,
+      0.23009340465068817,
+      0.18871547281742096
+    ],
+    "melody_over_harmony_db": 8.38167279429577,
+    "peak_dbfs": -1.5616248846054077,
+    "sha256": "f738311823e9b3dd81345f5a50f4bad99b203491937e04a6cc833323f08aee7d"
+  },
+  {
+    "title": "Zero Hour",
+    "description": "Urgent chase cue: agile guitar-like call-and-response, galloping triplet percussion, ticking low ostinatos and a high-speed final release.",
+    "bpm": 156,
+    "seconds": 60,
+    "file": "Zero_Hour.ogg",
+    "wav": "Zero_Hour.wav",
+    "midi": "Zero_Hour.mid",
+    "score": "Zero_Hour.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 3.076923076923077,
+        "bars": 6
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 12.307692307692308,
+        "bars": 6
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 21.53846153846154,
+        "bars": 4
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 27.692307692307693,
+        "bars": 10
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 43.07692307692308,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 55.38461538461539
+      }
+    ],
+    "section_opening_rms": [
+      0.12915131449699402,
+      0.2006366103887558,
+      0.21998853981494904,
+      0.11759510636329651,
+      0.18760325014591217,
+      0.25401636958122253,
+      0.21163949370384216
+    ],
+    "melody_over_harmony_db": 9.89181539866227,
+    "peak_dbfs": -1.5675666332244873,
+    "sha256": "114aa81dd31e2a81998b855ed56b34af6c8d6f7c6887b5f6af0aa03a8d8802ac"
+  },
+  {
+    "title": "Neon Uprising",
+    "description": "Neon festival reveal: a syncopated rounded-synth hook, four-on-the-floor drive, an intimate piano breakdown and a bright dance-style final drop.",
+    "bpm": 128,
+    "seconds": 60,
+    "file": "Neon_Uprising.ogg",
+    "wav": "Neon_Uprising.wav",
+    "midi": "Neon_Uprising.mid",
+    "score": "Neon_Uprising.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 3.75,
+        "bars": 4
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 11.25,
+        "bars": 4
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 18.75,
+        "bars": 4
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 26.25,
+        "bars": 6
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 37.5,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 52.5
+      }
+    ],
+    "section_opening_rms": [
+      0.10463684797286987,
+      0.1668330281972885,
+      0.1902412325143814,
+      0.17547152936458588,
+      0.15931744873523712,
+      0.22112584114074707,
+      0.1835387498140335
+    ],
+    "melody_over_harmony_db": 7.732331519162361,
+    "peak_dbfs": -1.5174208879470825,
+    "sha256": "9e6e86b6cc533aae47a019dc9cdd3058d7fbade32b7aa183d98dc4cb0b0d98a2"
+  },
+  {
+    "title": "Last Stand",
+    "description": "Heavy last-defense march: low assertive synth melody, deliberate stomps, snare rolls and a huge half-time final statement rather than constant fast hats.",
+    "bpm": 112,
+    "seconds": 60,
+    "file": "Last_Stand.ogg",
+    "wav": "Last_Stand.wav",
+    "midi": "Last_Stand.mid",
+    "score": "Last_Stand.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 4.285714285714286,
+        "bars": 4
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 12.857142857142858,
+        "bars": 4
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 21.428571428571427,
+        "bars": 2
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 25.714285714285715,
+        "bars": 6
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 38.57142857142857,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 55.714285714285715
+      }
+    ],
+    "section_opening_rms": [
+      0.10607189685106277,
+      0.1378374993801117,
+      0.17254385352134705,
+      0.16437335312366486,
+      0.13544459640979767,
+      0.20473408699035645,
+      0.16522645950317383
+    ],
+    "melody_over_harmony_db": 8.118043476686866,
+    "peak_dbfs": -1.5163359642028809,
+    "sha256": "b4a546343c0a6780513ca374900301ff34fcd0bd4f0495ccad9433a07c25f4e8"
+  },
+  {
+    "title": "Spark to Supernova",
+    "description": "Discovery-to-spectacle arc: clear electric piano, answering plucked strings, rolling cinematic toms and a sweeping final theme with an uplifting title chord.",
+    "bpm": 136,
+    "seconds": 60,
+    "file": "Spark_to_Supernova.ogg",
+    "wav": "Spark_to_Supernova.wav",
+    "midi": "Spark_to_Supernova.mid",
+    "score": "Spark_to_Supernova.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 3.5294117647058822,
+        "bars": 4
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 10.588235294117647,
+        "bars": 6
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 21.176470588235293,
+        "bars": 2
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 24.705882352941174,
+        "bars": 8
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 38.8235294117647,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 52.94117647058823
+      }
+    ],
+    "section_opening_rms": [
+      0.14861904084682465,
+      0.1843416541814804,
+      0.2206856608390808,
+      0.16185277700424194,
+      0.14193403720855713,
+      0.25698453187942505,
+      0.1805676966905594
+    ],
+    "melody_over_harmony_db": 13.66760239118982,
+    "peak_dbfs": -1.514994502067566,
+    "sha256": "f0a12e607012daa8d9acc0a230a900fab86dc32a1b1af0ce16defe50821ff85d"
+  },
+  {
+    "title": "Beyond the Breach",
+    "description": "Triumphant breakthrough: a long-breathed rising synth theme, wide choir-like support, evolving tom/snare march and a luminous major-tonic conclusion.",
+    "bpm": 140,
+    "seconds": 60,
+    "file": "Beyond_the_Breach.ogg",
+    "wav": "Beyond_the_Breach.wav",
+    "midi": "Beyond_the_Breach.mid",
+    "score": "Beyond_the_Breach.json",
+    "sections": [
+      {
+        "name": "Immediate hook",
+        "start_seconds": 0.0,
+        "bars": 2
+      },
+      {
+        "name": "Mechanic reveal",
+        "start_seconds": 3.4285714285714284,
+        "bars": 6
+      },
+      {
+        "name": "Momentum / development",
+        "start_seconds": 13.714285714285714,
+        "bars": 4
+      },
+      {
+        "name": "Contrast / merge reveal",
+        "start_seconds": 20.57142857142857,
+        "bars": 2
+      },
+      {
+        "name": "Escalation",
+        "start_seconds": 24.0,
+        "bars": 10
+      },
+      {
+        "name": "Full payoff",
+        "start_seconds": 41.14285714285714,
+        "bars": 8
+      },
+      {
+        "name": "HEXSPORIA / title and CTA",
+        "start_seconds": 54.857142857142854
+      }
+    ],
+    "section_opening_rms": [
+      0.10727822780609131,
+      0.1455194652080536,
+      0.18196697533130646,
+      0.16558194160461426,
+      0.15984080731868744,
+      0.22036686539649963,
+      0.17850090563297272
+    ],
+    "melody_over_harmony_db": 8.254187215984617,
+    "peak_dbfs": -1.5390281677246094,
+    "sha256": "fab576504dba78dcd92610772fc61a345c46017f206fbc926d6e50ac846ed081"
   }
-}
+]

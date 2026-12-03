@@ -162,6 +162,7 @@ func _init_subsystems() -> void:
 	hud.save_and_quit_requested.connect(_on_save_and_quit_requested)
 	hud.abandon_run_requested.connect(_on_abandon_run_requested)
 	hud.reset_all_data_requested.connect(_on_reset_all_data_requested)
+	hud.reset_game_over_requested.connect(_on_reset_game_over_requested)
 	hud.resume_run_requested.connect(_on_resume_run_requested)
 	hud.quit_to_menu_requested.connect(_on_quit_to_menu_requested)
 	hud.defense_recycle_requested.connect(_on_defense_recycle_requested)
@@ -1246,6 +1247,25 @@ func _on_reset_board_requested(num_branches: int) -> void:
 	if not is_game_active or is_game_over or not GameBalance.DEBUG_TOOLS_ENABLED:
 		return
 	reset_board(clampi(num_branches, 1, 3))
+
+
+func _on_reset_game_over_requested() -> void:
+	if not GameBalance.DEBUG_TOOLS_ENABLED or not is_game_active or not is_game_over:
+		return
+	is_game_over = false
+	is_run_in_progress = true
+	is_wave_active = false
+	core_health = core_max_health
+	_core_warning_played = false
+	harvest_cleanup_timer = 0.0
+	wave_manager.stop()
+	tick_manager.reset()
+	clear_session_selection(true)
+	if hud:
+		hud.reset_game_over_debug_ui()
+	_update_hud_display()
+	_refresh_hover_overlay()
+	_save_current_run()
 
 
 func reset_board(num_branches: int, seed_override: Variant = null) -> void:

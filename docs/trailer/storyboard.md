@@ -10,7 +10,7 @@ Keep this as the trailer's organizing rhythm. An alternate worth testing is
 **BUILD. HARVEST. MERGE. EXPAND. SURVIVE.** “Harvest” makes the biomass identity
 more distinctive; “Collect” is immediately understandable.
 
-Selected music: **The Heart Keeps Beating — Trailer**, the final one-minute arrangement. Use [the 24-bit WAV](music/The_Heart_Keeps_Beating_Trailer.wav) in the video editor. This track is for the trailer only.
+All ten trailer versions are retained; Neon Uprising is the current favorite. Compare the [ten trailer auditions](music/index.html) and [their composition plan](music/PLAN.md). They use independent trailer structures, with the title hit near the end of the minute. The previous Heart Keeps Beating candidate remains archived in music/ for reference.
 
 ## Storyboard
 
@@ -48,4 +48,4 @@ Selected music: **The Heart Keeps Beating — Trailer**, the final one-minute ar
 
 ## Music deliverables
 
-The selected 1:00 trailer track is in [music/](music/README.md), with a 48 kHz / 24-bit WAV, OGG listening copy, multitrack MIDI and composition JSON. Previous theme auditions and their scripts have been removed. The storyboard timings above are editorial targets; align cuts to the selected recording. There is no main-menu integration.
+[Ten one-minute auditions](music/index.html) each include a 48 kHz / 24-bit WAV, OGG preview, MIDI and composition JSON. Section markers in the player identify the actual cut points. Align the storyboard to the chosen cue after selection. All are external trailer music; there is no main-menu integration.

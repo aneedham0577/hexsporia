@@ -20,6 +20,7 @@ signal board_nav_mode_changed(enabled: bool)
 signal mouse_hidden
 signal abandon_run_requested()
 signal reset_all_data_requested()
+signal reset_game_over_requested()
 signal crt_toggled(enabled: bool)
 signal run_selected(run_id: String)
 signal new_run_requested(run_name: String, seed_text: String)
@@ -123,6 +124,11 @@ var _menu_buttons_wired: bool = false
 var _ui_ready: bool = false
 var _btn_statistics: Button
 var _view_summary_button: Button
+var _reset_game_over_button: Button
+var _menu_capture_mode: bool = false
+var _menu_capture_visibility: Dictionary = {}
+var _menu_capture_panel_style: StyleBox
+var _menu_capture_panel_size: Vector2
 var _last_defeat_stats: Dictionary = {}
 var _wave_resource_remaining: int = 0
 var _wave_resource_total: int = 0
@@ -1075,6 +1081,9 @@ func _apply_pause_chrome() -> void:
 		_apply_button_input_icon(btn_close_pause, "back", "BACK" if options_from_menu else "RESUME")
 	if _view_summary_button:
 		_view_summary_button.visible = is_game_over_inspect and has_started and not options_from_menu
+	if _reset_game_over_button:
+		_reset_game_over_button.visible = GameBalance.DEBUG_TOOLS_ENABLED and has_started and not options_from_menu
+		_reset_game_over_button.disabled = not is_game_over_inspect
 	if btn_save_quit:
 		btn_save_quit.visible = has_started and not options_from_menu
 		_apply_button_input_icon(btn_save_quit, "ui_accept", "EXIT TO MENU")
@@ -1174,6 +1183,15 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
 		if event.pressed and not event.echo:
 			_set_fullscreen(not _is_fullscreen())
+		get_viewport().set_input_as_handled()
+		return
+	if GameBalance.DEBUG_TOOLS_ENABLED and event is InputEventKey and (event.keycode == KEY_F10 or event.physical_keycode == KEY_F10):
+		if event.pressed and not event.echo and main_menu_overlay.visible and not options_from_menu and not (_runs_panel and _runs_panel.visible):
+			_set_menu_capture_mode(not _menu_capture_mode)
+		get_viewport().set_input_as_handled()
+		return
+	if _menu_capture_mode:
+		# Hidden menu buttons must not activate through keyboard/controller focus.
 		get_viewport().set_input_as_handled()
 		return
 	if is_instance_valid(_abandon_overlay):
@@ -2184,7 +2202,7 @@ func _rebuild_audio_panel() -> void:
 		var slider := HSlider.new()
 		slider.min_value = 0.0
 		slider.max_value = 2.0
-		slider.step = 0.05
+		slider.step = 0.01
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slider.value = AudioManager.get_bus_linear(bus_name)
 		var pct := Label.new()
@@ -2648,7 +2666,58 @@ func _setup_general_tab() -> void:
 			get_tree().paused = true
 			show_defeat_screen(_last_defeat_stats)
 	)
+	if GameBalance.DEBUG_TOOLS_ENABLED:
+		_reset_game_over_button = Button.new()
+		_reset_game_over_button.name = "ResetGameOver"
+		_reset_game_over_button.text = "RESET GAME OVER (DEBUG)"
+		_reset_game_over_button.tooltip_text = "Restore core health and retry the current wave on this board. Recorded results remain unchanged."
+		_reset_game_over_button.custom_minimum_size = Vector2(0, 40)
+		_reset_game_over_button.hide()
+		_general_content.add_child(_reset_game_over_button)
+		_reset_game_over_button.pressed.connect(func(): reset_game_over_requested.emit())
 	pause_tabs.current_tab = 0
+
+
+func _set_menu_capture_mode(enabled: bool) -> void:
+	if enabled == _menu_capture_mode:
+		return
+	_menu_capture_mode = enabled
+	var panel: PanelContainer = main_menu_center.get_node("Panel")
+	if enabled:
+		_menu_capture_panel_style = panel.get_theme_stylebox("panel")
+		_menu_capture_panel_size = panel.custom_minimum_size
+		panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		panel.custom_minimum_size = Vector2.ZERO
+		var candidates: Array[Node] = get_children()
+		candidates.append_array(main_menu_overlay.get_children())
+		candidates.append_array(panel.get_node("VBox").get_children())
+		for child in candidates:
+			if not child is Control or child in [main_menu_overlay, main_menu_center, logo_texture] or child.name in ["MenuBackdrop", "GameTitle"]:
+				continue
+			_menu_capture_visibility[child] = child.visible
+			child.hide()
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused:
+			focused.release_focus()
+	else:
+		for child in _menu_capture_visibility:
+			if is_instance_valid(child):
+				child.visible = _menu_capture_visibility[child]
+		_menu_capture_visibility.clear()
+		panel.add_theme_stylebox_override("panel", _menu_capture_panel_style)
+		panel.custom_minimum_size = _menu_capture_panel_size
+		if btn_resume_run.visible:
+			_auto_focus(btn_resume_run)
+		else:
+			_auto_focus(btn_start_game)
+
+
+func reset_game_over_debug_ui() -> void:
+	is_game_over_inspect = false
+	is_run_in_progress = true
+	_last_defeat_stats.clear()
+	hide_defeat_screen()
+	_apply_pause_chrome()
 
 
 func _reset_tutorial_feedback() -> void:
