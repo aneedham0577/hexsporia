@@ -1340,8 +1340,8 @@ var _start_wave_ready_style: StyleBox = null
 func set_build_actions_available(available: bool) -> void:
 	if _start_wave_ready_style == null:
 		_start_wave_ready_style = btn_start_wave.get_theme_stylebox("normal")
-	var ready := not available and not is_wave_active and not is_game_over_inspect
-	if ready:
+	var is_ready := not available and not is_wave_active and not is_game_over_inspect
+	if is_ready:
 		if not btn_start_wave.has_theme_stylebox_override("normal"):
 			btn_start_wave.add_theme_stylebox_override("normal", _start_wave_ready_style)
 	elif btn_start_wave.has_theme_stylebox_override("normal"):
