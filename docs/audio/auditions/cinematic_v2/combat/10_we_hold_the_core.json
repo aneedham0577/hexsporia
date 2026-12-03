@@ -1,0 +1,69 @@
+{
+  "index": 10,
+  "title": "We Hold the Core",
+  "phase": "combat",
+  "bpm": 154,
+  "meter": "4/4",
+  "description": "A separate heroic combat finale: propulsive bass, layered drums and a clear call-and-response anthem.",
+  "file": "combat/10_we_hold_the_core.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 24,
+      "start_bar": 4,
+      "start_seconds": 6.233766233766234
+    },
+    {
+      "name": "Second strike",
+      "bars": 24,
+      "start_bar": 28,
+      "start_seconds": 43.63636363636363
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 52,
+      "start_seconds": 81.03896103896103
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 60,
+      "start_seconds": 93.50649350649351
+    },
+    {
+      "name": "Hook returns",
+      "bars": 24,
+      "start_bar": 68,
+      "start_seconds": 105.97402597402598
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 92,
+      "start_seconds": 143.37662337662337
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 108,
+      "start_seconds": 168.3116883116883
+    }
+  ],
+  "verification": {
+    "seconds": 178.54546485260772,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.4940123558044434,
+    "rms_dbfs": -16.521894454956055,
+    "end_rms": 0.0,
+    "sha256": "938d03b555ec21cd9299c20e6767fde715aa9b0bfd04efddd227702817683088"
+  },
+  "melody_study": "melody_studies/combat_10.ogg"
+}

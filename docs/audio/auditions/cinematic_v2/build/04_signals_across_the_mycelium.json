@@ -1,0 +1,70 @@
+{
+  "index": 4,
+  "title": "Signals Across the Mycelium",
+  "phase": "build",
+  "bpm": 108,
+  "meter": "4/4",
+  "description": "A syncopated guitar call that keeps its identity when the harmony opens out.",
+  "file": "build/04_signals_across_the_mycelium.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 16,
+      "start_bar": 8,
+      "start_seconds": 17.77777777777778
+    },
+    {
+      "name": "Answer B",
+      "bars": 16,
+      "start_bar": 24,
+      "start_seconds": 53.333333333333336
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 88.88888888888889
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 106.66666666666667
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 124.44444444444444
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 64,
+      "start_seconds": 142.22222222222223
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 72,
+      "start_seconds": 160.0
+    }
+  ],
+  "verification": {
+    "seconds": 181.77777777777777,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -3.2507200241088867,
+    "rms_dbfs": -18.26877212524414,
+    "end_rms": 5.500495490196045e-07,
+    "sha256": "f697e3e1ceb5107f827b60f627579936739f4ca548d44f379c9defabd5079d44"
+  },
+  "pad_study": "pad_studies/build_04.ogg",
+  "melody_study": "melody_studies/build_04.ogg"
+}

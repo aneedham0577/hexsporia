@@ -2,6 +2,20 @@
 
 Complete catalog of all music tracks and sound effects used in Hexsporia, their in-game triggers, and sound design descriptions.
 
+## New cinematic soundtrack auditions
+
+**Latest:** [V2 listening player](audio/auditions/cinematic_v2/audition.html) —
+rewritten melodies, an F-major replacement for the Lydian track, ten independent
+Combat songs, and separate piano/harmony melody studies. See the
+[V2 guide](audio/auditions/cinematic_v2/README.md) for the revised composing approach.
+
+The [Cinematic Auditions player](audio/auditions/cinematic_v1/audition.html) contains
+ten full Build songs and ten full Combat songs, approximately three minutes each.
+Each has contrasting sections and a closing coda/fade rather than a loop.
+See the [audition guide](audio/auditions/cinematic_v1/README.md) for the track list,
+Mindustry reference study, listening notes, and regeneration instructions.
+The existing runtime music remains installed while these candidates are evaluated.
+
 ---
 
 ## Music Tracks (`godot/assets/audio/music/`)

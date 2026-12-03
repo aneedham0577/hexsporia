@@ -1,0 +1,69 @@
+{
+  "index": 10,
+  "title": "Tomorrow Takes Root",
+  "phase": "build",
+  "bpm": 112,
+  "meter": "4/4",
+  "key": "D dorian",
+  "description": "A defiant end-credit-scale melody; rising strings, open brass, broken-beat propulsion and a full final statement.",
+  "file": "build/10_tomorrow_takes_root.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 16,
+      "start_seconds": 17.142857142857142
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 24,
+      "bars": 16,
+      "start_seconds": 51.42857142857143
+    },
+    {
+      "name": "Development",
+      "start_bar": 40,
+      "bars": 8,
+      "start_seconds": 85.71428571428571
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 48,
+      "bars": 12,
+      "start_seconds": 102.85714285714286
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 60,
+      "bars": 12,
+      "start_seconds": 128.57142857142858
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 72,
+      "bars": 8,
+      "start_seconds": 154.28571428571428
+    },
+    {
+      "name": "Coda",
+      "start_bar": 80,
+      "bars": 4,
+      "start_seconds": 171.42857142857142
+    }
+  ],
+  "verification": {
+    "seconds": 185.0,
+    "sample_rate": 44100,
+    "peak_dbfs": -2.846045046265328,
+    "rms_dbfs": -18.036688373484022,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "352afda4c11e8e2df4f8b41527748be41f6fd1f26613d23881b4b81648923c68"
+  }
+}

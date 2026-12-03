@@ -1,0 +1,69 @@
+{
+  "index": 7,
+  "title": "Storm Over the Hexfield",
+  "phase": "combat",
+  "bpm": 148,
+  "meter": "4/4",
+  "key": "F# aeolian",
+  "description": "Rounded melodic electronica with a wide orbital pad; elastic percussion and a soaring final chorus.",
+  "file": "combat/07_storm_over_the_hexfield.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 20,
+      "start_seconds": 12.972972972972974
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 28,
+      "bars": 16,
+      "start_seconds": 45.4054054054054
+    },
+    {
+      "name": "Development",
+      "start_bar": 44,
+      "bars": 12,
+      "start_seconds": 71.35135135135135
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 56,
+      "bars": 12,
+      "start_seconds": 90.8108108108108
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 68,
+      "bars": 16,
+      "start_seconds": 110.27027027027027
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 84,
+      "bars": 16,
+      "start_seconds": 136.21621621621622
+    },
+    {
+      "name": "Coda",
+      "start_bar": 100,
+      "bars": 8,
+      "start_seconds": 162.16216216216216
+    }
+  ],
+  "verification": {
+    "seconds": 180.1351247165533,
+    "sample_rate": 44100,
+    "peak_dbfs": -3.5378776570209984,
+    "rms_dbfs": -18.035027320998104,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "8d4c717225d407cee4e09ba2b50c776602e064754a08fca03b201e3709fd1938"
+  }
+}

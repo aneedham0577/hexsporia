@@ -1,0 +1,69 @@
+{
+  "index": 2,
+  "title": "Sporebreaker",
+  "phase": "combat",
+  "bpm": 164,
+  "meter": "4/4",
+  "description": "Fast broken beat: percussive guitar hook, tight sixteenths and a bright attack.",
+  "file": "combat/02_sporebreaker.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 32,
+      "start_bar": 4,
+      "start_seconds": 5.853658536585366
+    },
+    {
+      "name": "Second strike",
+      "bars": 24,
+      "start_bar": 36,
+      "start_seconds": 52.68292682926829
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 60,
+      "start_seconds": 87.8048780487805
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 68,
+      "start_seconds": 99.51219512195122
+    },
+    {
+      "name": "Hook returns",
+      "bars": 24,
+      "start_bar": 76,
+      "start_seconds": 111.21951219512195
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 100,
+      "start_seconds": 146.34146341463415
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 116,
+      "start_seconds": 169.7560975609756
+    }
+  ],
+  "verification": {
+    "seconds": 179.6097505668934,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.608961582183838,
+    "rms_dbfs": -16.50307846069336,
+    "end_rms": 0.0,
+    "sha256": "bb7bedac6e7d5664577193ecf61331d8130e451f8368af59a07a56c61d73d965"
+  },
+  "melody_study": "melody_studies/combat_02.ogg"
+}

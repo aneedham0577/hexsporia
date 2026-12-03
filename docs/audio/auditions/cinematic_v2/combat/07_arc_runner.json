@@ -1,0 +1,69 @@
+{
+  "index": 7,
+  "title": "Arc Runner",
+  "phase": "combat",
+  "bpm": 160,
+  "meter": "4/4",
+  "description": "Fast electro breakbeat with a pickup hook, elastic bass syncopation and short drum-room tails.",
+  "file": "combat/07_arc_runner.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 32,
+      "start_bar": 4,
+      "start_seconds": 6.0
+    },
+    {
+      "name": "Second strike",
+      "bars": 24,
+      "start_bar": 36,
+      "start_seconds": 54.0
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 60,
+      "start_seconds": 90.0
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 68,
+      "start_seconds": 102.0
+    },
+    {
+      "name": "Hook returns",
+      "bars": 24,
+      "start_bar": 76,
+      "start_seconds": 114.0
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 100,
+      "start_seconds": 150.0
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 116,
+      "start_seconds": 174.0
+    }
+  ],
+  "verification": {
+    "seconds": 184.0,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.6444766521453857,
+    "rms_dbfs": -16.511493682861328,
+    "end_rms": 0.0,
+    "sha256": "9eeedc20f5282300aa033ab61aa41000ee2efadbd7a9162e1f7b3f887088e764"
+  },
+  "melody_study": "melody_studies/combat_07.ogg"
+}

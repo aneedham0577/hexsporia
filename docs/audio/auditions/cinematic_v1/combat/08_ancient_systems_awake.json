@@ -1,0 +1,69 @@
+{
+  "index": 8,
+  "title": "Ancient Systems Awake",
+  "phase": "combat",
+  "bpm": 108,
+  "meter": "3/4",
+  "key": "B dorian",
+  "description": "Ancient biological scale meets a patient machine pulse; spacious choir and a ceremonial triple-meter march.",
+  "file": "combat/08_ancient_systems_awake.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 20,
+      "start_seconds": 13.333333333333334
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 28,
+      "bars": 16,
+      "start_seconds": 46.666666666666664
+    },
+    {
+      "name": "Development",
+      "start_bar": 44,
+      "bars": 12,
+      "start_seconds": 73.33333333333333
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 56,
+      "bars": 12,
+      "start_seconds": 93.33333333333333
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 68,
+      "bars": 16,
+      "start_seconds": 113.33333333333333
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 84,
+      "bars": 12,
+      "start_seconds": 140.0
+    },
+    {
+      "name": "Coda",
+      "start_bar": 96,
+      "bars": 8,
+      "start_seconds": 160.0
+    }
+  ],
+  "verification": {
+    "seconds": 178.33333333333334,
+    "sample_rate": 44100,
+    "peak_dbfs": -2.725495408958556,
+    "rms_dbfs": -18.005813190042964,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "35f593168c7ce8b0455da3e2a52492438a071e9c1e9444890d5b8cb60af9b31d"
+  }
+}

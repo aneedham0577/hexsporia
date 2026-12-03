@@ -1,0 +1,69 @@
+{
+  "index": 6,
+  "title": "No Ground Given",
+  "phase": "combat",
+  "bpm": 152,
+  "meter": "4/4",
+  "description": "A bold action march with a short horn call, punchy kit and wide final hook.",
+  "file": "combat/06_no_ground_given.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 24,
+      "start_bar": 4,
+      "start_seconds": 6.315789473684211
+    },
+    {
+      "name": "Second strike",
+      "bars": 24,
+      "start_bar": 28,
+      "start_seconds": 44.21052631578947
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 52,
+      "start_seconds": 82.10526315789474
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 60,
+      "start_seconds": 94.73684210526316
+    },
+    {
+      "name": "Hook returns",
+      "bars": 24,
+      "start_bar": 68,
+      "start_seconds": 107.36842105263158
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 92,
+      "start_seconds": 145.26315789473685
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 108,
+      "start_seconds": 170.52631578947367
+    }
+  ],
+  "verification": {
+    "seconds": 180.8421088435374,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -3.2641217708587646,
+    "rms_dbfs": -16.50185203552246,
+    "end_rms": 0.0,
+    "sha256": "b26cfa9334611a55258d5f6574ffe8fd48c6fc2e8d7281337bd8c46157f8c2d2"
+  },
+  "melody_study": "melody_studies/combat_06.ogg"
+}

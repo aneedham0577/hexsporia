@@ -1,0 +1,1442 @@
+{
+  "collection": "Hexsporia \u2014 Cinematic Auditions Vol. 1",
+  "tracks": [
+    {
+      "index": 1,
+      "title": "The Living Frontier",
+      "phase": "build",
+      "bpm": 94,
+      "meter": "4/4",
+      "key": "D dorian",
+      "description": "Expansive Dorian frontier theme; answering guitar, warm synth horns, a hopeful final ascent.",
+      "file": "build/01_the_living_frontier.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 12,
+          "start_seconds": 20.425531914893618
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 20,
+          "bars": 12,
+          "start_seconds": 51.06382978723404
+        },
+        {
+          "name": "Development",
+          "start_bar": 32,
+          "bars": 8,
+          "start_seconds": 81.70212765957447
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 40,
+          "bars": 8,
+          "start_seconds": 102.12765957446808
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 48,
+          "bars": 8,
+          "start_seconds": 122.55319148936171
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 56,
+          "bars": 8,
+          "start_seconds": 142.9787234042553
+        },
+        {
+          "name": "Coda",
+          "start_bar": 64,
+          "bars": 4,
+          "start_seconds": 163.40425531914894
+        }
+      ],
+      "verification": {
+        "seconds": 178.61702947845805,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.1748920900466207,
+        "rms_dbfs": -18.028438890541135,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "c4ce2a39a131bf6fa4417e76b84280125dfe0a3aef728e13d0527a00614e81a1"
+      }
+    },
+    {
+      "index": 2,
+      "title": "Beneath the Biolights",
+      "phase": "build",
+      "bpm": 100,
+      "meter": "4/4",
+      "key": "A aeolian",
+      "description": "Glowing bell melody and submerged pads; a spacious downtempo build and fluid breakbeat combat.",
+      "file": "build/02_beneath_the_biolights.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 12,
+          "start_seconds": 19.2
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 20,
+          "bars": 12,
+          "start_seconds": 48.0
+        },
+        {
+          "name": "Development",
+          "start_bar": 32,
+          "bars": 8,
+          "start_seconds": 76.8
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 40,
+          "bars": 8,
+          "start_seconds": 96.0
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 48,
+          "bars": 12,
+          "start_seconds": 115.2
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 60,
+          "bars": 8,
+          "start_seconds": 144.0
+        },
+        {
+          "name": "Coda",
+          "start_bar": 68,
+          "bars": 4,
+          "start_seconds": 163.2
+        }
+      ],
+      "verification": {
+        "seconds": 177.8,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.1991840828232023,
+        "rms_dbfs": -18.0634374405772,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "5786e517f9d2e39bd41d2459a50703cb017a45cfd1bcecb24f8fe7c7d1da5eaa"
+      }
+    },
+    {
+      "index": 3,
+      "title": "A Garden of Machines",
+      "phase": "build",
+      "bpm": 84,
+      "meter": "3/4",
+      "key": "F lydian",
+      "description": "Lydian wonder in three; lyrical electric keys, floating countermelody, rolling cinematic toms.",
+      "file": "build/03_a_garden_of_machines.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 16,
+          "start_seconds": 17.142857142857142
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 24,
+          "bars": 16,
+          "start_seconds": 51.42857142857143
+        },
+        {
+          "name": "Development",
+          "start_bar": 40,
+          "bars": 8,
+          "start_seconds": 85.71428571428571
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 48,
+          "bars": 12,
+          "start_seconds": 102.85714285714286
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 60,
+          "bars": 12,
+          "start_seconds": 128.57142857142858
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 72,
+          "bars": 8,
+          "start_seconds": 154.28571428571428
+        },
+        {
+          "name": "Coda",
+          "start_bar": 80,
+          "bars": 4,
+          "start_seconds": 171.42857142857142
+        }
+      ],
+      "verification": {
+        "seconds": 185.0,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.336768190392743,
+        "rms_dbfs": -18.022510996023748,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "fa102e50e1cd4b2f7e2fb6b15d5846928a4b049caee5db5897c1309202b2c36c"
+      }
+    },
+    {
+      "index": 4,
+      "title": "Signals Across the Mycelium",
+      "phase": "build",
+      "bpm": 106,
+      "meter": "4/4",
+      "key": "E aeolian",
+      "description": "Delayed guitar calls over wide strings; syncopated forward motion and a broad melodic release.",
+      "file": "build/04_signals_across_the_mycelium.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 12,
+          "start_seconds": 18.11320754716981
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 20,
+          "bars": 12,
+          "start_seconds": 45.283018867924525
+        },
+        {
+          "name": "Development",
+          "start_bar": 32,
+          "bars": 8,
+          "start_seconds": 72.45283018867924
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 40,
+          "bars": 8,
+          "start_seconds": 90.56603773584905
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 48,
+          "bars": 16,
+          "start_seconds": 108.67924528301887
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 64,
+          "bars": 8,
+          "start_seconds": 144.9056603773585
+        },
+        {
+          "name": "Coda",
+          "start_bar": 72,
+          "bars": 4,
+          "start_seconds": 163.0188679245283
+        }
+      ],
+      "verification": {
+        "seconds": 177.07546485260772,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.175964405565501,
+        "rms_dbfs": -18.016935312645145,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "d9814586270ac2afdbafca879ae8329000710ee659269b90cd6b8466206ad781"
+      }
+    },
+    {
+      "index": 5,
+      "title": "Glass Beneath the Ash",
+      "phase": "build",
+      "bpm": 92,
+      "meter": "3/4",
+      "key": "G dorian",
+      "description": "A lilting crystal-and-choir score; restrained opening, low percussion, then a widescreen horn answer.",
+      "file": "build/05_glass_beneath_the_ash.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 16,
+          "start_seconds": 15.652173913043478
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 24,
+          "bars": 16,
+          "start_seconds": 46.95652173913044
+        },
+        {
+          "name": "Development",
+          "start_bar": 40,
+          "bars": 8,
+          "start_seconds": 78.26086956521739
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 48,
+          "bars": 12,
+          "start_seconds": 93.91304347826087
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 60,
+          "bars": 12,
+          "start_seconds": 117.3913043478261
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 72,
+          "bars": 8,
+          "start_seconds": 140.8695652173913
+        },
+        {
+          "name": "Coda",
+          "start_bar": 80,
+          "bars": 8,
+          "start_seconds": 156.52173913043478
+        }
+      ],
+      "verification": {
+        "seconds": 177.17392290249433,
+        "sample_rate": 44100,
+        "peak_dbfs": -2.7801515060957094,
+        "rms_dbfs": -18.050943739069375,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "0c36c2013fc5d8dd6bfb899de3fe6c97d486907f15607ea901d7bceda9e7cbe6"
+      }
+    },
+    {
+      "index": 6,
+      "title": "The Last Quiet Sector",
+      "phase": "build",
+      "bpm": 88,
+      "meter": "4/4",
+      "key": "C aeolian",
+      "description": "Intimate minor-key piano grows into a patient siege anthem; half-time drums and deep brass.",
+      "file": "build/06_the_last_quiet_sector.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 12,
+          "start_seconds": 21.818181818181817
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 20,
+          "bars": 12,
+          "start_seconds": 54.54545454545455
+        },
+        {
+          "name": "Development",
+          "start_bar": 32,
+          "bars": 8,
+          "start_seconds": 87.27272727272727
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 40,
+          "bars": 8,
+          "start_seconds": 109.0909090909091
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 48,
+          "bars": 4,
+          "start_seconds": 130.9090909090909
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 52,
+          "bars": 8,
+          "start_seconds": 141.8181818181818
+        },
+        {
+          "name": "Coda",
+          "start_bar": 60,
+          "bars": 4,
+          "start_seconds": 163.63636363636363
+        }
+      ],
+      "verification": {
+        "seconds": 179.54546485260772,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.1534251515957434,
+        "rms_dbfs": -18.008246609960075,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "41c2bf9a734cb8c64b2b2d701a349414928822b50758590661942f5d99778912"
+      }
+    },
+    {
+      "index": 7,
+      "title": "Orbital Rain",
+      "phase": "build",
+      "bpm": 110,
+      "meter": "4/4",
+      "key": "F# aeolian",
+      "description": "Rounded melodic electronica with a wide orbital pad; elastic percussion and a soaring final chorus.",
+      "file": "build/07_orbital_rain.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 16,
+          "start_seconds": 17.454545454545453
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 24,
+          "bars": 12,
+          "start_seconds": 52.36363636363637
+        },
+        {
+          "name": "Development",
+          "start_bar": 36,
+          "bars": 8,
+          "start_seconds": 78.54545454545455
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 44,
+          "bars": 8,
+          "start_seconds": 96.0
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 52,
+          "bars": 16,
+          "start_seconds": 113.45454545454545
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 68,
+          "bars": 8,
+          "start_seconds": 148.36363636363637
+        },
+        {
+          "name": "Coda",
+          "start_bar": 76,
+          "bars": 4,
+          "start_seconds": 165.8181818181818
+        }
+      ],
+      "verification": {
+        "seconds": 179.54546485260772,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.0376396909752583,
+        "rms_dbfs": -18.069137368555907,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "8515812b556e7699cd4519b6cfb4d8f9b5f6f719a1f49047afde485786765660"
+      }
+    },
+    {
+      "index": 8,
+      "title": "Roots Remember",
+      "phase": "build",
+      "bpm": 78,
+      "meter": "3/4",
+      "key": "B dorian",
+      "description": "Ancient biological scale meets a patient machine pulse; spacious choir and a ceremonial triple-meter march.",
+      "file": "build/08_roots_remember.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 12,
+          "start_seconds": 18.46153846153846
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 20,
+          "bars": 12,
+          "start_seconds": 46.15384615384615
+        },
+        {
+          "name": "Development",
+          "start_bar": 32,
+          "bars": 8,
+          "start_seconds": 73.84615384615384
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 40,
+          "bars": 8,
+          "start_seconds": 92.3076923076923
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 48,
+          "bars": 16,
+          "start_seconds": 110.76923076923077
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 64,
+          "bars": 8,
+          "start_seconds": 147.69230769230768
+        },
+        {
+          "name": "Coda",
+          "start_bar": 72,
+          "bars": 4,
+          "start_seconds": 166.15384615384616
+        }
+      ],
+      "verification": {
+        "seconds": 180.38462585034014,
+        "sample_rate": 44100,
+        "peak_dbfs": -2.646315823082541,
+        "rms_dbfs": -18.024690308143732,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "3ec1c659593e477c66194a446872cb67a0b2baa1e81931e0c57c7313ef3db039"
+      }
+    },
+    {
+      "index": 9,
+      "title": "A Light in the Void",
+      "phase": "build",
+      "bpm": 96,
+      "meter": "4/4",
+      "key": "Eb minor",
+      "description": "A darker harmonic-minor narrative: hollow synth lead, distant glass, tense ascent and a resolved final cadence.",
+      "file": "build/09_a_light_in_the_void.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 12,
+          "start_seconds": 20.0
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 20,
+          "bars": 12,
+          "start_seconds": 50.0
+        },
+        {
+          "name": "Development",
+          "start_bar": 32,
+          "bars": 8,
+          "start_seconds": 80.0
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 40,
+          "bars": 8,
+          "start_seconds": 100.0
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 48,
+          "bars": 12,
+          "start_seconds": 120.0
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 60,
+          "bars": 8,
+          "start_seconds": 150.0
+        },
+        {
+          "name": "Coda",
+          "start_bar": 68,
+          "bars": 4,
+          "start_seconds": 170.0
+        }
+      ],
+      "verification": {
+        "seconds": 185.0,
+        "sample_rate": 44100,
+        "peak_dbfs": -2.8980798870347435,
+        "rms_dbfs": -18.092542413894257,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "8fc968570e8665decd7ed9e08ac27921aefd062820f0770dd7ee2e2e07072e8c"
+      }
+    },
+    {
+      "index": 10,
+      "title": "Tomorrow Takes Root",
+      "phase": "build",
+      "bpm": 112,
+      "meter": "4/4",
+      "key": "D dorian",
+      "description": "A defiant end-credit-scale melody; rising strings, open brass, broken-beat propulsion and a full final statement.",
+      "file": "build/10_tomorrow_takes_root.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 16,
+          "start_seconds": 17.142857142857142
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 24,
+          "bars": 16,
+          "start_seconds": 51.42857142857143
+        },
+        {
+          "name": "Development",
+          "start_bar": 40,
+          "bars": 8,
+          "start_seconds": 85.71428571428571
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 48,
+          "bars": 12,
+          "start_seconds": 102.85714285714286
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 60,
+          "bars": 12,
+          "start_seconds": 128.57142857142858
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 72,
+          "bars": 8,
+          "start_seconds": 154.28571428571428
+        },
+        {
+          "name": "Coda",
+          "start_bar": 80,
+          "bars": 4,
+          "start_seconds": 171.42857142857142
+        }
+      ],
+      "verification": {
+        "seconds": 185.0,
+        "sample_rate": 44100,
+        "peak_dbfs": -2.846045046265328,
+        "rms_dbfs": -18.036688373484022,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "352afda4c11e8e2df4f8b41527748be41f6fd1f26613d23881b4b81648923c68"
+      }
+    },
+    {
+      "index": 1,
+      "title": "Hold the Living Line",
+      "phase": "combat",
+      "bpm": 128,
+      "meter": "4/4",
+      "key": "D dorian",
+      "description": "Expansive Dorian frontier theme; answering guitar, warm synth horns, a hopeful final ascent.",
+      "file": "combat/01_hold_the_living_line.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 16,
+          "start_seconds": 15.0
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 24,
+          "bars": 12,
+          "start_seconds": 45.0
+        },
+        {
+          "name": "Development",
+          "start_bar": 36,
+          "bars": 12,
+          "start_seconds": 67.5
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 48,
+          "bars": 12,
+          "start_seconds": 90.0
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 60,
+          "bars": 12,
+          "start_seconds": 112.5
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 72,
+          "bars": 12,
+          "start_seconds": 135.0
+        },
+        {
+          "name": "Coda",
+          "start_bar": 84,
+          "bars": 8,
+          "start_seconds": 157.5
+        }
+      ],
+      "verification": {
+        "seconds": 177.5,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.1335125969357245,
+        "rms_dbfs": -18.037381174759332,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "dcf117629005fe205ca47a9bbc5d66a6f304501d5edb5a70d05ad482a571dd74"
+      }
+    },
+    {
+      "index": 2,
+      "title": "Bioluminescent Breakout",
+      "phase": "combat",
+      "bpm": 136,
+      "meter": "4/4",
+      "key": "A aeolian",
+      "description": "Glowing bell melody and submerged pads; a spacious downtempo build and fluid breakbeat combat.",
+      "file": "combat/02_bioluminescent_breakout.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 16,
+          "start_seconds": 14.117647058823529
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 24,
+          "bars": 16,
+          "start_seconds": 42.35294117647059
+        },
+        {
+          "name": "Development",
+          "start_bar": 40,
+          "bars": 12,
+          "start_seconds": 70.58823529411765
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 52,
+          "bars": 12,
+          "start_seconds": 91.76470588235294
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 64,
+          "bars": 16,
+          "start_seconds": 112.94117647058823
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 80,
+          "bars": 12,
+          "start_seconds": 141.1764705882353
+        },
+        {
+          "name": "Coda",
+          "start_bar": 92,
+          "bars": 8,
+          "start_seconds": 162.35294117647058
+        }
+      ],
+      "verification": {
+        "seconds": 181.470589569161,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.086769993817144,
+        "rms_dbfs": -18.030568104410534,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "c0cd4eb1578ed6e9cc105be9508279918a6c85e9e09747ca679524b482007407"
+      }
+    },
+    {
+      "index": 3,
+      "title": "The Clockwork Canopy",
+      "phase": "combat",
+      "bpm": 114,
+      "meter": "3/4",
+      "key": "F lydian",
+      "description": "Lydian wonder in three; lyrical electric keys, floating countermelody, rolling cinematic toms.",
+      "file": "combat/03_the_clockwork_canopy.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 20,
+          "start_seconds": 12.631578947368421
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 28,
+          "bars": 16,
+          "start_seconds": 44.21052631578947
+        },
+        {
+          "name": "Development",
+          "start_bar": 44,
+          "bars": 12,
+          "start_seconds": 69.47368421052632
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 56,
+          "bars": 12,
+          "start_seconds": 88.42105263157895
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 68,
+          "bars": 20,
+          "start_seconds": 107.36842105263158
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 88,
+          "bars": 16,
+          "start_seconds": 138.94736842105263
+        },
+        {
+          "name": "Coda",
+          "start_bar": 104,
+          "bars": 8,
+          "start_seconds": 164.21052631578948
+        }
+      ],
+      "verification": {
+        "seconds": 181.8421088435374,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.8486177789594747,
+        "rms_dbfs": -17.976476542646857,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "3dd657a1f067b70273236a3570c9ae8b843022d4630d97f9d33a2886d6b7bd17"
+      }
+    },
+    {
+      "index": 4,
+      "title": "No Signal Lost",
+      "phase": "combat",
+      "bpm": 142,
+      "meter": "4/4",
+      "key": "E aeolian",
+      "description": "Delayed guitar calls over wide strings; syncopated forward motion and a broad melodic release.",
+      "file": "combat/04_no_signal_lost.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 20,
+          "start_seconds": 13.52112676056338
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 28,
+          "bars": 16,
+          "start_seconds": 47.32394366197183
+        },
+        {
+          "name": "Development",
+          "start_bar": 44,
+          "bars": 12,
+          "start_seconds": 74.36619718309859
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 56,
+          "bars": 12,
+          "start_seconds": 94.64788732394366
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 68,
+          "bars": 16,
+          "start_seconds": 114.92957746478874
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 84,
+          "bars": 12,
+          "start_seconds": 141.9718309859155
+        },
+        {
+          "name": "Coda",
+          "start_bar": 96,
+          "bars": 8,
+          "start_seconds": 162.25352112676057
+        }
+      ],
+      "verification": {
+        "seconds": 180.7746485260771,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.4052525109311453,
+        "rms_dbfs": -18.000673866737394,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "0d182338f6d88de6ce90d2ab538b923dc37ca012ed2e98d2753ee9a1d59fbe46"
+      }
+    },
+    {
+      "index": 5,
+      "title": "The Crystal Offensive",
+      "phase": "combat",
+      "bpm": 124,
+      "meter": "3/4",
+      "key": "G dorian",
+      "description": "A lilting crystal-and-choir score; restrained opening, low percussion, then a widescreen horn answer.",
+      "file": "combat/05_the_crystal_offensive.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 20,
+          "start_seconds": 11.612903225806452
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 28,
+          "bars": 16,
+          "start_seconds": 40.645161290322584
+        },
+        {
+          "name": "Development",
+          "start_bar": 44,
+          "bars": 16,
+          "start_seconds": 63.87096774193548
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 60,
+          "bars": 12,
+          "start_seconds": 87.09677419354838
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 72,
+          "bars": 24,
+          "start_seconds": 104.51612903225806
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 96,
+          "bars": 16,
+          "start_seconds": 139.3548387096774
+        },
+        {
+          "name": "Coda",
+          "start_bar": 112,
+          "bars": 8,
+          "start_seconds": 162.58064516129033
+        }
+      ],
+      "verification": {
+        "seconds": 179.193537414966,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.4997701449647485,
+        "rms_dbfs": -17.99393061211866,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "de7dfe8ceac7f5d8f10183ae71fa8eec6cf61b7a8a7fcf0a7e90b8f54081d4a6"
+      }
+    },
+    {
+      "index": 6,
+      "title": "Sector Under Siege",
+      "phase": "combat",
+      "bpm": 120,
+      "meter": "4/4",
+      "key": "C aeolian",
+      "description": "Intimate minor-key piano grows into a patient siege anthem; half-time drums and deep brass.",
+      "file": "combat/06_sector_under_siege.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 16,
+          "start_seconds": 16.0
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 24,
+          "bars": 12,
+          "start_seconds": 48.0
+        },
+        {
+          "name": "Development",
+          "start_bar": 36,
+          "bars": 12,
+          "start_seconds": 72.0
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 48,
+          "bars": 8,
+          "start_seconds": 96.0
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 56,
+          "bars": 12,
+          "start_seconds": 112.0
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 68,
+          "bars": 12,
+          "start_seconds": 136.0
+        },
+        {
+          "name": "Coda",
+          "start_bar": 80,
+          "bars": 8,
+          "start_seconds": 160.0
+        }
+      ],
+      "verification": {
+        "seconds": 181.0,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.945292861535179,
+        "rms_dbfs": -17.979981784053738,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "af5693f5e34c8d9645d2fe9b1c59c444a2d36d917bcb0194a68c2f9bf85ffd64"
+      }
+    },
+    {
+      "index": 7,
+      "title": "Storm Over the Hexfield",
+      "phase": "combat",
+      "bpm": 148,
+      "meter": "4/4",
+      "key": "F# aeolian",
+      "description": "Rounded melodic electronica with a wide orbital pad; elastic percussion and a soaring final chorus.",
+      "file": "combat/07_storm_over_the_hexfield.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 20,
+          "start_seconds": 12.972972972972974
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 28,
+          "bars": 16,
+          "start_seconds": 45.4054054054054
+        },
+        {
+          "name": "Development",
+          "start_bar": 44,
+          "bars": 12,
+          "start_seconds": 71.35135135135135
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 56,
+          "bars": 12,
+          "start_seconds": 90.8108108108108
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 68,
+          "bars": 16,
+          "start_seconds": 110.27027027027027
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 84,
+          "bars": 16,
+          "start_seconds": 136.21621621621622
+        },
+        {
+          "name": "Coda",
+          "start_bar": 100,
+          "bars": 8,
+          "start_seconds": 162.16216216216216
+        }
+      ],
+      "verification": {
+        "seconds": 180.1351247165533,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.5378776570209984,
+        "rms_dbfs": -18.035027320998104,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "8d4c717225d407cee4e09ba2b50c776602e064754a08fca03b201e3709fd1938"
+      }
+    },
+    {
+      "index": 8,
+      "title": "Ancient Systems Awake",
+      "phase": "combat",
+      "bpm": 108,
+      "meter": "3/4",
+      "key": "B dorian",
+      "description": "Ancient biological scale meets a patient machine pulse; spacious choir and a ceremonial triple-meter march.",
+      "file": "combat/08_ancient_systems_awake.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 20,
+          "start_seconds": 13.333333333333334
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 28,
+          "bars": 16,
+          "start_seconds": 46.666666666666664
+        },
+        {
+          "name": "Development",
+          "start_bar": 44,
+          "bars": 12,
+          "start_seconds": 73.33333333333333
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 56,
+          "bars": 12,
+          "start_seconds": 93.33333333333333
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 68,
+          "bars": 16,
+          "start_seconds": 113.33333333333333
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 84,
+          "bars": 12,
+          "start_seconds": 140.0
+        },
+        {
+          "name": "Coda",
+          "start_bar": 96,
+          "bars": 8,
+          "start_seconds": 160.0
+        }
+      ],
+      "verification": {
+        "seconds": 178.33333333333334,
+        "sample_rate": 44100,
+        "peak_dbfs": -2.725495408958556,
+        "rms_dbfs": -18.005813190042964,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "35f593168c7ce8b0455da3e2a52492438a071e9c1e9444890d5b8cb60af9b31d"
+      }
+    },
+    {
+      "index": 9,
+      "title": "Against the Null Tide",
+      "phase": "combat",
+      "bpm": 132,
+      "meter": "4/4",
+      "key": "Eb minor",
+      "description": "A darker harmonic-minor narrative: hollow synth lead, distant glass, tense ascent and a resolved final cadence.",
+      "file": "combat/09_against_the_null_tide.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 16,
+          "start_seconds": 14.545454545454545
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 24,
+          "bars": 16,
+          "start_seconds": 43.63636363636363
+        },
+        {
+          "name": "Development",
+          "start_bar": 40,
+          "bars": 12,
+          "start_seconds": 72.72727272727273
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 52,
+          "bars": 12,
+          "start_seconds": 94.54545454545455
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 64,
+          "bars": 12,
+          "start_seconds": 116.36363636363636
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 76,
+          "bars": 12,
+          "start_seconds": 138.1818181818182
+        },
+        {
+          "name": "Coda",
+          "start_bar": 88,
+          "bars": 8,
+          "start_seconds": 160.0
+        }
+      ],
+      "verification": {
+        "seconds": 179.54546485260772,
+        "sample_rate": 44100,
+        "peak_dbfs": -2.7922798914018285,
+        "rms_dbfs": -18.0655265655331,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "532bbdeb57057e143825b312bb77ff22056cc53a061c5ce1fb10e59f0cc46cce"
+      }
+    },
+    {
+      "index": 10,
+      "title": "Until the Core Goes Dark",
+      "phase": "combat",
+      "bpm": 152,
+      "meter": "4/4",
+      "key": "D dorian",
+      "description": "A defiant end-credit-scale melody; rising strings, open brass, broken-beat propulsion and a full final statement.",
+      "file": "combat/10_until_the_core_goes_dark.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "start_bar": 0,
+          "bars": 8,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "start_bar": 8,
+          "bars": 20,
+          "start_seconds": 12.631578947368421
+        },
+        {
+          "name": "Answer B",
+          "start_bar": 28,
+          "bars": 16,
+          "start_seconds": 44.21052631578947
+        },
+        {
+          "name": "Development",
+          "start_bar": 44,
+          "bars": 12,
+          "start_seconds": 69.47368421052632
+        },
+        {
+          "name": "Stillness",
+          "start_bar": 56,
+          "bars": 12,
+          "start_seconds": 88.42105263157895
+        },
+        {
+          "name": "Theme returns",
+          "start_bar": 68,
+          "bars": 20,
+          "start_seconds": 107.36842105263158
+        },
+        {
+          "name": "Final ascent",
+          "start_bar": 88,
+          "bars": 16,
+          "start_seconds": 138.94736842105263
+        },
+        {
+          "name": "Coda",
+          "start_bar": 104,
+          "bars": 8,
+          "start_seconds": 164.21052631578948
+        }
+      ],
+      "verification": {
+        "seconds": 181.8421088435374,
+        "sample_rate": 44100,
+        "peak_dbfs": -3.209766459954504,
+        "rms_dbfs": -18.004816353535062,
+        "finite": true,
+        "end_rms": 0.0,
+        "sha256": "7e5ac41c06a2d5cede127e46d5abe92253262c717201732cdfdd6346bb170d2d"
+      }
+    }
+  ],
+  "loop": false,
+  "instrument": "Surge XT 1.3.4 native factory presets, multisampled locally",
+  "patches": {
+    "warm": {
+      "file": "Pads/MKS-70 Warm Pad.fxp",
+      "sha256": "7279cb303a4e21bc7e2617254e3158253898995e94015896d71c4482da5be357"
+    },
+    "space": {
+      "file": "Pads/Computers In Space.fxp",
+      "sha256": "3bd05d654e772952f6f370a76f5b04d1ca21d2d1be648f9d3376ee5045d1f0fa"
+    },
+    "choir": {
+      "file": "Pads/Choir Pad Thing.fxp",
+      "sha256": "d5822442ca92c54d6870566bcf5ea95a7752370db8c6360eacc2582d164ea960"
+    },
+    "strings": {
+      "file": "Pads/Winter Warmer.fxp",
+      "sha256": "a96f81733a68eb89740fab72bf3cc56a4c4481a5cf59c1ac59a394e6f86606e2"
+    },
+    "piano": {
+      "file": "Keys/Soft Suitcase.fxp",
+      "sha256": "9b366c2aee480a80c0d5bb74bf2f00e45d19161d271f3f5eef6910476b8149aa"
+    },
+    "glass": {
+      "file": "Plucks/Bell 1.fxp",
+      "sha256": "8bb11753f84b7d8e1aa84c805fb4c6e4da471f5e32adc8269321f9297f7d6b6d"
+    },
+    "pluck": {
+      "file": "Plucks/Ambient E-Guitar.fxp",
+      "sha256": "e0e84cb5d1b5dbfb9101d57a5dce3504886c7ca1470a19068692a1e8bc092037"
+    },
+    "horn": {
+      "file": "Brass/Brassy.fxp",
+      "sha256": "ce00b7195a1bc222f5931d95b52456cd5e847d6952b91d9c22cbb198d35788ab"
+    },
+    "lead": {
+      "file": "Leads/In The Distance.fxp",
+      "sha256": "f9ced1b9ea17314d9ada410c67020564dcce7c07475578004a85e4af104955bc"
+    },
+    "round": {
+      "file": "Leads/Butter.fxp",
+      "sha256": "67a5f29ae842f3119548f818e0be62acbe58fbbf73a21739bd0827c1f9c23ddb"
+    },
+    "bass": {
+      "file": "Basses/Mellow.fxp",
+      "sha256": "28752b7b0fbc1cecffba6f368f5d693821980bde61f7b19fc1d419c1d1ac9157"
+    },
+    "grit": {
+      "file": "Basses/Plain.fxp",
+      "sha256": "1e05a8d5e9ca28261dafea2090fb57a5b465a72dfd6e49281730aa29ad005c59"
+    }
+  },
+  "references": [
+    "https://github.com/Anuken/Mindustry/tree/v146/core/assets/music",
+    "https://mindustry-unofficial.fandom.com/wiki/Music"
+  ],
+  "reference_use": "Arrangement and texture reference only; no Mindustry audio is sampled in these songs."
+}

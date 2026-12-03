@@ -1,0 +1,70 @@
+{
+  "index": 6,
+  "title": "The Last Quiet Sector",
+  "phase": "build",
+  "bpm": 88,
+  "meter": "4/4",
+  "description": "An intimate, singable minor-key theme with sustained notes and deliberate phrase punctuation.",
+  "file": "build/06_the_last_quiet_sector.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 8,
+      "start_bar": 8,
+      "start_seconds": 21.818181818181817
+    },
+    {
+      "name": "Answer B",
+      "bars": 8,
+      "start_bar": 16,
+      "start_seconds": 43.63636363636363
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 24,
+      "start_seconds": 65.45454545454545
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 32,
+      "start_seconds": 87.27272727272727
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 109.0909090909091
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 130.9090909090909
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 152.72727272727272
+    }
+  ],
+  "verification": {
+    "seconds": 178.54546485260772,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -3.739583730697632,
+    "rms_dbfs": -18.288448333740234,
+    "end_rms": 5.251947072792973e-07,
+    "sha256": "5fe5d43466a54b9f861ecbfb3fea2a1efbd6a4fa88758ca7f432cce1fbbbd44a"
+  },
+  "pad_study": "pad_studies/build_06.ogg",
+  "melody_study": "melody_studies/build_06.ogg"
+}

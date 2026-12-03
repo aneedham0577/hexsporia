@@ -1,0 +1,70 @@
+{
+  "index": 5,
+  "title": "Glass Beneath the Ash",
+  "phase": "build",
+  "bpm": 94,
+  "meter": "4/4",
+  "description": "A falling crystal gesture answered by a climbing line; fewer competing foreground layers.",
+  "file": "build/05_glass_beneath_the_ash.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 16,
+      "start_bar": 8,
+      "start_seconds": 20.425531914893618
+    },
+    {
+      "name": "Answer B",
+      "bars": 8,
+      "start_bar": 24,
+      "start_seconds": 61.276595744680854
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 32,
+      "start_seconds": 81.70212765957447
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 102.12765957446808
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 122.55319148936171
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 142.9787234042553
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 64,
+      "start_seconds": 163.40425531914894
+    }
+  ],
+  "verification": {
+    "seconds": 187.82979591836735,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.3394861221313477,
+    "rms_dbfs": -18.3519344329834,
+    "end_rms": 1.4053877066544374e-06,
+    "sha256": "c793e93b63f000ba29db27d39baa936670451170d9c0dd43f45e0783832f20a1"
+  },
+  "pad_study": "pad_studies/build_05.ogg",
+  "melody_study": "melody_studies/build_05.ogg"
+}

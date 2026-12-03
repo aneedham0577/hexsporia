@@ -1,0 +1,1458 @@
+{
+  "collection": "Hexsporia \u2014 Cinematic Auditions V2: Melody rewrite",
+  "tracks": [
+    {
+      "index": 1,
+      "title": "The Living Frontier",
+      "phase": "build",
+      "bpm": 96,
+      "meter": "4/4",
+      "description": "Patient horn theme with a clear rise, answering fall and a final tonic landing.",
+      "file": "build/01_the_living_frontier.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 16,
+          "start_bar": 8,
+          "start_seconds": 20.0
+        },
+        {
+          "name": "Answer B",
+          "bars": 8,
+          "start_bar": 24,
+          "start_seconds": 60.0
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 32,
+          "start_seconds": 80.0
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 100.0
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 120.0
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 140.0
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 64,
+          "start_seconds": 160.0
+        }
+      ],
+      "verification": {
+        "seconds": 184.0,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.079742193222046,
+        "rms_dbfs": -18.323137283325195,
+        "end_rms": 0.0,
+        "sha256": "1929e90129d214adf7551f1c7ee92c4428305b1512863c4f05c3ea99712980f5"
+      },
+      "pad_study": "pad_studies/build_01.ogg",
+      "melody_study": "melody_studies/build_01.ogg"
+    },
+    {
+      "index": 2,
+      "title": "Beneath the Biolights",
+      "phase": "build",
+      "bpm": 100,
+      "meter": "4/4",
+      "description": "A compact glass hook with breathing space and a gentle, stepwise answer.",
+      "file": "build/02_beneath_the_biolights.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 16,
+          "start_bar": 8,
+          "start_seconds": 19.2
+        },
+        {
+          "name": "Answer B",
+          "bars": 8,
+          "start_bar": 24,
+          "start_seconds": 57.6
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 32,
+          "start_seconds": 76.8
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 96.0
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 115.2
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 134.4
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 64,
+          "start_seconds": 153.6
+        }
+      ],
+      "verification": {
+        "seconds": 176.8,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.2743492126464844,
+        "rms_dbfs": -18.35451316833496,
+        "end_rms": 3.159264088026248e-05,
+        "sha256": "e033fccc4c38783ae88647e9c1d6a75b194339b93f22145268ddb7f7b63506a7"
+      },
+      "pad_study": "pad_studies/build_02.ogg",
+      "melody_study": "melody_studies/build_02.ogg"
+    },
+    {
+      "index": 3,
+      "title": "A Garden of Machines \u2014 Rewritten",
+      "phase": "build",
+      "bpm": 92,
+      "meter": "4/4",
+      "description": "Recomposed in clear F major and 4/4: a small piano idea, familiar return, resolved answer.",
+      "file": "build/03_a_garden_of_machines___rewritten.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 8,
+          "start_bar": 8,
+          "start_seconds": 20.869565217391305
+        },
+        {
+          "name": "Answer B",
+          "bars": 8,
+          "start_bar": 16,
+          "start_seconds": 41.73913043478261
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 24,
+          "start_seconds": 62.608695652173914
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 32,
+          "start_seconds": 83.47826086956522
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 104.34782608695652
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 125.21739130434783
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 146.08695652173913
+        }
+      ],
+      "verification": {
+        "seconds": 170.9565306122449,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.2821335792541504,
+        "rms_dbfs": -18.31805419921875,
+        "end_rms": 0.0,
+        "sha256": "78f3e1673cdcc78a3429ccb0ef45879db262836e53db8f1dab96d660a56d6281"
+      },
+      "pad_study": "pad_studies/build_03.ogg",
+      "melody_study": "melody_studies/build_03.ogg"
+    },
+    {
+      "index": 4,
+      "title": "Signals Across the Mycelium",
+      "phase": "build",
+      "bpm": 108,
+      "meter": "4/4",
+      "description": "A syncopated guitar call that keeps its identity when the harmony opens out.",
+      "file": "build/04_signals_across_the_mycelium.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 16,
+          "start_bar": 8,
+          "start_seconds": 17.77777777777778
+        },
+        {
+          "name": "Answer B",
+          "bars": 16,
+          "start_bar": 24,
+          "start_seconds": 53.333333333333336
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 88.88888888888889
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 106.66666666666667
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 124.44444444444444
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 64,
+          "start_seconds": 142.22222222222223
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 72,
+          "start_seconds": 160.0
+        }
+      ],
+      "verification": {
+        "seconds": 181.77777777777777,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -3.2507200241088867,
+        "rms_dbfs": -18.26877212524414,
+        "end_rms": 5.500495490196045e-07,
+        "sha256": "f697e3e1ceb5107f827b60f627579936739f4ca548d44f379c9defabd5079d44"
+      },
+      "pad_study": "pad_studies/build_04.ogg",
+      "melody_study": "melody_studies/build_04.ogg"
+    },
+    {
+      "index": 5,
+      "title": "Glass Beneath the Ash",
+      "phase": "build",
+      "bpm": 94,
+      "meter": "4/4",
+      "description": "A falling crystal gesture answered by a climbing line; fewer competing foreground layers.",
+      "file": "build/05_glass_beneath_the_ash.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 16,
+          "start_bar": 8,
+          "start_seconds": 20.425531914893618
+        },
+        {
+          "name": "Answer B",
+          "bars": 8,
+          "start_bar": 24,
+          "start_seconds": 61.276595744680854
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 32,
+          "start_seconds": 81.70212765957447
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 102.12765957446808
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 122.55319148936171
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 142.9787234042553
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 64,
+          "start_seconds": 163.40425531914894
+        }
+      ],
+      "verification": {
+        "seconds": 187.82979591836735,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.3394861221313477,
+        "rms_dbfs": -18.3519344329834,
+        "end_rms": 1.4053877066544374e-06,
+        "sha256": "c793e93b63f000ba29db27d39baa936670451170d9c0dd43f45e0783832f20a1"
+      },
+      "pad_study": "pad_studies/build_05.ogg",
+      "melody_study": "melody_studies/build_05.ogg"
+    },
+    {
+      "index": 6,
+      "title": "The Last Quiet Sector",
+      "phase": "build",
+      "bpm": 88,
+      "meter": "4/4",
+      "description": "An intimate, singable minor-key theme with sustained notes and deliberate phrase punctuation.",
+      "file": "build/06_the_last_quiet_sector.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 8,
+          "start_bar": 8,
+          "start_seconds": 21.818181818181817
+        },
+        {
+          "name": "Answer B",
+          "bars": 8,
+          "start_bar": 16,
+          "start_seconds": 43.63636363636363
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 24,
+          "start_seconds": 65.45454545454545
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 32,
+          "start_seconds": 87.27272727272727
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 109.0909090909091
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 130.9090909090909
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 152.72727272727272
+        }
+      ],
+      "verification": {
+        "seconds": 178.54546485260772,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -3.739583730697632,
+        "rms_dbfs": -18.288448333740234,
+        "end_rms": 5.251947072792973e-07,
+        "sha256": "5fe5d43466a54b9f861ecbfb3fea2a1efbd6a4fa88758ca7f432cce1fbbbd44a"
+      },
+      "pad_study": "pad_studies/build_06.ogg",
+      "melody_study": "melody_studies/build_06.ogg"
+    },
+    {
+      "index": 7,
+      "title": "Orbital Rain",
+      "phase": "build",
+      "bpm": 110,
+      "meter": "4/4",
+      "description": "A buoyant rounded hook with a repeated-note identity and a descending release.",
+      "file": "build/07_orbital_rain.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 16,
+          "start_bar": 8,
+          "start_seconds": 17.454545454545453
+        },
+        {
+          "name": "Answer B",
+          "bars": 16,
+          "start_bar": 24,
+          "start_seconds": 52.36363636363637
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 87.27272727272727
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 104.72727272727273
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 122.18181818181819
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 64,
+          "start_seconds": 139.63636363636363
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 72,
+          "start_seconds": 157.0909090909091
+        }
+      ],
+      "verification": {
+        "seconds": 178.54546485260772,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -3.87777042388916,
+        "rms_dbfs": -18.33834457397461,
+        "end_rms": 2.241974652861245e-05,
+        "sha256": "9c424586e3ac677e47202b5a92637c70193d6b4d01deff7bbd29cefb3384f890"
+      },
+      "pad_study": "pad_studies/build_07.ogg",
+      "melody_study": "melody_studies/build_07.ogg"
+    },
+    {
+      "index": 8,
+      "title": "Roots Remember",
+      "phase": "build",
+      "bpm": 84,
+      "meter": "4/4",
+      "description": "Broad, restrained horn phrases; the opening leap is answered by an easy descent.",
+      "file": "build/08_roots_remember.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 8,
+          "start_bar": 8,
+          "start_seconds": 22.857142857142858
+        },
+        {
+          "name": "Answer B",
+          "bars": 8,
+          "start_bar": 16,
+          "start_seconds": 45.714285714285715
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 24,
+          "start_seconds": 68.57142857142857
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 32,
+          "start_seconds": 91.42857142857143
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 114.28571428571429
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 137.14285714285714
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 160.0
+        }
+      ],
+      "verification": {
+        "seconds": 186.85714285714286,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.5419602394104004,
+        "rms_dbfs": -18.362321853637695,
+        "end_rms": 1.7694593452688423e-06,
+        "sha256": "43c0aacdca49db9caf793ed502fc2ee167301460c6a4b69149ecb730daf3ec50"
+      },
+      "pad_study": "pad_studies/build_08.ogg",
+      "melody_study": "melody_studies/build_08.ogg"
+    },
+    {
+      "index": 9,
+      "title": "A Light in the Void",
+      "phase": "build",
+      "bpm": 98,
+      "meter": "4/4",
+      "description": "A dark but centered melody; the raised leading tone appears only at the planned dominant cadence.",
+      "file": "build/09_a_light_in_the_void.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 16,
+          "start_bar": 8,
+          "start_seconds": 19.591836734693878
+        },
+        {
+          "name": "Answer B",
+          "bars": 8,
+          "start_bar": 24,
+          "start_seconds": 58.775510204081634
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 32,
+          "start_seconds": 78.36734693877551
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 97.95918367346938
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 117.55102040816327
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 137.14285714285714
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 64,
+          "start_seconds": 156.73469387755102
+        }
+      ],
+      "verification": {
+        "seconds": 180.3265306122449,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.163595199584961,
+        "rms_dbfs": -18.38103485107422,
+        "end_rms": 3.9798454963602126e-05,
+        "sha256": "6602896beeba02da322f04d316308aa896228aac49181359c2b18c58bab66188"
+      },
+      "pad_study": "pad_studies/build_09.ogg",
+      "melody_study": "melody_studies/build_09.ogg"
+    },
+    {
+      "index": 10,
+      "title": "Tomorrow Takes Root",
+      "phase": "build",
+      "bpm": 112,
+      "meter": "4/4",
+      "description": "A hopeful major-key anthem with a single high point and an unmistakable home note.",
+      "file": "build/10_tomorrow_takes_root.ogg",
+      "sections": [
+        {
+          "name": "Opening",
+          "bars": 8,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Theme A",
+          "bars": 16,
+          "start_bar": 8,
+          "start_seconds": 17.142857142857142
+        },
+        {
+          "name": "Answer B",
+          "bars": 16,
+          "start_bar": 24,
+          "start_seconds": 51.42857142857143
+        },
+        {
+          "name": "Instrumental passage",
+          "bars": 8,
+          "start_bar": 40,
+          "start_seconds": 85.71428571428571
+        },
+        {
+          "name": "Breathing space",
+          "bars": 8,
+          "start_bar": 48,
+          "start_seconds": 102.85714285714286
+        },
+        {
+          "name": "Theme returns",
+          "bars": 8,
+          "start_bar": 56,
+          "start_seconds": 120.0
+        },
+        {
+          "name": "Final ascent",
+          "bars": 8,
+          "start_bar": 64,
+          "start_seconds": 137.14285714285714
+        },
+        {
+          "name": "Coda",
+          "bars": 8,
+          "start_bar": 72,
+          "start_seconds": 154.28571428571428
+        }
+      ],
+      "verification": {
+        "seconds": 175.42857142857142,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.814950942993164,
+        "rms_dbfs": -18.30628204345703,
+        "end_rms": 5.752513061452191e-07,
+        "sha256": "818960b55aca7e4b325b05795b5cf13a3ca4cc2b32fed692ebb4f4a734a4b12d"
+      },
+      "pad_study": "pad_studies/build_10.ogg",
+      "melody_study": "melody_studies/build_10.ogg"
+    },
+    {
+      "index": 1,
+      "title": "Breach Protocol",
+      "phase": "combat",
+      "bpm": 148,
+      "meter": "4/4",
+      "description": "Electro drive: clipped syncopated hook, dry kick/snare, offbeat bass and a decisive drop.",
+      "file": "combat/01_breach_protocol.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 24,
+          "start_bar": 4,
+          "start_seconds": 6.486486486486487
+        },
+        {
+          "name": "Second strike",
+          "bars": 24,
+          "start_bar": 28,
+          "start_seconds": 45.4054054054054
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 52,
+          "start_seconds": 84.32432432432432
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 60,
+          "start_seconds": 97.29729729729729
+        },
+        {
+          "name": "Hook returns",
+          "bars": 24,
+          "start_bar": 68,
+          "start_seconds": 110.27027027027027
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 92,
+          "start_seconds": 149.1891891891892
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 108,
+          "start_seconds": 175.13513513513513
+        }
+      ],
+      "verification": {
+        "seconds": 185.62163265306123,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.7693352699279785,
+        "rms_dbfs": -16.479793548583984,
+        "end_rms": 0.0,
+        "sha256": "e202ee722388fd42e141fabf48a911e2999c376dbaad04994b8c5f704d4a02ce"
+      },
+      "melody_study": "melody_studies/combat_01.ogg"
+    },
+    {
+      "index": 2,
+      "title": "Sporebreaker",
+      "phase": "combat",
+      "bpm": 164,
+      "meter": "4/4",
+      "description": "Fast broken beat: percussive guitar hook, tight sixteenths and a bright attack.",
+      "file": "combat/02_sporebreaker.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 32,
+          "start_bar": 4,
+          "start_seconds": 5.853658536585366
+        },
+        {
+          "name": "Second strike",
+          "bars": 24,
+          "start_bar": 36,
+          "start_seconds": 52.68292682926829
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 60,
+          "start_seconds": 87.8048780487805
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 68,
+          "start_seconds": 99.51219512195122
+        },
+        {
+          "name": "Hook returns",
+          "bars": 24,
+          "start_bar": 76,
+          "start_seconds": 111.21951219512195
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 100,
+          "start_seconds": 146.34146341463415
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 116,
+          "start_seconds": 169.7560975609756
+        }
+      ],
+      "verification": {
+        "seconds": 179.6097505668934,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.608961582183838,
+        "rms_dbfs": -16.50307846069336,
+        "end_rms": 0.0,
+        "sha256": "bb7bedac6e7d5664577193ecf61331d8130e451f8368af59a07a56c61d73d965"
+      },
+      "melody_study": "melody_studies/combat_02.ogg"
+    },
+    {
+      "index": 3,
+      "title": "Core Overdrive",
+      "phase": "combat",
+      "bpm": 156,
+      "meter": "4/4",
+      "description": "Galloping bass, low synth stabs and a compact action theme with an answering descent.",
+      "file": "combat/03_core_overdrive.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 24,
+          "start_bar": 4,
+          "start_seconds": 6.153846153846154
+        },
+        {
+          "name": "Second strike",
+          "bars": 24,
+          "start_bar": 28,
+          "start_seconds": 43.07692307692308
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 52,
+          "start_seconds": 80.0
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 60,
+          "start_seconds": 92.3076923076923
+        },
+        {
+          "name": "Hook returns",
+          "bars": 24,
+          "start_bar": 68,
+          "start_seconds": 104.61538461538461
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 92,
+          "start_seconds": 141.53846153846155
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 108,
+          "start_seconds": 166.15384615384616
+        }
+      ],
+      "verification": {
+        "seconds": 176.30768707482994,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -3.1393933296203613,
+        "rms_dbfs": -16.491859436035156,
+        "end_rms": 0.0,
+        "sha256": "6f1594f4a51250d7c2477884081c6bc67743c26acef4189eeb358e159bdca926"
+      },
+      "melody_study": "melody_studies/combat_03.ogg"
+    },
+    {
+      "index": 4,
+      "title": "Neon Counterattack",
+      "phase": "combat",
+      "bpm": 144,
+      "meter": "4/4",
+      "description": "Upbeat four-on-floor electro anthem with a major-key hook and pumping chord stabs.",
+      "file": "combat/04_neon_counterattack.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 24,
+          "start_bar": 4,
+          "start_seconds": 6.666666666666667
+        },
+        {
+          "name": "Second strike",
+          "bars": 24,
+          "start_bar": 28,
+          "start_seconds": 46.666666666666664
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 52,
+          "start_seconds": 86.66666666666667
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 60,
+          "start_seconds": 100.0
+        },
+        {
+          "name": "Hook returns",
+          "bars": 16,
+          "start_bar": 68,
+          "start_seconds": 113.33333333333333
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 84,
+          "start_seconds": 140.0
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 100,
+          "start_seconds": 166.66666666666666
+        }
+      ],
+      "verification": {
+        "seconds": 177.33333333333334,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.1014668941497803,
+        "rms_dbfs": -16.543325424194336,
+        "end_rms": 0.0,
+        "sha256": "b4cddec2168dd3b5ba7d18570ca5fabe9b8cf862d816584e21a10fbc6d7a7361"
+      },
+      "melody_study": "melody_studies/combat_04.ogg"
+    },
+    {
+      "index": 5,
+      "title": "Flakstorm",
+      "phase": "combat",
+      "bpm": 172,
+      "meter": "4/4",
+      "description": "Drum-and-bass pulse: brisk melodic fragments, crisp backbeats and controlled low end.",
+      "file": "combat/05_flakstorm.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 32,
+          "start_bar": 4,
+          "start_seconds": 5.5813953488372094
+        },
+        {
+          "name": "Second strike",
+          "bars": 32,
+          "start_bar": 36,
+          "start_seconds": 50.23255813953488
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 68,
+          "start_seconds": 94.88372093023256
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 76,
+          "start_seconds": 106.04651162790698
+        },
+        {
+          "name": "Hook returns",
+          "bars": 24,
+          "start_bar": 84,
+          "start_seconds": 117.20930232558139
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 108,
+          "start_seconds": 150.69767441860466
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 124,
+          "start_seconds": 173.02325581395348
+        }
+      ],
+      "verification": {
+        "seconds": 182.60464852607709,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.706753969192505,
+        "rms_dbfs": -16.4744930267334,
+        "end_rms": 0.0,
+        "sha256": "ee6ad34cb307c0333d391ffe13850b7ac45f669277e5ff5c08c94343cda909e6"
+      },
+      "melody_study": "melody_studies/combat_05.ogg"
+    },
+    {
+      "index": 6,
+      "title": "No Ground Given",
+      "phase": "combat",
+      "bpm": 152,
+      "meter": "4/4",
+      "description": "A bold action march with a short horn call, punchy kit and wide final hook.",
+      "file": "combat/06_no_ground_given.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 24,
+          "start_bar": 4,
+          "start_seconds": 6.315789473684211
+        },
+        {
+          "name": "Second strike",
+          "bars": 24,
+          "start_bar": 28,
+          "start_seconds": 44.21052631578947
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 52,
+          "start_seconds": 82.10526315789474
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 60,
+          "start_seconds": 94.73684210526316
+        },
+        {
+          "name": "Hook returns",
+          "bars": 24,
+          "start_bar": 68,
+          "start_seconds": 107.36842105263158
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 92,
+          "start_seconds": 145.26315789473685
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 108,
+          "start_seconds": 170.52631578947367
+        }
+      ],
+      "verification": {
+        "seconds": 180.8421088435374,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -3.2641217708587646,
+        "rms_dbfs": -16.50185203552246,
+        "end_rms": 0.0,
+        "sha256": "b26cfa9334611a55258d5f6574ffe8fd48c6fc2e8d7281337bd8c46157f8c2d2"
+      },
+      "melody_study": "melody_studies/combat_06.ogg"
+    },
+    {
+      "index": 7,
+      "title": "Arc Runner",
+      "phase": "combat",
+      "bpm": 160,
+      "meter": "4/4",
+      "description": "Fast electro breakbeat with a pickup hook, elastic bass syncopation and short drum-room tails.",
+      "file": "combat/07_arc_runner.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 32,
+          "start_bar": 4,
+          "start_seconds": 6.0
+        },
+        {
+          "name": "Second strike",
+          "bars": 24,
+          "start_bar": 36,
+          "start_seconds": 54.0
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 60,
+          "start_seconds": 90.0
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 68,
+          "start_seconds": 102.0
+        },
+        {
+          "name": "Hook returns",
+          "bars": 24,
+          "start_bar": 76,
+          "start_seconds": 114.0
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 100,
+          "start_seconds": 150.0
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 116,
+          "start_seconds": 174.0
+        }
+      ],
+      "verification": {
+        "seconds": 184.0,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.6444766521453857,
+        "rms_dbfs": -16.511493682861328,
+        "end_rms": 0.0,
+        "sha256": "9eeedc20f5282300aa033ab61aa41000ee2efadbd7a9162e1f7b3f887088e764"
+      },
+      "melody_study": "melody_studies/combat_07.ogg"
+    },
+    {
+      "index": 8,
+      "title": "Redline Bloom",
+      "phase": "combat",
+      "bpm": 146,
+      "meter": "4/4",
+      "description": "Bright kinetic synth-rock energy with a repeatable guitar hook and an emphatic final answer.",
+      "file": "combat/08_redline_bloom.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 24,
+          "start_bar": 4,
+          "start_seconds": 6.575342465753424
+        },
+        {
+          "name": "Second strike",
+          "bars": 24,
+          "start_bar": 28,
+          "start_seconds": 46.02739726027397
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 52,
+          "start_seconds": 85.47945205479452
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 60,
+          "start_seconds": 98.63013698630137
+        },
+        {
+          "name": "Hook returns",
+          "bars": 16,
+          "start_bar": 68,
+          "start_seconds": 111.78082191780823
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 84,
+          "start_seconds": 138.08219178082192
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 100,
+          "start_seconds": 164.3835616438356
+        }
+      ],
+      "verification": {
+        "seconds": 174.95891156462585,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -3.011716365814209,
+        "rms_dbfs": -16.479228973388672,
+        "end_rms": 0.0,
+        "sha256": "d90ad1c698408a6d1542ebec306b312fa6f51922819aae0f86dcdcfd5cbb805f"
+      },
+      "melody_study": "melody_studies/combat_08.ogg"
+    },
+    {
+      "index": 9,
+      "title": "Containment Zero",
+      "phase": "combat",
+      "bpm": 168,
+      "meter": "4/4",
+      "description": "Dark high-speed breakbeat, rhythmic lead call and bass answers with space around the snare.",
+      "file": "combat/09_containment_zero.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 32,
+          "start_bar": 4,
+          "start_seconds": 5.714285714285714
+        },
+        {
+          "name": "Second strike",
+          "bars": 24,
+          "start_bar": 36,
+          "start_seconds": 51.42857142857143
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 60,
+          "start_seconds": 85.71428571428571
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 68,
+          "start_seconds": 97.14285714285714
+        },
+        {
+          "name": "Hook returns",
+          "bars": 24,
+          "start_bar": 76,
+          "start_seconds": 108.57142857142857
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 100,
+          "start_seconds": 142.85714285714286
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 116,
+          "start_seconds": 165.71428571428572
+        }
+      ],
+      "verification": {
+        "seconds": 175.42857142857142,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.227769136428833,
+        "rms_dbfs": -16.506534576416016,
+        "end_rms": 0.0,
+        "sha256": "2b667ff09aee82aa00e0216cf10bd190c4256832863576d2af2f0caaf05a5f77"
+      },
+      "melody_study": "melody_studies/combat_09.ogg"
+    },
+    {
+      "index": 10,
+      "title": "We Hold the Core",
+      "phase": "combat",
+      "bpm": 154,
+      "meter": "4/4",
+      "description": "A separate heroic combat finale: propulsive bass, layered drums and a clear call-and-response anthem.",
+      "file": "combat/10_we_hold_the_core.ogg",
+      "sections": [
+        {
+          "name": "Ignition",
+          "bars": 4,
+          "start_bar": 0,
+          "start_seconds": 0.0
+        },
+        {
+          "name": "Hook A",
+          "bars": 24,
+          "start_bar": 4,
+          "start_seconds": 6.233766233766234
+        },
+        {
+          "name": "Second strike",
+          "bars": 24,
+          "start_bar": 28,
+          "start_seconds": 43.63636363636363
+        },
+        {
+          "name": "Bass engine",
+          "bars": 8,
+          "start_bar": 52,
+          "start_seconds": 81.03896103896103
+        },
+        {
+          "name": "Break and rebuild",
+          "bars": 8,
+          "start_bar": 60,
+          "start_seconds": 93.50649350649351
+        },
+        {
+          "name": "Hook returns",
+          "bars": 24,
+          "start_bar": 68,
+          "start_seconds": 105.97402597402598
+        },
+        {
+          "name": "Final assault",
+          "bars": 16,
+          "start_bar": 92,
+          "start_seconds": 143.37662337662337
+        },
+        {
+          "name": "Resolution",
+          "bars": 4,
+          "start_bar": 108,
+          "start_seconds": 168.3116883116883
+        }
+      ],
+      "verification": {
+        "seconds": 178.54546485260772,
+        "sample_rate": 44100,
+        "finite": true,
+        "peak_dbfs": -2.4940123558044434,
+        "rms_dbfs": -16.521894454956055,
+        "end_rms": 0.0,
+        "sha256": "938d03b555ec21cd9299c20e6767fde715aa9b0bfd04efddd227702817683088"
+      },
+      "melody_study": "melody_studies/combat_10.ogg"
+    }
+  ],
+  "loop": false,
+  "instrument": "Surge XT 1.3.4 native factory presets, multisampled locally",
+  "patches": {
+    "warm": {
+      "file": "Pads/MKS-70 Warm Pad.fxp",
+      "sha256": "7279cb303a4e21bc7e2617254e3158253898995e94015896d71c4482da5be357"
+    },
+    "space": {
+      "file": "Pads/Computers In Space.fxp",
+      "sha256": "3bd05d654e772952f6f370a76f5b04d1ca21d2d1be648f9d3376ee5045d1f0fa"
+    },
+    "choir": {
+      "file": "Pads/Choir Pad Thing.fxp",
+      "sha256": "d5822442ca92c54d6870566bcf5ea95a7752370db8c6360eacc2582d164ea960"
+    },
+    "strings": {
+      "file": "Pads/Winter Warmer.fxp",
+      "sha256": "a96f81733a68eb89740fab72bf3cc56a4c4481a5cf59c1ac59a394e6f86606e2"
+    },
+    "piano": {
+      "file": "Keys/Soft Suitcase.fxp",
+      "sha256": "9b366c2aee480a80c0d5bb74bf2f00e45d19161d271f3f5eef6910476b8149aa"
+    },
+    "glass": {
+      "file": "Plucks/Bell 1.fxp",
+      "sha256": "8bb11753f84b7d8e1aa84c805fb4c6e4da471f5e32adc8269321f9297f7d6b6d"
+    },
+    "pluck": {
+      "file": "Plucks/Ambient E-Guitar.fxp",
+      "sha256": "e0e84cb5d1b5dbfb9101d57a5dce3504886c7ca1470a19068692a1e8bc092037"
+    },
+    "horn": {
+      "file": "Brass/Brassy.fxp",
+      "sha256": "ce00b7195a1bc222f5931d95b52456cd5e847d6952b91d9c22cbb198d35788ab"
+    },
+    "lead": {
+      "file": "Leads/In The Distance.fxp",
+      "sha256": "f9ced1b9ea17314d9ada410c67020564dcce7c07475578004a85e4af104955bc"
+    },
+    "round": {
+      "file": "Leads/Butter.fxp",
+      "sha256": "67a5f29ae842f3119548f818e0be62acbe58fbbf73a21739bd0827c1f9c23ddb"
+    },
+    "bass": {
+      "file": "Basses/Mellow.fxp",
+      "sha256": "28752b7b0fbc1cecffba6f368f5d693821980bde61f7b19fc1d419c1d1ac9157"
+    },
+    "grit": {
+      "file": "Basses/Plain.fxp",
+      "sha256": "1e05a8d5e9ca28261dafea2090fb57a5b465a72dfd6e49281730aa29ad005c59"
+    }
+  },
+  "references": [
+    "https://github.com/Anuken/Mindustry/tree/v146/core/assets/music",
+    "https://mindustry-unofficial.fandom.com/wiki/Music"
+  ],
+  "reference_use": "Arrangement and texture reference only; no Mindustry audio is sampled in these songs.",
+  "paired_phases": false,
+  "build_pad_revision": "Native sustained chords with tied common tones and slow intro harmony",
+  "composition_references": [
+    "https://openmusictheory.github.io/period.html",
+    "https://musictheory.pugetsound.edu/mt21c/SentenceStructure.html"
+  ]
+}

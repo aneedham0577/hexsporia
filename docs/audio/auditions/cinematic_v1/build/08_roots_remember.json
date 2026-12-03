@@ -1,0 +1,69 @@
+{
+  "index": 8,
+  "title": "Roots Remember",
+  "phase": "build",
+  "bpm": 78,
+  "meter": "3/4",
+  "key": "B dorian",
+  "description": "Ancient biological scale meets a patient machine pulse; spacious choir and a ceremonial triple-meter march.",
+  "file": "build/08_roots_remember.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 12,
+      "start_seconds": 18.46153846153846
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 20,
+      "bars": 12,
+      "start_seconds": 46.15384615384615
+    },
+    {
+      "name": "Development",
+      "start_bar": 32,
+      "bars": 8,
+      "start_seconds": 73.84615384615384
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 40,
+      "bars": 8,
+      "start_seconds": 92.3076923076923
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 48,
+      "bars": 16,
+      "start_seconds": 110.76923076923077
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 64,
+      "bars": 8,
+      "start_seconds": 147.69230769230768
+    },
+    {
+      "name": "Coda",
+      "start_bar": 72,
+      "bars": 4,
+      "start_seconds": 166.15384615384616
+    }
+  ],
+  "verification": {
+    "seconds": 180.38462585034014,
+    "sample_rate": 44100,
+    "peak_dbfs": -2.646315823082541,
+    "rms_dbfs": -18.024690308143732,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "3ec1c659593e477c66194a446872cb67a0b2baa1e81931e0c57c7313ef3db039"
+  }
+}

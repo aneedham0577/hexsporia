@@ -1,0 +1,69 @@
+{
+  "index": 3,
+  "title": "Core Overdrive",
+  "phase": "combat",
+  "bpm": 156,
+  "meter": "4/4",
+  "description": "Galloping bass, low synth stabs and a compact action theme with an answering descent.",
+  "file": "combat/03_core_overdrive.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 24,
+      "start_bar": 4,
+      "start_seconds": 6.153846153846154
+    },
+    {
+      "name": "Second strike",
+      "bars": 24,
+      "start_bar": 28,
+      "start_seconds": 43.07692307692308
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 52,
+      "start_seconds": 80.0
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 60,
+      "start_seconds": 92.3076923076923
+    },
+    {
+      "name": "Hook returns",
+      "bars": 24,
+      "start_bar": 68,
+      "start_seconds": 104.61538461538461
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 92,
+      "start_seconds": 141.53846153846155
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 108,
+      "start_seconds": 166.15384615384616
+    }
+  ],
+  "verification": {
+    "seconds": 176.30768707482994,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -3.1393933296203613,
+    "rms_dbfs": -16.491859436035156,
+    "end_rms": 0.0,
+    "sha256": "6f1594f4a51250d7c2477884081c6bc67743c26acef4189eeb358e159bdca926"
+  },
+  "melody_study": "melody_studies/combat_03.ogg"
+}

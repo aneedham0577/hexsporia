@@ -1,0 +1,70 @@
+{
+  "index": 8,
+  "title": "Roots Remember",
+  "phase": "build",
+  "bpm": 84,
+  "meter": "4/4",
+  "description": "Broad, restrained horn phrases; the opening leap is answered by an easy descent.",
+  "file": "build/08_roots_remember.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 8,
+      "start_bar": 8,
+      "start_seconds": 22.857142857142858
+    },
+    {
+      "name": "Answer B",
+      "bars": 8,
+      "start_bar": 16,
+      "start_seconds": 45.714285714285715
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 24,
+      "start_seconds": 68.57142857142857
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 32,
+      "start_seconds": 91.42857142857143
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 114.28571428571429
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 137.14285714285714
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 160.0
+    }
+  ],
+  "verification": {
+    "seconds": 186.85714285714286,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.5419602394104004,
+    "rms_dbfs": -18.362321853637695,
+    "end_rms": 1.7694593452688423e-06,
+    "sha256": "43c0aacdca49db9caf793ed502fc2ee167301460c6a4b69149ecb730daf3ec50"
+  },
+  "pad_study": "pad_studies/build_08.ogg",
+  "melody_study": "melody_studies/build_08.ogg"
+}

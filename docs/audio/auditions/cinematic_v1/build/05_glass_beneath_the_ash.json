@@ -1,0 +1,69 @@
+{
+  "index": 5,
+  "title": "Glass Beneath the Ash",
+  "phase": "build",
+  "bpm": 92,
+  "meter": "3/4",
+  "key": "G dorian",
+  "description": "A lilting crystal-and-choir score; restrained opening, low percussion, then a widescreen horn answer.",
+  "file": "build/05_glass_beneath_the_ash.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 16,
+      "start_seconds": 15.652173913043478
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 24,
+      "bars": 16,
+      "start_seconds": 46.95652173913044
+    },
+    {
+      "name": "Development",
+      "start_bar": 40,
+      "bars": 8,
+      "start_seconds": 78.26086956521739
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 48,
+      "bars": 12,
+      "start_seconds": 93.91304347826087
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 60,
+      "bars": 12,
+      "start_seconds": 117.3913043478261
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 72,
+      "bars": 8,
+      "start_seconds": 140.8695652173913
+    },
+    {
+      "name": "Coda",
+      "start_bar": 80,
+      "bars": 8,
+      "start_seconds": 156.52173913043478
+    }
+  ],
+  "verification": {
+    "seconds": 177.17392290249433,
+    "sample_rate": 44100,
+    "peak_dbfs": -2.7801515060957094,
+    "rms_dbfs": -18.050943739069375,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "0c36c2013fc5d8dd6bfb899de3fe6c97d486907f15607ea901d7bceda9e7cbe6"
+  }
+}
