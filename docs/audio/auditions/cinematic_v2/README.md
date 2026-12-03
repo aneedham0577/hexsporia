@@ -15,7 +15,9 @@ Build background pads now use native sustained Surge rendering, with shared tone
 tied across bars and chord changes. They no longer retrigger and release every
 measure. The opening moves through four slow, two-bar harmonies instead of eight
 attacks on a tonic chord. Each Build card includes a **Check the sustained
-background chords** solo excerpt. The V2 melodies and all Combat audio are preserved.
+background chords** solo excerpt. A subsequent Combat revision applies sustained
+background rendering there as well, preserving its approved melodies, harmony,
+drums, bass, rhythmic stabs, tempo and song form. Both phases retain pad-only previews.
 
 ## What changed
 

@@ -2694,28 +2694,31 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 0.0,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 11.052631578947368,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 0.0,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
+      "duration": 9.473684210526315,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 0.0,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 11.052631578947368,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -2736,33 +2739,6 @@
       "release": 0.045
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 1.5789473684210527,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 1.5789473684210527,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 1.5789473684210527,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 1.5789473684210527,
@@ -2779,33 +2755,6 @@
       "gain": 0.23920000000000002,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 3.1578947368421053,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 3.1578947368421053,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 3.1578947368421053,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -3024,33 +2973,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 4.7368421052631575,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 4.7368421052631575,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 4.7368421052631575,
-      "duration": 1.401315789473684,
-      "gain": 0.0483,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -3349,33 +3271,6 @@
       "pan": 0.3999999999999999,
       "kind": "tom",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 6.315789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 6.315789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 6.315789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -3749,33 +3644,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 7.894736842105264,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 7.894736842105264,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 7.894736842105264,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -4154,30 +4022,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 9.473684210526315,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 9.473684210526315,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 9.473684210526315,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -4518,28 +4369,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 11.052631578947368,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 11.052631578947368,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 11.052631578947368,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 11.052631578947368,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -4951,28 +4805,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 12.631578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 12.631578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 12.631578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -5326,33 +5173,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 14.210526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 14.210526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 14.210526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -5733,28 +5553,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 15.789473684210527,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 15.789473684210527,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 15.789473684210527,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -6095,28 +5908,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 17.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 17.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 6.315789473684211,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 17.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 6.315789473684211,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -6534,33 +6340,6 @@
       "flavor": 0
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 18.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 18.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 18.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 18.94736842105263,
@@ -6922,33 +6701,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 20.526315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 20.526315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 20.526315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -7327,30 +7079,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 22.105263157894736,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 22.105263157894736,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 22.105263157894736,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -7691,28 +7426,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 23.68421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 23.68421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 11.052631578947368,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 23.68421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -8124,28 +7862,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 25.263157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 25.263157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 25.263157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -8499,33 +8230,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 26.842105263157894,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 26.842105263157894,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 26.842105263157894,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -8906,28 +8610,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 28.42105263157895,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 28.42105263157895,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 28.42105263157895,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -9268,28 +8965,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 30.0,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 30.0,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 6.315789473684211,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 30.0,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 6.315789473684211,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -9707,33 +9397,6 @@
       "flavor": 0
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 31.578947368421055,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 31.578947368421055,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 31.578947368421055,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 31.578947368421055,
@@ -10095,33 +9758,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 33.1578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 33.1578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 33.1578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -10500,30 +10136,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 34.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 34.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 34.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -10864,28 +10483,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 36.31578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 36.31578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 7.894736842105264,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 36.31578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -11297,28 +10919,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 37.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 37.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 37.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -11672,33 +11287,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 39.473684210526315,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 39.473684210526315,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 39.473684210526315,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -12079,28 +11667,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 41.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 41.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 41.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -12441,28 +12022,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 42.631578947368425,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 42.631578947368425,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
+      "duration": 6.315789473684211,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 42.631578947368425,
-      "duration": 1.401315789473684,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 4.7368421052631575,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -12881,30 +12455,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 44.21052631578947,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 44.21052631578947,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 44.21052631578947,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -13253,30 +12810,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 45.78947368421053,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 57,
       "seconds": 45.78947368421053,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 45.78947368421053,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -13682,30 +13222,23 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 47.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 47.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 67,
       "seconds": 47.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -14046,28 +13579,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 48.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 48.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 48.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -14506,28 +14042,31 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 50.526315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 58,
       "seconds": 50.526315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 50.526315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -14866,30 +14405,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 52.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 57,
       "seconds": 52.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 4.7368421052631575,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 52.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -15297,28 +14819,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 53.68421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 53.68421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 53.68421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -15659,28 +15174,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 55.26315789473684,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 55.26315789473684,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 6.315789473684211,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 55.26315789473684,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 4.7368421052631575,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -16126,30 +15634,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 56.8421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 56.8421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 56.8421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -16498,30 +15989,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 58.421052631578945,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 57,
       "seconds": 58.421052631578945,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 58.421052631578945,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -16927,30 +16401,23 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 60.0,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 60.0,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 67,
       "seconds": 60.0,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -17291,28 +16758,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 61.578947368421055,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 61.578947368421055,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 61.578947368421055,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -17751,28 +17221,31 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 63.15789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 58,
       "seconds": 63.15789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 63.15789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -18111,30 +17584,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 64.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 57,
       "seconds": 64.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 4.7368421052631575,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 64.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -18542,28 +17998,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 66.3157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 66.3157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 66.3157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -18904,28 +18353,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 67.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 67.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 6.315789473684211,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 67.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 4.7368421052631575,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -19371,30 +18813,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 69.47368421052632,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 69.47368421052632,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 69.47368421052632,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -19743,30 +19168,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 71.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 57,
       "seconds": 71.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 71.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -20172,30 +19580,23 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 72.63157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 72.63157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 67,
       "seconds": 72.63157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -20536,28 +19937,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 74.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 74.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 74.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -20996,28 +20400,31 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 75.78947368421052,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 58,
       "seconds": 75.78947368421052,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 75.78947368421052,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -21356,30 +20763,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 77.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 57,
       "seconds": 77.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 7.894736842105264,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 77.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -21787,28 +21177,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 78.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 78.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 78.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -22149,28 +21532,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 80.52631578947368,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 80.52631578947368,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
+      "duration": 6.315789473684211,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 80.52631578947368,
-      "duration": 1.401315789473684,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 6.315789473684211,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -22615,33 +21991,6 @@
       "flavor": 0
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 82.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 82.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 82.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 82.10526315789474,
@@ -22939,33 +22288,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 83.6842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 83.6842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 83.6842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -23335,30 +22657,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 85.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 85.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 85.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -23663,28 +22968,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 86.84210526315789,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 86.84210526315789,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
+      "duration": 23.68421052631579,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 86.84210526315789,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -24096,28 +23404,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 88.42105263157895,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 88.42105263157895,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 88.42105263157895,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -24417,33 +23718,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 90.0,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 90.0,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 90.0,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -24815,28 +24089,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 91.57894736842105,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 91.57894736842105,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 91.57894736842105,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -25141,28 +24408,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 93.15789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 93.15789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
+      "duration": 18.94736842105263,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 93.15789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 18.94736842105263,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -25571,33 +24831,6 @@
       "flavor": 0
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 94.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 94.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 94.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 94.73684210526316,
@@ -25605,33 +24838,6 @@
       "gain": 0.1976,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 96.3157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 96.3157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 96.3157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -25643,33 +24849,6 @@
       "release": 0.045
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 97.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 97.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 97.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 97.89473684210526,
@@ -25677,33 +24856,6 @@
       "gain": 0.1976,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 99.47368421052632,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 99.47368421052632,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 99.47368421052632,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -25715,33 +24867,6 @@
       "release": 0.045
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 101.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 101.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 101.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 101.05263157894737,
@@ -25749,33 +24874,6 @@
       "gain": 0.1976,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 102.63157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 102.63157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 102.63157894736842,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -25787,33 +24885,6 @@
       "release": 0.045
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 104.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 104.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 104.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 104.21052631578948,
@@ -25821,33 +24892,6 @@
       "gain": 0.1976,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 105.78947368421053,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 105.78947368421053,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 105.78947368421053,
-      "duration": 1.401315789473684,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -25857,33 +24901,6 @@
       "gain": 0.1976,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 107.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 107.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 107.36842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -26257,33 +25274,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 108.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 108.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 108.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -26689,30 +25679,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 110.52631578947368,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 110.52631578947368,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 110.52631578947368,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -27053,28 +26026,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 112.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 112.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 11.052631578947368,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 112.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -27513,28 +26489,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 113.6842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 113.6842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 113.6842105263158,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -27888,33 +26857,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 115.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 115.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 115.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -28322,28 +27264,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 116.84210526315789,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 116.84210526315789,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 116.84210526315789,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -28684,28 +27619,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 118.42105263157895,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 118.42105263157895,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 6.315789473684211,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 118.42105263157895,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 6.315789473684211,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -29150,33 +28078,6 @@
       "flavor": 0
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 120.0,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 120.0,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 120.0,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 120.0,
@@ -29538,33 +28439,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 121.57894736842105,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 121.57894736842105,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 121.57894736842105,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -29970,30 +28844,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 123.15789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 123.15789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 123.15789473684211,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -30334,28 +29191,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 124.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 124.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 11.052631578947368,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 124.73684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -30794,28 +29654,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 126.31578947368422,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 126.31578947368422,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 126.31578947368422,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -31169,33 +30022,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 127.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 127.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 127.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -31603,28 +30429,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 129.47368421052633,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 129.47368421052633,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 129.47368421052633,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -31965,28 +30784,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 131.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 131.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 6.315789473684211,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 131.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 6.315789473684211,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -32431,33 +31243,6 @@
       "flavor": 0
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 132.6315789473684,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 132.6315789473684,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 132.6315789473684,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 132.6315789473684,
@@ -32819,33 +31604,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 134.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 134.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 134.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -33251,30 +32009,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 135.78947368421052,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 135.78947368421052,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 135.78947368421052,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -33615,28 +32356,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 137.3684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 137.3684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 11.052631578947368,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 137.3684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -34075,28 +32819,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 138.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 138.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 138.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 3.1578947368421053,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -34450,33 +33187,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 140.5263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 140.5263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 140.5263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -34884,28 +33594,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 142.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 142.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 142.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.5789473684210527,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -35246,28 +33949,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 143.68421052631578,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 143.68421052631578,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
+      "duration": 6.315789473684211,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 143.68421052631578,
-      "duration": 1.401315789473684,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 6.315789473684211,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -35712,33 +34408,6 @@
       "flavor": 0
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 145.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 145.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 145.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 145.26315789473685,
@@ -36164,33 +34833,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 146.8421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 146.8421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 146.8421052631579,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -36632,30 +35274,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 148.42105263157896,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 148.42105263157896,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 148.42105263157896,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -37032,28 +35657,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 150.0,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 150.0,
-      "duration": 1.401315789473684,
+      "duration": 11.052631578947368,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 150.0,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -37519,28 +36147,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 151.57894736842104,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 151.57894736842104,
-      "duration": 1.401315789473684,
+      "duration": 3.1578947368421053,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 151.57894736842104,
-      "duration": 1.401315789473684,
+      "duration": 3.1578947368421053,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -37948,33 +36569,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 153.1578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 153.1578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 153.1578947368421,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -38418,28 +37012,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 154.73684210526315,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 154.73684210526315,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 154.73684210526315,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -38816,28 +37403,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 156.31578947368422,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 156.31578947368422,
-      "duration": 1.401315789473684,
+      "duration": 6.315789473684211,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 156.31578947368422,
-      "duration": 1.401315789473684,
+      "duration": 6.315789473684211,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -39318,33 +37898,6 @@
       "flavor": 0
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 157.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 157.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 157.89473684210526,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 157.89473684210526,
@@ -39760,33 +38313,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 159.47368421052633,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 159.47368421052633,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 159.47368421052633,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -40228,30 +38754,13 @@
     },
     {
       "role": "strings",
-      "pitch": 50,
-      "seconds": 161.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
       "pitch": 58,
       "seconds": 161.05263157894737,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 161.05263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -40628,28 +39137,31 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 162.6315789473684,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 57,
       "seconds": 162.6315789473684,
-      "duration": 1.401315789473684,
+      "duration": 14.210526315789474,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 162.6315789473684,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -41115,28 +39627,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 164.21052631578948,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 164.21052631578948,
-      "duration": 1.401315789473684,
+      "duration": 3.1578947368421053,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 164.21052631578948,
-      "duration": 1.401315789473684,
+      "duration": 3.1578947368421053,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -41544,33 +40049,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 165.78947368421052,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 165.78947368421052,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 165.78947368421052,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -42014,28 +40492,21 @@
       "role": "strings",
       "pitch": 49,
       "seconds": 167.3684210526316,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 167.3684210526316,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 64,
       "seconds": 167.3684210526316,
-      "duration": 1.401315789473684,
+      "duration": 1.5789473684210527,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -42412,28 +40883,21 @@
       "role": "strings",
       "pitch": 50,
       "seconds": 168.94736842105263,
-      "duration": 1.401315789473684,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 168.94736842105263,
-      "duration": 1.401315789473684,
+      "duration": 7.894736842105264,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "strings",
       "pitch": 65,
       "seconds": 168.94736842105263,
-      "duration": 1.401315789473684,
+      "duration": 7.894736842105264,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -42914,33 +41378,6 @@
       "flavor": 0
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 170.5263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 170.5263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 170.5263157894737,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 170.5263157894737,
@@ -42977,33 +41414,6 @@
       "release": null
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 172.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 172.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 172.10526315789474,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 172.10526315789474,
@@ -43013,33 +41423,6 @@
       "release": 0.045
     },
     {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 173.68421052631578,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 173.68421052631578,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 173.68421052631578,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 38,
       "seconds": 173.68421052631578,
@@ -43047,33 +41430,6 @@
       "gain": 0.2184,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "strings",
-      "pitch": 50,
-      "seconds": 175.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 57,
-      "seconds": 175.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "strings",
-      "pitch": 65,
-      "seconds": 175.26315789473685,
-      "duration": 1.401315789473684,
-      "gain": 0.04409999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -43124,7 +41480,7 @@
   "production_source": "python/audio/music/compose_cinematic_v2.py",
   "midi_note": "GM programs approximate Surge roles. Exact patches, gains, releases, pan, FX and mastering remain in JSON/source.",
   "title": "No Ground Given",
-  "audio_sha256": "b26cfa9334611a55258d5f6574ffe8fd48c6fc2e8d7281337bd8c46157f8c2d2",
+  "audio_sha256": "91ee5f36841ec87d228c02672bd4947ead26ad4c3c22b15f5a2fae56a48a378a",
   "approved_melody_and_pad_schedule": {
     "spec": {
       "title": "No Ground Given",
@@ -46098,6 +44454,1846 @@
         0.5,
         62
       ]
+    ],
+    "pad_events": [
+      [
+        0.0,
+        11.052631578947368,
+        50,
+        80
+      ],
+      [
+        11.052631578947368,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        12.631578947368421,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        15.789473684210527,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        17.36842105263158,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        23.68421052631579,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        25.263157894736842,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        28.42105263157895,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        30.0,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        36.31578947368421,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        37.89473684210526,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        41.05263157894737,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        42.631578947368425,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        48.94736842105263,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        50.526315789473685,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        53.68421052631579,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        55.26315789473684,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        61.578947368421055,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        63.15789473684211,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        66.3157894736842,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        67.89473684210526,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        74.21052631578948,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        75.78947368421052,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        78.94736842105263,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        80.52631578947368,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        86.84210526315789,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        88.42105263157895,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        91.57894736842105,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        93.15789473684211,
+        18.94736842105263,
+        50,
+        80
+      ],
+      [
+        112.10526315789474,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        113.6842105263158,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        116.84210526315789,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        118.42105263157895,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        124.73684210526316,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        126.31578947368422,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        129.47368421052633,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        131.05263157894737,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        137.3684210526316,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        138.94736842105263,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        142.10526315789474,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        143.68421052631578,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        150.0,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        151.57894736842104,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        154.73684210526315,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        156.31578947368422,
+        6.315789473684211,
+        50,
+        80
+      ],
+      [
+        162.6315789473684,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        164.21052631578948,
+        3.1578947368421053,
+        50,
+        80
+      ],
+      [
+        167.3684210526316,
+        1.5789473684210527,
+        49,
+        80
+      ],
+      [
+        168.94736842105263,
+        7.894736842105264,
+        50,
+        80
+      ],
+      [
+        0.0,
+        9.473684210526315,
+        57,
+        80
+      ],
+      [
+        9.473684210526315,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        11.052631578947368,
+        11.052631578947368,
+        57,
+        80
+      ],
+      [
+        22.105263157894736,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        23.68421052631579,
+        11.052631578947368,
+        57,
+        80
+      ],
+      [
+        34.73684210526316,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        36.31578947368421,
+        7.894736842105264,
+        57,
+        80
+      ],
+      [
+        44.21052631578947,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        45.78947368421053,
+        1.5789473684210527,
+        57,
+        80
+      ],
+      [
+        47.36842105263158,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        48.94736842105263,
+        1.5789473684210527,
+        57,
+        80
+      ],
+      [
+        50.526315789473685,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        52.10526315789474,
+        4.7368421052631575,
+        57,
+        80
+      ],
+      [
+        56.8421052631579,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        58.421052631578945,
+        1.5789473684210527,
+        57,
+        80
+      ],
+      [
+        60.0,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        61.578947368421055,
+        1.5789473684210527,
+        57,
+        80
+      ],
+      [
+        63.15789473684211,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        64.73684210526316,
+        4.7368421052631575,
+        57,
+        80
+      ],
+      [
+        69.47368421052632,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        71.05263157894737,
+        1.5789473684210527,
+        57,
+        80
+      ],
+      [
+        72.63157894736842,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        74.21052631578948,
+        1.5789473684210527,
+        57,
+        80
+      ],
+      [
+        75.78947368421052,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        77.36842105263158,
+        7.894736842105264,
+        57,
+        80
+      ],
+      [
+        85.26315789473685,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        86.84210526315789,
+        23.68421052631579,
+        57,
+        80
+      ],
+      [
+        110.52631578947368,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        112.10526315789474,
+        11.052631578947368,
+        57,
+        80
+      ],
+      [
+        123.15789473684211,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        124.73684210526316,
+        11.052631578947368,
+        57,
+        80
+      ],
+      [
+        135.78947368421052,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        137.3684210526316,
+        11.052631578947368,
+        57,
+        80
+      ],
+      [
+        148.42105263157896,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        150.0,
+        11.052631578947368,
+        57,
+        80
+      ],
+      [
+        161.05263157894737,
+        1.5789473684210527,
+        58,
+        80
+      ],
+      [
+        162.6315789473684,
+        14.210526315789474,
+        57,
+        80
+      ],
+      [
+        0.0,
+        11.052631578947368,
+        65,
+        80
+      ],
+      [
+        11.052631578947368,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        12.631578947368421,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        15.789473684210527,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        17.36842105263158,
+        6.315789473684211,
+        65,
+        80
+      ],
+      [
+        23.68421052631579,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        25.263157894736842,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        28.42105263157895,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        30.0,
+        6.315789473684211,
+        65,
+        80
+      ],
+      [
+        36.31578947368421,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        37.89473684210526,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        41.05263157894737,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        42.631578947368425,
+        4.7368421052631575,
+        65,
+        80
+      ],
+      [
+        47.36842105263158,
+        1.5789473684210527,
+        67,
+        80
+      ],
+      [
+        48.94736842105263,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        50.526315789473685,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        53.68421052631579,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        55.26315789473684,
+        4.7368421052631575,
+        65,
+        80
+      ],
+      [
+        60.0,
+        1.5789473684210527,
+        67,
+        80
+      ],
+      [
+        61.578947368421055,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        63.15789473684211,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        66.3157894736842,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        67.89473684210526,
+        4.7368421052631575,
+        65,
+        80
+      ],
+      [
+        72.63157894736842,
+        1.5789473684210527,
+        67,
+        80
+      ],
+      [
+        74.21052631578948,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        75.78947368421052,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        78.94736842105263,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        80.52631578947368,
+        6.315789473684211,
+        65,
+        80
+      ],
+      [
+        86.84210526315789,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        88.42105263157895,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        91.57894736842105,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        93.15789473684211,
+        18.94736842105263,
+        65,
+        80
+      ],
+      [
+        112.10526315789474,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        113.6842105263158,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        116.84210526315789,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        118.42105263157895,
+        6.315789473684211,
+        65,
+        80
+      ],
+      [
+        124.73684210526316,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        126.31578947368422,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        129.47368421052633,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        131.05263157894737,
+        6.315789473684211,
+        65,
+        80
+      ],
+      [
+        137.3684210526316,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        138.94736842105263,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        142.10526315789474,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        143.68421052631578,
+        6.315789473684211,
+        65,
+        80
+      ],
+      [
+        150.0,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        151.57894736842104,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        154.73684210526315,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        156.31578947368422,
+        6.315789473684211,
+        65,
+        80
+      ],
+      [
+        162.6315789473684,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        164.21052631578948,
+        3.1578947368421053,
+        65,
+        80
+      ],
+      [
+        167.3684210526316,
+        1.5789473684210527,
+        64,
+        80
+      ],
+      [
+        168.94736842105263,
+        7.894736842105264,
+        65,
+        80
+      ]
+    ],
+    "pad_timeline": [
+      {
+        "bar": 0,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 1,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 2,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 3,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 4,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 5,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 6,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 7,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 8,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 9,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 10,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 11,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 12,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 13,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 14,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 15,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 16,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 17,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 18,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 19,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 20,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 21,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 22,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 23,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 24,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 25,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 26,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 27,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 28,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 29,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 30,
+        "chord": "iv",
+        "voices": [
+          50,
+          58,
+          67
+        ]
+      },
+      {
+        "bar": 31,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 32,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 33,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 34,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 35,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 36,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 37,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 38,
+        "chord": "iv",
+        "voices": [
+          50,
+          58,
+          67
+        ]
+      },
+      {
+        "bar": 39,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 40,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 41,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 42,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 43,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 44,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 45,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 46,
+        "chord": "iv",
+        "voices": [
+          50,
+          58,
+          67
+        ]
+      },
+      {
+        "bar": 47,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 48,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 49,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 50,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 51,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 52,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 53,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 54,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 55,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 56,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 57,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 58,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 59,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 60,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 61,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 62,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 63,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 64,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 65,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 66,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 67,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 68,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 69,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 70,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 71,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 72,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 73,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 74,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 75,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 76,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 77,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 78,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 79,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 80,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 81,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 82,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 83,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 84,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 85,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 86,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 87,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 88,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 89,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 90,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 91,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 92,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 93,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 94,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 95,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 96,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 97,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 98,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 99,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 100,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 101,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 102,
+        "chord": "VI",
+        "voices": [
+          50,
+          58,
+          65
+        ]
+      },
+      {
+        "bar": 103,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 104,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 105,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 106,
+        "chord": "V",
+        "voices": [
+          49,
+          57,
+          64
+        ]
+      },
+      {
+        "bar": 107,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 108,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 109,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 110,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      },
+      {
+        "bar": 111,
+        "chord": "i",
+        "voices": [
+          50,
+          57,
+          65
+        ]
+      }
     ]
   }
 }

@@ -60,10 +60,11 @@
     "seconds": 174.95891156462585,
     "sample_rate": 44100,
     "finite": true,
-    "peak_dbfs": -3.011716365814209,
-    "rms_dbfs": -16.479228973388672,
-    "end_rms": 0.0,
-    "sha256": "d90ad1c698408a6d1542ebec306b312fa6f51922819aae0f86dcdcfd5cbb805f"
+    "peak_dbfs": -3.104400157928467,
+    "rms_dbfs": -16.476659774780273,
+    "end_rms": 4.329494629473629e-07,
+    "sha256": "0e83565d85c4175770f4fac8329bd4de7efc1b37db9d48bb4cf9adaa046d9411"
   },
+  "pad_study": "pad_studies/combat_08.ogg",
   "melody_study": "melody_studies/combat_08.ogg"
 }

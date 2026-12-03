@@ -763,11 +763,12 @@
         "seconds": 185.62163265306123,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -2.7693352699279785,
-        "rms_dbfs": -16.479793548583984,
-        "end_rms": 0.0,
-        "sha256": "e202ee722388fd42e141fabf48a911e2999c376dbaad04994b8c5f704d4a02ce"
+        "peak_dbfs": -3.0348615646362305,
+        "rms_dbfs": -16.47222137451172,
+        "end_rms": 3.897589238022192e-07,
+        "sha256": "7509349e16affec3f6d5990c1f7e83ab7cfcd471fdc424396a17533c26b270a4"
       },
+      "pad_study": "pad_studies/combat_01.ogg",
       "melody_study": "melody_studies/combat_01.ogg"
     },
     {
@@ -832,11 +833,12 @@
         "seconds": 179.6097505668934,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -2.608961582183838,
-        "rms_dbfs": -16.50307846069336,
+        "peak_dbfs": -2.4140706062316895,
+        "rms_dbfs": -16.500730514526367,
         "end_rms": 0.0,
-        "sha256": "bb7bedac6e7d5664577193ecf61331d8130e451f8368af59a07a56c61d73d965"
+        "sha256": "457b1a4c88a7222b822a9d091aa1ed792f86789bedf905d6c8e56a3cb31c666a"
       },
+      "pad_study": "pad_studies/combat_02.ogg",
       "melody_study": "melody_studies/combat_02.ogg"
     },
     {
@@ -901,11 +903,12 @@
         "seconds": 176.30768707482994,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -3.1393933296203613,
-        "rms_dbfs": -16.491859436035156,
-        "end_rms": 0.0,
-        "sha256": "6f1594f4a51250d7c2477884081c6bc67743c26acef4189eeb358e159bdca926"
+        "peak_dbfs": -3.268099308013916,
+        "rms_dbfs": -16.483509063720703,
+        "end_rms": 3.7857853385503404e-07,
+        "sha256": "ac349d4e7af9a49b2ef1c825cec067c7ebe8a4be9ec0e1a89b7e7e8d80285652"
       },
+      "pad_study": "pad_studies/combat_03.ogg",
       "melody_study": "melody_studies/combat_03.ogg"
     },
     {
@@ -970,11 +973,12 @@
         "seconds": 177.33333333333334,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -2.1014668941497803,
-        "rms_dbfs": -16.543325424194336,
+        "peak_dbfs": -2.054992198944092,
+        "rms_dbfs": -16.539827346801758,
         "end_rms": 0.0,
-        "sha256": "b4cddec2168dd3b5ba7d18570ca5fabe9b8cf862d816584e21a10fbc6d7a7361"
+        "sha256": "9f15ee47aa9ae3d9b7597530d097517c75580f3a7163cc3ed3dfbd144f2ed701"
       },
+      "pad_study": "pad_studies/combat_04.ogg",
       "melody_study": "melody_studies/combat_04.ogg"
     },
     {
@@ -1039,11 +1043,12 @@
         "seconds": 182.60464852607709,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -2.706753969192505,
-        "rms_dbfs": -16.4744930267334,
-        "end_rms": 0.0,
-        "sha256": "ee6ad34cb307c0333d391ffe13850b7ac45f669277e5ff5c08c94343cda909e6"
+        "peak_dbfs": -2.713228464126587,
+        "rms_dbfs": -16.47892189025879,
+        "end_rms": 1.0702324289013632e-05,
+        "sha256": "1236957887d905b94c51c1cd9f23394ef1acb0314b3135b591d2589f9eae695d"
       },
+      "pad_study": "pad_studies/combat_05.ogg",
       "melody_study": "melody_studies/combat_05.ogg"
     },
     {
@@ -1108,11 +1113,12 @@
         "seconds": 180.8421088435374,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -3.2641217708587646,
-        "rms_dbfs": -16.50185203552246,
-        "end_rms": 0.0,
-        "sha256": "b26cfa9334611a55258d5f6574ffe8fd48c6fc2e8d7281337bd8c46157f8c2d2"
+        "peak_dbfs": -3.043488025665283,
+        "rms_dbfs": -16.489089965820312,
+        "end_rms": 4.3926976900365844e-07,
+        "sha256": "91ee5f36841ec87d228c02672bd4947ead26ad4c3c22b15f5a2fae56a48a378a"
       },
+      "pad_study": "pad_studies/combat_06.ogg",
       "melody_study": "melody_studies/combat_06.ogg"
     },
     {
@@ -1177,11 +1183,12 @@
         "seconds": 184.0,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -2.6444766521453857,
-        "rms_dbfs": -16.511493682861328,
+        "peak_dbfs": -2.561502456665039,
+        "rms_dbfs": -16.510622024536133,
         "end_rms": 0.0,
-        "sha256": "9eeedc20f5282300aa033ab61aa41000ee2efadbd7a9162e1f7b3f887088e764"
+        "sha256": "67b3da662c40b1f77881b7b61d486eae773f875d51cd1a30be1200afd851f969"
       },
+      "pad_study": "pad_studies/combat_07.ogg",
       "melody_study": "melody_studies/combat_07.ogg"
     },
     {
@@ -1246,11 +1253,12 @@
         "seconds": 174.95891156462585,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -3.011716365814209,
-        "rms_dbfs": -16.479228973388672,
-        "end_rms": 0.0,
-        "sha256": "d90ad1c698408a6d1542ebec306b312fa6f51922819aae0f86dcdcfd5cbb805f"
+        "peak_dbfs": -3.104400157928467,
+        "rms_dbfs": -16.476659774780273,
+        "end_rms": 4.329494629473629e-07,
+        "sha256": "0e83565d85c4175770f4fac8329bd4de7efc1b37db9d48bb4cf9adaa046d9411"
       },
+      "pad_study": "pad_studies/combat_08.ogg",
       "melody_study": "melody_studies/combat_08.ogg"
     },
     {
@@ -1315,11 +1323,12 @@
         "seconds": 175.42857142857142,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -2.227769136428833,
-        "rms_dbfs": -16.506534576416016,
-        "end_rms": 0.0,
-        "sha256": "2b667ff09aee82aa00e0216cf10bd190c4256832863576d2af2f0caaf05a5f77"
+        "peak_dbfs": -2.195047616958618,
+        "rms_dbfs": -16.503896713256836,
+        "end_rms": 1.1818103303085081e-05,
+        "sha256": "e04f2d319ca5a1edc299bd183c4e9012c0d01ca149ece976c909e181d9e4d689"
       },
+      "pad_study": "pad_studies/combat_09.ogg",
       "melody_study": "melody_studies/combat_09.ogg"
     },
     {
@@ -1384,11 +1393,12 @@
         "seconds": 178.54546485260772,
         "sample_rate": 44100,
         "finite": true,
-        "peak_dbfs": -2.4940123558044434,
-        "rms_dbfs": -16.521894454956055,
+        "peak_dbfs": -2.517897605895996,
+        "rms_dbfs": -16.51746940612793,
         "end_rms": 0.0,
-        "sha256": "938d03b555ec21cd9299c20e6767fde715aa9b0bfd04efddd227702817683088"
+        "sha256": "1425806efa0fb55de0258535bceca41b2d3e67384b4fdf9f8d3744cf4da89cd6"
       },
+      "pad_study": "pad_studies/combat_10.ogg",
       "melody_study": "melody_studies/combat_10.ogg"
     }
   ],
@@ -1451,6 +1461,7 @@
   "reference_use": "Arrangement and texture reference only; no Mindustry audio is sampled in these songs.",
   "paired_phases": false,
   "build_pad_revision": "Native sustained chords with tied common tones and slow intro harmony",
+  "combat_pad_revision": "Native sustained background chords; approved non-pad arrangements preserved",
   "composition_references": [
     "https://openmusictheory.github.io/period.html",
     "https://musictheory.pugetsound.edu/mt21c/SentenceStructure.html"

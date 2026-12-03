@@ -238,7 +238,7 @@ def harmony_name(spec,section_index,local_bar):
 
 
 def sustained_build_pad(spec,sections,bars,seconds):
-    """Native sustained synthesis: tie common tones, including across bar lines.
+    """Native sustained phase-pad synthesis: tie common tones across bar lines.
 
     Long notes are rendered by Surge itself, not shortened finite samples. This
     permits whole phrases of sustained sound without periodic envelope restarts.
@@ -267,7 +267,7 @@ def sustained_build_pad(spec,sections,bars,seconds):
     wave=audio.surge.render(spec['pad'],events,seconds,sr=SR,configure=configure)
     wave=wave.astype(np.float32)
     rms=float(np.sqrt(np.mean(wave**2)))
-    wave*=.052/max(rms,1e-8)
+    wave*=(.0303 if spec['phase']=='combat' else .052)/max(rms,1e-8)
     # Slow section-level dynamics without resetting held note envelopes.
     gains=[.46,.83,.86,.72,.38,.92,1.,.42]
     knots=[0.];values=[gains[0]]
@@ -280,7 +280,7 @@ def sustained_build_pad(spec,sections,bars,seconds):
     # A diagnostic solo excerpt covers the opening and its transition to Theme A.
     study=wave[:round(min(44,seconds)*SR)].copy()
     study[-22050:]*=np.linspace(1,0,22050)[:,None]
-    path=OUT/'pad_studies'/f'build_{spec["index"]:02}.ogg';save_audio(path,study)
+    path=OUT/'pad_studies'/f'{spec["phase"]}_{spec["index"]:02}.ogg';save_audio(path,study)
     return wave,events,timeline,path.relative_to(OUT).as_posix()
 
 
@@ -295,12 +295,11 @@ def render(spec,score_only=False):
     else:
         themes={name:period_events(spec,name) for name in ('a','b')}
     pad_events=[];pad_timeline=[];pad_study=None
-    if not combat:
-        print('Rendering sustained Build pad:',i,flush=True)
-        pad,pad_events,pad_timeline,pad_study=sustained_build_pad(spec,sections,bars,seconds)
-        # The VST host floors fractional frame counts; the score rounds them.
-        audio.add(bed,pad,0)
-        del pad
+    print('Rendering sustained phase pad:',phase,i,flush=True)
+    pad,pad_events,pad_timeline,pad_study=sustained_build_pad(spec,sections,bars,seconds)
+    # The VST host floors fractional frame counts; the score rounds them.
+    audio.add(bed,pad,0)
+    del pad
     previous=None;rng=np.random.default_rng(7200+i+100*combat)
     emitted=[]
     for si,section in enumerate(sections):
@@ -312,10 +311,6 @@ def render(spec,score_only=False):
             hn=harmony_name(spec,si,local)
             ch=chord(spec,hn)
             voices=voices_for(ch,previous);previous=voices
-            if combat:
-                # Combat retains its approved short articulated background.
-                for j,p in enumerate(voices):
-                    articulated_put(bed,spec['pad'],p,at,3.55*beat,.105*energy,[-.45,0,.45][j],release=.10)
             bass=ch[0]
             while bass>43:bass-=12
             while bass<29:bass+=12
@@ -418,7 +413,7 @@ def render(spec,score_only=False):
     if pad_study:entry['pad_study']=pad_study
     path.with_suffix('.json').write_text(json.dumps(entry,indent=2),encoding='utf-8')
     score=dict(spec=spec,lead_events=emitted,theme_a=themes['a'],theme_b=themes['b'])
-    if not combat:score.update(pad_events=pad_events,pad_timeline=pad_timeline)
+    score.update(pad_events=pad_events,pad_timeline=pad_timeline)
     (OUT/'scores'/f'{phase}_{i:02}_score.json').write_text(json.dumps(score,indent=2),encoding='utf-8')
     # A short lead-and-harmony study makes the new melody easy to judge separately.
     preview=np.zeros((round(32*beat*SR),2),np.float32)
@@ -442,7 +437,7 @@ def gallery():
     path=OUT/'audition.html';page=path.read_text(encoding='utf-8')
     page=page.replace('Cinematic Auditions','Cinematic Auditions V2').replace('cinematic-v1','cinematic-v2')
     page=page.replace('Original themes, evolving arrangements, clear openings and closing codas.',
-      'Rewritten melodies, complete eight-bar phrases and independent, punchier Combat songs. Build pads now sustain through bar lines, with slow intro chord changes.')
+      'Rewritten melodies, complete eight-bar phrases and independent, punchier Combat songs. Both phase pads sustain through bar lines; Build also has slow intro chord changes.')
     for entry in entries:
         needle=f'<audio controls preload="none" src="{entry["file"]}"></audio>'
         page=page.replace(needle,needle+f'<details><summary>Check the melody: piano + harmony</summary><audio controls preload="none" src="{entry["melody_study"]}"></audio></details>')
@@ -453,6 +448,7 @@ def gallery():
     manifest['collection']='Hexsporia — Cinematic Auditions V2: Melody rewrite'
     manifest['paired_phases']=False
     manifest['build_pad_revision']='Native sustained chords with tied common tones and slow intro harmony'
+    manifest['combat_pad_revision']='Native sustained background chords; approved non-pad arrangements preserved'
     manifest['composition_references']=['https://openmusictheory.github.io/period.html','https://musictheory.pugetsound.edu/mt21c/SentenceStructure.html']
     (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     return entries
@@ -472,7 +468,7 @@ def main():
                     metadata=list((OUT/phase).glob(f'{index:02}_*.json'))
                     if metadata:
                         e=json.loads(metadata[0].read_text(encoding='utf-8'))
-                        current_pad=(phase!='build' or bool(e.get('pad_study')))
+                        current_pad=bool(e.get('pad_study'))
                         if current_pad and hashlib.sha256((OUT/e['file']).read_bytes()).hexdigest()==e['verification']['sha256']:
                             print('Verified existing',phase,index,flush=True);continue
                 render(spec)

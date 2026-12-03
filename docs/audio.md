@@ -30,6 +30,8 @@ Full-song MIDI files and detailed composition records are preserved in
 Songs are named by title, with all twenty listed in `soundtrack_manifest.json`.
 Each song plays once, then the active phase chooses a different random song.
 Native looping is disabled. Crossfades pause inactive playlists after the transition.
+Both phase background pads sustain across measures; Combat retains its approved
+short rhythmic stabs, melodies, drum patterns and bass articulation.
 See [the soundtrack archive](audio/soundtrack/README.md) for MIDI details,
 installation and the engine playback regression test.
 

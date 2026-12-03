@@ -106,7 +106,7 @@
       "file": "combat/Breach Protocol.ogg",
       "bpm": 148,
       "seconds": 185.62163265306123,
-      "sha256": "e202ee722388fd42e141fabf48a911e2999c376dbaad04994b8c5f704d4a02ce",
+      "sha256": "7509349e16affec3f6d5990c1f7e83ab7cfcd471fdc424396a17533c26b270a4",
       "midi": "docs/audio/soundtrack/combat/Breach Protocol.mid",
       "score": "docs/audio/soundtrack/combat/Breach Protocol.json"
     },
@@ -116,7 +116,7 @@
       "file": "combat/Sporebreaker.ogg",
       "bpm": 164,
       "seconds": 179.6097505668934,
-      "sha256": "bb7bedac6e7d5664577193ecf61331d8130e451f8368af59a07a56c61d73d965",
+      "sha256": "457b1a4c88a7222b822a9d091aa1ed792f86789bedf905d6c8e56a3cb31c666a",
       "midi": "docs/audio/soundtrack/combat/Sporebreaker.mid",
       "score": "docs/audio/soundtrack/combat/Sporebreaker.json"
     },
@@ -126,7 +126,7 @@
       "file": "combat/Core Overdrive.ogg",
       "bpm": 156,
       "seconds": 176.30768707482994,
-      "sha256": "6f1594f4a51250d7c2477884081c6bc67743c26acef4189eeb358e159bdca926",
+      "sha256": "ac349d4e7af9a49b2ef1c825cec067c7ebe8a4be9ec0e1a89b7e7e8d80285652",
       "midi": "docs/audio/soundtrack/combat/Core Overdrive.mid",
       "score": "docs/audio/soundtrack/combat/Core Overdrive.json"
     },
@@ -136,7 +136,7 @@
       "file": "combat/Neon Counterattack.ogg",
       "bpm": 144,
       "seconds": 177.33333333333334,
-      "sha256": "b4cddec2168dd3b5ba7d18570ca5fabe9b8cf862d816584e21a10fbc6d7a7361",
+      "sha256": "9f15ee47aa9ae3d9b7597530d097517c75580f3a7163cc3ed3dfbd144f2ed701",
       "midi": "docs/audio/soundtrack/combat/Neon Counterattack.mid",
       "score": "docs/audio/soundtrack/combat/Neon Counterattack.json"
     },
@@ -146,7 +146,7 @@
       "file": "combat/Flakstorm.ogg",
       "bpm": 172,
       "seconds": 182.60464852607709,
-      "sha256": "ee6ad34cb307c0333d391ffe13850b7ac45f669277e5ff5c08c94343cda909e6",
+      "sha256": "1236957887d905b94c51c1cd9f23394ef1acb0314b3135b591d2589f9eae695d",
       "midi": "docs/audio/soundtrack/combat/Flakstorm.mid",
       "score": "docs/audio/soundtrack/combat/Flakstorm.json"
     },
@@ -156,7 +156,7 @@
       "file": "combat/No Ground Given.ogg",
       "bpm": 152,
       "seconds": 180.8421088435374,
-      "sha256": "b26cfa9334611a55258d5f6574ffe8fd48c6fc2e8d7281337bd8c46157f8c2d2",
+      "sha256": "91ee5f36841ec87d228c02672bd4947ead26ad4c3c22b15f5a2fae56a48a378a",
       "midi": "docs/audio/soundtrack/combat/No Ground Given.mid",
       "score": "docs/audio/soundtrack/combat/No Ground Given.json"
     },
@@ -166,7 +166,7 @@
       "file": "combat/Arc Runner.ogg",
       "bpm": 160,
       "seconds": 184.0,
-      "sha256": "9eeedc20f5282300aa033ab61aa41000ee2efadbd7a9162e1f7b3f887088e764",
+      "sha256": "67b3da662c40b1f77881b7b61d486eae773f875d51cd1a30be1200afd851f969",
       "midi": "docs/audio/soundtrack/combat/Arc Runner.mid",
       "score": "docs/audio/soundtrack/combat/Arc Runner.json"
     },
@@ -176,7 +176,7 @@
       "file": "combat/Redline Bloom.ogg",
       "bpm": 146,
       "seconds": 174.95891156462585,
-      "sha256": "d90ad1c698408a6d1542ebec306b312fa6f51922819aae0f86dcdcfd5cbb805f",
+      "sha256": "0e83565d85c4175770f4fac8329bd4de7efc1b37db9d48bb4cf9adaa046d9411",
       "midi": "docs/audio/soundtrack/combat/Redline Bloom.mid",
       "score": "docs/audio/soundtrack/combat/Redline Bloom.json"
     },
@@ -186,7 +186,7 @@
       "file": "combat/Containment Zero.ogg",
       "bpm": 168,
       "seconds": 175.42857142857142,
-      "sha256": "2b667ff09aee82aa00e0216cf10bd190c4256832863576d2af2f0caaf05a5f77",
+      "sha256": "e04f2d319ca5a1edc299bd183c4e9012c0d01ca149ece976c909e181d9e4d689",
       "midi": "docs/audio/soundtrack/combat/Containment Zero.mid",
       "score": "docs/audio/soundtrack/combat/Containment Zero.json"
     },
@@ -196,7 +196,7 @@
       "file": "combat/We Hold the Core.ogg",
       "bpm": 154,
       "seconds": 178.54546485260772,
-      "sha256": "938d03b555ec21cd9299c20e6767fde715aa9b0bfd04efddd227702817683088",
+      "sha256": "1425806efa0fb55de0258535bceca41b2d3e67384b4fdf9f8d3744cf4da89cd6",
       "midi": "docs/audio/soundtrack/combat/We Hold the Core.mid",
       "score": "docs/audio/soundtrack/combat/We Hold the Core.json"
     }

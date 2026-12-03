@@ -136,6 +136,8 @@ The approved score contains ten Build songs and ten independent Combat songs,
 roughly three minutes each. Build uses authored melodies and sustained ambient
 pads with common tones tied across bar lines. Combat has independent hooks,
 faster tempos (144-172 BPM), clipped bass, punchier drums and drier effects.
+Both phases use sustained cinematic background chords with tied common tones;
+Combat's short rhythmic chord stabs are separate from that continuous pad layer.
 The full list is in `godot/assets/audio/music/soundtrack_manifest.json`.
 
 ### 5.3 Pipeline & Playback

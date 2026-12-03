@@ -4,7 +4,9 @@ Twenty full songs are installed under their actual titles in
 `godot/assets/audio/music/build/` and `godot/assets/audio/music/combat/`.
 The runtime manifest records their titles, lengths, tempo and approved audio hashes.
 The audio files are byte-for-byte copies of the approved V2 auditions, including
-the sustained Build pad revision.
+the sustained Build and Combat pad revisions. Combat's melodies, rhythms,
+drums, bass, and short chord stabs retain their approved event schedules; its
+background pad alone now sustains and ties shared notes across bar lines.
 
 This archive contains a full-song multitrack `.mid` and companion `.json` for
 every song, grouped into `build/` and `combat/`. The files use song titles.

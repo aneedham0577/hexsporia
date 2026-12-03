@@ -823,6 +823,7 @@ func _on_start_wave_requested() -> void:
 		is_wave_active = false
 		_update_hud_display()
 		return
+	hud.close_inspector()
 	harvest_cleanup_timer = 0.0
 	_core_warning_played = false
 	wave_enemies_spawned = 0

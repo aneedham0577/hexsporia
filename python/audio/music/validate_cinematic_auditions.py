@@ -91,11 +91,11 @@ def main():
                 end=(section['start_bar']+section['bars'])*240/track['bpm']
                 assert event['at']+event['beats']*60/track['bpm']<=end+1e-5
             if track['phase']=='combat':assert 144<=track['bpm']<=172
-            if track['phase']=='build':
+            if track.get('pad_study'):
                 assert track.get('pad_study') and score.get('pad_events')
                 beat=60/track['bpm']
                 intro=score['pad_timeline'][:8]
-                assert len({bar['chord'] for bar in intro})>=3
+                if track['phase']=='build':assert len({bar['chord'] for bar in intro})>=3
                 # Every voice sustains right through unchanged-harmony bar lines.
                 for left,right in zip(score['pad_timeline'],score['pad_timeline'][1:]):
                     if left['voices']==right['voices']:
@@ -115,19 +115,35 @@ def main():
     assert len(parser.audio)==len(expected) and all((OUT/p).is_file() for p in parser.audio)
     assert set(parser.audio)==expected
     runtime=json.loads((ROOT/'temp/audio/cinematic_v1/runtime_before.json').read_text())
+    # Music was intentionally replaced on installation; retain the SFX guard.
+    runtime={p:digest for p,digest in runtime.items() if 'music' not in Path(p).parts}
     assert all(hashlib.sha256((ROOT/p).read_bytes()).hexdigest()==digest for p,digest in runtime.items())
     preservation={}
     baseline=ROOT/'temp/audio/v2_pad_fix_baseline.json'
     if version=='v2' and baseline.exists():
         before=json.loads(baseline.read_text())
-        for path,digest in before['combat'].items():
-            assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,'Approved Combat audio changed'
+        combat_pad_revision=all(e.get('pad_study') for e in tracks if e['phase']=='combat')
+        if not combat_pad_revision:
+            for path,digest in before['combat'].items():
+                assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,'Approved Combat audio changed'
         for filename,events in before['leads'].items():
             after=json.loads((OUT/'scores'/filename).read_text(encoding='utf-8'))
             assert after['lead_events']==events,'Approved Build melody schedule changed'
-        preservation={'combat_files_unchanged':len(before['combat']),
+        preservation={'combat_files_unchanged':0 if combat_pad_revision else len(before['combat']),
                       'build_melody_schedules_unchanged':len(before['leads']),
                       'build_pad_continuity_checked':10}
+    combat_baseline=ROOT/'temp/audio/combat_pad_fix_baseline.json'
+    if version=='v2' and combat_baseline.exists():
+        before=json.loads(combat_baseline.read_text())
+        for path,digest in before['build_hashes'].items():
+            assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==digest,'Build audio changed'
+        for name,old in before['combat'].items():
+            now=json.loads((ROOT/'docs/audio/soundtrack/combat'/name).read_text())
+            assert now['spec']==old['spec']
+            assert [e for e in now['events'] if not e.get('sustained_pad')]==old['events'],'Non-pad Combat event changed'
+            assert now['effects']==old['effects']
+            assert now['approved_melody_and_pad_schedule']['lead_events']==old['lead']
+        preservation.update(build_files_unchanged=10,combat_non_pad_schedules_unchanged=10,combat_pad_continuity_checked=10)
     report={'tracks_verified':20,'runtime_audio_assets_unchanged':len(runtime),
             'total_minutes':sum(r['seconds'] for r in records)/60,'tracks':records,
             'preservation':preservation,

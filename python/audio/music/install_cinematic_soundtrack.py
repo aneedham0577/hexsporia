@@ -38,10 +38,10 @@ def capture(spec):
                        gain=float(gain),pan=float(pan),kind=kind,flavor=flavor)
             (fx if kind=='rise' else events).append(event)
     def pad(spec,sections,bars,seconds):
-        score=json.loads((SOURCE/'scores'/f'build_{spec["index"]:02}_score.json').read_text(encoding='utf-8'))
+        score=json.loads((SOURCE/'scores'/f'{spec["phase"]}_{spec["index"]:02}_score.json').read_text(encoding='utf-8'))
         for at,duration,pitch,velocity in score['pad_events']:
             events.append(dict(role=spec['pad'],pitch=pitch,seconds=at,duration=duration,
-                               gain=.18,pan=0.,velocity=velocity,sustained_pad=True))
+                               gain=.105 if spec['phase']=='combat' else .18,pan=0.,velocity=velocity,sustained_pad=True))
         return np.zeros((1,2),np.float32),score['pad_events'],score['pad_timeline'],None
     saved=(audio.put,audio.add,audio.drum,composer.articulated_put,composer.sustained_build_pad)
     try:

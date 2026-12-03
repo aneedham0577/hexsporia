@@ -3734,28 +3734,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 0.0,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 8.372093023255815,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 57,
       "seconds": 0.0,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
+      "duration": 9.767441860465116,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 0.0,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 9.767441860465116,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -3776,33 +3779,6 @@
       "release": 0.045
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 1.3953488372093024,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 1.3953488372093024,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 1.3953488372093024,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 1.3953488372093024,
@@ -3819,33 +3795,6 @@
       "gain": 0.23920000000000002,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 2.7906976744186047,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 2.7906976744186047,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 2.7906976744186047,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -4054,33 +4003,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 4.186046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 4.186046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 4.186046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.0483,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -4369,33 +4291,6 @@
       "pan": 0.3999999999999999,
       "kind": "tom",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 5.5813953488372094,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 5.5813953488372094,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 5.5813953488372094,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -4750,33 +4645,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 6.976744186046512,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 6.976744186046512,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 6.976744186046512,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -5165,28 +5033,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 8.372093023255815,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 8.372093023255815,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 8.372093023255815,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -5535,28 +5386,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 9.767441860465116,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 9.767441860465116,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 9.767441860465116,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 9.767441860465116,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -5974,30 +5828,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 11.162790697674419,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 11.162790697674419,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 11.162790697674419,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -6332,33 +6179,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 12.558139534883722,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 12.558139534883722,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 12.558139534883722,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -6745,30 +6565,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 13.953488372093023,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 13.953488372093023,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 13.953488372093023,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -7097,30 +6910,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 15.348837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 15.348837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 15.348837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -7528,33 +7334,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 16.74418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 16.74418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 16.74418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 16.74418604651163,
@@ -7897,33 +7676,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 18.13953488372093,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 18.13953488372093,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 18.13953488372093,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -8312,28 +8064,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 19.53488372093023,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 19.53488372093023,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 19.53488372093023,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -8682,28 +8417,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 20.930232558139537,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 9.767441860465116,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 20.930232558139537,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 20.930232558139537,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -9121,30 +8859,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 22.325581395348838,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 22.325581395348838,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 22.325581395348838,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -9479,33 +9210,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 23.72093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 23.72093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 23.72093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -9892,30 +9596,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 25.116279069767444,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 25.116279069767444,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 25.116279069767444,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -10244,30 +9941,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 26.511627906976745,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 26.511627906976745,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 26.511627906976745,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -10675,33 +10365,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 27.906976744186046,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 27.906976744186046,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 27.906976744186046,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 27.906976744186046,
@@ -11044,33 +10707,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 29.30232558139535,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 29.30232558139535,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 29.30232558139535,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -11459,28 +11095,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 30.697674418604652,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 30.697674418604652,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 30.697674418604652,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -11829,28 +11448,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 32.093023255813954,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 9.767441860465116,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 32.093023255813954,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 32.093023255813954,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -12268,30 +11890,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 33.48837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 33.48837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 33.48837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -12626,33 +12241,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 34.883720930232556,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 34.883720930232556,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 34.883720930232556,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -13039,30 +12627,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 36.27906976744186,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 36.27906976744186,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 36.27906976744186,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -13391,30 +12972,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 37.674418604651166,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 37.674418604651166,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 37.674418604651166,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -13822,33 +13396,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 39.06976744186046,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 39.06976744186046,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 39.06976744186046,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 39.06976744186046,
@@ -14191,33 +13738,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 40.46511627906977,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 40.46511627906977,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 40.46511627906977,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -14606,28 +14126,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 41.86046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 41.86046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 41.86046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -14976,28 +14479,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 43.25581395348837,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 6.976744186046512,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 43.25581395348837,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 43.25581395348837,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -15415,30 +14921,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 44.651162790697676,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 44.651162790697676,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 44.651162790697676,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -15773,33 +15272,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 46.04651162790698,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 46.04651162790698,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 46.04651162790698,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -16186,30 +15658,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 47.44186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 47.44186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 47.44186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -16538,30 +16003,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 48.83720930232558,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 48.83720930232558,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
+      "duration": 4.186046511627907,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 48.83720930232558,
-      "duration": 1.2383720930232558,
-      "gain": 0.08714999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -16972,28 +16430,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 50.23255813953489,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 50.23255813953489,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 50.23255813953489,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -17352,28 +16793,11 @@
       "role": "space",
       "pitch": 49,
       "seconds": 51.627906976744185,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 51.627906976744185,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 51.627906976744185,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -17789,28 +17213,21 @@
       "role": "space",
       "pitch": 50,
       "seconds": 53.02325581395349,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 59,
       "seconds": 53.02325581395349,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 53.02325581395349,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -18141,28 +17558,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 54.418604651162795,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 54.418604651162795,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 54.418604651162795,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -18609,28 +18029,31 @@
       "role": "space",
       "pitch": 50,
       "seconds": 55.81395348837209,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 57,
       "seconds": 55.81395348837209,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 55.81395348837209,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -18979,28 +18402,11 @@
       "role": "space",
       "pitch": 49,
       "seconds": 57.2093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 57.2093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 4.186046511627907,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 57.2093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -19414,30 +18820,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 58.6046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 58.6046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 58.6046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -19766,30 +19165,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 60.0,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 60.0,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 4.186046511627907,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 60.0,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -20227,28 +19619,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 61.395348837209305,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 61.395348837209305,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 61.395348837209305,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -20607,28 +19982,11 @@
       "role": "space",
       "pitch": 49,
       "seconds": 62.79069767441861,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 62.79069767441861,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 62.79069767441861,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -21044,28 +20402,21 @@
       "role": "space",
       "pitch": 50,
       "seconds": 64.18604651162791,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 59,
       "seconds": 64.18604651162791,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 64.18604651162791,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -21396,28 +20747,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 65.5813953488372,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 65.5813953488372,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 65.5813953488372,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -21864,28 +21218,31 @@
       "role": "space",
       "pitch": 50,
       "seconds": 66.97674418604652,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 57,
       "seconds": 66.97674418604652,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 66.97674418604652,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -22234,28 +21591,11 @@
       "role": "space",
       "pitch": 49,
       "seconds": 68.37209302325581,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 68.37209302325581,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 4.186046511627907,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 68.37209302325581,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -22669,30 +22009,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 69.76744186046511,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 69.76744186046511,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 69.76744186046511,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -23021,30 +22354,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 71.16279069767442,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 71.16279069767442,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 4.186046511627907,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 71.16279069767442,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -23482,28 +22808,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 72.55813953488372,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 72.55813953488372,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 72.55813953488372,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -23862,28 +23171,11 @@
       "role": "space",
       "pitch": 49,
       "seconds": 73.95348837209302,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 73.95348837209302,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 73.95348837209302,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -24299,28 +23591,21 @@
       "role": "space",
       "pitch": 50,
       "seconds": 75.34883720930233,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 59,
       "seconds": 75.34883720930233,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 75.34883720930233,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -24651,28 +23936,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 76.74418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 76.74418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 76.74418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -25119,28 +24407,31 @@
       "role": "space",
       "pitch": 50,
       "seconds": 78.13953488372093,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 57,
       "seconds": 78.13953488372093,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 78.13953488372093,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -25489,28 +24780,11 @@
       "role": "space",
       "pitch": 49,
       "seconds": 79.53488372093024,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 79.53488372093024,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 4.186046511627907,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 79.53488372093024,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -25924,30 +25198,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 80.93023255813954,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 80.93023255813954,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 80.93023255813954,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -26276,30 +25543,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 82.32558139534883,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 82.32558139534883,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 4.186046511627907,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 82.32558139534883,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -26737,28 +25997,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 83.72093023255815,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 83.72093023255815,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 83.72093023255815,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -27117,28 +26360,11 @@
       "role": "space",
       "pitch": 49,
       "seconds": 85.11627906976744,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 85.11627906976744,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 85.11627906976744,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -27554,28 +26780,21 @@
       "role": "space",
       "pitch": 50,
       "seconds": 86.51162790697674,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 59,
       "seconds": 86.51162790697674,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 86.51162790697674,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -27906,28 +27125,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 87.90697674418605,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 87.90697674418605,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 87.90697674418605,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -28374,28 +27596,31 @@
       "role": "space",
       "pitch": 50,
       "seconds": 89.30232558139535,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 57,
       "seconds": 89.30232558139535,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 89.30232558139535,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -28744,28 +27969,11 @@
       "role": "space",
       "pitch": 49,
       "seconds": 90.69767441860465,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 90.69767441860465,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 6.976744186046512,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 90.69767441860465,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -29179,30 +28387,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 92.09302325581396,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 92.09302325581396,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 92.09302325581396,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -29531,30 +28732,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 93.48837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 93.48837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 93.48837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.09029999999999999,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -29989,33 +29183,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 94.88372093023256,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 94.88372093023256,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 94.88372093023256,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 94.88372093023256,
@@ -30303,33 +29470,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 96.27906976744187,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 96.27906976744187,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 96.27906976744187,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -30691,28 +29831,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 97.67441860465117,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 97.67441860465117,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 97.67441860465117,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -31007,28 +30130,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 99.06976744186046,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 20.930232558139537,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 99.06976744186046,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 99.06976744186046,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -31428,30 +30554,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 100.46511627906978,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 100.46511627906978,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 100.46511627906978,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -31741,33 +30860,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 101.86046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 101.86046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 101.86046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -32127,30 +31219,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 103.25581395348837,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 103.25581395348837,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 103.25581395348837,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -32443,30 +31528,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 104.65116279069768,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 104.65116279069768,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
+      "duration": 16.74418604651163,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 104.65116279069768,
-      "duration": 1.2383720930232558,
-      "gain": 0.0756,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 16.74418604651163,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -32865,33 +31943,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 106.04651162790698,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 106.04651162790698,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 106.04651162790698,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 106.04651162790698,
@@ -32899,33 +31950,6 @@
       "gain": 0.1976,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 107.44186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 107.44186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 107.44186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -32937,33 +31961,6 @@
       "release": 0.045
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 108.83720930232559,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 108.83720930232559,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 108.83720930232559,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 108.83720930232559,
@@ -32971,33 +31968,6 @@
       "gain": 0.1976,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 110.23255813953489,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 110.23255813953489,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 110.23255813953489,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -33009,33 +31979,6 @@
       "release": 0.045
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 111.62790697674419,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 111.62790697674419,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 111.62790697674419,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 111.62790697674419,
@@ -33043,33 +31986,6 @@
       "gain": 0.1976,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 113.0232558139535,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 113.0232558139535,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 113.0232558139535,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -33081,33 +31997,6 @@
       "release": 0.045
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 114.4186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 114.4186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 114.4186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 114.4186046511628,
@@ -33117,33 +32006,6 @@
       "release": 0.045
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 115.81395348837209,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 115.81395348837209,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 115.81395348837209,
-      "duration": 1.2383720930232558,
-      "gain": 0.0399,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 49,
       "seconds": 115.81395348837209,
@@ -33151,33 +32013,6 @@
       "gain": 0.1976,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 117.2093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 117.2093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 117.2093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -33532,33 +32367,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 118.6046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 118.6046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 118.6046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -33974,28 +32782,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 120.0,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 120.0,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 120.0,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -34344,28 +33135,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 121.39534883720931,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 9.767441860465116,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 121.39534883720931,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 121.39534883720931,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -34810,30 +33604,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 122.79069767441861,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 122.79069767441861,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 122.79069767441861,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -35168,33 +33955,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 124.18604651162791,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 124.18604651162791,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 124.18604651162791,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -35608,30 +34368,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 125.58139534883722,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 125.58139534883722,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 125.58139534883722,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -35960,30 +34713,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 126.97674418604652,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 126.97674418604652,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 126.97674418604652,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -36418,33 +35164,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 128.37209302325581,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 128.37209302325581,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 128.37209302325581,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 128.37209302325581,
@@ -36787,33 +35506,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 129.7674418604651,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 129.7674418604651,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 129.7674418604651,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -37229,28 +35921,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 131.1627906976744,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 131.1627906976744,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 131.1627906976744,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -37599,28 +36274,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 132.55813953488374,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 9.767441860465116,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 132.55813953488374,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 132.55813953488374,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -38065,30 +36743,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 133.95348837209303,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 133.95348837209303,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 133.95348837209303,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -38423,33 +37094,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 135.34883720930233,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 135.34883720930233,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 135.34883720930233,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -38863,30 +37507,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 136.74418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 136.74418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 136.74418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -39215,30 +37852,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 138.13953488372093,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 138.13953488372093,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 138.13953488372093,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -39673,33 +38303,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 139.53488372093022,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 139.53488372093022,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 139.53488372093022,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 139.53488372093022,
@@ -40042,33 +38645,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 140.93023255813955,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 140.93023255813955,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 140.93023255813955,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -40484,28 +39060,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 142.32558139534885,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 142.32558139534885,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 142.32558139534885,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -40854,28 +39413,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 143.72093023255815,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
+      "duration": 9.767441860465116,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 143.72093023255815,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 143.72093023255815,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -41320,30 +39882,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 145.11627906976744,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 145.11627906976744,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 145.11627906976744,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 2.7906976744186047,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -41678,33 +40233,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 146.51162790697674,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 146.51162790697674,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 146.51162790697674,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -42118,30 +40646,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 147.90697674418604,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 147.90697674418604,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 147.90697674418604,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 1.3953488372093024,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -42470,30 +40991,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 149.30232558139537,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 149.30232558139537,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 149.30232558139537,
-      "duration": 1.2383720930232558,
-      "gain": 0.0966,
-      "pan": 0.45,
-      "release": 0.1
+      "duration": 5.5813953488372094,
+      "gain": 0.105,
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -42928,33 +41442,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 150.69767441860466,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 150.69767441860466,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 150.69767441860466,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 150.69767441860466,
@@ -43352,33 +41839,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 152.09302325581396,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 152.09302325581396,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 152.09302325581396,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -43848,28 +42308,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 153.48837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 153.48837209302326,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 153.48837209302326,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -44272,28 +42715,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 154.88372093023256,
-      "duration": 1.2383720930232558,
+      "duration": 9.767441860465116,
       "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 154.88372093023256,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 154.88372093023256,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -44783,30 +43229,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 156.27906976744185,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 156.27906976744185,
-      "duration": 1.2383720930232558,
+      "duration": 2.7906976744186047,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 156.27906976744185,
-      "duration": 1.2383720930232558,
+      "duration": 2.7906976744186047,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -45186,33 +43625,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 157.67441860465118,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 157.67441860465118,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 157.67441860465118,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -45680,30 +44092,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 159.06976744186048,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 159.06976744186048,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 159.06976744186048,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -46068,30 +44473,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 160.46511627906978,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 160.46511627906978,
-      "duration": 1.2383720930232558,
+      "duration": 5.5813953488372094,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 160.46511627906978,
-      "duration": 1.2383720930232558,
+      "duration": 5.5813953488372094,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -46562,33 +44960,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 161.86046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 161.86046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 161.86046511627907,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 161.86046511627907,
@@ -46976,33 +45347,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 163.25581395348837,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 163.25581395348837,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 163.25581395348837,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -47472,28 +45816,11 @@
       "role": "space",
       "pitch": 50,
       "seconds": 164.65116279069767,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 164.65116279069767,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 164.65116279069767,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -47896,28 +46223,31 @@
       "role": "space",
       "pitch": 49,
       "seconds": 166.046511627907,
-      "duration": 1.2383720930232558,
+      "duration": 12.558139534883722,
       "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 56,
       "seconds": 166.046511627907,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 166.046511627907,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -48407,30 +46737,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 167.4418604651163,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 167.4418604651163,
-      "duration": 1.2383720930232558,
+      "duration": 2.7906976744186047,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 167.4418604651163,
-      "duration": 1.2383720930232558,
+      "duration": 2.7906976744186047,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -48810,33 +47133,6 @@
       "pan": 0.3,
       "kind": "hat",
       "flavor": 0
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 168.8372093023256,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 168.8372093023256,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 168.8372093023256,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -49304,30 +47600,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 170.2325581395349,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 56,
       "seconds": 170.2325581395349,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 65,
       "seconds": 170.2325581395349,
-      "duration": 1.2383720930232558,
+      "duration": 1.3953488372093024,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -49692,30 +47981,23 @@
     },
     {
       "role": "space",
-      "pitch": 49,
-      "seconds": 171.62790697674419,
-      "duration": 1.2383720930232558,
-      "gain": 0.105,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
       "pitch": 57,
       "seconds": 171.62790697674419,
-      "duration": 1.2383720930232558,
+      "duration": 6.976744186046512,
       "gain": 0.105,
       "pan": 0.0,
-      "release": 0.1
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "space",
       "pitch": 66,
       "seconds": 171.62790697674419,
-      "duration": 1.2383720930232558,
+      "duration": 6.976744186046512,
       "gain": 0.105,
-      "pan": 0.45,
-      "release": 0.1
+      "pan": 0.0,
+      "velocity": 80,
+      "sustained_pad": true
     },
     {
       "role": "grit",
@@ -50186,33 +48468,6 @@
       "flavor": 0
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 173.02325581395348,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 173.02325581395348,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 173.02325581395348,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 173.02325581395348,
@@ -50249,33 +48504,6 @@
       "release": null
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 174.4186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 174.4186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 174.4186046511628,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 174.4186046511628,
@@ -50285,33 +48513,6 @@
       "release": 0.045
     },
     {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 175.8139534883721,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 175.8139534883721,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 175.8139534883721,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": 0.45,
-      "release": 0.1
-    },
-    {
       "role": "grit",
       "pitch": 42,
       "seconds": 175.8139534883721,
@@ -50319,33 +48520,6 @@
       "gain": 0.2184,
       "pan": 0.0,
       "release": 0.045
-    },
-    {
-      "role": "space",
-      "pitch": 49,
-      "seconds": 177.2093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": -0.45,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 57,
-      "seconds": 177.2093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": 0.0,
-      "release": 0.1
-    },
-    {
-      "role": "space",
-      "pitch": 66,
-      "seconds": 177.2093023255814,
-      "duration": 1.2383720930232558,
-      "gain": 0.04409999999999999,
-      "pan": 0.45,
-      "release": 0.1
     },
     {
       "role": "grit",
@@ -50396,7 +48570,7 @@
   "production_source": "python/audio/music/compose_cinematic_v2.py",
   "midi_note": "GM programs approximate Surge roles. Exact patches, gains, releases, pan, FX and mastering remain in JSON/source.",
   "title": "Flakstorm",
-  "audio_sha256": "ee6ad34cb307c0333d391ffe13850b7ac45f669277e5ff5c08c94343cda909e6",
+  "audio_sha256": "1236957887d905b94c51c1cd9f23394ef1acb0314b3135b591d2589f9eae695d",
   "approved_melody_and_pad_schedule": {
     "spec": {
       "title": "Flakstorm",
@@ -54490,6 +52664,2140 @@
         0.5,
         66
       ]
+    ],
+    "pad_events": [
+      [
+        0.0,
+        8.372093023255815,
+        49,
+        80
+      ],
+      [
+        8.372093023255815,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        9.767441860465116,
+        9.767441860465116,
+        49,
+        80
+      ],
+      [
+        19.53488372093023,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        20.930232558139537,
+        9.767441860465116,
+        49,
+        80
+      ],
+      [
+        30.697674418604652,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        32.093023255813954,
+        9.767441860465116,
+        49,
+        80
+      ],
+      [
+        41.86046511627907,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        43.25581395348837,
+        6.976744186046512,
+        49,
+        80
+      ],
+      [
+        50.23255813953489,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        51.627906976744185,
+        1.3953488372093024,
+        49,
+        80
+      ],
+      [
+        53.02325581395349,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        54.418604651162795,
+        1.3953488372093024,
+        49,
+        80
+      ],
+      [
+        55.81395348837209,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        57.2093023255814,
+        4.186046511627907,
+        49,
+        80
+      ],
+      [
+        61.395348837209305,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        62.79069767441861,
+        1.3953488372093024,
+        49,
+        80
+      ],
+      [
+        64.18604651162791,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        65.5813953488372,
+        1.3953488372093024,
+        49,
+        80
+      ],
+      [
+        66.97674418604652,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        68.37209302325581,
+        4.186046511627907,
+        49,
+        80
+      ],
+      [
+        72.55813953488372,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        73.95348837209302,
+        1.3953488372093024,
+        49,
+        80
+      ],
+      [
+        75.34883720930233,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        76.74418604651163,
+        1.3953488372093024,
+        49,
+        80
+      ],
+      [
+        78.13953488372093,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        79.53488372093024,
+        4.186046511627907,
+        49,
+        80
+      ],
+      [
+        83.72093023255815,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        85.11627906976744,
+        1.3953488372093024,
+        49,
+        80
+      ],
+      [
+        86.51162790697674,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        87.90697674418605,
+        1.3953488372093024,
+        49,
+        80
+      ],
+      [
+        89.30232558139535,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        90.69767441860465,
+        6.976744186046512,
+        49,
+        80
+      ],
+      [
+        97.67441860465117,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        99.06976744186046,
+        20.930232558139537,
+        49,
+        80
+      ],
+      [
+        120.0,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        121.39534883720931,
+        9.767441860465116,
+        49,
+        80
+      ],
+      [
+        131.1627906976744,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        132.55813953488374,
+        9.767441860465116,
+        49,
+        80
+      ],
+      [
+        142.32558139534885,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        143.72093023255815,
+        9.767441860465116,
+        49,
+        80
+      ],
+      [
+        153.48837209302326,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        154.88372093023256,
+        9.767441860465116,
+        49,
+        80
+      ],
+      [
+        164.65116279069767,
+        1.3953488372093024,
+        50,
+        80
+      ],
+      [
+        166.046511627907,
+        12.558139534883722,
+        49,
+        80
+      ],
+      [
+        0.0,
+        9.767441860465116,
+        57,
+        80
+      ],
+      [
+        9.767441860465116,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        11.162790697674419,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        13.953488372093023,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        15.348837209302326,
+        5.5813953488372094,
+        57,
+        80
+      ],
+      [
+        20.930232558139537,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        22.325581395348838,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        25.116279069767444,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        26.511627906976745,
+        5.5813953488372094,
+        57,
+        80
+      ],
+      [
+        32.093023255813954,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        33.48837209302326,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        36.27906976744186,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        37.674418604651166,
+        5.5813953488372094,
+        57,
+        80
+      ],
+      [
+        43.25581395348837,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        44.651162790697676,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        47.44186046511628,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        48.83720930232558,
+        4.186046511627907,
+        57,
+        80
+      ],
+      [
+        53.02325581395349,
+        1.3953488372093024,
+        59,
+        80
+      ],
+      [
+        54.418604651162795,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        55.81395348837209,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        58.6046511627907,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        60.0,
+        4.186046511627907,
+        57,
+        80
+      ],
+      [
+        64.18604651162791,
+        1.3953488372093024,
+        59,
+        80
+      ],
+      [
+        65.5813953488372,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        66.97674418604652,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        69.76744186046511,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        71.16279069767442,
+        4.186046511627907,
+        57,
+        80
+      ],
+      [
+        75.34883720930233,
+        1.3953488372093024,
+        59,
+        80
+      ],
+      [
+        76.74418604651163,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        78.13953488372093,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        80.93023255813954,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        82.32558139534883,
+        4.186046511627907,
+        57,
+        80
+      ],
+      [
+        86.51162790697674,
+        1.3953488372093024,
+        59,
+        80
+      ],
+      [
+        87.90697674418605,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        89.30232558139535,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        92.09302325581396,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        93.48837209302326,
+        5.5813953488372094,
+        57,
+        80
+      ],
+      [
+        99.06976744186046,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        100.46511627906978,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        103.25581395348837,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        104.65116279069768,
+        16.74418604651163,
+        57,
+        80
+      ],
+      [
+        121.39534883720931,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        122.79069767441861,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        125.58139534883722,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        126.97674418604652,
+        5.5813953488372094,
+        57,
+        80
+      ],
+      [
+        132.55813953488374,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        133.95348837209303,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        136.74418604651163,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        138.13953488372093,
+        5.5813953488372094,
+        57,
+        80
+      ],
+      [
+        143.72093023255815,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        145.11627906976744,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        147.90697674418604,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        149.30232558139537,
+        5.5813953488372094,
+        57,
+        80
+      ],
+      [
+        154.88372093023256,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        156.27906976744185,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        159.06976744186048,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        160.46511627906978,
+        5.5813953488372094,
+        57,
+        80
+      ],
+      [
+        166.046511627907,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        167.4418604651163,
+        2.7906976744186047,
+        57,
+        80
+      ],
+      [
+        170.2325581395349,
+        1.3953488372093024,
+        56,
+        80
+      ],
+      [
+        171.62790697674419,
+        6.976744186046512,
+        57,
+        80
+      ],
+      [
+        0.0,
+        9.767441860465116,
+        66,
+        80
+      ],
+      [
+        9.767441860465116,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        11.162790697674419,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        13.953488372093023,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        15.348837209302326,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        20.930232558139537,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        22.325581395348838,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        25.116279069767444,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        26.511627906976745,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        32.093023255813954,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        33.48837209302326,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        36.27906976744186,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        37.674418604651166,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        43.25581395348837,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        44.651162790697676,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        47.44186046511628,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        48.83720930232558,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        54.418604651162795,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        55.81395348837209,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        58.6046511627907,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        60.0,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        65.5813953488372,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        66.97674418604652,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        69.76744186046511,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        71.16279069767442,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        76.74418604651163,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        78.13953488372093,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        80.93023255813954,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        82.32558139534883,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        87.90697674418605,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        89.30232558139535,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        92.09302325581396,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        93.48837209302326,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        99.06976744186046,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        100.46511627906978,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        103.25581395348837,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        104.65116279069768,
+        16.74418604651163,
+        66,
+        80
+      ],
+      [
+        121.39534883720931,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        122.79069767441861,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        125.58139534883722,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        126.97674418604652,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        132.55813953488374,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        133.95348837209303,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        136.74418604651163,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        138.13953488372093,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        143.72093023255815,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        145.11627906976744,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        147.90697674418604,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        149.30232558139537,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        154.88372093023256,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        156.27906976744185,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        159.06976744186048,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        160.46511627906978,
+        5.5813953488372094,
+        66,
+        80
+      ],
+      [
+        166.046511627907,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        167.4418604651163,
+        2.7906976744186047,
+        66,
+        80
+      ],
+      [
+        170.2325581395349,
+        1.3953488372093024,
+        65,
+        80
+      ],
+      [
+        171.62790697674419,
+        6.976744186046512,
+        66,
+        80
+      ]
+    ],
+    "pad_timeline": [
+      {
+        "bar": 0,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 1,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 2,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 3,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 4,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 5,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 6,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 7,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 8,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 9,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 10,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 11,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 12,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 13,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 14,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 15,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 16,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 17,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 18,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 19,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 20,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 21,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 22,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 23,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 24,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 25,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 26,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 27,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 28,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 29,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 30,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 31,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 32,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 33,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 34,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 35,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 36,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 37,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 38,
+        "chord": "iv",
+        "voices": [
+          50,
+          59,
+          66
+        ]
+      },
+      {
+        "bar": 39,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 40,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 41,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 42,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 43,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 44,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 45,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 46,
+        "chord": "iv",
+        "voices": [
+          50,
+          59,
+          66
+        ]
+      },
+      {
+        "bar": 47,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 48,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 49,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 50,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 51,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 52,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 53,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 54,
+        "chord": "iv",
+        "voices": [
+          50,
+          59,
+          66
+        ]
+      },
+      {
+        "bar": 55,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 56,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 57,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 58,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 59,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 60,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 61,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 62,
+        "chord": "iv",
+        "voices": [
+          50,
+          59,
+          66
+        ]
+      },
+      {
+        "bar": 63,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 64,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 65,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 66,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 67,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 68,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 69,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 70,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 71,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 72,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 73,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 74,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 75,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 76,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 77,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 78,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 79,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 80,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 81,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 82,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 83,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 84,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 85,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 86,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 87,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 88,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 89,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 90,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 91,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 92,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 93,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 94,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 95,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 96,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 97,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 98,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 99,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 100,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 101,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 102,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 103,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 104,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 105,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 106,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 107,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 108,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 109,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 110,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 111,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 112,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 113,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 114,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 115,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 116,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 117,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 118,
+        "chord": "VI",
+        "voices": [
+          50,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 119,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 120,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 121,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 122,
+        "chord": "V",
+        "voices": [
+          49,
+          56,
+          65
+        ]
+      },
+      {
+        "bar": 123,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 124,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 125,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 126,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      },
+      {
+        "bar": 127,
+        "chord": "i",
+        "voices": [
+          49,
+          57,
+          66
+        ]
+      }
     ]
   }
 }
