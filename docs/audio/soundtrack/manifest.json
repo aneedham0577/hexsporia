@@ -1,0 +1,268 @@
+{
+  "tracks": [
+    {
+      "title": "The Living Frontier",
+      "phase": "build",
+      "file": "build/The Living Frontier.ogg",
+      "bpm": 96,
+      "seconds": 184.0,
+      "sha256": "1929e90129d214adf7551f1c7ee92c4428305b1512863c4f05c3ea99712980f5",
+      "midi": "docs/audio/soundtrack/build/The Living Frontier.mid",
+      "score": "docs/audio/soundtrack/build/The Living Frontier.json"
+    },
+    {
+      "title": "Beneath the Biolights",
+      "phase": "build",
+      "file": "build/Beneath the Biolights.ogg",
+      "bpm": 100,
+      "seconds": 176.8,
+      "sha256": "e033fccc4c38783ae88647e9c1d6a75b194339b93f22145268ddb7f7b63506a7",
+      "midi": "docs/audio/soundtrack/build/Beneath the Biolights.mid",
+      "score": "docs/audio/soundtrack/build/Beneath the Biolights.json"
+    },
+    {
+      "title": "A Garden of Machines",
+      "phase": "build",
+      "file": "build/A Garden of Machines.ogg",
+      "bpm": 92,
+      "seconds": 170.9565306122449,
+      "sha256": "78f3e1673cdcc78a3429ccb0ef45879db262836e53db8f1dab96d660a56d6281",
+      "midi": "docs/audio/soundtrack/build/A Garden of Machines.mid",
+      "score": "docs/audio/soundtrack/build/A Garden of Machines.json"
+    },
+    {
+      "title": "Signals Across the Mycelium",
+      "phase": "build",
+      "file": "build/Signals Across the Mycelium.ogg",
+      "bpm": 108,
+      "seconds": 181.77777777777777,
+      "sha256": "f697e3e1ceb5107f827b60f627579936739f4ca548d44f379c9defabd5079d44",
+      "midi": "docs/audio/soundtrack/build/Signals Across the Mycelium.mid",
+      "score": "docs/audio/soundtrack/build/Signals Across the Mycelium.json"
+    },
+    {
+      "title": "Glass Beneath the Ash",
+      "phase": "build",
+      "file": "build/Glass Beneath the Ash.ogg",
+      "bpm": 94,
+      "seconds": 187.82979591836735,
+      "sha256": "c793e93b63f000ba29db27d39baa936670451170d9c0dd43f45e0783832f20a1",
+      "midi": "docs/audio/soundtrack/build/Glass Beneath the Ash.mid",
+      "score": "docs/audio/soundtrack/build/Glass Beneath the Ash.json"
+    },
+    {
+      "title": "The Last Quiet Sector",
+      "phase": "build",
+      "file": "build/The Last Quiet Sector.ogg",
+      "bpm": 88,
+      "seconds": 178.54546485260772,
+      "sha256": "5fe5d43466a54b9f861ecbfb3fea2a1efbd6a4fa88758ca7f432cce1fbbbd44a",
+      "midi": "docs/audio/soundtrack/build/The Last Quiet Sector.mid",
+      "score": "docs/audio/soundtrack/build/The Last Quiet Sector.json"
+    },
+    {
+      "title": "Orbital Rain",
+      "phase": "build",
+      "file": "build/Orbital Rain.ogg",
+      "bpm": 110,
+      "seconds": 178.54546485260772,
+      "sha256": "9c424586e3ac677e47202b5a92637c70193d6b4d01deff7bbd29cefb3384f890",
+      "midi": "docs/audio/soundtrack/build/Orbital Rain.mid",
+      "score": "docs/audio/soundtrack/build/Orbital Rain.json"
+    },
+    {
+      "title": "Roots Remember",
+      "phase": "build",
+      "file": "build/Roots Remember.ogg",
+      "bpm": 84,
+      "seconds": 186.85714285714286,
+      "sha256": "43c0aacdca49db9caf793ed502fc2ee167301460c6a4b69149ecb730daf3ec50",
+      "midi": "docs/audio/soundtrack/build/Roots Remember.mid",
+      "score": "docs/audio/soundtrack/build/Roots Remember.json"
+    },
+    {
+      "title": "A Light in the Void",
+      "phase": "build",
+      "file": "build/A Light in the Void.ogg",
+      "bpm": 98,
+      "seconds": 180.3265306122449,
+      "sha256": "6602896beeba02da322f04d316308aa896228aac49181359c2b18c58bab66188",
+      "midi": "docs/audio/soundtrack/build/A Light in the Void.mid",
+      "score": "docs/audio/soundtrack/build/A Light in the Void.json"
+    },
+    {
+      "title": "Tomorrow Takes Root",
+      "phase": "build",
+      "file": "build/Tomorrow Takes Root.ogg",
+      "bpm": 112,
+      "seconds": 175.42857142857142,
+      "sha256": "818960b55aca7e4b325b05795b5cf13a3ca4cc2b32fed692ebb4f4a734a4b12d",
+      "midi": "docs/audio/soundtrack/build/Tomorrow Takes Root.mid",
+      "score": "docs/audio/soundtrack/build/Tomorrow Takes Root.json"
+    },
+    {
+      "title": "Breach Protocol",
+      "phase": "combat",
+      "file": "combat/Breach Protocol.ogg",
+      "bpm": 148,
+      "seconds": 185.62163265306123,
+      "sha256": "e202ee722388fd42e141fabf48a911e2999c376dbaad04994b8c5f704d4a02ce",
+      "midi": "docs/audio/soundtrack/combat/Breach Protocol.mid",
+      "score": "docs/audio/soundtrack/combat/Breach Protocol.json"
+    },
+    {
+      "title": "Sporebreaker",
+      "phase": "combat",
+      "file": "combat/Sporebreaker.ogg",
+      "bpm": 164,
+      "seconds": 179.6097505668934,
+      "sha256": "bb7bedac6e7d5664577193ecf61331d8130e451f8368af59a07a56c61d73d965",
+      "midi": "docs/audio/soundtrack/combat/Sporebreaker.mid",
+      "score": "docs/audio/soundtrack/combat/Sporebreaker.json"
+    },
+    {
+      "title": "Core Overdrive",
+      "phase": "combat",
+      "file": "combat/Core Overdrive.ogg",
+      "bpm": 156,
+      "seconds": 176.30768707482994,
+      "sha256": "6f1594f4a51250d7c2477884081c6bc67743c26acef4189eeb358e159bdca926",
+      "midi": "docs/audio/soundtrack/combat/Core Overdrive.mid",
+      "score": "docs/audio/soundtrack/combat/Core Overdrive.json"
+    },
+    {
+      "title": "Neon Counterattack",
+      "phase": "combat",
+      "file": "combat/Neon Counterattack.ogg",
+      "bpm": 144,
+      "seconds": 177.33333333333334,
+      "sha256": "b4cddec2168dd3b5ba7d18570ca5fabe9b8cf862d816584e21a10fbc6d7a7361",
+      "midi": "docs/audio/soundtrack/combat/Neon Counterattack.mid",
+      "score": "docs/audio/soundtrack/combat/Neon Counterattack.json"
+    },
+    {
+      "title": "Flakstorm",
+      "phase": "combat",
+      "file": "combat/Flakstorm.ogg",
+      "bpm": 172,
+      "seconds": 182.60464852607709,
+      "sha256": "ee6ad34cb307c0333d391ffe13850b7ac45f669277e5ff5c08c94343cda909e6",
+      "midi": "docs/audio/soundtrack/combat/Flakstorm.mid",
+      "score": "docs/audio/soundtrack/combat/Flakstorm.json"
+    },
+    {
+      "title": "No Ground Given",
+      "phase": "combat",
+      "file": "combat/No Ground Given.ogg",
+      "bpm": 152,
+      "seconds": 180.8421088435374,
+      "sha256": "b26cfa9334611a55258d5f6574ffe8fd48c6fc2e8d7281337bd8c46157f8c2d2",
+      "midi": "docs/audio/soundtrack/combat/No Ground Given.mid",
+      "score": "docs/audio/soundtrack/combat/No Ground Given.json"
+    },
+    {
+      "title": "Arc Runner",
+      "phase": "combat",
+      "file": "combat/Arc Runner.ogg",
+      "bpm": 160,
+      "seconds": 184.0,
+      "sha256": "9eeedc20f5282300aa033ab61aa41000ee2efadbd7a9162e1f7b3f887088e764",
+      "midi": "docs/audio/soundtrack/combat/Arc Runner.mid",
+      "score": "docs/audio/soundtrack/combat/Arc Runner.json"
+    },
+    {
+      "title": "Redline Bloom",
+      "phase": "combat",
+      "file": "combat/Redline Bloom.ogg",
+      "bpm": 146,
+      "seconds": 174.95891156462585,
+      "sha256": "d90ad1c698408a6d1542ebec306b312fa6f51922819aae0f86dcdcfd5cbb805f",
+      "midi": "docs/audio/soundtrack/combat/Redline Bloom.mid",
+      "score": "docs/audio/soundtrack/combat/Redline Bloom.json"
+    },
+    {
+      "title": "Containment Zero",
+      "phase": "combat",
+      "file": "combat/Containment Zero.ogg",
+      "bpm": 168,
+      "seconds": 175.42857142857142,
+      "sha256": "2b667ff09aee82aa00e0216cf10bd190c4256832863576d2af2f0caaf05a5f77",
+      "midi": "docs/audio/soundtrack/combat/Containment Zero.mid",
+      "score": "docs/audio/soundtrack/combat/Containment Zero.json"
+    },
+    {
+      "title": "We Hold the Core",
+      "phase": "combat",
+      "file": "combat/We Hold the Core.ogg",
+      "bpm": 154,
+      "seconds": 178.54546485260772,
+      "sha256": "938d03b555ec21cd9299c20e6767fde715aa9b0bfd04efddd227702817683088",
+      "midi": "docs/audio/soundtrack/combat/We Hold the Core.mid",
+      "score": "docs/audio/soundtrack/combat/We Hold the Core.json"
+    }
+  ],
+  "loop": false,
+  "selection": "Random within active phase; no immediate repeats",
+  "instruments": {
+    "warm": {
+      "file": "instruments/warm.fxp",
+      "source": "Pads/MKS-70 Warm Pad.fxp",
+      "sha256": "7279cb303a4e21bc7e2617254e3158253898995e94015896d71c4482da5be357"
+    },
+    "space": {
+      "file": "instruments/space.fxp",
+      "source": "Pads/Computers In Space.fxp",
+      "sha256": "3bd05d654e772952f6f370a76f5b04d1ca21d2d1be648f9d3376ee5045d1f0fa"
+    },
+    "choir": {
+      "file": "instruments/choir.fxp",
+      "source": "Pads/Choir Pad Thing.fxp",
+      "sha256": "d5822442ca92c54d6870566bcf5ea95a7752370db8c6360eacc2582d164ea960"
+    },
+    "strings": {
+      "file": "instruments/strings.fxp",
+      "source": "Pads/Winter Warmer.fxp",
+      "sha256": "a96f81733a68eb89740fab72bf3cc56a4c4481a5cf59c1ac59a394e6f86606e2"
+    },
+    "piano": {
+      "file": "instruments/piano.fxp",
+      "source": "Keys/Soft Suitcase.fxp",
+      "sha256": "9b366c2aee480a80c0d5bb74bf2f00e45d19161d271f3f5eef6910476b8149aa"
+    },
+    "glass": {
+      "file": "instruments/glass.fxp",
+      "source": "Plucks/Bell 1.fxp",
+      "sha256": "8bb11753f84b7d8e1aa84c805fb4c6e4da471f5e32adc8269321f9297f7d6b6d"
+    },
+    "pluck": {
+      "file": "instruments/pluck.fxp",
+      "source": "Plucks/Ambient E-Guitar.fxp",
+      "sha256": "e0e84cb5d1b5dbfb9101d57a5dce3504886c7ca1470a19068692a1e8bc092037"
+    },
+    "horn": {
+      "file": "instruments/horn.fxp",
+      "source": "Brass/Brassy.fxp",
+      "sha256": "ce00b7195a1bc222f5931d95b52456cd5e847d6952b91d9c22cbb198d35788ab"
+    },
+    "lead": {
+      "file": "instruments/lead.fxp",
+      "source": "Leads/In The Distance.fxp",
+      "sha256": "f9ced1b9ea17314d9ada410c67020564dcce7c07475578004a85e4af104955bc"
+    },
+    "round": {
+      "file": "instruments/round.fxp",
+      "source": "Leads/Butter.fxp",
+      "sha256": "67a5f29ae842f3119548f818e0be62acbe58fbbf73a21739bd0827c1f9c23ddb"
+    },
+    "bass": {
+      "file": "instruments/bass.fxp",
+      "source": "Basses/Mellow.fxp",
+      "sha256": "28752b7b0fbc1cecffba6f368f5d693821980bde61f7b19fc1d419c1d1ac9157"
+    },
+    "grit": {
+      "file": "instruments/grit.fxp",
+      "source": "Basses/Plain.fxp",
+      "sha256": "1e05a8d5e9ca28261dafea2090fb57a5b465a72dfd6e49281730aa29ad005c59"
+    }
+  }
+}

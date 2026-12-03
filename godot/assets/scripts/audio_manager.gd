@@ -95,14 +95,22 @@ var _last_variant: Dictionary = {}
 var _duck_tween: Tween
 var _duck_db: float = 0.0
 const PHASE_TRACKS := {
-	"build": ["bgm_build_1.ogg", "bgm_build_2.ogg", "bgm_build_3.ogg"],
-	"combat": ["bgm_combat_1.ogg", "bgm_combat_2.ogg", "bgm_combat_3.ogg"],
+	"build": [
+		"build/The Living Frontier.ogg", "build/Beneath the Biolights.ogg",
+		"build/A Garden of Machines.ogg", "build/Signals Across the Mycelium.ogg",
+		"build/Glass Beneath the Ash.ogg", "build/The Last Quiet Sector.ogg",
+		"build/Orbital Rain.ogg", "build/Roots Remember.ogg",
+		"build/A Light in the Void.ogg", "build/Tomorrow Takes Root.ogg",
+	],
+	"combat": [
+		"combat/Breach Protocol.ogg", "combat/Sporebreaker.ogg",
+		"combat/Core Overdrive.ogg", "combat/Neon Counterattack.ogg",
+		"combat/Flakstorm.ogg", "combat/No Ground Given.ogg",
+		"combat/Arc Runner.ogg", "combat/Redline Bloom.ogg",
+		"combat/Containment Zero.ogg", "combat/We Hold the Core.ogg",
+	],
 }
-var _phase_track_indices: Dictionary = {"build": 0, "combat": 0}
-const PHASE_LOOP_OFFSETS := {
-	"build": 0.0,
-	"combat": 0.0,
-}
+var _phase_track_indices: Dictionary = {"build": -1, "combat": -1}
 
 var _music_players: Array[AudioStreamPlayer] = []
 var _phase_players: Dictionary = {} # "build": AudioStreamPlayer, "combat": AudioStreamPlayer
@@ -164,7 +172,7 @@ func _ready() -> void:
 	_music_players[0].finished.connect(func(): _on_player_finished(0))
 	_music_players[1].finished.connect(func(): _on_player_finished(1))
 
-	# Dedicated phase players for continuous build & combat looping across waves
+	# Dedicated phase playlists; each song finishes once before choosing another.
 	for phase in PHASE_TRACKS:
 		var p := AudioStreamPlayer.new()
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -508,8 +516,11 @@ func _on_phase_player_finished(phase_name: String) -> void:
 	var player: AudioStreamPlayer = _phase_players.get(phase_name)
 	if player == null:
 		return
+	if _current_phase != phase_name:
+		return
 	var next_track := _pick_random_phase_track(phase_name)
 	if _load_phase_track(player, phase_name, next_track):
+		_current_music_track = next_track
 		player.play()
 
 func start_phase_music(phase_name: String, fade_time: float = 1.0, _pause_delay: float = 0.0, randomize_track: bool = true) -> void:
@@ -527,9 +538,13 @@ func start_phase_music(phase_name: String, fade_time: float = 1.0, _pause_delay:
 		var track_name := _pick_random_phase_track(phase_name)
 		if not _load_phase_track(incoming_player, phase_name, track_name):
 			return
+		incoming_player.volume_db = -80.0
 		incoming_player.play()
 
 	_current_phase = phase_name
+	_current_music_track = str(incoming_player.get_meta("loaded_track", ""))
+	_is_looping_music = false
+	incoming_player.stream_paused = false
 
 	if _music_tween and _music_tween.is_valid():
 		_music_tween.kill()
@@ -557,6 +572,10 @@ func start_phase_music(phase_name: String, fade_time: float = 1.0, _pause_delay:
 		for op in out_players:
 			op.volume_db = out_db
 	, 0.0, 1.0, fade_time)
+	_music_tween.tween_callback(func():
+		for outgoing in out_players:
+			outgoing.stream_paused = true
+	)
 
 func play_music(track_name: String, loop: bool = true, fade_time: float = 1.0, start_at: float = 0.0, loop_start: float = 0.0, pause_delay: float = 0.0) -> bool:
 	if _current_music_track == track_name and _music_players[_active_player_idx].playing:

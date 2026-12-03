@@ -284,12 +284,16 @@ def sustained_build_pad(spec,sections,bars,seconds):
     return wave,events,timeline,path.relative_to(OUT).as_posix()
 
 
-def render(spec):
+def render(spec,score_only=False):
     phase=spec['phase'];i=spec['index'];combat=phase=='combat';beat=60/spec['bpm']
     sections,bars=form(spec);seconds=bars*4*beat+4
-    shape=(round(seconds*SR),2)
+    shape=(1 if score_only else round(seconds*SR),2)
     bed=np.zeros(shape,np.float32);lead=np.zeros(shape,np.float32);rhythm=np.zeros(shape,np.float32)
-    themes={name:period_events(spec,name) for name in ('a','b')}
+    if score_only:
+        saved=json.loads((OUT/'scores'/f'{phase}_{i:02}_score.json').read_text(encoding='utf-8'))
+        themes={name:saved['theme_'+name] for name in ('a','b')}
+    else:
+        themes={name:period_events(spec,name) for name in ('a','b')}
     pad_events=[];pad_timeline=[];pad_study=None
     if not combat:
         print('Rendering sustained Build pad:',i,flush=True)
@@ -374,6 +378,8 @@ def render(spec):
             tonic=spec['root']+12
             for step,pitch in enumerate([tonic+7,tonic+(4 if spec['mode']=='major' else 3),tonic]):
                 audio.put(lead,spec['alt'],pitch,(start*4+step)*beat,1.6*beat,.18)
+    if score_only:
+        return dict(spec=spec,sections=sections,seconds=seconds,lead_events=emitted)
     # Combat bass/kick briefly ducks the accompanying layers on each quarter beat.
     # A short transient-shaped dip leaves attacks intact instead of sustained pumping.
     if combat:

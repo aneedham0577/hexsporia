@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cabuq81rio00s"
+path="res://.godot/imported/The Living Frontier.ogg-70db09ea433e979698300d342b189647.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/build/The Living Frontier.ogg"
+dest_files=["res://.godot/imported/The Living Frontier.ogg-70db09ea433e979698300d342b189647.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

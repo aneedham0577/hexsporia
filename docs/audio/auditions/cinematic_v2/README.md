@@ -1,7 +1,8 @@
 # Hexsporia — Cinematic Auditions V2
 
 Ten rewritten Build songs and ten independent Combat songs, around three minutes
-each. V1 remains available for comparison. The installed game music is unchanged.
+each. These are now the installed game soundtrack. V1 remains available for comparison.
+Full-song MIDI and composition records are in [the approved archive](../../soundtrack/README.md).
 
 Open **audition.html**. Each song now also has a **Check the melody: piano + harmony**
 expander: a short eight-bar study without the drums, effects and orchestration.

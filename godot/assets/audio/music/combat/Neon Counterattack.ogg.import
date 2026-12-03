@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b8ov6a2hnmsg6"
+path="res://.godot/imported/Neon Counterattack.ogg-56a4c8d5f0deed105d6c37c19a960774.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/combat/Neon Counterattack.ogg"
+dest_files=["res://.godot/imported/Neon Counterattack.ogg-56a4c8d5f0deed105d6c37c19a960774.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

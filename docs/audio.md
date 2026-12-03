@@ -14,7 +14,9 @@ ten full Build songs and ten full Combat songs, approximately three minutes each
 Each has contrasting sections and a closing coda/fade rather than a loop.
 See the [audition guide](audio/auditions/cinematic_v1/README.md) for the track list,
 Mindustry reference study, listening notes, and regeneration instructions.
-The existing runtime music remains installed while these candidates are evaluated.
+The twenty V2 tracks, including the sustained Build pad revision, are now installed.
+Full-song MIDI files and detailed composition records are preserved in
+[the approved soundtrack archive](audio/soundtrack/README.md).
 
 ---
 
@@ -22,12 +24,14 @@ The existing runtime music remains installed while these candidates are evaluate
 
 | File | Phase / Context | Description |
 | :--- | :--- | :--- |
-| `bgm_build_1.ogg` | Build Phase / Main Menu / Pause | Warm ambient synth pad and gentle arpeggiated pulse; calm planning mood. |
-| `bgm_build_2.ogg` | Build Phase / Main Menu / Pause | Atmospheric harmonic bed with soft rhythmic plucking; reflective pacing. |
-| `bgm_build_3.ogg` | Build Phase / Main Menu / Pause | Deep evolving pad with subtle melodic motifs; steady strategic tension. |
-| `bgm_combat_1.ogg` | Wave Combat | Driving bassline, crisp percussion, and energetic synth leads (+3 dB). |
-| `bgm_combat_2.ogg` | Wave Combat | Syncopated ostinato with layered mid-range tension and punchy drums (+3 dB). |
-| `bgm_combat_3.ogg` | Wave Combat | High-energy rhythmic drive with urgent harmonic swells (+3 dB). |
+| `build/<Song Title>.ogg` | Build / Main Menu / Pause | Ten cinematic songs with sustained background chords and authored melodies. |
+| `combat/<Song Title>.ogg` | Wave Combat | Ten independent, upbeat songs with tighter bass and punchier drums (+3 dB). |
+
+Songs are named by title, with all twenty listed in `soundtrack_manifest.json`.
+Each song plays once, then the active phase chooses a different random song.
+Native looping is disabled. Crossfades pause inactive playlists after the transition.
+See [the soundtrack archive](audio/soundtrack/README.md) for MIDI details,
+installation and the engine playback regression test.
 
 ---
 

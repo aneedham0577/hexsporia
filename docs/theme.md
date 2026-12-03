@@ -132,21 +132,26 @@ should support exploration and tactical play, with gradual changes in texture.
 
 ### 5.2 Selected Tracks
 
-**Build - 104 BPM, 3:04.615.** Cinematic ambient chords, deep bass, low four-note motif and softened upper accents. Main harmony: Dm - Bb - F - C - Dm - G - C - Dm.
-
-**Combat - 140 BPM, 2:17.143.** The same synth family, with a firmer repeated-note motif, stronger drums and sixteenth-note hats. G minor replaces build's G major for a darker turn.
-
-Each has 80 bars: eight-bar intro, sixteen-bar theme, sixteen-bar contrast, eight-bar breakdown, twenty-four-bar return and eight-bar coda. Contrasting passages reorder the motif and harmony. The main line rests during intro, breakdown and coda; upper accents appear selectively.
+The approved score contains ten Build songs and ten independent Combat songs,
+roughly three minutes each. Build uses authored melodies and sustained ambient
+pads with common tones tied across bar lines. Combat has independent hooks,
+faster tempos (144-172 BPM), clipped bass, punchier drums and drier effects.
+The full list is in `godot/assets/audio/music/soundtrack_manifest.json`.
 
 ### 5.3 Pipeline & Playback
 
-`python/compose_soundtrack.py` invokes `python/install_soundtrack.py`, which renders `python/compose_full_length.py` and installs this approved pair. `--reuse-rendered` installs existing approved exports exactly without recomposing. The bundled MIDI generator supplies scores; Pedalboard hosts portable Surge XT for synthesis. No soundfont is required.
+`python/audio/music/install_cinematic_soundtrack.py --install` installs the exact
+approved V2 OGG files without re-rendering them. Actual song titles are used in
+`godot/assets/audio/music/build/` and `godot/assets/audio/music/combat/`.
+Full multitrack MIDI, exact composition/event JSON, and instrument presets
+are preserved in `docs/audio/soundtrack/`, also separated by phase. Production
+scripts live in `python/audio/music/`; Git preserves their history.
 
-Full-length OGG exports and WAV masters: `docs/audio/full_length/softened_accents/`. Selected listening copies and shorter previews: `docs/audio/final/`. Disposable scores: ignored `temp/audio/full_length_softened_accents/`.
-
-Godot uses `bgm_build_phase.ogg`, `bgm_wave_combat.ogg` and the existing `bgm_defeat.wav`. Each phase loops all 80 bars natively from zero, retaining intro and coda. Release/effect tails wrap into the opening, with a 12 ms endpoint treatment. Existing phase changes fade out, pause briefly, then fade in; their timing is preserved. Repeated requests do not restart an active phase.
-
-Wave cues retain fixed pitch, protected playback and brief music ducking. Existing weapon effects and defeat behavior remain. See `docs/audio.md` for installation and verification commands.
+Each song plays once. At its end, the active phase chooses another random song,
+excluding an immediate repeat. Phase changes crossfade and pause the outgoing
+playlist. Repeated phase requests do not restart the current track. Existing cue
+sounds and music ducking remain. See [the audio guide](audio.md) and
+[the soundtrack archive](audio/soundtrack/README.md) for commands and verification.
 
 ---
 
