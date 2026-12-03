@@ -453,13 +453,55 @@ func play_weapon_fire(def_type: int, attr, origin: Vector2) -> void:
 	elif pierce_c != null and pierce_c > 1 and key != "pylon_beam":
 		play_sfx("mod_pierce", 0.02, 0.0, origin)
 
-func start_build_phase_music(fade_time: float = 1.0, pause_delay: float = 0.0) -> void:
-	start_phase_music("build", fade_time, pause_delay)
+func start_build_phase_music(fade_time: float = 1.0, pause_delay: float = 0.0, randomize_track: bool = true) -> void:
+	start_phase_music("build", fade_time, pause_delay, randomize_track)
 
-func start_combat_phase_music(fade_time: float = 1.0, pause_delay: float = 0.0) -> void:
-	start_phase_music("combat", fade_time, pause_delay)
+func start_combat_phase_music(fade_time: float = 1.0, pause_delay: float = 0.0, randomize_track: bool = true) -> void:
+	start_phase_music("combat", fade_time, pause_delay, randomize_track)
 
-func start_phase_music(phase_name: String, fade_time: float = 1.0, _pause_delay: float = 0.0) -> void:
+func _pick_random_phase_track(phase_name: String) -> String:
+	var track_list: Array = PHASE_TRACKS.get(phase_name, [])
+	if track_list.is_empty():
+		return ""
+	var prev_idx: int = _phase_track_indices.get(phase_name, -1)
+	var next_idx: int = randi() % track_list.size()
+	if track_list.size() > 1 and next_idx == prev_idx:
+		next_idx = (next_idx + 1 + (randi() % (track_list.size() - 1))) % track_list.size()
+	_phase_track_indices[phase_name] = next_idx
+	return track_list[next_idx]
+
+func _load_phase_track(player: AudioStreamPlayer, phase_name: String, track_name: String) -> bool:
+	if track_name.is_empty():
+		return false
+	if player.stream != null and player.get_meta("loaded_track", "") == track_name:
+		return true
+	var path: String = MUSIC_DIR + track_name
+	if not _music_cache.has(track_name):
+		if ResourceLoader.exists(path):
+			_music_cache[track_name] = load(path)
+		else:
+			push_warning("Missing music track: " + path)
+			return false
+	var stream: AudioStream = _music_cache[track_name]
+	if stream is AudioStreamOggVorbis:
+		stream.loop = false
+	elif stream is AudioStreamWAV:
+		stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+	player.stream = stream
+	player.set_meta("loaded_track", track_name)
+	if not player.is_connected("finished", Callable(self, "_on_phase_player_finished").bind(phase_name)):
+		player.finished.connect(_on_phase_player_finished.bind(phase_name))
+	return true
+
+func _on_phase_player_finished(phase_name: String) -> void:
+	var player: AudioStreamPlayer = _phase_players.get(phase_name)
+	if player == null:
+		return
+	var next_track := _pick_random_phase_track(phase_name)
+	if _load_phase_track(player, phase_name, next_track):
+		player.play()
+
+func start_phase_music(phase_name: String, fade_time: float = 1.0, _pause_delay: float = 0.0, randomize_track: bool = true) -> void:
 	if not PHASE_TRACKS.has(phase_name):
 		push_warning("Unknown music phase: " + phase_name)
 		return
@@ -470,28 +512,11 @@ func start_phase_music(phase_name: String, fade_time: float = 1.0, _pause_delay:
 	if incoming_player == null:
 		return
 
-	# Select track variation for this phase
-	var track_list: Array = PHASE_TRACKS[phase_name]
-	var current_idx: int = _phase_track_indices.get(phase_name, 0)
-	var track_name: String = track_list[current_idx % track_list.size()]
-	_phase_track_indices[phase_name] = (current_idx + 1) % track_list.size()
-
-	if incoming_player.stream == null or incoming_player.get_meta("loaded_track", "") != track_name:
-		var path: String = MUSIC_DIR + track_name
-		if not _music_cache.has(track_name):
-			if ResourceLoader.exists(path):
-				_music_cache[track_name] = load(path)
-			else:
-				push_warning("Missing music track: " + path)
-				return
-		var stream: AudioStream = _music_cache[track_name]
-		if stream is AudioStreamOggVorbis:
-			stream.loop = true
-			stream.loop_offset = PHASE_LOOP_OFFSETS.get(phase_name, 0.0)
-		elif stream is AudioStreamWAV:
-			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		incoming_player.stream = stream
-		incoming_player.set_meta("loaded_track", track_name)
+	if randomize_track or incoming_player.stream == null:
+		var track_name := _pick_random_phase_track(phase_name)
+		if not _load_phase_track(incoming_player, phase_name, track_name):
+			return
+		incoming_player.play()
 
 	_current_phase = phase_name
 
@@ -501,19 +526,26 @@ func start_phase_music(phase_name: String, fade_time: float = 1.0, _pause_delay:
 	_music_tween = create_tween().bind_node(self)
 	_music_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 
-	# Crossfade: fade out the other phase player(s) while continuing playback in background
+	# Equal-power crossfade so total perceived volume stays constant (no mid-fade silence)
+	var out_players: Array[AudioStreamPlayer] = []
 	for other_phase in _phase_players:
 		if other_phase != phase_name:
 			var other_player: AudioStreamPlayer = _phase_players[other_phase]
 			if other_player.playing:
-				_music_tween.parallel().tween_property(other_player, "volume_db", -80.0, fade_time)
+				out_players.append(other_player)
 
-	# Fade in incoming phase player without stopping or restarting it from 0
 	if not incoming_player.playing:
 		incoming_player.volume_db = -80.0
 		incoming_player.play()
 
-	_music_tween.parallel().tween_property(incoming_player, "volume_db", 0.0, fade_time)
+	var target_db := 3.0 if phase_name == "combat" else 0.0
+	_music_tween.tween_method(func(t: float):
+		var in_db := linear_to_db(maxf(sin(t * PI * 0.5), 0.0001)) + target_db
+		incoming_player.volume_db = in_db
+		var out_db := linear_to_db(maxf(cos(t * PI * 0.5), 0.0001))
+		for op in out_players:
+			op.volume_db = out_db
+	, 0.0, 1.0, fade_time)
 
 func play_music(track_name: String, loop: bool = true, fade_time: float = 1.0, start_at: float = 0.0, loop_start: float = 0.0, pause_delay: float = 0.0) -> bool:
 	if _current_music_track == track_name and _music_players[_active_player_idx].playing:

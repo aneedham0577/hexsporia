@@ -683,9 +683,9 @@ func _on_pause_toggled(is_paused: bool) -> void:
 	get_tree().paused = is_paused or not is_game_active
 	_update_hud_display()
 	if is_paused:
-		AudioManager.start_build_phase_music(0.6)
+		AudioManager.start_build_phase_music(0.6, 0.0, false)
 	elif is_wave_active:
-		AudioManager.start_combat_phase_music(0.6)
+		AudioManager.start_combat_phase_music(0.6, 0.0, false)
 
 func _on_time_scale_changed(scale_val: float) -> void:
 	if tick_manager:
