@@ -1942,6 +1942,9 @@ func _confirm_abandon_run(reset_data: bool = false) -> void:
 	var confirm := Button.new()
 	confirm.name = "ConfirmResetAllData" if reset_data else "ConfirmAbandon"
 	confirm.text = "RESET ALL DATA" if reset_data else "ABANDON RUN"
+	if not reset_data:
+		for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			confirm.add_theme_color_override(color_name, Color("f87171"))
 	confirm.custom_minimum_size = Vector2(0, 42)
 	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(confirm)
