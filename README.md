@@ -2,6 +2,10 @@
 
 A slime-mold themed, procedurally generated, hexagonal, tower defense, roguelite game.
 
+[Play Hexsporia on itch.io](https://aneedham0577.itch.io/hexsporia)
+
+[GitHub Repository](https://github.com/aneedham0577/hexsporia)
+
 ## Overview
 
 **Hexsporia** combines hexagonal board tactics with an expanding biological route network. Place and merge defenses on foundations, harvest biomass from biomass deposits, and stop enemies traveling inward from frontier spores to the core. The frontier expands after each completed wave.
