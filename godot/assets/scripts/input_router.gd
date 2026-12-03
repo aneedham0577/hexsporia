@@ -183,6 +183,8 @@ static func _format_event_icon_path(ev: InputEvent, family: String = "xbox") -> 
 		var kc: Key = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
 		if kc == KEY_SPACE:
 			return base + "kbm/keyboard_space_keycap.tres"
+		if kc == KEY_EQUAL:
+			return base + "kbm/keyboard_equals.png"
 		var key_str := OS.get_keycode_string(kc).to_lower().replace(" ", "_")
 		return base + "kbm/keyboard_%s.png" % key_str
 	if ev is InputEventMouseButton:

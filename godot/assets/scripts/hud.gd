@@ -223,10 +223,6 @@ func show_defeat_screen(stats: Dictionary) -> void:
 			summary += "[cell expand=1][color=#94a3b8]%s[/color][/cell][cell expand=1][color=%s][b]%s[/b][/color][/cell]" % [str(row[0]).to_upper(), row[2], row[1]]
 		defeat_stats_label.text = summary + "[/table]"
 
-	if _copy_seed_button:
-		_copy_seed_button.visible = GameBalance.DEBUG_TOOLS_ENABLED
-		_copy_seed_button.set_meta("seed", str(seed_val))
-		_copy_seed_button.text = "COPY SEED"
 	if defeat_overlay:
 		defeat_overlay.visible = true
 	if btn_restart_run:
@@ -1841,6 +1837,22 @@ func _rebuild_controls_panel() -> void:
 	_btn_reset_tutorial.set_meta("focus_scroll_edge", "end")
 	_general_content.add_child(_btn_reset_tutorial)
 	_general_content.move_child(_btn_reset_tutorial, 0)
+	if is_instance_valid(_copy_seed_button):
+		_copy_seed_button.hide()
+		_copy_seed_button.queue_free()
+		_copy_seed_button = null
+	if GameBalance.DEBUG_TOOLS_ENABLED:
+		_copy_seed_button = Button.new()
+		_copy_seed_button.name = "CopySeed"
+		_copy_seed_button.text = "COPY SEED"
+		_copy_seed_button.custom_minimum_size = Vector2(0, 34)
+		_copy_seed_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_copy_seed_button.pressed.connect(func():
+			DisplayServer.clipboard_set(str(run_seed_display))
+			_copy_seed_button.text = "SEED COPIED"
+		)
+		_copy_seed_button.set_meta("focus_scroll_edge", "end")
+		_general_content.add_child(_copy_seed_button)
 
 func _controls_rebind_row(action: String, label_text: String, is_first: bool = false) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -2589,25 +2601,11 @@ func _setup_menu_headers() -> void:
 	_apply_button_input_icon(_defeat_back, "back", "BACK")
 	_defeat_back.pressed.connect(func(): btn_restart_run.pressed.emit())
 	header.add_child(_defeat_back)
-	_copy_seed_button = Button.new()
-	_copy_seed_button.name = "CopySeed"
-	_copy_seed_button.text = "COPY SEED"
-	_copy_seed_button.custom_minimum_size = Vector2(110, 44)
-	_copy_seed_button.pressed.connect(func():
-		DisplayServer.clipboard_set(str(_copy_seed_button.get_meta("seed", run_seed_display)))
-		_copy_seed_button.text = "SEED COPIED"
-	)
-	var actions: HBoxContainer = column.get_node("HBoxButtons")
 	for button in [btn_restart_run, btn_defeat_quit]:
 		button.custom_minimum_size.x = 150
-	actions.add_child(_copy_seed_button)
 	# Explicit focus loop includes the header, summary, and every action.
-	_copy_seed_button.visible = GameBalance.DEBUG_TOOLS_ENABLED
 	btn_restart_run.remove_theme_stylebox_override("normal")
-	var controls: Array[Control] = [_defeat_back, defeat_stats_label, btn_restart_run]
-	if GameBalance.DEBUG_TOOLS_ENABLED:
-		controls.append(_copy_seed_button)
-	controls.append(btn_defeat_quit)
+	var controls: Array[Control] = [_defeat_back, defeat_stats_label, btn_restart_run, btn_defeat_quit]
 	for index in range(controls.size()):
 		var item := controls[index]
 		var next := controls[(index + 1) % controls.size()]
@@ -2653,6 +2651,8 @@ func _setup_general_tab() -> void:
 func _reset_tutorial_feedback() -> void:
 	if is_instance_valid(_btn_reset_tutorial):
 		_btn_reset_tutorial.text = "RESET TUTORIAL"
+	if is_instance_valid(_copy_seed_button):
+		_copy_seed_button.text = "COPY SEED"
 
 
 func _reset_delete_confirmation(button: Button) -> void:

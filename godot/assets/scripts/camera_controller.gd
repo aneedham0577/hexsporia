@@ -309,13 +309,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	# 1. Discrete Mouse Wheel Focal Zooming
+	# 1. Discrete Mouse Wheel Focal Zooming (built-in, independent of rebindable zoom_in/zoom_out)
 	if event is InputEventMouseButton and event.is_pressed():
-		if event.is_action("zoom_in"):
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_handle_zoom_event(zoom_step, event)
 			get_viewport().set_input_as_handled()
 			return
-		elif event.is_action("zoom_out"):
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_handle_zoom_event(1.0 / zoom_step, event)
 			get_viewport().set_input_as_handled()
 			return
@@ -369,7 +369,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif is_panning:
 			var delta_screen = mouse_pos - pan_anchor_screen
 			target_cam_pos = pan_anchor_cam - (delta_screen / target_zoom)
-		else:
+		elif Input.mouse_mode != Input.MOUSE_MODE_HIDDEN:
 			var mouse_world = get_global_mouse_position()
 			var new_hex = HexMath.pixel_to_hex(mouse_world)
 			if new_hex != selector_coord:
