@@ -229,11 +229,92 @@ func show_defeat_screen(stats: Dictionary) -> void:
 	if btn_restart_run:
 		btn_restart_run.grab_focus()
 
+var _ui_sfx_ready: bool = false
+
+func _attach_button_sfx(btn: Button) -> void:
+	if btn == null or btn.get_meta("sfx_wired", false):
+		return
+	btn.set_meta("sfx_wired", true)
+	var press_sfx := "ui_select"
+	if btn == btn_confirm or btn == btn_start_game or btn.text in ["PLAY", "CREATE & PLAY", "CONFIRM"]:
+		press_sfx = "ui_confirm"
+	elif btn == btn_close_inspector or btn.text in ["BACK", "CLOSE", "EXIT TO MENU"]:
+		press_sfx = "ui_back"
+	btn.pressed.connect(func(): AudioManager.play_sfx(press_sfx))
+	var nav_cb := func():
+		if _ui_sfx_ready and btn.visible and not btn.disabled:
+			AudioManager.play_sfx("ui_nav")
+	btn.focus_entered.connect(nav_cb)
+	btn.mouse_entered.connect(nav_cb)
+
+func _attach_tab_sfx(node: Node) -> void:
+	if node == null or node.get_meta("sfx_wired", false):
+		return
+	node.set_meta("sfx_wired", true)
+	if node is TabContainer:
+		node.tab_changed.connect(func(_idx: int):
+			if _ui_sfx_ready and node.visible:
+				AudioManager.play_sfx("ui_select")
+		)
+	elif node is TabBar:
+		node.tab_changed.connect(func(_idx: int):
+			if _ui_sfx_ready and node.visible:
+				AudioManager.play_sfx("ui_select")
+		)
+		node.tab_hovered.connect(func(_idx: int):
+			if _ui_sfx_ready and node.visible:
+				AudioManager.play_sfx("ui_nav")
+		)
+
+func _attach_control_sfx(node: Control) -> void:
+	if node == null or node.get_meta("sfx_wired", false):
+		return
+	node.set_meta("sfx_wired", true)
+	var nav_cb := func():
+		if _ui_sfx_ready and node.visible:
+			AudioManager.play_sfx("ui_nav")
+	node.focus_entered.connect(nav_cb)
+	node.mouse_entered.connect(nav_cb)
+	if node is Slider:
+		node.drag_ended.connect(func(_changed: bool):
+			if _ui_sfx_ready and node.visible:
+				AudioManager.play_sfx("ui_select")
+		)
+
+func _wire_ui_button_sfx() -> void:
+	for node in find_children("*", "Button", true, false):
+		if node is Button:
+			_attach_button_sfx(node)
+	for node in find_children("*", "TabContainer", true, false):
+		_attach_tab_sfx(node)
+	for node in find_children("*", "TabBar", true, false):
+		_attach_tab_sfx(node)
+	for node in find_children("*", "Slider", true, false):
+		if node is Control:
+			_attach_control_sfx(node)
+	for node in find_children("*", "LineEdit", true, false):
+		if node is Control:
+			_attach_control_sfx(node)
+	if not get_tree().node_added.is_connected(_on_tree_node_added_sfx):
+		get_tree().node_added.connect(_on_tree_node_added_sfx)
+	set_deferred("_ui_sfx_ready", true)
+
+func _on_tree_node_added_sfx(node: Node) -> void:
+	if not is_ancestor_of(node):
+		return
+	if node is Button:
+		_attach_button_sfx(node)
+	elif node is TabContainer or node is TabBar:
+		_attach_tab_sfx(node)
+	elif node is Slider or node is LineEdit:
+		_attach_control_sfx(node)
+
 func hide_defeat_screen() -> void:
 	if defeat_overlay:
 		defeat_overlay.visible = false
 
 func _setup_defeat_overlay() -> void:
+	_wire_ui_button_sfx()
 	defeat_stats_label.add_theme_constant_override("table_h_separation", 32)
 	if btn_restart_run:
 		btn_restart_run.pressed.connect(func():

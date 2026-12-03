@@ -638,7 +638,8 @@ var _last_hovered_hex: Vector2i = Vector2i(-999, -999)
 func _on_hex_hovered(hover_hex: Vector2i) -> void:
 	if hover_hex != _last_hovered_hex:
 		_last_hovered_hex = hover_hex
-		if hover_hex != Vector2i(-999, -999):
+		var on_board := dag != null and (dag.nodes.has(hover_hex) or dag.cached_boundary.has(hover_hex))
+		if is_game_active and on_board:
 			AudioManager.play_sfx("tile_hover")
 	# Hover = outline / range preview only. Never opens context.
 	if board_view and build_controller:

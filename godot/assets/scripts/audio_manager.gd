@@ -281,12 +281,6 @@ func _preload_audio() -> void:
 		if not variants.is_empty():
 			_sfx_cache[key] = variants
 
-	var bgm_tracks := [
-		"bgm_defeat.wav",
-	]
-	# Compressed phase music is loaded on demand.
-	for track in bgm_tracks:
-		_music_cache[track] = load(MUSIC_DIR + track)
 
 # Voice concurrency limiter to prevent acoustic clutter when hundreds of events trigger
 const MAX_CONCURRENT_VOICES := {
@@ -541,7 +535,7 @@ func start_phase_music(phase_name: String, fade_time: float = 1.0, _pause_delay:
 		incoming_player.volume_db = -80.0
 		incoming_player.play()
 
-	var target_db := 3.0 if phase_name == "combat" else 0.0
+	var target_db := 3.0 if phase_name == "combat" else -3.0
 	_music_tween.tween_method(func(t: float):
 		var in_db := linear_to_db(maxf(sin(t * PI * 0.5), 0.0001)) + target_db
 		incoming_player.volume_db = in_db
