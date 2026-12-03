@@ -4,7 +4,7 @@ extends RefCounted
 ## GameBalance: Centralized configuration for all balancing numbers, stats, and formulas.
 
 ## Set to true to enable debug hotkeys (F1, F10 menu capture, Alt+R, S, Ctrl+1..3), Reset Game Over, and the Debug tab in Pause/Options.
-const DEBUG_TOOLS_ENABLED: bool = true
+const DEBUG_TOOLS_ENABLED: bool = false
 ## Set to true (alongside DEBUG_TOOLS_ENABLED) to enable defense recycling.
 const RECYCLE_ENABLED: bool = true
 
