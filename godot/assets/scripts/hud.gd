@@ -1149,6 +1149,12 @@ func show_main_menu() -> void:
 		btn_start_game.grab_focus()
 
 func _input(event: InputEvent) -> void:
+	# Built-in shortcut: deliberately excluded from rebindable controls.
+	if event is InputEventKey and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
+		if event.pressed and not event.echo:
+			_set_fullscreen(not _is_fullscreen())
+		get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(_abandon_overlay):
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("back") or event.is_action_pressed("pause"):
 			_close_abandon_confirmation()
@@ -2019,6 +2025,19 @@ func _refresh_input_prompts() -> void:
 		var base := txt.substr(0, idx) if idx != -1 else txt
 		_apply_button_input_icon(btn_start_wave, "start_wave", base)
 
+func _is_fullscreen() -> bool:
+	return get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+
+func _set_fullscreen(enabled: bool) -> void:
+	get_window().mode = Window.MODE_FULLSCREEN if enabled else Window.MODE_WINDOWED
+	var cfg := ConfigFile.new()
+	cfg.load("user://video_settings.cfg")
+	cfg.set_value("video", "fullscreen", enabled)
+	cfg.save("user://video_settings.cfg")
+	var toggle := pause_menu_overlay.find_child("FullscreenToggle", true, false) as BaseButton
+	if toggle:
+		toggle.set_pressed_no_signal(_is_fullscreen())
+
 func _setup_video_tab() -> void:
 	if pause_tabs == null:
 		return
@@ -2043,6 +2062,15 @@ func _setup_video_tab() -> void:
 	var crt_on := true
 	if cfg.load("user://video_settings.cfg") == OK:
 		crt_on = bool(cfg.get_value("video", "crt_enabled", true))
+		if cfg.has_section_key("video", "fullscreen"):
+			get_window().mode = Window.MODE_FULLSCREEN if bool(cfg.get_value("video", "fullscreen")) else Window.MODE_WINDOWED
+
+	var fullscreen_toggle := CheckButton.new()
+	fullscreen_toggle.name = "FullscreenToggle"
+	fullscreen_toggle.text = "FULLSCREEN"
+	fullscreen_toggle.set_pressed_no_signal(_is_fullscreen())
+	fullscreen_toggle.toggled.connect(_set_fullscreen)
+	vbox.add_child(fullscreen_toggle)
 
 	var crt_toggle := CheckButton.new()
 	crt_toggle.name = "CrtToggle"
@@ -2204,9 +2232,10 @@ func _collect_pause_focusables() -> void:
 		"Video":
 			var crt_t: Control = pause_menu_overlay.get_node_or_null("Center/Panel/VBox/Tabs/Video")
 			if crt_t:
-				var btn: Control = crt_t.find_child("CrtToggle", true, false) as Control
-				if btn:
-					_pause_focusables.append(btn)
+				for toggle_name in ["FullscreenToggle", "CrtToggle"]:
+					var btn: Control = crt_t.find_child(toggle_name, true, false) as Control
+					if btn:
+						_pause_focusables.append(btn)
 		"Debug":
 			for path in [
 				"Center/Panel/VBox/Tabs/Debug/DebugPad/DebugInner/TickRateSlider",
