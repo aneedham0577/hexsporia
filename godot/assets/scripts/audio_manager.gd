@@ -7,7 +7,6 @@ class_name AudioManagerClass
 
 const SFX_DIR := "res://assets/audio/sfx/"
 const MUSIC_DIR := "res://assets/audio/music/"
-const SOUND_EVENT_DATA = preload("res://assets/audio/sfx/sound_events.gd")
 
 var SFX_FILES := {
 	"ui_click": "sfx_ui_click.wav",
@@ -95,8 +94,6 @@ func _load_mixer_settings() -> void:
 	for bus_name in MIXER_BUSES:
 		if config.has_section_key("mixer", bus_name):
 			set_bus_linear(bus_name, float(config.get_value("mixer", bus_name, 1.0)), false)
-	if config.has_section_key("audio", "arcade_audio"):
-		set_arcade_audio_enabled(bool(config.get_value("audio", "arcade_audio", false)), false)
 
 func set_enemy_movement_enabled(enabled: bool, persist: bool = true) -> void:
 	enemy_movement_enabled = enabled

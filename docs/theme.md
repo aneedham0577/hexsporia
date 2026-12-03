@@ -152,9 +152,15 @@ Wave cues retain fixed pitch, protected playback and brief music ducking. Existi
 
 ## 6. Sound Effects (SFX) Guidelines
 
-**Selected palette A:** dry mechanical shots, readable impacts and distinct electronic/organic materials. Covers turret, artillery, pylon, tesla and flak, plus modifier layers, construction/merge/recycle/denial, enemy deaths and resource feedback. Pylon/tesla remain shot-only. Enemy movement/void phase cues are available but default off via Pause -> Audio; turning them off does not mute deaths.
+**Approved warm gameplay palette:** rounded synth bodies, short filtered-noise attacks, and controlled decays. Turret shots are compact kinetic pops; artillery has a low launch thump and a deeper impact with decaying debris. Pylon uses a short falling FM bolt, while Tesla uses clustered electrical snaps with a higher, lighter chain cue. Flak combines a warm body with noisy grit and delayed ticks. Keep these weapon identities distinct when layering them in combat.
 
-Use event-specific registry gains and priority/group limits rather than making every asset quiet. Keep transients mostly dry, music at its internal -6 dB mix offset, and zoom attenuation bounded at 6 dB. Movement has a shared cadence/two-voice limit. See `docs/audio/sfx/README.md` for sources, coverage and regeneration. Kenney files are editable source layers under original licenses, not a runtime plugin or service.
+Core damage uses a low, hollow impact. Biomass harvesting uses soft ascending FM plucks. Slime deaths distinguish materials through bubbling acid, rumbling magma, hollow void tones, brittle crystal partials, and dusty spore puffs. These sounds connect the organic enemies to the electronic defense palette without piercing sustained tones.
+
+The existing UI and building cues retain warm filtered square-wave tones and two-note gestures. Wave and defeat cues retain detuned saw chords. Preserve their current designs when regenerating gameplay audio.
+
+Generate the selected sounds with `python/audio/sfx/generate_audio.py`; it writes directly to `godot/assets/audio/sfx/` without temporary assets or external sample layers. The 15 warm gameplay files use deterministic seeds, mono 44.1 kHz PCM16 output, short edge fades, and a 0.82 peak ceiling. The warm/sharp/organic auditions in ignored `temp/audio/` are comparison material. See [audio.md](audio.md) for the catalog and regeneration command.
+
+Use event-specific gains and voice limits to keep overlapping shots readable. Keep attacks mostly dry and tails short so repeated fire leaves room for music and tactical feedback.
 
 All SFX live in `godot/assets/audio/sfx/` and are managed by [`AudioManager`](file:///c:/Users/needhama/Local_Documents/GitHub/hexsporia/godot/assets/scripts/audio_manager.gd):
 * **Polyphonic Voice Limiting**: Concurrency caps prevent audio clipping when dozens of towers fire simultaneously (`MAX_CONCURRENT_VOICES`).
@@ -185,4 +191,4 @@ Maintain strict naming consistency across all assets and code:
 
 ### 7.2 Music & SFX Assets
 * **Phase Music**: `bgm_<phase>.ogg` (e.g., `bgm_build_phase.ogg`, `bgm_wave_combat.ogg`). Defeat retains `bgm_defeat.wav`.
-* **Sound Effects**: `sfx_<category>_<action>.wav` (e.g., `sfx_turret_fire.wav`, `sfx_defense_place.wav`, `sfx_slime_pop_acid.wav`)
+* **Generated Sound Effects**: `<event_key>.wav` (e.g., `turret_fire.wav`, `defense_place.wav`, `enemy_pop_acid.wav`). Legacy assets may retain an `sfx_` prefix; preserve existing registry keys when replacing sounds.
