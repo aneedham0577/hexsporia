@@ -154,11 +154,13 @@ Wave cues retain fixed pitch, protected playback and brief music ducking. Existi
 
 **Approved warm gameplay palette:** rounded synth bodies, short filtered-noise attacks, and controlled decays. Turret shots are compact kinetic pops; artillery has a low launch thump and a deeper impact with decaying debris. Pylon uses a short falling FM bolt, while Tesla uses clustered electrical snaps with a higher, lighter chain cue. Flak combines a warm body with noisy grit and delayed ticks. Keep these weapon identities distinct when layering them in combat.
 
-Core damage uses a low, hollow impact. Biomass harvesting uses soft ascending FM plucks. Slime deaths distinguish materials through bubbling acid, rumbling magma, hollow void tones, brittle crystal partials, and dusty spore puffs. These sounds connect the organic enemies to the electronic defense palette without piercing sustained tones.
+Core damage uses a low, hollow impact, with a separate low two-tone warning when health reaches 25% (once per wave). Biomass harvesting uses soft ascending FM plucks. Slime deaths distinguish materials through bubbling acid, rumbling magma, hollow void tones, brittle crystal partials, and dusty spore puffs. These sounds connect the organic enemies to the electronic defense palette without piercing sustained tones.
 
-The existing UI and building cues retain warm filtered square-wave tones and two-note gestures. Wave and defeat cues retain detuned saw chords. Preserve their current designs when regenerating gameplay audio.
+Board expansion adds a soft organic/electronic reveal after the wave-clear chord. Fission splitting uses one double-pop, Flak landing uses a tiny metallic tick, and spike triggers use a brief crunch. Keep resource hits and modifier layers quieter than the firing sounds. Tier 3 completion gets a fuller rising gesture, and tutorial completion gets a small resolution.
 
-Generate the selected sounds with `python/audio/sfx/generate_audio.py`; it writes directly to `godot/assets/audio/sfx/` without temporary assets or external sample layers. The 15 warm gameplay files use deterministic seeds, mono 44.1 kHz PCM16 output, short edge fades, and a 0.82 peak ceiling. The warm/sharp/organic auditions in ignored `temp/audio/` are comparison material. See [audio.md](audio.md) for the catalog and regeneration command.
+The existing UI and building cues retain warm filtered square-wave tones and two-note gestures. Wave and defeat cues retain detuned saw chords. Preserve their current designs when regenerating gameplay audio. Use existing `ui_back` feedback consistently for inspector and pause/options closing; avoid stacking a generic click over semantic actions.
+
+Generate the selected sounds with `python/audio/sfx/generate_audio.py`; it writes directly to `godot/assets/audio/sfx/` without temporary assets or external sample layers. The 15 approved gameplay files and 14 additional interaction layers use deterministic seeds, mono 44.1 kHz PCM16 output, short edge fades, and a 0.82 peak ceiling. The warm/sharp/organic auditions in ignored `temp/audio/` are comparison material. See [audio.md](audio.md) for the catalog and regeneration command.
 
 Use event-specific gains and voice limits to keep overlapping shots readable. Keep attacks mostly dry and tails short so repeated fire leaves room for music and tactical feedback.
 

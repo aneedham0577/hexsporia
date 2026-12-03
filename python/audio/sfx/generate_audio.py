@@ -141,6 +141,56 @@ def _warm_gameplay(name, seed):
     return x
 
 
+
+def _interaction_sfx(name: str, seed: int) -> np.ndarray:
+    """Warm feedback layers; preserve quieter impacts beneath weapon shots."""
+    rng = np.random.default_rng(seed)
+    duration = {"board_expand": .48, "core_warning": .46, "defense_max_tier": .30,
+                "tutorial_complete": .36, "fission_split": .24}.get(name, .16)
+    t = np.arange(int(SR * duration)) / SR
+    noise = rng.normal(size=t.size)
+    def tone(start, end, decay, amp=1.0):
+        return amp * _warm_osc(t, start, end, .018) * _warm_env(t, decay)
+    def grit(lo, hi, decay, amp):
+        return amp * _warm_filt(noise, [lo, hi], 'bandpass') * _warm_env(t, decay)
+    if name == 'bullet_hit':
+        x = tone(420, 170, .014, .23) + grit(900, 3300, .009, .18)
+    elif name == 'resource_hit':
+        x = tone(310, 180, .022, .24) + grit(400, 1500, .008, .10)
+    elif name == 'flak_land':
+        x = tone(1250, 740, .012, .22) + tone(1800, 1400, .007, .10)
+    elif name == 'flak_trigger':
+        x = tone(320, 95, .025, .38) + grit(650, 3800, .016, .38)
+    elif name == 'mod_arc':
+        x = _warm_osc(t, 680, 230, .018, fm=2) * _warm_env(t, .018) * .22
+    elif name == 'mod_pierce':
+        x = tone(950, 420, .018, .17) + grit(1600, 4200, .009, .10)
+    elif name == 'mod_explosive':
+        x = tone(160, 55, .035, .28) + grit(150, 1100, .025, .18)
+    elif name == 'mod_corrosive':
+        x = _warm_osc(t, 510, 160, .025, fm=1.4) * _warm_env(t, .028) * .20 + grit(700, 2200, .018, .12)
+    elif name == 'void_arrive':
+        x = _warm_osc(t, 330, 120, .03, fm=1.8) * _warm_env(t, .038) * .28
+    elif name == 'fission_split':
+        x = tone(520, 170, .026, .34)
+        u = np.maximum(t - .045, 0)
+        x += (t >= .045) * _warm_osc(u, 710, 230, .018, fm=.7) * _warm_env(u, .03) * .32
+    elif name == 'board_expand':
+        x = grit(250, 1900, .13, .30) * np.minimum(t / .035, 1)
+        x += _warm_osc(t, 165, 330, .10, fm=.4) * _warm_env(t, .15, .025) * .20
+    else:
+        notes = {'core_warning': [(0, 165), (.16, 130.81)],
+                 'defense_max_tier': [(0, 293.66), (.055, 440), (.11, 587.33)],
+                 'tutorial_complete': [(0, 330), (.07, 440), (.14, 660)]}[name]
+        x = np.zeros_like(t)
+        for delay, freq in notes:
+            u = np.maximum(t - delay, 0)
+            x += (t >= delay) * _warm_osc(u, freq, fm=.35) * _warm_env(u, .065, .003) * .36
+    x -= np.mean(x)
+    x *= np.minimum(t / .0007, 1) * np.minimum((duration - t) / .012, 1)
+    return x * min(1, .82 / max(float(np.max(np.abs(x))), 1e-12))
+
+
 def main() -> None:
     # Low warm square-wave 5ths for UI & tile SFX
     _save(SFX_OUT / "tile_hover.wav", _lp(_pulse(420, 0.035, 0.50), 1000) * _env(int(SR * 0.035), 0.002, 0.009) * 0.22)
@@ -164,6 +214,11 @@ def main() -> None:
     _save(SFX_OUT / "defense_place.wav", _two_sq(180.0, 270.0, 0.05, 0.10, 1100) * 0.45)
     _save(SFX_OUT / "defense_merge.wav", _two_sq(293.66, 440.0, 0.06, 0.14, 1600) * 0.45)
     _save(SFX_OUT / "defense_sell.wav", _two_sq(440.0, 293.66, 0.05, 0.11, 1400) * 0.40)
+    interactions = ("bullet_hit", "resource_hit", "flak_land", "flak_trigger", "mod_arc", "mod_pierce",
+                    "mod_explosive", "mod_corrosive", "void_arrive", "fission_split", "board_expand",
+                    "core_warning", "defense_max_tier", "tutorial_complete")
+    for index, name in enumerate(interactions):
+        sf.write(SFX_OUT / f"{name}.wav", _interaction_sfx(name, 4300 + index), SR, subtype="PCM_16")
     print("Generated full SFX library into godot/assets/audio/sfx/.")
 
 

@@ -62,6 +62,7 @@ var harvest_cleanup_timer: float = 0.0
 const MAX_HARVEST_CLEANUP_SECONDS: float = 6.0
 var core_health: int = 100
 var core_max_health: int = 100
+var _core_warning_played: bool = false
 var wave_enemies_spawned: int = 0
 var wave_enemies_reached_core: int = 0
 var biomass: int = GameBalance.STARTING_BIOMASS
@@ -394,9 +395,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_game_over and GameBalance.DEBUG_TOOLS_ENABLED and event is InputEventKey and event.pressed and not event.echo:
 		# Debug shortcut: F1 or R key to grant 10,000 resources (biomass)
 		if event.keycode == KEY_F1 or (event.keycode == KEY_R and event.alt_pressed):
-			biomass += 10000
-			_update_hud_display()
-			AudioManager.play_sfx("defense_place", 0.08, 2.0)
+			_on_add_biomass_requested(10000)
 			get_viewport().set_input_as_handled()
 			return
 
@@ -626,7 +625,8 @@ func _merge_defense_instance(coord: Vector2i, donor_type: int) -> void:
 			var donor_attr = DefenseAttributes.create_default(donor_type)
 			var success = d.merge_with(donor_attr)
 			if success:
-				AudioManager.play_sfx("defense_merge", 0.025, 0.0)
+				var merge_key := "defense_max_tier" if d.attributes.tier >= 3 else "defense_merge"
+				AudioManager.play_sfx(merge_key, 0.0)
 			else:
 				AudioManager.play_sfx("error_deny", 0.0)
 				# Refund cost if already at max tier
@@ -683,6 +683,7 @@ func _on_add_biomass_requested(amount: int) -> void:
 	if is_game_over or not is_game_active or not GameBalance.DEBUG_TOOLS_ENABLED:
 		return
 	biomass += amount
+	AudioManager.play_sfx("resource_harvest", 0.025)
 	_update_hud_display()
 
 var is_paused_by_menu: bool = false
@@ -775,6 +776,9 @@ func _on_enemy_reached_core(enemy: Enemy) -> void:
 
 	core_health = maxi(0, core_health - scaled_dmg)
 	AudioManager.play_sfx("core_hit")
+	if core_health > 0 and core_health <= core_max_health * 0.25 and not _core_warning_played:
+		_core_warning_played = true
+		AudioManager.play_sfx("core_warning", 0.0)
 	_update_hud_display()
 
 	if board_view:
@@ -795,6 +799,7 @@ func _on_enemy_died(enemy: Enemy) -> void:
 	# Fission Slimes above level 1 split into two level-1 Fission Slimes.
 	var stats = GameBalance.SLIME_BASE_STATS.get(enemy.slime_type, {})
 	if stats.get("split_on_death", false) and enemy.level >= 2:
+		AudioManager.play_sfx("fission_split", 0.025, 0.0, enemy.global_position)
 		var split_count = 2
 		for i in range(split_count):
 			var sub_subunits = maxi(0, enemy.progress_subunits - (i * 200))
@@ -819,6 +824,7 @@ func _on_start_wave_requested() -> void:
 		_update_hud_display()
 		return
 	harvest_cleanup_timer = 0.0
+	_core_warning_played = false
 	wave_enemies_spawned = 0
 	wave_enemies_reached_core = 0
 	var wave_num = maxi(1, dag.step_count) if dag else 1
@@ -933,8 +939,11 @@ func _on_wave_cleared() -> void:
 	core_health = core_max_health
 
 	if dag:
+		var previous_tiles: int = dag.nodes.size()
 		dag.step()
 		rebuild_board()
+		if dag.nodes.size() > previous_tiles:
+			_play_board_expansion_after_clear()
 
 	_update_hud_display()
 	_refresh_selected_tile_context()
@@ -1066,6 +1075,7 @@ func _on_resume_run_requested() -> void:
 	enemies_killed = int(state.get("kills", 0))
 	peak_defenses = int(state.get("peak_defenses", 0))
 	run_time_seconds = float(state.get("run_time", 0.0))
+	_core_warning_played = false
 	wave_enemies_spawned = 0
 	wave_enemies_reached_core = 0
 	harvest_cleanup_timer = 0.0
@@ -1327,7 +1337,6 @@ func _on_reset_all_data_requested() -> void:
 	if router:
 		router.reset_to_defaults()
 	AudioManager.reset_mixer_defaults()
-	AudioManager.set_arcade_audio_enabled(false, false)
 	if hud:
 		hud.crt_toggled.emit(true)
 	var reset_ok := SaveManager.reset_all_data()
@@ -1390,3 +1399,11 @@ func _update_enemy_previews(wave_num: int) -> void:
 		bounds["SPEED"] = maxf(bounds["SPEED"], stats["speed"])
 		bounds["ARMOR"] = maxf(bounds["ARMOR"], stats.get("flat_armor", 0))
 	hud.set_enemy_profiles(profiles, bounds)
+
+func _play_board_expansion_after_clear() -> void:
+	var expansion_wave: int = waves_completed
+	var expansion_run: String = active_run_id
+	# Let the wave-clear chord speak first; suppress if the player already left build.
+	await get_tree().create_timer(0.65, false).timeout
+	if is_game_active and not is_game_over and not is_wave_active and waves_completed == expansion_wave and active_run_id == expansion_run:
+		AudioManager.play_sfx("board_expand", 0.0, -3.0)

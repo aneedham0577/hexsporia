@@ -96,7 +96,7 @@ static func create_default(base_archetype: int) -> ProjectilePayload:
 			p.aoe_damage = 140
 			p.impact_fx = ImpactFxType.EXPLOSION
 			p.aoe_fx = ImpactFxType.EXPLOSION
-			p.impact_sound = "artillery_impact"
+			p.impact_sound = "artillery_hit"
 			p.ground_hazard_type = "crater_scorch"
 			p.ground_hazard_ticks = 25
 			p.ground_hazard_damage = 15

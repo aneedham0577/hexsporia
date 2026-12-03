@@ -240,7 +240,9 @@ func _attach_button_sfx(btn: Button) -> void:
 		press_sfx = "ui_confirm"
 	elif btn == btn_close_inspector or btn.text in ["BACK", "CLOSE", "EXIT TO MENU"]:
 		press_sfx = "ui_back"
-	btn.pressed.connect(func(): AudioManager.play_sfx(press_sfx))
+	# Committed actions and close handlers own their semantic feedback.
+	if btn != btn_confirm and btn != btn_close_inspector and btn != btn_close_pause and btn != btn_add_biomass:
+		btn.pressed.connect(func(): AudioManager.play_sfx(press_sfx))
 	var nav_cb := func():
 		if _ui_sfx_ready and btn.visible and not btn.disabled:
 			AudioManager.play_sfx("ui_nav")
@@ -1041,6 +1043,7 @@ func open_options_from_main_menu() -> void:
 	_focus_pause_default()
 
 func close_options_to_main_menu() -> void:
+	AudioManager.play_sfx("ui_back", 0.0)
 	options_from_menu = false
 	is_paused = false
 	if pause_menu_overlay:
@@ -1083,6 +1086,7 @@ func toggle_pause() -> void:
 	if not has_started:
 		return
 	is_paused = !is_paused
+	AudioManager.play_sfx("ui_select" if is_paused else "ui_back", 0.0)
 	options_from_menu = false
 	if pause_menu_overlay:
 		if is_paused:
@@ -1599,6 +1603,7 @@ func close_inspector() -> void:
 	_set_confirm(false)
 	_set_context_visible(false)
 	if was_open:
+		AudioManager.play_sfx("ui_back", 0.0)
 		inspector_closed.emit()
 
 func force_clear_context() -> void:
@@ -2156,7 +2161,7 @@ func _controls_binding_row(action: String, keys: String) -> HBoxContainer:
 func _on_pause_tab_changed(_tab: int) -> void:
 	_reset_tutorial_feedback()
 	if _ui_ready and pause_menu_overlay.is_visible_in_tree():
-		AudioManager.play_sfx("ui_click", 0.04, 0.0)
+		AudioManager.play_sfx("ui_select", 0.04, 0.0)
 	_collect_pause_focusables()
 	_wire_pause_focus_chain()
 
@@ -2457,6 +2462,7 @@ func _close_tutorial(mark_completed: bool) -> void:
 	if _tutorial_panel:
 		_tutorial_panel.visible = false
 	if mark_completed:
+		AudioManager.play_sfx("tutorial_complete", 0.0)
 		MetaProgression.set_tutorial_completed(true)
 	_wire_context_focus()
 	focus_board()

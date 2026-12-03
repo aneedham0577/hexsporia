@@ -329,6 +329,7 @@ func _resolve_pierce_sweep(p: SimProjectile, active_enemies: Array[Enemy], activ
 			if _dist_point_to_segment_squared(b.global_position, p.origin_pos, p.target_pos) <= sweep_radius * sweep_radius:
 				p.already_hit[b.get_instance_id()] = true
 				b.take_damage(p.payload.direct_damage)
+				AudioManager.play_sfx("resource_hit", 0.025, 0.0, b.global_position)
 				_trigger_modular_impact_payloads(p, b.global_position, active_enemies, active_resource_blobs)
 				p.pierce_remaining -= 1
 				if p.pierce_remaining <= 0:
@@ -459,7 +460,8 @@ func _apply_hit_to_target(target: Node2D, payload: ProjectilePayload, hit_pos: V
 	if target is ResourceBlob:
 		AudioManager.play_sfx("resource_hit", 0.025, 0.0, hit_pos)
 	elif payload.impact_sound != "":
-		AudioManager.play_sfx(payload.impact_sound, 0.025, 0.0, hit_pos)
+		var hit_sound := "flak_trigger" if payload.impact_sound == "flak_land" else payload.impact_sound
+		AudioManager.play_sfx(hit_sound, 0.025, 0.0, hit_pos)
 
 	if target is Enemy:
 		if payload.status_slow_ticks > 0:
@@ -508,6 +510,9 @@ func _resolve_chain_lightning(origin_pos: Vector2, dmg: int, max_chains: int, pa
 
 			# Procedural jagged glowing lightning arc
 			_spawn_procedural_lightning_arc(cur_pos, best_tgt.global_position)
+			# All hops resolve together; emit one secondary snap per chain resolution.
+			if chains_left == max_chains:
+				AudioManager.play_sfx("tesla_chain", 0.025, -3.0, best_tgt.global_position)
 
 			cur_pos = best_tgt.global_position
 			chains_left -= 1
@@ -854,13 +859,19 @@ func spawn_enemy_death_fx(enemy: Enemy) -> void:
 	var e_pos = enemy.global_position
 	match enemy.slime_type:
 		"slime_acid":
-			AudioManager.play_sfx("slime_pop_acid", 0.08, 0.0, e_pos)
+			AudioManager.play_sfx("enemy_pop_acid", 0.08, 0.0, e_pos)
 		"slime_magma":
-			AudioManager.play_sfx("slime_pop_magma", 0.08, 0.0, e_pos)
+			AudioManager.play_sfx("enemy_pop_magma", 0.08, 0.0, e_pos)
 		"slime_void":
-			AudioManager.play_sfx("slime_pop_void", 0.08, 0.0, e_pos)
+			AudioManager.play_sfx("enemy_pop_void", 0.08, 0.0, e_pos)
+		"slime_crystal":
+			AudioManager.play_sfx("enemy_pop_crystal", 0.025, 0.0, e_pos)
+		"slime_spore":
+			# Splitting parents get one double-pop in main, instead of two death cues.
+			if enemy.level < 2:
+				AudioManager.play_sfx("enemy_pop_spore", 0.025, 0.0, e_pos)
 		_:
-			AudioManager.play_sfx("slime_pop_acid", 0.08, 0.0, e_pos)
+			AudioManager.play_sfx("enemy_pop", 0.025, 0.0, e_pos)
 
 	var pop_sf = SF_POPS.get(enemy.slime_type, SF_POPS["slime_pop"])
 	var pop: AnimatedSprite2D = _take_visual("pop")

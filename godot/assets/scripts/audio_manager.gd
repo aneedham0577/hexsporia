@@ -8,35 +8,11 @@ class_name AudioManagerClass
 const SFX_DIR := "res://assets/audio/sfx/"
 const MUSIC_DIR := "res://assets/audio/music/"
 
-var SFX_FILES := {
-	"ui_click": "sfx_ui_click.wav",
-	"turret_fire": "sfx_turret_fire.wav",
-	"artillery_launch": "sfx_artillery_launch.wav",
-	"artillery_impact": "sfx_artillery_impact.wav",
-	"pylon_beam": "sfx_pylon_beam.wav",
-	"slime_pop_acid": "sfx_slime_pop_acid.wav",
-	"slime_pop_magma": "sfx_slime_pop_magma.wav",
-	"slime_pop_void": "sfx_slime_pop_void.wav",
-	"core_hit": "sfx_core_hit.wav",
-	"defense_place": "sfx_defense_place.wav",
-	"defense_sell": "sfx_defense_sell.wav",
-	"wave_start": "sfx_wave_start.wav",
-	"wave_clear": "sfx_wave_clear.wav",
-	"error_deny": "sfx_error_deny.wav",
-	"bullet_hit": "sfx_bullet_hit.wav",
-	"tesla_fire": "sfx_tesla_fire.wav",
-	"flak_fire": "sfx_flak_fire.wav",
-	"flak_land": "sfx_flak_land.wav",
-	"flak_trigger": "sfx_flak_trigger.wav",
-	"mod_arc": "sfx_mod_arc.wav",
-	"mod_pierce": "sfx_mod_pierce.wav",
-	"mod_explosive": "sfx_mod_explosive.wav",
-	"mod_corrosive": "sfx_mod_corrosive.wav",
-	"wave_major": "sfx_wave_major.wav",
-}
+var SFX_FILES: Dictionary = {}
 
-const UI_SOUNDS := ["ui_click", "defense_place", "defense_merge", "defense_sell", "error_deny"]
-const CUE_SOUNDS := ["wave_start", "wave_clear", "wave_major"]
+const UI_SOUNDS := ["ui_select", "ui_confirm", "ui_back", "ui_nav", "tile_hover", "tile_select",
+	"defense_place", "defense_merge", "defense_max_tier", "defense_sell", "error_deny", "tutorial_complete"]
+const CUE_SOUNDS := ["wave_start", "wave_clear"]
 
 var _sfx_cache: Dictionary = {}
 var _sound_events: Dictionary = {}
@@ -220,11 +196,16 @@ func _ready() -> void:
 		_register_ui_button(button)
 
 func _register_ui_button(node: Node) -> void:
-	if node is BaseButton and not node.pressed.is_connected(_play_ui_click):
-		node.pressed.connect(_play_ui_click)
+	if node is BaseButton and not node.get_meta("generic_sfx_wired", false):
+		node.set_meta("generic_sfx_wired", true)
+		node.pressed.connect(_play_ui_click.bind(node))
 
-func _play_ui_click() -> void:
-	play_sfx("ui_click", 0.0, -2.0)
+func _play_ui_click(button: BaseButton) -> void:
+	_play_unhandled_button.call_deferred(button)
+
+func _play_unhandled_button(button: BaseButton) -> void:
+	if is_instance_valid(button) and not button.get_meta("sfx_wired", false):
+		play_sfx("ui_select", 0.0, -2.0)
 
 
 func _process(_delta: float) -> void:
@@ -238,12 +219,33 @@ func _on_player_finished(player_idx: int) -> void:
 			p.play()
 
 func _preload_audio() -> void:
+	# Explicit categories, gains and cooldowns for every generated event.
+	for key in UI_SOUNDS:
+		_sound_events[key] = {"group": "UI", "priority": 8, "cooldown": 0.06}
+	for key in ["turret_fire", "artillery_fire", "pylon_fire", "tesla_fire", "flak_fire"]:
+		_sound_events[key] = {"group": "Weapons", "priority": 5}
+	for key in ["bullet_hit", "resource_hit", "flak_land", "flak_trigger", "artillery_hit", "tesla_chain"]:
+		_sound_events[key] = {"group": "Impacts", "priority": 3, "cooldown": 0.10, "gain_db": -3.0}
+	_sound_events["resource_hit"]["cooldown"] = 0.16
+	_sound_events["flak_land"]["cooldown"] = 0.12
+	for key in ["mod_arc", "mod_pierce", "mod_explosive", "mod_corrosive"]:
+		_sound_events[key] = {"group": "Weapons", "priority": 2, "cooldown": 0.12, "gain_db": -6.0}
+	for key in ["enemy_pop", "enemy_pop_acid", "enemy_pop_magma", "enemy_pop_void", "enemy_pop_crystal", "enemy_pop_spore", "fission_split", "void_arrive"]:
+		_sound_events[key] = {"group": "Enemies", "priority": 3, "cooldown": 0.12}
+	for key in ["core_hit", "core_warning", "board_expand", "defeat", "resource_harvest"]:
+		_sound_events[key] = {"group": "Actions", "priority": 9, "cooldown": 0.10}
+	_sound_events["void_arrive"]["cooldown"] = 0.30
+	_sound_events["core_warning"]["voices"] = 1
+	_sound_events["tutorial_complete"]["cooldown"] = 0.30
 	for key in [
 		"tile_hover", "tile_select", "ui_nav", "ui_select", "ui_confirm", "ui_back", "error_deny",
 		"wave_start", "wave_clear", "defeat", "core_hit", "resource_harvest",
 		"defense_place", "defense_merge", "defense_sell",
 		"turret_fire", "artillery_fire", "artillery_hit", "pylon_fire", "tesla_fire", "tesla_chain", "flak_fire",
 		"enemy_pop", "enemy_pop_acid", "enemy_pop_magma", "enemy_pop_void", "enemy_pop_crystal", "enemy_pop_spore",
+		"bullet_hit", "resource_hit", "flak_land", "flak_trigger", "mod_arc", "mod_pierce",
+		"mod_explosive", "mod_corrosive", "void_arrive", "fission_split", "board_expand",
+		"core_warning", "defense_max_tier", "tutorial_complete",
 	]:
 		SFX_FILES[key] = "%s.wav" % key
 	for key in SFX_FILES:
@@ -260,13 +262,13 @@ func _preload_audio() -> void:
 
 # Voice concurrency limiter to prevent acoustic clutter when hundreds of events trigger
 const MAX_CONCURRENT_VOICES := {
-	"slime_pop_acid": 3,
-	"slime_pop_magma": 3,
-	"slime_pop_void": 3,
+	"enemy_pop_acid": 3,
+	"enemy_pop_magma": 3,
+	"enemy_pop_void": 3,
 	"turret_fire": 4,
-	"pylon_beam": 3,
-	"artillery_launch": 2,
-	"artillery_impact": 3,
+	"pylon_fire": 3,
+	"artillery_fire": 2,
+	"artillery_hit": 3,
 	"bullet_hit": 3,
 	"tesla_fire": 3,
 	"flak_fire": 3,
@@ -275,6 +277,12 @@ const MAX_CONCURRENT_VOICES := {
 }
 var _last_play_time: Dictionary = {}
 var _last_ui_feedback: float = -1.0
+const GENERIC_UI_FEEDBACK := {"ui_nav": 0, "ui_select": 1, "ui_confirm": 2}
+const ACTION_FEEDBACK := ["defense_place", "defense_merge", "defense_max_tier", "defense_sell",
+	"error_deny", "ui_back", "tutorial_complete", "wave_start", "wave_clear"]
+var _pending_ui_feedback: Dictionary = {}
+var _ui_flush_scheduled: bool = false
+var _action_feedback_frame: int = -1
 const MIN_RETRIGGER_INTERVAL := 0.04 # 40ms minimum cooldown per specific sound key
 
 var _camera_ref: Camera2D = null
@@ -283,6 +291,35 @@ func register_camera(cam: Camera2D) -> void:
 	_camera_ref = cam
 
 func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0, world_pos: Vector2 = Vector2.INF) -> void:
+	if not _sfx_cache.has(key):
+		return
+	var frame: int = Engine.get_process_frames()
+	if key in GENERIC_UI_FEEDBACK:
+		# Button, focus and action callbacks can arrive in either signal order.
+		# Wait until they finish, then keep only the most specific generic cue.
+		if _action_feedback_frame == frame:
+			return
+		var pending_key: String = str(_pending_ui_feedback.get("key", "ui_nav"))
+		if _pending_ui_feedback.is_empty() or GENERIC_UI_FEEDBACK[key] > GENERIC_UI_FEEDBACK[pending_key]:
+			_pending_ui_feedback = {"key": key, "pitch": pitch_variance, "volume": volume_db, "position": world_pos}
+		if not _ui_flush_scheduled:
+			_ui_flush_scheduled = true
+			_flush_ui_feedback.call_deferred()
+		return
+	if key in ACTION_FEEDBACK:
+		_action_feedback_frame = frame
+		_pending_ui_feedback.clear()
+	_play_sfx_now(key, pitch_variance, volume_db, world_pos)
+
+func _flush_ui_feedback() -> void:
+	_ui_flush_scheduled = false
+	if _pending_ui_feedback.is_empty():
+		return
+	var feedback: Dictionary = _pending_ui_feedback
+	_pending_ui_feedback = {}
+	_play_sfx_now(feedback["key"], feedback["pitch"], feedback["volume"], feedback["position"])
+
+func _play_sfx_now(key: String, pitch_variance: float, volume_db: float, world_pos: Vector2) -> void:
 	if not _sfx_cache.has(key):
 		return
 	if key in CUE_SOUNDS:
@@ -295,11 +332,10 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 	if group == "Movement":
 		if not enemy_movement_enabled or get_tree().paused or now - _last_movement_time < 0.20:
 			return
-	# A button may also invoke placement feedback; keep one tactile click per action.
-	if key in UI_SOUNDS and key != "error_deny":
+	# Throttle generic UI chatter without letting it discard a committed action.
+	if key in GENERIC_UI_FEEDBACK:
 		if now - _last_ui_feedback < 0.06:
 			return
-		_last_ui_feedback = now
 
 	# 1. Spatial & Viewport Frustum Culling
 	# If a world position is provided and we have an active camera:
@@ -360,6 +396,8 @@ func play_sfx(key: String, pitch_variance: float = 0.08, volume_db: float = 0.0,
 			return
 		player.stop()
 	_last_play_time[key] = now
+	if key in GENERIC_UI_FEEDBACK:
+		_last_ui_feedback = now
 	if group == "Movement":
 		_last_movement_time = now
 	var variants: Array = _sfx_cache[key]
@@ -406,7 +444,7 @@ func _play_cue(key: String) -> void:
 	_duck_tween.tween_property(self, "_duck_db", 0.0, 0.45)
 
 func play_weapon_fire(def_type: int, attr, origin: Vector2) -> void:
-	var keys := ["turret_fire", "artillery_launch", "pylon_beam", "tesla_fire", "flak_fire"]
+	var keys := ["turret_fire", "artillery_fire", "pylon_fire", "tesla_fire", "flak_fire"]
 	var key: String = keys[clampi(def_type, 0, 4)]
 	play_sfx(key, 0.025, 0.0, origin)
 	if attr == null or attr.tier <= 1:
@@ -421,9 +459,9 @@ func play_weapon_fire(def_type: int, attr, origin: Vector2) -> void:
 		play_sfx("mod_corrosive", 0.02, 0.0, origin)
 	elif chains != null and chains > 0 and key != "tesla_fire":
 		play_sfx("mod_arc", 0.025, 0.0, origin)
-	elif aoe_r != null and aoe_r > 0.0 and key != "artillery_launch":
+	elif aoe_r != null and aoe_r > 0.0 and key != "artillery_fire":
 		play_sfx("mod_explosive", 0.025, 0.0, origin)
-	elif pierce_c != null and pierce_c > 1 and key != "pylon_beam":
+	elif pierce_c != null and pierce_c > 1 and key != "pylon_fire":
 		play_sfx("mod_pierce", 0.02, 0.0, origin)
 
 func start_build_phase_music(fade_time: float = 1.0, pause_delay: float = 0.0, randomize_track: bool = true) -> void:
