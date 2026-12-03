@@ -1279,6 +1279,17 @@ func reset_board(num_branches: int, seed_override: Variant = null) -> void:
 		camera.reset_camera(true)
 	rebuild_board()
 
+func _has_affordable_build_action() -> bool:
+	if dag == null or biomass < GameBalance.DEFENSE_COST:
+		return false
+	for node in dag.nodes.values():
+		if node.type == HexDAG.NodeType.FOUNDATION:
+			return true
+	for defense in active_defenses:
+		if is_instance_valid(defense) and not defense.is_queued_for_deletion() and defense.attributes != null and defense.attributes.tier < 3:
+			return true
+	return false
+
 func _update_hud_display() -> void:
 	if board_view:
 		board_view.build_preview_enabled = _can_modify_board()
@@ -1297,6 +1308,7 @@ func _update_hud_display() -> void:
 			var remaining_spawns = wave_manager.get_remaining_spawns_count() if wave_manager else 0
 			var display_wave = maxi(1, dag.step_count)
 			hud.update_wave_status(display_wave, is_wave_active, remaining_spawns, active_enemies.size())
+			hud.set_build_actions_available(_has_affordable_build_action())
 
 
 func _advance_debug_steps(count: int) -> void:

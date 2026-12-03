@@ -226,7 +226,7 @@ func set_merge_preview(preview_attrs: DefenseAttributes) -> void:
 		return
 	_preview_attributes = preview_attrs
 	_update_merge_visuals()
-	modulate = Color(1.15, 1.15, 1.15, 0.85) if preview_attrs != null else Color.WHITE
+	modulate = Color(1.0, 1.0, 1.0, 0.4) if preview_attrs != null else Color.WHITE
 
 func _update_merge_visuals() -> void:
 	if attributes == null:

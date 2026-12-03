@@ -21,7 +21,7 @@ func _ready() -> void:
 
 	ghost_rig = DefenseVisualRig.new()
 	ghost_rig.visible = false
-	ghost_rig.modulate = Color(1.0, 1.0, 1.0, 0.7)
+	ghost_rig.modulate = Color(1.0, 1.0, 1.0, 0.35)
 	ghost_rig.z_as_relative = false
 	ghost_rig.z_index = 40
 	add_child(ghost_rig)

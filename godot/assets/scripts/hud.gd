@@ -1335,6 +1335,17 @@ func update_core_status(current: int, max_hp: int, spawner_count: int) -> void:
 		core_health_bar.modulate = Color(1.0, 0.25, 0.2, 1.0)
 
 var _wave_status_key: Array = []
+var _start_wave_ready_style: StyleBox = null
+
+func set_build_actions_available(available: bool) -> void:
+	if _start_wave_ready_style == null:
+		_start_wave_ready_style = btn_start_wave.get_theme_stylebox("normal")
+	var ready := not available and not is_wave_active and not is_game_over_inspect
+	if ready:
+		if not btn_start_wave.has_theme_stylebox_override("normal"):
+			btn_start_wave.add_theme_stylebox_override("normal", _start_wave_ready_style)
+	elif btn_start_wave.has_theme_stylebox_override("normal"):
+		btn_start_wave.remove_theme_stylebox_override("normal")
 
 func update_wave_status(wave_num: int, is_active: bool, remaining_spawns: int = 0, enemies_active: int = 0) -> void:
 	is_wave_active = is_active
