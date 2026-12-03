@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://blavmagd060rf"]
 
 [ext_resource type="Texture2D" uid="uid://bdj8uwnfd28cd" path="res://assets/sprites/slime_void/sheet.png" id="1_walk"]
 [ext_resource type="Texture2D" uid="uid://ddw2q24c6fu3s" path="res://assets/sprites/slime_void_spawn/sheet.png" id="2_spawn"]
@@ -125,13 +125,103 @@ region = Rect2(576, 0, 64, 64)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_walk_00")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_01")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_02")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_03")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_04")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_05")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_06")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_07")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_08")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_09")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_10")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_11")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_12")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_13")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_14")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_15")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_16")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_17")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_18")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_walk_19")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_00")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_04")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_09")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_17")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk_19")
+}],
+"loop": 1,
 "name": &"default",
 "speed": 10.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_spw_00")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_spw_01")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_spw_02")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_spw_03")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_spw_04")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_spw_05")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_spw_06")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_spw_07")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_spw_08")}, {"duration": 1.0, "texture": SubResource("AtlasTexture_spw_09")}],
-"loop": false,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_00")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_04")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_spw_09")
+}],
+"loop": 0,
 "name": &"spawn",
 "speed": 10.0
 }]

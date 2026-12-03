@@ -1,7 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://1k4ktra2n0wm"]
 
 [ext_resource type="FontFile" uid="uid://dkn176f1j8y0a" path="res://assets/fonts/Rajdhani/Rajdhani-Medium.ttf" id="1_font"]
-[ext_resource type="FontFile" uid="uid://dkn176f1j8y0c" path="res://assets/fonts/Orbitron/Orbitron-VariableFont_wght.ttf" id="1_font_header"]
 [ext_resource type="Texture2D" uid="uid://bh3my80lr55wn" path="res://assets/sprites/ui/ui_button_normal.png" id="2_btn_n"]
 [ext_resource type="Texture2D" uid="uid://bmf00ci284pse" path="res://assets/sprites/ui/ui_button_hover.png" id="3_btn_h"]
 [ext_resource type="Texture2D" uid="uid://kfe2442f4q08" path="res://assets/sprites/ui/ui_button_pressed.png" id="4_btn_p"]
@@ -66,18 +65,18 @@ texture_margin_bottom = 8.0
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 16
-Button/font_sizes/font_size = 18
-Button/constants/icon_max_width = 28
-LineEdit/font_sizes/font_size = 18
-TabBar/font_sizes/font_size = 18
-RichTextLabel/font_sizes/normal_font_size = 16
-RichTextLabel/font_sizes/bold_font_size = 16
 Button/colors/font_color = Color(0.9, 0.94, 0.98, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/constants/icon_max_width = 28
+Button/font_sizes/font_size = 18
 Button/styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
 Button/styles/hover = SubResource("StyleBoxTexture_btn_hover")
 Button/styles/hover_pressed = SubResource("StyleBoxTexture_btn_hover")
 Button/styles/normal = SubResource("StyleBoxTexture_btn_normal")
 Button/styles/pressed = SubResource("StyleBoxTexture_btn_pressed")
 Label/colors/font_color = Color(0.88, 0.92, 0.96, 1)
+LineEdit/font_sizes/font_size = 18
 Panel/styles/panel = SubResource("StyleBoxTexture_panel")
+RichTextLabel/font_sizes/bold_font_size = 16
+RichTextLabel/font_sizes/normal_font_size = 16
+TabBar/font_sizes/font_size = 18
