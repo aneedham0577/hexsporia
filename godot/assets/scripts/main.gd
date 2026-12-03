@@ -1378,7 +1378,7 @@ func _refresh_selected_tile_context() -> void:
 		hud.open_tile_inspector(coord, node, dag.spawner_types.get(coord, 0))
 	# If a transition removed the focused action, leave focus on the reachable header.
 	if focused and (not focused.is_visible_in_tree() or focused is BaseButton and focused.disabled):
-		hud.btn_close_inspector.grab_focus()
+		hud._auto_focus(hud.btn_close_inspector)
 
 
 func _update_enemy_previews(wave_num: int) -> void:

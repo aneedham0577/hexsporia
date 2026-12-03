@@ -129,9 +129,11 @@ func confirm_action(biomass: int, defense: Defense = null) -> Dictionary:
 func handle_input(event: InputEvent) -> bool:
 	if event.is_action_pressed("prev_defense"):
 		cycle_defense(-1)
+		AudioManager.play_sfx("ui_nav")
 		return true
 	elif event.is_action_pressed("next_defense"):
 		cycle_defense(1)
+		AudioManager.play_sfx("ui_nav")
 		return true
 	elif event.is_action_pressed("back"):
 		if has_selection():

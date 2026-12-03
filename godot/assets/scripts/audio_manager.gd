@@ -340,10 +340,6 @@ func _play_sfx_now(key: String, pitch_variance: float, volume_db: float, world_p
 	if group == "Movement":
 		if not enemy_movement_enabled or get_tree().paused or now - _last_movement_time < 0.20:
 			return
-	# Throttle generic UI chatter without letting it discard a committed action.
-	if key in GENERIC_UI_FEEDBACK:
-		if now - _last_ui_feedback < 0.06:
-			return
 
 	# 1. Spatial & Viewport Frustum Culling
 	# If a world position is provided and we have an active camera:

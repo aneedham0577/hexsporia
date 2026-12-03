@@ -142,6 +142,7 @@ var _statistics_tabs: TabContainer
 var _statistics_labels: Array[GridContainer] = []
 var _context_tween: Tween = null
 var _ui_nav_enabled: bool = false
+var _last_input_was_mouse: bool = false
 var board_focus_proxy: Control = null
 var _logo_frames: Array[Texture2D] = []
 var _logo_frame_i: int = 0
@@ -227,7 +228,7 @@ func show_defeat_screen(stats: Dictionary) -> void:
 	if defeat_overlay:
 		defeat_overlay.visible = true
 	if btn_restart_run:
-		btn_restart_run.grab_focus()
+		_auto_focus(btn_restart_run)
 
 var _ui_sfx_ready: bool = false
 
@@ -723,18 +724,24 @@ func focus_context_or_build() -> void:
 	# Prefer Confirm when actionable, else X / first type button
 	call_deferred("_grab_context_focus")
 
+func _auto_focus(control: Control) -> void:
+	if _last_input_was_mouse:
+		return
+	if control and is_instance_valid(control) and control.is_visible_in_tree():
+		control.grab_focus()
+
 func _grab_context_focus() -> void:
-	if not _ui_nav_enabled:
+	if not _ui_nav_enabled or _last_input_was_mouse:
 		return
 	# Prefer type row when placing/merging so arrows move between icons naturally
 	if type_picker and type_picker.visible and buttons.size() > 0 and buttons[selected_type]:
-		buttons[selected_type].grab_focus()
+		_auto_focus(buttons[selected_type])
 	elif btn_confirm and btn_confirm.visible and not btn_confirm.disabled:
-		btn_confirm.grab_focus()
+		_auto_focus(btn_confirm)
 	elif btn_close_inspector and btn_close_inspector.visible:
-		btn_close_inspector.grab_focus()
+		_auto_focus(btn_close_inspector)
 	elif btn_start_wave:
-		btn_start_wave.grab_focus()
+		_auto_focus(btn_start_wave)
 
 func _set_play_chrome_visible(vis: bool) -> void:
 	if has_node("TopBar"):
@@ -803,7 +810,7 @@ func _open_runs_menu() -> void:
 		main_menu_center.visible = false
 	_runs_panel.visible = true
 	_refresh_runs_list()
-	_new_run_name_edit.grab_focus()
+	_auto_focus(_new_run_name_edit)
 
 
 func _close_runs_menu() -> void:
@@ -1055,9 +1062,9 @@ func close_options_to_main_menu() -> void:
 	_setup_main_menu_buttons()
 	await get_tree().process_frame
 	if btn_resume_run and btn_resume_run.visible:
-		btn_resume_run.grab_focus()
+		_auto_focus(btn_resume_run)
 	elif btn_start_game:
-		btn_start_game.grab_focus()
+		_auto_focus(btn_start_game)
 
 func _apply_pause_chrome() -> void:
 	_reset_tutorial_feedback()
@@ -1144,11 +1151,17 @@ func show_main_menu() -> void:
 	if _tutorial_panel:
 		_tutorial_panel.visible = false
 	if btn_resume_run and btn_resume_run.visible:
-		btn_resume_run.grab_focus()
+		_auto_focus(btn_resume_run)
 	elif btn_start_game:
-		btn_start_game.grab_focus()
+		_auto_focus(btn_start_game)
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		_last_input_was_mouse = true
+	elif event is InputEventMouseMotion and event.relative.length_squared() > 1.0:
+		_last_input_was_mouse = true
+	elif (event is InputEventKey and event.pressed) or (event is InputEventJoypadButton and event.pressed) or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.25):
+		_last_input_was_mouse = false
 	# Built-in shortcut: deliberately excluded from rebindable controls.
 	if event is InputEventKey and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
 		if event.pressed and not event.echo:
@@ -1196,6 +1209,17 @@ func _input(event: InputEvent) -> void:
 			_advance_ui_focus(event is InputEventKey and event.shift_pressed)
 		get_viewport().set_input_as_handled()
 		return
+
+	if get_viewport().gui_get_focus_owner() == null and (
+		(main_menu_overlay and main_menu_overlay.visible)
+		or (defeat_overlay and defeat_overlay.visible)
+		or (_runs_panel and _runs_panel.visible)
+		or (_context_open and not is_paused and not defeat_overlay.visible)
+	):
+		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev"):
+			_advance_ui_focus(event.is_action_pressed("ui_focus_prev") or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_left"))
+			get_viewport().set_input_as_handled()
+			return
 
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("back"):
 		if _context_open and not is_paused and not defeat_overlay.visible:
@@ -2336,9 +2360,9 @@ func _focus_pause_default() -> void:
 		return
 	# Prefer Resume/Back over Save when opening.
 	if btn_close_pause and btn_close_pause in _pause_focusables:
-		btn_close_pause.grab_focus()
+		_auto_focus(btn_close_pause)
 	else:
-		_pause_focusables[0].grab_focus()
+		_auto_focus(_pause_focusables[0])
 
 func _handle_pause_nav(event: InputEvent) -> bool:
 	# Mouse wheel scrolling inside pause menu tabs
@@ -2728,14 +2752,19 @@ func _advance_ui_focus(backwards: bool = false) -> void:
 		if next:
 			next.grab_focus()
 		return
-	if _runs_panel and _runs_panel.visible:
+	if _context_open and not is_paused and not defeat_overlay.visible:
+		_grab_context_focus()
+	elif _runs_panel and _runs_panel.visible:
 		_new_run_name_edit.grab_focus()
 	elif defeat_overlay.visible:
 		btn_restart_run.grab_focus()
 	elif pause_menu_overlay.visible:
 		_focus_pause_default()
 	elif main_menu_overlay.visible:
-		btn_start_game.grab_focus()
+		if btn_resume_run and btn_resume_run.visible:
+			btn_resume_run.grab_focus()
+		else:
+			btn_start_game.grab_focus()
 
 
 func _setup_statistics() -> void:
