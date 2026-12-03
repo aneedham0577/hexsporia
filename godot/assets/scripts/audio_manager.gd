@@ -262,11 +262,14 @@ func _on_player_finished(player_idx: int) -> void:
 			p.play()
 
 func _preload_audio() -> void:
-	var parsed = SOUND_EVENT_DATA.EVENTS.duplicate(true)
-	if parsed is Dictionary:
-		_sound_events = parsed
-		for key in _sound_events:
-			SFX_FILES[key] = _sound_events[key]["file"]
+	for key in [
+		"tile_hover", "tile_select", "ui_nav", "ui_select", "ui_confirm", "ui_back", "error_deny",
+		"wave_start", "wave_clear", "defeat", "core_hit", "resource_harvest",
+		"defense_place", "defense_merge", "defense_sell",
+		"turret_fire", "artillery_fire", "artillery_hit", "pylon_fire", "tesla_fire", "tesla_chain", "flak_fire",
+		"enemy_pop", "enemy_pop_acid", "enemy_pop_magma", "enemy_pop_void", "enemy_pop_crystal", "enemy_pop_spore",
+	]:
+		SFX_FILES[key] = "%s.wav" % key
 	for key in SFX_FILES:
 		var variants: Array[AudioStream] = []
 		var filename: String = SFX_FILES[key]

@@ -460,13 +460,12 @@ func _on_tile_selected(coord: Vector2i) -> void:
 		if board_view:
 			board_view.clear_selection_overlays(active_defenses)
 		_set_camera_safe_margins(false)
-		return
-	AudioManager.play_sfx("tile_select")
 		_set_board_nav_mode(true)
 		if hud:
 			hud.focus_board()
 		_restore_hover_to_last_selected()
 	else:
+		AudioManager.play_sfx("tile_select")
 		last_selected_tile = coord
 		if board_view:
 			board_view.set_selected_defense_coord(coord, active_defenses)
