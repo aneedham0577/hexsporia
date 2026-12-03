@@ -460,6 +460,8 @@ func _on_tile_selected(coord: Vector2i) -> void:
 		if board_view:
 			board_view.clear_selection_overlays(active_defenses)
 		_set_camera_safe_margins(false)
+		return
+	AudioManager.play_sfx("tile_select")
 		_set_board_nav_mode(true)
 		if hud:
 			hud.focus_board()
@@ -632,7 +634,13 @@ func _merge_defense_instance(coord: Vector2i, donor_type: int) -> void:
 				biomass += GameBalance.DEFENSE_COST
 			break
 
+var _last_hovered_hex: Vector2i = Vector2i(-999, -999)
+
 func _on_hex_hovered(hover_hex: Vector2i) -> void:
+	if hover_hex != _last_hovered_hex:
+		_last_hovered_hex = hover_hex
+		if hover_hex != Vector2i(-999, -999):
+			AudioManager.play_sfx("tile_hover")
 	# Hover = outline / range preview only. Never opens context.
 	if board_view and build_controller:
 		board_view.update_hover(
@@ -816,7 +824,7 @@ func _on_start_wave_requested() -> void:
 	var wave_num = maxi(1, dag.step_count) if dag else 1
 	core_max_health = GameBalance.get_core_max_hp(wave_num)
 	core_health = core_max_health
-	AudioManager.play_sfx("wave_major" if wave_num % 5 == 0 else "wave_start")
+	AudioManager.play_sfx("wave_start")
 	AudioManager.start_combat_phase_music(1.0)
 	if wave_manager:
 		wave_rng.seed = RunRng.hash_seed(run_seed, "wave", wave_num)

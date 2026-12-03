@@ -611,21 +611,7 @@ func play_music(track_name: String, loop: bool = true, fade_time: float = 1.0, s
 	return true
 
 func play_defeat() -> void:
-	_current_phase = "defeat"
-	_cue_player.stop()
-	if _duck_tween and _duck_tween.is_valid():
-		_duck_tween.kill()
-	_duck_db = 0.0
-	_is_looping_music = false
-	for p in _music_players:
-		p.stop()
-	var fade_out := create_tween().bind_node(self)
-	fade_out.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	for p in _phase_players.values():
-		if p.playing:
-			fade_out.parallel().tween_property(p, "volume_db", -80.0, 0.45)
-			fade_out.tween_callback(p.stop)
-	play_music("bgm_defeat.wav", false, 0.15)
+	play_sfx("defeat")
 	var timer := get_tree().create_timer(1.8, true)
 	timer.timeout.connect(func():
 		if _current_phase == "defeat":
