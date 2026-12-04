@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ckmffvjwobn7"
+path="res://.godot/imported/A Garden of Machines.ogg-944254142270014ad301f315338d10da.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/build/A Garden of Machines.ogg"
+dest_files=["res://.godot/imported/A Garden of Machines.ogg-944254142270014ad301f315338d10da.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

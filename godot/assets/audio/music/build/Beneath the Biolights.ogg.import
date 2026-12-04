@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ksc7x561y1qn"
+path="res://.godot/imported/Beneath the Biolights.ogg-82337c8f0af168084d387a2461d2bb35.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/build/Beneath the Biolights.ogg"
+dest_files=["res://.godot/imported/Beneath the Biolights.ogg-82337c8f0af168084d387a2461d2bb35.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,70 @@
+{
+  "index": 9,
+  "title": "A Light in the Void",
+  "phase": "build",
+  "bpm": 98,
+  "meter": "4/4",
+  "description": "A dark but centered melody; the raised leading tone appears only at the planned dominant cadence.",
+  "file": "build/09_a_light_in_the_void.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 16,
+      "start_bar": 8,
+      "start_seconds": 19.591836734693878
+    },
+    {
+      "name": "Answer B",
+      "bars": 8,
+      "start_bar": 24,
+      "start_seconds": 58.775510204081634
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 32,
+      "start_seconds": 78.36734693877551
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 97.95918367346938
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 117.55102040816327
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 137.14285714285714
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 64,
+      "start_seconds": 156.73469387755102
+    }
+  ],
+  "verification": {
+    "seconds": 180.3265306122449,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.163595199584961,
+    "rms_dbfs": -18.38103485107422,
+    "end_rms": 3.9798454963602126e-05,
+    "sha256": "6602896beeba02da322f04d316308aa896228aac49181359c2b18c58bab66188"
+  },
+  "pad_study": "pad_studies/build_09.ogg",
+  "melody_study": "melody_studies/build_09.ogg"
+}

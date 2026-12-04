@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://b1cr2y5st4l01"]
+
+[ext_resource type="PackedScene" uid="uid://b2krb2btwn06k" path="res://assets/scenes/entities/base_enemy.tscn" id="1_base"]
+[ext_resource type="SpriteFrames" path="res://assets/animations/slime_crystal.tres" id="2_cryst"]
+
+[node name="BaseEnemyCrystal" unique_id=421257193 instance=ExtResource("1_base")]
+
+[node name="Sprite" parent="." index="0" unique_id=2075354160]
+sprite_frames = ExtResource("2_cryst")
+frame_progress = 0.0

@@ -1,0 +1,70 @@
+{
+  "index": 2,
+  "title": "Beneath the Biolights",
+  "phase": "build",
+  "bpm": 100,
+  "meter": "4/4",
+  "description": "A compact glass hook with breathing space and a gentle, stepwise answer.",
+  "file": "build/02_beneath_the_biolights.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 16,
+      "start_bar": 8,
+      "start_seconds": 19.2
+    },
+    {
+      "name": "Answer B",
+      "bars": 8,
+      "start_bar": 24,
+      "start_seconds": 57.6
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 32,
+      "start_seconds": 76.8
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 96.0
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 115.2
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 134.4
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 64,
+      "start_seconds": 153.6
+    }
+  ],
+  "verification": {
+    "seconds": 176.8,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.2743492126464844,
+    "rms_dbfs": -18.35451316833496,
+    "end_rms": 3.159264088026248e-05,
+    "sha256": "e033fccc4c38783ae88647e9c1d6a75b194339b93f22145268ddb7f7b63506a7"
+  },
+  "pad_study": "pad_studies/build_02.ogg",
+  "melody_study": "melody_studies/build_02.ogg"
+}

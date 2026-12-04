@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bajh5dewbs3me"
+path="res://.godot/imported/Core Overdrive.ogg-acd9899171837344d09870f57ddca6da.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/combat/Core Overdrive.ogg"
+dest_files=["res://.godot/imported/Core Overdrive.ogg-acd9899171837344d09870f57ddca6da.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

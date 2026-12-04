@@ -1,0 +1,69 @@
+{
+  "index": 2,
+  "title": "Bioluminescent Breakout",
+  "phase": "combat",
+  "bpm": 136,
+  "meter": "4/4",
+  "key": "A aeolian",
+  "description": "Glowing bell melody and submerged pads; a spacious downtempo build and fluid breakbeat combat.",
+  "file": "combat/02_bioluminescent_breakout.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 16,
+      "start_seconds": 14.117647058823529
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 24,
+      "bars": 16,
+      "start_seconds": 42.35294117647059
+    },
+    {
+      "name": "Development",
+      "start_bar": 40,
+      "bars": 12,
+      "start_seconds": 70.58823529411765
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 52,
+      "bars": 12,
+      "start_seconds": 91.76470588235294
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 64,
+      "bars": 16,
+      "start_seconds": 112.94117647058823
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 80,
+      "bars": 12,
+      "start_seconds": 141.1764705882353
+    },
+    {
+      "name": "Coda",
+      "start_bar": 92,
+      "bars": 8,
+      "start_seconds": 162.35294117647058
+    }
+  ],
+  "verification": {
+    "seconds": 181.470589569161,
+    "sample_rate": 44100,
+    "peak_dbfs": -3.086769993817144,
+    "rms_dbfs": -18.030568104410534,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "c0cd4eb1578ed6e9cc105be9508279918a6c85e9e09747ca679524b482007407"
+  }
+}

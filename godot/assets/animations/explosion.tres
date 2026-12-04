@@ -1,38 +1,38 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://b4h8wd8qrckkj"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://da5dbgglfhu22"]
 
 [ext_resource type="Texture2D" uid="uid://dvxgnvep4svov" path="res://assets/sprites/explosion/sheet.png" id="1_tex"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_00"]
 atlas = ExtResource("1_tex")
-region = Rect2(0, 0, 32, 32)
+region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_01"]
 atlas = ExtResource("1_tex")
-region = Rect2(32, 0, 32, 32)
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_02"]
 atlas = ExtResource("1_tex")
-region = Rect2(64, 0, 32, 32)
+region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_03"]
 atlas = ExtResource("1_tex")
-region = Rect2(96, 0, 32, 32)
+region = Rect2(192, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_04"]
 atlas = ExtResource("1_tex")
-region = Rect2(128, 0, 32, 32)
+region = Rect2(256, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_05"]
 atlas = ExtResource("1_tex")
-region = Rect2(160, 0, 32, 32)
+region = Rect2(320, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_06"]
 atlas = ExtResource("1_tex")
-region = Rect2(192, 0, 32, 32)
+region = Rect2(384, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_07"]
 atlas = ExtResource("1_tex")
-region = Rect2(224, 0, 32, 32)
+region = Rect2(448, 0, 64, 64)
 
 [resource]
 animations = [{

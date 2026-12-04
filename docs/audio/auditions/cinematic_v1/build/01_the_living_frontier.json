@@ -1,0 +1,69 @@
+{
+  "index": 1,
+  "title": "The Living Frontier",
+  "phase": "build",
+  "bpm": 94,
+  "meter": "4/4",
+  "key": "D dorian",
+  "description": "Expansive Dorian frontier theme; answering guitar, warm synth horns, a hopeful final ascent.",
+  "file": "build/01_the_living_frontier.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 12,
+      "start_seconds": 20.425531914893618
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 20,
+      "bars": 12,
+      "start_seconds": 51.06382978723404
+    },
+    {
+      "name": "Development",
+      "start_bar": 32,
+      "bars": 8,
+      "start_seconds": 81.70212765957447
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 40,
+      "bars": 8,
+      "start_seconds": 102.12765957446808
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 48,
+      "bars": 8,
+      "start_seconds": 122.55319148936171
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 56,
+      "bars": 8,
+      "start_seconds": 142.9787234042553
+    },
+    {
+      "name": "Coda",
+      "start_bar": 64,
+      "bars": 4,
+      "start_seconds": 163.40425531914894
+    }
+  ],
+  "verification": {
+    "seconds": 178.61702947845805,
+    "sample_rate": 44100,
+    "peak_dbfs": -3.1748920900466207,
+    "rms_dbfs": -18.028438890541135,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "c4ce2a39a131bf6fa4417e76b84280125dfe0a3aef728e13d0527a00614e81a1"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "index": 3,
+  "title": "A Garden of Machines \u2014 Rewritten",
+  "phase": "build",
+  "bpm": 92,
+  "meter": "4/4",
+  "description": "Recomposed in clear F major and 4/4: a small piano idea, familiar return, resolved answer.",
+  "file": "build/03_a_garden_of_machines___rewritten.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 8,
+      "start_bar": 8,
+      "start_seconds": 20.869565217391305
+    },
+    {
+      "name": "Answer B",
+      "bars": 8,
+      "start_bar": 16,
+      "start_seconds": 41.73913043478261
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 24,
+      "start_seconds": 62.608695652173914
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 32,
+      "start_seconds": 83.47826086956522
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 104.34782608695652
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 125.21739130434783
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 146.08695652173913
+    }
+  ],
+  "verification": {
+    "seconds": 170.9565306122449,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.2821335792541504,
+    "rms_dbfs": -18.31805419921875,
+    "end_rms": 0.0,
+    "sha256": "78f3e1673cdcc78a3429ccb0ef45879db262836e53db8f1dab96d660a56d6281"
+  },
+  "pad_study": "pad_studies/build_03.ogg",
+  "melody_study": "melody_studies/build_03.ogg"
+}

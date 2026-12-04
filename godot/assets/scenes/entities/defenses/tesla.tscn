@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://c3tesla4def01"]
+
+[ext_resource type="PackedScene" uid="uid://b5hdin2hdvuxv" path="res://assets/scenes/entities/base_defense.tscn" id="1_base"]
+
+[node name="TeslaDefense" unique_id=987123401 instance=ExtResource("1_base")]
+defense_type = 3
+range_tiles = 2.6
+damage = 38
+rotation_speed = 14.0

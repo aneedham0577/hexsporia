@@ -1,0 +1,7453 @@
+{
+  "title": "Against All Odds",
+  "spec": {
+    "title": "Against All Odds",
+    "bpm": 132,
+    "root": 43,
+    "voice": "round",
+    "pad": "choir",
+    "style": "anthem",
+    "counts": [
+      2,
+      4,
+      6,
+      2,
+      8,
+      8
+    ],
+    "chords": [
+      [
+        0,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "phrases": [
+      "7:1 12:1.5 10:.5 7:1",
+      "8:1 12:1 15:2",
+      "15:1.5 12:.5 8:1 7:1",
+      "10:1 7:1 3:2",
+      "10:.5 12:.5 14:1 17:1 14:1",
+      "15:2 12:1 8:1",
+      "14:1 11:1 7:1 2:1",
+      "3:1 2:1 12:2"
+    ],
+    "description": "Hopeful cinematic anthem: a broad rising theme, rolling tom crescendo, full octave melody return and an expansive final title chord."
+  },
+  "seconds": 60,
+  "sections": [
+    {
+      "name": "Immediate hook",
+      "start_seconds": 0.0,
+      "bars": 2
+    },
+    {
+      "name": "Mechanic reveal",
+      "start_seconds": 3.6363636363636362,
+      "bars": 4
+    },
+    {
+      "name": "Momentum / development",
+      "start_seconds": 10.909090909090908,
+      "bars": 6
+    },
+    {
+      "name": "Contrast / merge reveal",
+      "start_seconds": 21.818181818181817,
+      "bars": 2
+    },
+    {
+      "name": "Escalation",
+      "start_seconds": 25.454545454545453,
+      "bars": 8
+    },
+    {
+      "name": "Full payoff",
+      "start_seconds": 40.0,
+      "bars": 8
+    },
+    {
+      "name": "HEXSPORIA / title and CTA",
+      "start_seconds": 54.54545454545455
+    }
+  ],
+  "events": [
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 0.0,
+      "duration": 0.4181818181818182,
+      "gain": 0.22644,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 0.45454545454545453,
+      "duration": 0.6272727272727272,
+      "gain": 0.22644,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 65,
+      "seconds": 1.1363636363636362,
+      "duration": 0.2090909090909091,
+      "gain": 0.22644,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 1.3636363636363635,
+      "duration": 0.4181818181818182,
+      "gain": 0.22644,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "percussion",
+      "pitch": 35,
+      "seconds": 0.0,
+      "duration": 0.1,
+      "gain": 0.24,
+      "kind": "impact"
+    },
+    {
+      "role": "round",
+      "pitch": 63,
+      "seconds": 1.8181818181818181,
+      "duration": 0.4181818181818182,
+      "gain": 0.22644,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 2.2727272727272725,
+      "duration": 0.4181818181818182,
+      "gain": 0.22644,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 70,
+      "seconds": 2.727272727272727,
+      "duration": 0.8363636363636364,
+      "gain": 0.22644,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 3.6363636363636362,
+      "duration": 0.4181818181818182,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 4.090909090909091,
+      "duration": 0.6272727272727272,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 65,
+      "seconds": 4.7727272727272725,
+      "duration": 0.2090909090909091,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 5.0,
+      "duration": 0.4181818181818182,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 3.6363636363636362,
+      "duration": 0.6818181818181818,
+      "gain": 0.17759999999999998,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 4.545454545454545,
+      "duration": 0.6818181818181818,
+      "gain": 0.17759999999999998,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 3.6363636363636362,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 4.318181818181818,
+      "duration": 0.1,
+      "gain": 0.14976,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 5.227272727272727,
+      "duration": 0.1,
+      "gain": 0.14976,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 3.6363636363636362,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 4.090909090909091,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 4.545454545454545,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 5.0,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 35,
+      "seconds": 3.6363636363636362,
+      "duration": 0.1,
+      "gain": 0.37,
+      "kind": "impact"
+    },
+    {
+      "role": "round",
+      "pitch": 63,
+      "seconds": 5.454545454545454,
+      "duration": 0.4181818181818182,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 5.909090909090908,
+      "duration": 0.4181818181818182,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 70,
+      "seconds": 6.363636363636363,
+      "duration": 0.8363636363636364,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 36,
+      "seconds": 5.454545454545454,
+      "duration": 0.6818181818181818,
+      "gain": 0.17759999999999998,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 36,
+      "seconds": 6.363636363636363,
+      "duration": 0.6818181818181818,
+      "gain": 0.17759999999999998,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 5.454545454545454,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 6.136363636363636,
+      "duration": 0.1,
+      "gain": 0.14976,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 7.045454545454545,
+      "duration": 0.1,
+      "gain": 0.14976,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 5.454545454545454,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 5.909090909090908,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 6.363636363636363,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 6.8181818181818175,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 70,
+      "seconds": 7.2727272727272725,
+      "duration": 0.6272727272727272,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 7.954545454545454,
+      "duration": 0.2090909090909091,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 63,
+      "seconds": 8.181818181818182,
+      "duration": 0.4181818181818182,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 8.636363636363637,
+      "duration": 0.4181818181818182,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 7.2727272727272725,
+      "duration": 0.6818181818181818,
+      "gain": 0.17759999999999998,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 8.181818181818182,
+      "duration": 0.6818181818181818,
+      "gain": 0.17759999999999998,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 7.2727272727272725,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 7.954545454545454,
+      "duration": 0.1,
+      "gain": 0.14976,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 8.863636363636363,
+      "duration": 0.1,
+      "gain": 0.14976,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 7.2727272727272725,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 7.727272727272727,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 8.181818181818182,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 8.636363636363637,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 65,
+      "seconds": 9.09090909090909,
+      "duration": 0.4181818181818182,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 9.545454545454545,
+      "duration": 0.4181818181818182,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 58,
+      "seconds": 9.999999999999998,
+      "duration": 0.8363636363636364,
+      "gain": 0.31967999999999996,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 34,
+      "seconds": 9.09090909090909,
+      "duration": 0.6818181818181818,
+      "gain": 0.17759999999999998,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 34,
+      "seconds": 9.999999999999998,
+      "duration": 0.6818181818181818,
+      "gain": 0.17759999999999998,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 9.09090909090909,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 9.772727272727272,
+      "duration": 0.1,
+      "gain": 0.14976,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 10.68181818181818,
+      "duration": 0.1,
+      "gain": 0.14976,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 9.09090909090909,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 9.545454545454545,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 9.999999999999998,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 10.454545454545453,
+      "duration": 0.1,
+      "gain": 0.053040000000000004,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 65,
+      "seconds": 10.909090909090908,
+      "duration": 0.2090909090909091,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 11.136363636363635,
+      "duration": 0.2090909090909091,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 69,
+      "seconds": 11.363636363636363,
+      "duration": 0.4181818181818182,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 72,
+      "seconds": 11.818181818181817,
+      "duration": 0.4181818181818182,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 69,
+      "seconds": 12.272727272727272,
+      "duration": 0.4181818181818182,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 41,
+      "seconds": 10.909090909090908,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 41,
+      "seconds": 11.818181818181817,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 10.909090909090908,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 11.136363636363635,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 11.363636363636363,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 11.59090909090909,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 11.818181818181817,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 12.045454545454545,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 12.272727272727272,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 12.5,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 10.909090909090908,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 11.818181818181817,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 11.818181818181817,
+      "duration": 0.1,
+      "gain": 0.3315,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 11.59090909090909,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 12.5,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 10.909090909090908,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 11.363636363636363,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 11.818181818181817,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 12.272727272727272,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 35,
+      "seconds": 10.909090909090908,
+      "duration": 0.1,
+      "gain": 0.37,
+      "kind": "impact"
+    },
+    {
+      "role": "percussion",
+      "pitch": 49,
+      "seconds": 10.909090909090908,
+      "duration": 0.1,
+      "gain": 0.25,
+      "kind": "crash"
+    },
+    {
+      "role": "round",
+      "pitch": 70,
+      "seconds": 12.727272727272727,
+      "duration": 0.8363636363636364,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 13.636363636363635,
+      "duration": 0.4181818181818182,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 63,
+      "seconds": 14.09090909090909,
+      "duration": 0.4181818181818182,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 12.727272727272727,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 13.636363636363635,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 12.727272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 12.954545454545453,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 13.181818181818182,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 13.409090909090908,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 13.636363636363635,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 13.863636363636363,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 14.09090909090909,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 14.318181818181817,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 12.727272727272727,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 13.636363636363635,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 13.636363636363635,
+      "duration": 0.1,
+      "gain": 0.3315,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 13.409090909090908,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 14.318181818181817,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 12.727272727272727,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 13.181818181818182,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 13.636363636363635,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 14.09090909090909,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "bass",
+      "pitch": 38,
+      "seconds": 14.545454545454545,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 38,
+      "seconds": 15.454545454545453,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 14.545454545454545,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 14.772727272727272,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 15.0,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 15.227272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 15.454545454545453,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 15.681818181818182,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 15.909090909090908,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 16.136363636363637,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 14.545454545454545,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 15.454545454545453,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 15.454545454545453,
+      "duration": 0.1,
+      "gain": 0.3315,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 15.227272727272727,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 16.136363636363637,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 14.545454545454545,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 15.0,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 15.454545454545453,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 15.909090909090908,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 16.363636363636363,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 17.272727272727273,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 16.363636363636363,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 16.59090909090909,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 16.818181818181817,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 17.045454545454547,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 17.272727272727273,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 17.5,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 17.727272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 17.954545454545453,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 16.363636363636363,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 17.272727272727273,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 17.272727272727273,
+      "duration": 0.1,
+      "gain": 0.3315,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 17.045454545454547,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 17.954545454545453,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 16.363636363636363,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 16.818181818181817,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 17.272727272727273,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 17.727272727272727,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 18.18181818181818,
+      "duration": 0.4181818181818182,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 18.636363636363633,
+      "duration": 0.6272727272727272,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 65,
+      "seconds": 19.318181818181817,
+      "duration": 0.2090909090909091,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 19.545454545454543,
+      "duration": 0.4181818181818182,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 18.18181818181818,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 19.09090909090909,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 18.18181818181818,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 18.409090909090907,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 18.636363636363633,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 18.863636363636363,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 19.09090909090909,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 19.318181818181817,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 19.545454545454543,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 19.77272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 18.18181818181818,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 19.09090909090909,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 19.09090909090909,
+      "duration": 0.1,
+      "gain": 0.3315,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 18.863636363636363,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 19.77272727272727,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 18.18181818181818,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 18.636363636363633,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 19.09090909090909,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 19.545454545454543,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 63,
+      "seconds": 20.0,
+      "duration": 0.4181818181818182,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 20.454545454545453,
+      "duration": 0.4181818181818182,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 70,
+      "seconds": 20.90909090909091,
+      "duration": 0.8363636363636364,
+      "gain": 0.45288,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 36,
+      "seconds": 20.0,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 36,
+      "seconds": 20.90909090909091,
+      "duration": 0.6818181818181818,
+      "gain": 0.2516,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 60,
+      "seconds": 20.0,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 20.227272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 20.454545454545453,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 20.681818181818183,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 60,
+      "seconds": 20.90909090909091,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 21.136363636363637,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 21.363636363636363,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 21.59090909090909,
+      "duration": 0.13636363636363635,
+      "gain": 0.05780000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 20.0,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 20.90909090909091,
+      "duration": 0.1,
+      "gain": 0.44200000000000006,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 20.90909090909091,
+      "duration": 0.1,
+      "gain": 0.3315,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 20.681818181818183,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 21.59090909090909,
+      "duration": 0.1,
+      "gain": 0.21216000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 20.0,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 20.454545454545453,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 20.90909090909091,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 21.363636363636363,
+      "duration": 0.1,
+      "gain": 0.07514000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "piano",
+      "pitch": 62,
+      "seconds": 21.818181818181817,
+      "duration": 0.4181818181818182,
+      "gain": 0.21312,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "piano",
+      "pitch": 67,
+      "seconds": 22.27272727272727,
+      "duration": 0.6272727272727272,
+      "gain": 0.21312,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "piano",
+      "pitch": 65,
+      "seconds": 22.954545454545453,
+      "duration": 0.2090909090909091,
+      "gain": 0.21312,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "piano",
+      "pitch": 62,
+      "seconds": 23.18181818181818,
+      "duration": 0.4181818181818182,
+      "gain": 0.21312,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "percussion",
+      "pitch": 35,
+      "seconds": 21.818181818181817,
+      "duration": 0.1,
+      "gain": 0.37,
+      "kind": "impact"
+    },
+    {
+      "role": "piano",
+      "pitch": 63,
+      "seconds": 23.636363636363637,
+      "duration": 0.4181818181818182,
+      "gain": 0.21312,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "piano",
+      "pitch": 67,
+      "seconds": 24.09090909090909,
+      "duration": 0.4181818181818182,
+      "gain": 0.21312,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "piano",
+      "pitch": 70,
+      "seconds": 24.545454545454547,
+      "duration": 0.8363636363636364,
+      "gain": 0.21312,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 41,
+      "seconds": 25.454545454545453,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 41,
+      "seconds": 26.363636363636363,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 25.454545454545453,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 25.68181818181818,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 25.909090909090907,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 26.136363636363637,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 26.363636363636363,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 26.59090909090909,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 26.818181818181817,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 27.045454545454543,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 25.454545454545453,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 26.363636363636363,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 26.363636363636363,
+      "duration": 0.1,
+      "gain": 0.38025,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 25.795454545454543,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 26.136363636363637,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 26.704545454545453,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 27.045454545454543,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 25.454545454545453,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 25.909090909090907,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 26.363636363636363,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 26.818181818181817,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 35,
+      "seconds": 25.454545454545453,
+      "duration": 0.1,
+      "gain": 0.37,
+      "kind": "impact"
+    },
+    {
+      "role": "percussion",
+      "pitch": 49,
+      "seconds": 25.454545454545453,
+      "duration": 0.1,
+      "gain": 0.25,
+      "kind": "crash"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 27.272727272727273,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 28.181818181818183,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 27.272727272727273,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 27.5,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 27.727272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 27.954545454545457,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 28.181818181818183,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 28.40909090909091,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 28.636363636363637,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 28.863636363636363,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 27.272727272727273,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 28.181818181818183,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 28.181818181818183,
+      "duration": 0.1,
+      "gain": 0.38025,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 27.613636363636363,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 27.954545454545457,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 28.522727272727273,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 28.863636363636363,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 27.272727272727273,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 27.727272727272727,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 28.181818181818183,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 28.636363636363637,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "bass",
+      "pitch": 38,
+      "seconds": 29.09090909090909,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 38,
+      "seconds": 30.0,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 29.09090909090909,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 29.318181818181817,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 29.545454545454543,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 29.772727272727273,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 30.0,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 30.227272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 30.454545454545453,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 30.68181818181818,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 29.09090909090909,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 30.0,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 30.0,
+      "duration": 0.1,
+      "gain": 0.38025,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 29.43181818181818,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 29.772727272727273,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 30.34090909090909,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 30.68181818181818,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 29.09090909090909,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 29.545454545454543,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 30.0,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 30.454545454545453,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 30.909090909090907,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 31.818181818181817,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 30.909090909090907,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 31.136363636363633,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 31.36363636363636,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 31.59090909090909,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 31.818181818181817,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 32.04545454545454,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 32.27272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 32.5,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 30.909090909090907,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 31.818181818181817,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 31.818181818181817,
+      "duration": 0.1,
+      "gain": 0.38025,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 31.249999999999996,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 31.59090909090909,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 32.15909090909091,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 32.5,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 30.909090909090907,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 31.36363636363636,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 31.818181818181817,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 32.27272727272727,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 32.27272727272727,
+      "duration": 0.1,
+      "gain": 0.22815000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 32.38636363636364,
+      "duration": 0.1,
+      "gain": 0.22815000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 32.5,
+      "duration": 0.1,
+      "gain": 0.22815000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 32.61363636363637,
+      "duration": 0.1,
+      "gain": 0.22815000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 32.72727272727273,
+      "duration": 0.4181818181818182,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 33.18181818181818,
+      "duration": 0.6272727272727272,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 65,
+      "seconds": 33.86363636363636,
+      "duration": 0.2090909090909091,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 34.09090909090909,
+      "duration": 0.4181818181818182,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 32.72727272727273,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 33.63636363636363,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 32.72727272727273,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 32.95454545454545,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 33.18181818181818,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 33.40909090909091,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 33.63636363636363,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 33.86363636363636,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 34.09090909090909,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 34.31818181818182,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 32.72727272727273,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 33.63636363636363,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 33.63636363636363,
+      "duration": 0.1,
+      "gain": 0.38025,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 33.06818181818182,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 33.40909090909091,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 33.97727272727273,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 34.31818181818182,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 32.72727272727273,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 33.18181818181818,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 33.63636363636363,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 34.09090909090909,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 63,
+      "seconds": 34.54545454545455,
+      "duration": 0.4181818181818182,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 35.0,
+      "duration": 0.4181818181818182,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 70,
+      "seconds": 35.45454545454545,
+      "duration": 0.8363636363636364,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 36,
+      "seconds": 34.54545454545455,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 36,
+      "seconds": 35.45454545454545,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 60,
+      "seconds": 34.54545454545455,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 34.77272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 35.0,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 35.22727272727273,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 60,
+      "seconds": 35.45454545454545,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 35.68181818181818,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 35.909090909090914,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 36.13636363636364,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 34.54545454545455,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 35.45454545454545,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 35.45454545454545,
+      "duration": 0.1,
+      "gain": 0.38025,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 34.88636363636364,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 35.22727272727273,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 35.79545454545455,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 36.13636363636364,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 34.54545454545455,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 35.0,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 35.45454545454545,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 35.909090909090914,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 70,
+      "seconds": 36.36363636363636,
+      "duration": 0.6272727272727272,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 37.04545454545454,
+      "duration": 0.2090909090909091,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 63,
+      "seconds": 37.272727272727266,
+      "duration": 0.4181818181818182,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 37.72727272727273,
+      "duration": 0.4181818181818182,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 36.36363636363636,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 37.272727272727266,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 36.36363636363636,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 36.590909090909086,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 36.81818181818181,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 37.04545454545454,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 37.272727272727266,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 37.49999999999999,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 37.72727272727273,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 37.95454545454545,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 36.36363636363636,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 37.272727272727266,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 37.272727272727266,
+      "duration": 0.1,
+      "gain": 0.38025,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 36.70454545454545,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 37.04545454545454,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 37.61363636363636,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 37.95454545454545,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 36.36363636363636,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 36.81818181818181,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 37.272727272727266,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 37.72727272727273,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 65,
+      "seconds": 38.18181818181818,
+      "duration": 0.4181818181818182,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 38.63636363636363,
+      "duration": 0.4181818181818182,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 58,
+      "seconds": 39.090909090909086,
+      "duration": 0.8363636363636364,
+      "gain": 0.51948,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 34,
+      "seconds": 38.18181818181818,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 34,
+      "seconds": 39.090909090909086,
+      "duration": 0.6818181818181818,
+      "gain": 0.2886,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 38.18181818181818,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 38.40909090909091,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 38.63636363636363,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 38.86363636363636,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 39.090909090909086,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 39.31818181818181,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 39.54545454545455,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 39.77272727272727,
+      "duration": 0.13636363636363635,
+      "gain": 0.06630000000000001,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 38.18181818181818,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 39.090909090909086,
+      "duration": 0.1,
+      "gain": 0.507,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 39.090909090909086,
+      "duration": 0.1,
+      "gain": 0.38025,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 38.52272727272727,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 38.86363636363636,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 39.43181818181818,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 39.77272727272727,
+      "duration": 0.1,
+      "gain": 0.24336,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 38.18181818181818,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 38.63636363636363,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 39.090909090909086,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 39.54545454545455,
+      "duration": 0.1,
+      "gain": 0.08619,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 39.54545454545455,
+      "duration": 0.1,
+      "gain": 0.22815000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 39.659090909090914,
+      "duration": 0.1,
+      "gain": 0.22815000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 39.77272727272727,
+      "duration": 0.1,
+      "gain": 0.22815000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 39.88636363636364,
+      "duration": 0.1,
+      "gain": 0.22815000000000002,
+      "kind": "tom"
+    },
+    {
+      "role": "round",
+      "pitch": 77,
+      "seconds": 40.0,
+      "duration": 0.2090909090909091,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 65,
+      "seconds": 40.0,
+      "duration": 0.22272727272727272,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 79,
+      "seconds": 40.22727272727273,
+      "duration": 0.2090909090909091,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 67,
+      "seconds": 40.22727272727273,
+      "duration": 0.22272727272727272,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 81,
+      "seconds": 40.45454545454545,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 69,
+      "seconds": 40.45454545454545,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 84,
+      "seconds": 40.90909090909091,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 72,
+      "seconds": 40.90909090909091,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 81,
+      "seconds": 41.36363636363637,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 69,
+      "seconds": 41.36363636363637,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 41,
+      "seconds": 40.0,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 41,
+      "seconds": 40.90909090909091,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 40.0,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 40.11363636363637,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 40.22727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 40.34090909090909,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 40.45454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 40.56818181818182,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 40.68181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 40.79545454545455,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 40.90909090909091,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 41.02272727272727,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 41.13636363636363,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 41.25,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 41.36363636363637,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 41.47727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 72,
+      "seconds": 41.59090909090909,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 41.70454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 40.0,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 40.90909090909091,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 40.90909090909091,
+      "duration": 0.1,
+      "gain": 0.48750000000000004,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 40.34090909090909,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 40.68181818181818,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 41.25,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 41.59090909090909,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 40.0,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 40.22727272727273,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 40.45454545454545,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 40.68181818181818,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 40.90909090909091,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 41.13636363636363,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 41.36363636363637,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 41.59090909090909,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 35,
+      "seconds": 40.0,
+      "duration": 0.1,
+      "gain": 0.37,
+      "kind": "impact"
+    },
+    {
+      "role": "percussion",
+      "pitch": 49,
+      "seconds": 40.0,
+      "duration": 0.1,
+      "gain": 0.25,
+      "kind": "crash"
+    },
+    {
+      "role": "round",
+      "pitch": 82,
+      "seconds": 41.81818181818182,
+      "duration": 0.8363636363636364,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 70,
+      "seconds": 41.81818181818182,
+      "duration": 0.8909090909090909,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 79,
+      "seconds": 42.72727272727273,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 67,
+      "seconds": 42.72727272727273,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 75,
+      "seconds": 43.18181818181819,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 63,
+      "seconds": 43.18181818181819,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 41.81818181818182,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 42.72727272727273,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 41.81818181818182,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 41.93181818181819,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 42.04545454545455,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 42.159090909090914,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 42.27272727272727,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 42.38636363636364,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 42.5,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 42.61363636363637,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 42.72727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 42.84090909090909,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 42.95454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 43.06818181818182,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 43.18181818181819,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 43.29545454545455,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 43.409090909090914,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 43.52272727272727,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 41.81818181818182,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 42.72727272727273,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 42.72727272727273,
+      "duration": 0.1,
+      "gain": 0.48750000000000004,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 42.159090909090914,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 42.5,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 43.06818181818182,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 43.409090909090914,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 41.81818181818182,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 42.04545454545455,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 42.27272727272727,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 42.5,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 42.72727272727273,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 42.95454545454545,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 43.18181818181819,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 43.409090909090914,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 81,
+      "seconds": 43.63636363636363,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 69,
+      "seconds": 43.63636363636363,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 78,
+      "seconds": 44.090909090909086,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 66,
+      "seconds": 44.090909090909086,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 74,
+      "seconds": 44.54545454545454,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 62,
+      "seconds": 44.54545454545454,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 69,
+      "seconds": 45.0,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 57,
+      "seconds": 45.0,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 38,
+      "seconds": 43.63636363636363,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 38,
+      "seconds": 44.54545454545454,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 43.63636363636363,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 43.75,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 43.86363636363636,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 43.97727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 44.090909090909086,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 44.20454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 44.31818181818181,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 44.43181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 44.54545454545454,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 44.65909090909091,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 44.772727272727266,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 44.88636363636363,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 45.0,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 45.11363636363636,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 69,
+      "seconds": 45.22727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 66,
+      "seconds": 45.340909090909086,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 43.63636363636363,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 44.54545454545454,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 44.54545454545454,
+      "duration": 0.1,
+      "gain": 0.48750000000000004,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 43.97727272727273,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 44.31818181818181,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 44.88636363636363,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 45.22727272727273,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 43.63636363636363,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 43.86363636363636,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 44.090909090909086,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 44.31818181818181,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 44.54545454545454,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 44.772727272727266,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 45.0,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 45.22727272727273,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 70,
+      "seconds": 45.45454545454545,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 58,
+      "seconds": 45.45454545454545,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 69,
+      "seconds": 45.90909090909091,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 57,
+      "seconds": 45.90909090909091,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 79,
+      "seconds": 46.36363636363636,
+      "duration": 0.8363636363636364,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 67,
+      "seconds": 46.36363636363636,
+      "duration": 0.8909090909090909,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 45.45454545454545,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 46.36363636363636,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 45.45454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 45.56818181818182,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 45.68181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 45.79545454545455,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 45.90909090909091,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 46.02272727272727,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 46.13636363636363,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 46.25,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 46.36363636363636,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 46.47727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 46.590909090909086,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 46.70454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 46.81818181818182,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 46.93181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 47.04545454545455,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 47.15909090909091,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 45.45454545454545,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 46.36363636363636,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 46.36363636363636,
+      "duration": 0.1,
+      "gain": 0.48750000000000004,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 45.79545454545455,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 46.13636363636363,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 46.70454545454545,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 47.04545454545455,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 45.45454545454545,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 45.68181818181818,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 45.90909090909091,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 46.13636363636363,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 46.36363636363636,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 46.590909090909086,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 46.81818181818182,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 47.04545454545455,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 46.81818181818182,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 46.875,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 46.93181818181819,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 46.98863636363637,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 47.04545454545455,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 47.10227272727273,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 47.159090909090914,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 47.21590909090909,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "round",
+      "pitch": 74,
+      "seconds": 47.27272727272727,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 62,
+      "seconds": 47.27272727272727,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 79,
+      "seconds": 47.72727272727273,
+      "duration": 0.6272727272727272,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 67,
+      "seconds": 47.72727272727273,
+      "duration": 0.6681818181818181,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 77,
+      "seconds": 48.40909090909091,
+      "duration": 0.2090909090909091,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 65,
+      "seconds": 48.40909090909091,
+      "duration": 0.22272727272727272,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 74,
+      "seconds": 48.63636363636364,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 62,
+      "seconds": 48.63636363636364,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 47.27272727272727,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 48.18181818181818,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 47.27272727272727,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 47.38636363636364,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 47.5,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 47.61363636363637,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 47.72727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 47.84090909090909,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 47.95454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 48.06818181818182,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 48.18181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 48.29545454545455,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 48.40909090909091,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 48.52272727272727,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 55,
+      "seconds": 48.63636363636364,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 48.75,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 48.86363636363637,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 48.97727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 47.27272727272727,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 48.18181818181818,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 48.18181818181818,
+      "duration": 0.1,
+      "gain": 0.48750000000000004,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 47.61363636363637,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 47.95454545454545,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 48.52272727272727,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 48.86363636363637,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 47.27272727272727,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 47.5,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 47.72727272727273,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 47.95454545454545,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 48.18181818181818,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 48.40909090909091,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 48.63636363636364,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 48.86363636363637,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 75,
+      "seconds": 49.090909090909086,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 63,
+      "seconds": 49.090909090909086,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 79,
+      "seconds": 49.54545454545454,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 67,
+      "seconds": 49.54545454545454,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 82,
+      "seconds": 49.99999999999999,
+      "duration": 0.8363636363636364,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 70,
+      "seconds": 49.99999999999999,
+      "duration": 0.8909090909090909,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 36,
+      "seconds": 49.090909090909086,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 36,
+      "seconds": 49.99999999999999,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 60,
+      "seconds": 49.090909090909086,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 49.20454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 49.31818181818181,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 49.43181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 60,
+      "seconds": 49.54545454545454,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 49.65909090909091,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 49.772727272727266,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 49.88636363636363,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 60,
+      "seconds": 49.99999999999999,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 50.11363636363636,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 50.22727272727272,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 50.340909090909086,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 60,
+      "seconds": 50.45454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 50.56818181818181,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 50.68181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 50.79545454545454,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 49.090909090909086,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 49.99999999999999,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 49.99999999999999,
+      "duration": 0.1,
+      "gain": 0.48750000000000004,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 49.43181818181818,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 49.772727272727266,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 50.340909090909086,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 50.68181818181818,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 49.090909090909086,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 49.31818181818181,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 49.54545454545454,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 49.772727272727266,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 49.99999999999999,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 50.22727272727272,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 50.45454545454545,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 50.68181818181818,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 82,
+      "seconds": 50.90909090909091,
+      "duration": 0.6272727272727272,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 70,
+      "seconds": 50.90909090909091,
+      "duration": 0.6681818181818181,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 79,
+      "seconds": 51.590909090909086,
+      "duration": 0.2090909090909091,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 67,
+      "seconds": 51.590909090909086,
+      "duration": 0.22272727272727272,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 75,
+      "seconds": 51.81818181818181,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 63,
+      "seconds": 51.81818181818181,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 74,
+      "seconds": 52.27272727272727,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 62,
+      "seconds": 52.27272727272727,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 50.90909090909091,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 39,
+      "seconds": 51.81818181818181,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 50.90909090909091,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 51.02272727272727,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 51.13636363636363,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 51.25,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 51.36363636363636,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 51.47727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 51.590909090909086,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 51.70454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 51.81818181818181,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 51.93181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 52.04545454545454,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 52.15909090909091,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 63,
+      "seconds": 52.27272727272727,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 52.38636363636363,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 70,
+      "seconds": 52.5,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 67,
+      "seconds": 52.61363636363636,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 50.90909090909091,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 51.81818181818181,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 51.81818181818181,
+      "duration": 0.1,
+      "gain": 0.48750000000000004,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 51.25,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 51.590909090909086,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 52.15909090909091,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 52.5,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 50.90909090909091,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 51.13636363636363,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 51.36363636363636,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 51.590909090909086,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 51.81818181818181,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 52.04545454545454,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 52.27272727272727,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 52.5,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "round",
+      "pitch": 77,
+      "seconds": 52.72727272727273,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 65,
+      "seconds": 52.72727272727273,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 74,
+      "seconds": 53.18181818181818,
+      "duration": 0.4181818181818182,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 62,
+      "seconds": 53.18181818181818,
+      "duration": 0.44545454545454544,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 70,
+      "seconds": 53.63636363636363,
+      "duration": 0.8363636363636364,
+      "gain": 0.666,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "strings",
+      "pitch": 58,
+      "seconds": 53.63636363636363,
+      "duration": 0.8909090909090909,
+      "gain": 0.216,
+      "pan": -0.2,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 34,
+      "seconds": 52.72727272727273,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "bass",
+      "pitch": 34,
+      "seconds": 53.63636363636363,
+      "duration": 0.6818181818181818,
+      "gain": 0.37,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 52.72727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 52.84090909090909,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 52.95454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 53.06818181818182,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 53.18181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 53.29545454545455,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 53.40909090909091,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 53.52272727272727,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 53.63636363636363,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 53.75,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 53.86363636363636,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 53.97727272727273,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 58,
+      "seconds": 54.09090909090909,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 54.20454545454545,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 65,
+      "seconds": 54.31818181818182,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": 0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "pluck",
+      "pitch": 62,
+      "seconds": 54.43181818181818,
+      "duration": 0.06818181818181818,
+      "gain": 0.085,
+      "pan": -0.35,
+      "layer": "harmony"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 52.72727272727273,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 36,
+      "seconds": 53.63636363636363,
+      "duration": 0.1,
+      "gain": 0.65,
+      "kind": "kick"
+    },
+    {
+      "role": "percussion",
+      "pitch": 38,
+      "seconds": 53.63636363636363,
+      "duration": 0.1,
+      "gain": 0.48750000000000004,
+      "kind": "snare"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 53.06818181818182,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 53.40909090909091,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 53.97727272727273,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 54.31818181818182,
+      "duration": 0.1,
+      "gain": 0.312,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 52.72727272727273,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 52.95454545454545,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 53.18181818181818,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 53.40909090909091,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 53.63636363636363,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 53.86363636363636,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 54.09090909090909,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 42,
+      "seconds": 54.31818181818182,
+      "duration": 0.1,
+      "gain": 0.11050000000000001,
+      "kind": "hat"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 54.09090909090909,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 54.14772727272727,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 54.20454545454546,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 54.26136363636364,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 54.31818181818182,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 54.375,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 54.43181818181819,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "percussion",
+      "pitch": 45,
+      "seconds": 54.48863636363637,
+      "duration": 0.1,
+      "gain": 0.29250000000000004,
+      "kind": "tom"
+    },
+    {
+      "role": "round",
+      "pitch": 55,
+      "seconds": 54.54545454545455,
+      "duration": 1.5,
+      "gain": 0.234,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 59,
+      "seconds": 54.54545454545455,
+      "duration": 1.5,
+      "gain": 0.234,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 62,
+      "seconds": 54.54545454545455,
+      "duration": 1.5,
+      "gain": 0.234,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "round",
+      "pitch": 67,
+      "seconds": 54.54545454545455,
+      "duration": 1.5,
+      "gain": 0.234,
+      "pan": 0,
+      "layer": "theme"
+    },
+    {
+      "role": "bass",
+      "pitch": 31,
+      "seconds": 54.54545454545455,
+      "duration": 2.0,
+      "gain": 0.38,
+      "pan": 0,
+      "layer": "bass"
+    },
+    {
+      "role": "percussion",
+      "pitch": 35,
+      "seconds": 54.54545454545455,
+      "duration": 0.1,
+      "gain": 0.52,
+      "kind": "impact"
+    },
+    {
+      "role": "percussion",
+      "pitch": 49,
+      "seconds": 54.54545454545455,
+      "duration": 0.1,
+      "gain": 0.24,
+      "kind": "crash"
+    },
+    {
+      "role": "choir",
+      "pitch": 58,
+      "seconds": 0.0,
+      "duration": 1.8981818181818182,
+      "gain": 0.048,
+      "velocity": 65,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 0.0,
+      "duration": 1.8981818181818182,
+      "gain": 0.048,
+      "velocity": 65,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 55,
+      "seconds": 0.0,
+      "duration": 1.8981818181818182,
+      "gain": 0.048,
+      "velocity": 65,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 67,
+      "seconds": 1.8181818181818181,
+      "duration": 1.8981818181818182,
+      "gain": 0.048,
+      "velocity": 65,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 60,
+      "seconds": 1.8181818181818181,
+      "duration": 1.8981818181818182,
+      "gain": 0.048,
+      "velocity": 65,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 63,
+      "seconds": 1.8181818181818181,
+      "duration": 1.8981818181818182,
+      "gain": 0.048,
+      "velocity": 65,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 58,
+      "seconds": 3.6363636363636362,
+      "duration": 1.898181818181818,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 3.6363636363636362,
+      "duration": 1.898181818181818,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 55,
+      "seconds": 3.6363636363636362,
+      "duration": 1.898181818181818,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 60,
+      "seconds": 5.454545454545454,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 67,
+      "seconds": 5.454545454545454,
+      "duration": 3.716363636363636,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 63,
+      "seconds": 5.454545454545454,
+      "duration": 3.716363636363636,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 70,
+      "seconds": 7.2727272727272725,
+      "duration": 1.8981818181818175,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 65,
+      "seconds": 9.09090909090909,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 58,
+      "seconds": 9.09090909090909,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 9.09090909090909,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 70,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 57,
+      "seconds": 10.909090909090908,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 60,
+      "seconds": 10.909090909090908,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 53,
+      "seconds": 10.909090909090908,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 58,
+      "seconds": 12.727272727272727,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 51,
+      "seconds": 12.727272727272727,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 55,
+      "seconds": 12.727272727272727,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 57,
+      "seconds": 14.545454545454545,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 50,
+      "seconds": 14.545454545454545,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 54,
+      "seconds": 14.545454545454545,
+      "duration": 1.8981818181818184,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 58,
+      "seconds": 16.363636363636363,
+      "duration": 3.7163636363636368,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 16.363636363636363,
+      "duration": 3.7163636363636368,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 55,
+      "seconds": 16.363636363636363,
+      "duration": 3.7163636363636368,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 67,
+      "seconds": 20.0,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 60,
+      "seconds": 20.0,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 63,
+      "seconds": 20.0,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 78,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 58,
+      "seconds": 21.818181818181817,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 64,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 21.818181818181817,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 64,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 55,
+      "seconds": 21.818181818181817,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 64,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 67,
+      "seconds": 23.636363636363637,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 64,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 60,
+      "seconds": 23.636363636363637,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 64,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 63,
+      "seconds": 23.636363636363637,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 64,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 72,
+      "seconds": 25.454545454545453,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 65,
+      "seconds": 25.454545454545453,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 57,
+      "seconds": 25.454545454545453,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 55,
+      "seconds": 27.272727272727273,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 70,
+      "seconds": 27.272727272727273,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 63,
+      "seconds": 27.272727272727273,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 54,
+      "seconds": 29.09090909090909,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 69,
+      "seconds": 29.09090909090909,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 29.09090909090909,
+      "duration": 1.8981818181818166,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 58,
+      "seconds": 30.909090909090907,
+      "duration": 3.7163636363636403,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 74,
+      "seconds": 30.909090909090907,
+      "duration": 3.7163636363636403,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 72,
+      "seconds": 34.54545454545455,
+      "duration": 1.898181818181813,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 63,
+      "seconds": 34.54545454545455,
+      "duration": 1.898181818181813,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 67,
+      "seconds": 30.909090909090907,
+      "duration": 7.3527272727272734,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 75,
+      "seconds": 36.36363636363636,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 70,
+      "seconds": 36.36363636363636,
+      "duration": 3.7163636363636403,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 38.18181818181818,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 65,
+      "seconds": 38.18181818181818,
+      "duration": 3.7163636363636403,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 60,
+      "seconds": 40.0,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 57,
+      "seconds": 40.0,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 58,
+      "seconds": 41.81818181818182,
+      "duration": 1.898181818181813,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 55,
+      "seconds": 41.81818181818182,
+      "duration": 1.898181818181813,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 63,
+      "seconds": 41.81818181818182,
+      "duration": 1.898181818181813,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 54,
+      "seconds": 43.63636363636363,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 57,
+      "seconds": 43.63636363636363,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 43.63636363636363,
+      "duration": 5.534545454545453,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 58,
+      "seconds": 45.45454545454545,
+      "duration": 3.716363636363633,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 72,
+      "seconds": 49.090909090909086,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 63,
+      "seconds": 49.090909090909086,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 67,
+      "seconds": 45.45454545454545,
+      "duration": 7.3527272727272734,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 75,
+      "seconds": 50.90909090909091,
+      "duration": 1.8981818181818202,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 70,
+      "seconds": 50.90909090909091,
+      "duration": 3.7363636363636403,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 52.72727272727273,
+      "duration": 1.9181818181818202,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 65,
+      "seconds": 52.72727272727273,
+      "duration": 1.9181818181818202,
+      "gain": 0.048,
+      "velocity": 90,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 55,
+      "seconds": 54.54545454545455,
+      "duration": 2.2,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 59,
+      "seconds": 54.54545454545455,
+      "duration": 2.2,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 62,
+      "seconds": 54.54545454545455,
+      "duration": 2.2,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    },
+    {
+      "role": "choir",
+      "pitch": 67,
+      "seconds": 54.54545454545455,
+      "duration": 2.2,
+      "gain": 0.048,
+      "velocity": 82,
+      "sustained_pad": true,
+      "layer": "harmony"
+    }
+  ],
+  "effects": [
+    {
+      "kind": "noise_riser",
+      "seconds": 7.409090909090908,
+      "duration": 3.5,
+      "gain": 0.42
+    },
+    {
+      "kind": "noise_riser",
+      "seconds": 21.954545454545453,
+      "duration": 3.5,
+      "gain": 0.42
+    },
+    {
+      "kind": "noise_riser",
+      "seconds": 36.5,
+      "duration": 3.5,
+      "gain": 0.42
+    },
+    {
+      "kind": "noise_riser",
+      "seconds": 51.04545454545455,
+      "duration": 3.5,
+      "gain": 0.42
+    }
+  ],
+  "pad_schedule": [
+    {
+      "seconds": 0.0,
+      "pitches": [
+        55,
+        58,
+        62
+      ]
+    },
+    {
+      "seconds": 1.8181818181818181,
+      "pitches": [
+        60,
+        63,
+        67
+      ]
+    },
+    {
+      "seconds": 3.6363636363636362,
+      "pitches": [
+        55,
+        58,
+        62
+      ]
+    },
+    {
+      "seconds": 5.454545454545454,
+      "pitches": [
+        60,
+        63,
+        67
+      ]
+    },
+    {
+      "seconds": 7.2727272727272725,
+      "pitches": [
+        63,
+        67,
+        70
+      ]
+    },
+    {
+      "seconds": 9.09090909090909,
+      "pitches": [
+        58,
+        62,
+        65
+      ]
+    },
+    {
+      "seconds": 10.909090909090908,
+      "pitches": [
+        53,
+        57,
+        60
+      ]
+    },
+    {
+      "seconds": 12.727272727272727,
+      "pitches": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "seconds": 14.545454545454545,
+      "pitches": [
+        50,
+        54,
+        57
+      ]
+    },
+    {
+      "seconds": 16.363636363636363,
+      "pitches": [
+        55,
+        58,
+        62
+      ]
+    },
+    {
+      "seconds": 18.18181818181818,
+      "pitches": [
+        55,
+        58,
+        62
+      ]
+    },
+    {
+      "seconds": 20.0,
+      "pitches": [
+        60,
+        63,
+        67
+      ]
+    },
+    {
+      "seconds": 21.818181818181817,
+      "pitches": [
+        55,
+        58,
+        62
+      ]
+    },
+    {
+      "seconds": 23.636363636363637,
+      "pitches": [
+        60,
+        63,
+        67
+      ]
+    },
+    {
+      "seconds": 25.454545454545453,
+      "pitches": [
+        65,
+        57,
+        72
+      ]
+    },
+    {
+      "seconds": 27.272727272727273,
+      "pitches": [
+        63,
+        55,
+        70
+      ]
+    },
+    {
+      "seconds": 29.09090909090909,
+      "pitches": [
+        62,
+        54,
+        69
+      ]
+    },
+    {
+      "seconds": 30.909090909090907,
+      "pitches": [
+        67,
+        58,
+        74
+      ]
+    },
+    {
+      "seconds": 32.72727272727273,
+      "pitches": [
+        67,
+        58,
+        74
+      ]
+    },
+    {
+      "seconds": 34.54545454545455,
+      "pitches": [
+        72,
+        63,
+        67
+      ]
+    },
+    {
+      "seconds": 36.36363636363636,
+      "pitches": [
+        75,
+        67,
+        70
+      ]
+    },
+    {
+      "seconds": 38.18181818181818,
+      "pitches": [
+        70,
+        62,
+        65
+      ]
+    },
+    {
+      "seconds": 40.0,
+      "pitches": [
+        65,
+        57,
+        60
+      ]
+    },
+    {
+      "seconds": 41.81818181818182,
+      "pitches": [
+        63,
+        55,
+        58
+      ]
+    },
+    {
+      "seconds": 43.63636363636363,
+      "pitches": [
+        62,
+        54,
+        57
+      ]
+    },
+    {
+      "seconds": 45.45454545454545,
+      "pitches": [
+        67,
+        58,
+        62
+      ]
+    },
+    {
+      "seconds": 47.27272727272727,
+      "pitches": [
+        67,
+        58,
+        62
+      ]
+    },
+    {
+      "seconds": 49.090909090909086,
+      "pitches": [
+        72,
+        63,
+        67
+      ]
+    },
+    {
+      "seconds": 50.90909090909091,
+      "pitches": [
+        75,
+        67,
+        70
+      ]
+    },
+    {
+      "seconds": 52.72727272727273,
+      "pitches": [
+        70,
+        62,
+        65
+      ]
+    }
+  ],
+  "patches": {
+    "warm": "Pads/MKS-70 Warm Pad.fxp",
+    "space": "Pads/Computers In Space.fxp",
+    "choir": "Pads/Choir Pad Thing.fxp",
+    "strings": "Pads/Winter Warmer.fxp",
+    "piano": "Keys/Soft Suitcase.fxp",
+    "glass": "Plucks/Bell 1.fxp",
+    "pluck": "Plucks/Ambient E-Guitar.fxp",
+    "horn": "Brass/Brassy.fxp",
+    "lead": "Leads/In The Distance.fxp",
+    "round": "Leads/Butter.fxp",
+    "bass": "Basses/Mellow.fxp",
+    "grit": "Basses/Plain.fxp"
+  },
+  "production": "Melody-forward remix: lead +5.1 dB, pad normalization .034 RMS, gentle phrase-based pad ducking, quieter ostinatos, drier lead reverb. Harmony bus trimmed to remain at least 6 dB below melodic bus over active melody windows. Native Surge pads, sampled Surge melodic voices, synthesized percussion; master filtering/compression/saturation.",
+  "mix": {
+    "lead_gain": 1.8,
+    "pad_target_rms": 0.034,
+    "pad_duck_depth": 0.28,
+    "ostinato_gain": 0.72,
+    "harmony_trim": 1.0,
+    "melody_over_harmony_db": 8.38167279429577
+  },
+  "master_gain": 1.2872150368069666
+}

@@ -1,0 +1,69 @@
+{
+  "index": 6,
+  "title": "The Last Quiet Sector",
+  "phase": "build",
+  "bpm": 88,
+  "meter": "4/4",
+  "key": "C aeolian",
+  "description": "Intimate minor-key piano grows into a patient siege anthem; half-time drums and deep brass.",
+  "file": "build/06_the_last_quiet_sector.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 12,
+      "start_seconds": 21.818181818181817
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 20,
+      "bars": 12,
+      "start_seconds": 54.54545454545455
+    },
+    {
+      "name": "Development",
+      "start_bar": 32,
+      "bars": 8,
+      "start_seconds": 87.27272727272727
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 40,
+      "bars": 8,
+      "start_seconds": 109.0909090909091
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 48,
+      "bars": 4,
+      "start_seconds": 130.9090909090909
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 52,
+      "bars": 8,
+      "start_seconds": 141.8181818181818
+    },
+    {
+      "name": "Coda",
+      "start_bar": 60,
+      "bars": 4,
+      "start_seconds": 163.63636363636363
+    }
+  ],
+  "verification": {
+    "seconds": 179.54546485260772,
+    "sample_rate": 44100,
+    "peak_dbfs": -3.1534251515957434,
+    "rms_dbfs": -18.008246609960075,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "41c2bf9a734cb8c64b2b2d701a349414928822b50758590661942f5d99778912"
+  }
+}

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bd1kbhswqywkh"
+path="res://.godot/imported/Orbital Rain.ogg-bd718dc78e784f65bd65bf5aa4600e3d.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/build/Orbital Rain.ogg"
+dest_files=["res://.godot/imported/Orbital Rain.ogg-bd718dc78e784f65bd65bf5aa4600e3d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

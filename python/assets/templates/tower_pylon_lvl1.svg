@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pylonGradL1" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="65%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </radialGradient>
+    <radialGradient id="lensGradL1" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="40%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#047857" />
+    </radialGradient>
+  </defs>
+  <g id="recenter_pivot" transform="translate(0, -1.000)">
+
+
+  <!-- Level 1: Standard Crystal Focusing Shroud & Emitter -->
+  <path d="M 26 32 L 28 10 L 32 6 L 36 10 L 38 32 Z" fill="#1e293b" stroke="#334155" stroke-width="1.4"/>
+  <rect x="27" y="14" width="10" height="2.5" rx="1" fill="#10b981"/>
+  <circle cx="32" cy="7" r="2.8" fill="#34d399"/>
+  <circle cx="32" cy="7" r="1.2" fill="#ffffff"/>
+
+  <circle cx="32" cy="33" r="14.5" fill="url(#pylonGradL1)" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="32" cy="33" r="10" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+  <g id="core_orb">
+    <polygon points="32.00,25.80 39.20,33.00 32.00,40.20 24.80,33.00" fill="#34d399" stroke="#a7f3d0" stroke-width="1.2"/>
+    <circle cx="32.0" cy="33.0" r="2.2" fill="#ffffff"/>
+  </g>
+</g>
+</svg>

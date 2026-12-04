@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bl1xbvqq3ggcg"
+path="res://.godot/imported/Tomorrow Takes Root.ogg-7d977dd11a0db1fc9d215130d9fff55b.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/build/Tomorrow Takes Root.ogg"
+dest_files=["res://.godot/imported/Tomorrow Takes Root.ogg-7d977dd11a0db1fc9d215130d9fff55b.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

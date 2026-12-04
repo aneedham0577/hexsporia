@@ -1,0 +1,5609 @@
+{
+  "spec": {
+    "title": "Sporebreaker",
+    "root": 55,
+    "bpm": 164,
+    "mode": "minor",
+    "voice": "pluck",
+    "pad": "warm",
+    "alt": "round",
+    "a": [
+      [
+        [
+          0.0,
+          0.75,
+          7
+        ],
+        [
+          0.75,
+          0.25,
+          7
+        ],
+        [
+          1.0,
+          0.5,
+          3
+        ],
+        [
+          1.5,
+          0.5,
+          5
+        ],
+        [
+          2.0,
+          1.0,
+          7
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          12
+        ],
+        [
+          0.5,
+          0.5,
+          10
+        ],
+        [
+          1.0,
+          1.0,
+          7
+        ],
+        [
+          2.0,
+          0.5,
+          5
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          8
+        ],
+        [
+          0.5,
+          0.5,
+          8
+        ],
+        [
+          1.0,
+          0.5,
+          5
+        ],
+        [
+          1.5,
+          0.5,
+          3
+        ],
+        [
+          2.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          2
+        ],
+        [
+          0.5,
+          0.5,
+          11
+        ],
+        [
+          1.0,
+          1.0,
+          7
+        ],
+        [
+          2.0,
+          1.0,
+          2
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.75,
+          7
+        ],
+        [
+          0.75,
+          0.25,
+          7
+        ],
+        [
+          1.0,
+          0.5,
+          3
+        ],
+        [
+          1.5,
+          0.5,
+          5
+        ],
+        [
+          2.0,
+          1.0,
+          7
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          12
+        ],
+        [
+          0.5,
+          0.5,
+          10
+        ],
+        [
+          1.0,
+          1.0,
+          7
+        ],
+        [
+          2.0,
+          0.5,
+          5
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          1.0,
+          7
+        ],
+        [
+          1.0,
+          1.0,
+          11
+        ],
+        [
+          2.0,
+          1.0,
+          14
+        ],
+        [
+          3.0,
+          1.0,
+          11
+        ]
+      ],
+      [
+        [
+          0.0,
+          2.0,
+          12
+        ],
+        [
+          2.0,
+          0.5,
+          7
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          0.5,
+          0
+        ]
+      ]
+    ],
+    "b": [
+      [
+        [
+          0.0,
+          0.5,
+          8
+        ],
+        [
+          0.5,
+          0.5,
+          8
+        ],
+        [
+          1.0,
+          0.5,
+          5
+        ],
+        [
+          1.5,
+          0.5,
+          3
+        ],
+        [
+          2.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          12
+        ],
+        [
+          0.5,
+          0.5,
+          10
+        ],
+        [
+          1.0,
+          1.0,
+          7
+        ],
+        [
+          2.0,
+          0.5,
+          5
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          1.0,
+          5
+        ],
+        [
+          1.0,
+          1.0,
+          8
+        ],
+        [
+          2.0,
+          1.0,
+          12
+        ],
+        [
+          3.0,
+          1.0,
+          8
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          2
+        ],
+        [
+          0.5,
+          0.5,
+          11
+        ],
+        [
+          1.0,
+          1.0,
+          7
+        ],
+        [
+          2.0,
+          1.0,
+          2
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          8
+        ],
+        [
+          0.5,
+          0.5,
+          8
+        ],
+        [
+          1.0,
+          0.5,
+          5
+        ],
+        [
+          1.5,
+          0.5,
+          3
+        ],
+        [
+          2.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          12
+        ],
+        [
+          0.5,
+          0.5,
+          10
+        ],
+        [
+          1.0,
+          1.0,
+          7
+        ],
+        [
+          2.0,
+          0.5,
+          5
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          1.0,
+          7
+        ],
+        [
+          1.0,
+          1.0,
+          11
+        ],
+        [
+          2.0,
+          1.0,
+          14
+        ],
+        [
+          3.0,
+          1.0,
+          11
+        ]
+      ],
+      [
+        [
+          0.0,
+          2.0,
+          12
+        ],
+        [
+          2.0,
+          0.5,
+          7
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          0.5,
+          0
+        ]
+      ]
+    ],
+    "harmony_a": [
+      "i",
+      "i",
+      "VI",
+      "V",
+      "i",
+      "i",
+      "V",
+      "i"
+    ],
+    "harmony_b": [
+      "VI",
+      "i",
+      "iv",
+      "V",
+      "VI",
+      "i",
+      "V",
+      "i"
+    ],
+    "index": 2,
+    "phase": "combat",
+    "description": "Fast broken beat: percussive guitar hook, tight sixteenths and a bright attack.",
+    "groove": 1
+  },
+  "lead_events": [
+    {
+      "at": 5.853658536585366,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 6.128048780487805,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 6.219512195121951,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 6.402439024390244,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 6.585365853658536,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 7.317073170731707,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 7.5,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook A"
+    },
+    {
+      "at": 7.682926829268292,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 8.048780487804878,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 8.231707317073171,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 8.414634146341463,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 8.78048780487805,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook A"
+    },
+    {
+      "at": 8.963414634146341,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook A"
+    },
+    {
+      "at": 9.146341463414634,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 9.329268292682926,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 9.512195121951219,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 10.24390243902439,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 10.426829268292682,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 10.609756097560975,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 10.97560975609756,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 11.707317073170731,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 11.98170731707317,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 12.073170731707316,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 12.25609756097561,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 12.439024390243903,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 13.170731707317072,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 13.353658536585366,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook A"
+    },
+    {
+      "at": 13.536585365853659,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 13.902439024390244,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 14.085365853658537,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 14.268292682926829,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 14.634146341463413,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 15.0,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 15.365853658536585,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Hook A"
+    },
+    {
+      "at": 15.73170731707317,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 16.097560975609756,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 16.829268292682926,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 17.01219512195122,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 17.195121951219512,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 17.5609756097561,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 17.835365853658537,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 17.926829268292682,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 18.109756097560975,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 18.29268292682927,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 19.024390243902438,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 19.20731707317073,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook A"
+    },
+    {
+      "at": 19.390243902439025,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 19.756097560975608,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 19.9390243902439,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 20.121951219512194,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 20.48780487804878,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook A"
+    },
+    {
+      "at": 20.670731707317074,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook A"
+    },
+    {
+      "at": 20.853658536585364,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 21.036585365853657,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 21.21951219512195,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 21.95121951219512,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 22.134146341463413,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 22.317073170731707,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 22.682926829268293,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 23.414634146341463,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 23.6890243902439,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 23.78048780487805,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 23.96341463414634,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 24.146341463414632,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 24.878048780487806,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 25.060975609756095,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook A"
+    },
+    {
+      "at": 25.24390243902439,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 25.609756097560975,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 25.79268292682927,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 25.975609756097562,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 26.341463414634145,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 26.70731707317073,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 27.073170731707318,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Hook A"
+    },
+    {
+      "at": 27.4390243902439,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 27.804878048780488,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 28.536585365853657,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 28.71951219512195,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 28.902439024390244,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 29.268292682926827,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 29.54268292682927,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 29.634146341463413,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 29.817073170731707,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 30.0,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 30.73170731707317,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 30.914634146341463,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook A"
+    },
+    {
+      "at": 31.097560975609756,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 31.46341463414634,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 31.646341463414632,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 31.829268292682926,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 32.19512195121951,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook A"
+    },
+    {
+      "at": 32.3780487804878,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook A"
+    },
+    {
+      "at": 32.5609756097561,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 32.74390243902439,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 32.926829268292686,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 33.65853658536585,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 33.84146341463415,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 34.02439024390244,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 34.390243902439025,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 35.1219512195122,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 35.396341463414636,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 35.48780487804878,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 35.670731707317074,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 35.853658536585364,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 36.58536585365854,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 36.76829268292683,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook A"
+    },
+    {
+      "at": 36.951219512195124,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 37.3170731707317,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 37.5,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 37.68292682926829,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 38.048780487804876,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 38.41463414634146,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 38.78048780487805,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Hook A"
+    },
+    {
+      "at": 39.146341463414636,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 39.512195121951216,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 40.24390243902439,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 40.426829268292686,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 40.609756097560975,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 40.97560975609756,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 41.25,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 41.34146341463415,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 41.52439024390244,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 41.70731707317073,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 42.4390243902439,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 42.62195121951219,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook A"
+    },
+    {
+      "at": 42.80487804878049,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 43.170731707317074,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 43.353658536585364,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 43.53658536585366,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 43.90243902439024,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook A"
+    },
+    {
+      "at": 44.08536585365854,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook A"
+    },
+    {
+      "at": 44.26829268292683,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 44.451219512195124,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 44.63414634146341,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 45.36585365853659,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 45.548780487804876,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 45.73170731707317,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 46.09756097560975,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 46.829268292682926,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 47.103658536585364,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 47.19512195121951,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 47.3780487804878,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 47.5609756097561,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 48.292682926829265,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 48.47560975609756,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook A"
+    },
+    {
+      "at": 48.65853658536585,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 49.02439024390244,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook A"
+    },
+    {
+      "at": 49.20731707317073,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 49.390243902439025,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 49.75609756097561,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 50.12195121951219,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 50.48780487804878,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Hook A"
+    },
+    {
+      "at": 50.853658536585364,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook A"
+    },
+    {
+      "at": 51.21951219512195,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Hook A"
+    },
+    {
+      "at": 51.951219512195124,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Hook A"
+    },
+    {
+      "at": 52.13414634146341,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 52.3170731707317,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 52.68292682926829,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 52.86585365853659,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 53.048780487804876,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 53.231707317073166,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 53.41463414634146,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 54.146341463414636,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 54.329268292682926,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Second strike"
+    },
+    {
+      "at": 54.512195121951216,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 54.8780487804878,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 55.0609756097561,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 55.24390243902439,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 55.609756097560975,
+      "beats": 1.0,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 55.97560975609756,
+      "beats": 1.0,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 56.34146341463415,
+      "beats": 1.0,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 56.70731707317073,
+      "beats": 1.0,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 57.073170731707314,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 57.25609756097561,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Second strike"
+    },
+    {
+      "at": 57.4390243902439,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 57.80487804878049,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 58.536585365853654,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 58.71951219512195,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 58.90243902439024,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 59.08536585365854,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 59.26829268292683,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.0,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.18292682926829,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.36585365853659,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.731707317073166,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.91463414634146,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 61.09756097560975,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 61.46341463414634,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 61.829268292682926,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Second strike"
+    },
+    {
+      "at": 62.19512195121951,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Second strike"
+    },
+    {
+      "at": 62.5609756097561,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Second strike"
+    },
+    {
+      "at": 62.92682926829268,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 63.65853658536585,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 63.84146341463415,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 64.02439024390243,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 64.39024390243902,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 64.57317073170732,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 64.7560975609756,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 64.9390243902439,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 65.1219512195122,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 65.85365853658537,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.03658536585365,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.21951219512195,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.58536585365853,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.76829268292683,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.95121951219512,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 67.3170731707317,
+      "beats": 1.0,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 67.6829268292683,
+      "beats": 1.0,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 68.04878048780488,
+      "beats": 1.0,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 68.41463414634146,
+      "beats": 1.0,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 68.78048780487805,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 68.96341463414635,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Second strike"
+    },
+    {
+      "at": 69.14634146341463,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 69.51219512195122,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 70.2439024390244,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 70.42682926829268,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 70.60975609756098,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 70.79268292682927,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 70.97560975609755,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 71.70731707317073,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 71.89024390243902,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Second strike"
+    },
+    {
+      "at": 72.07317073170732,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 72.4390243902439,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 72.6219512195122,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 72.80487804878048,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 73.17073170731707,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 73.53658536585365,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Second strike"
+    },
+    {
+      "at": 73.90243902439025,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Second strike"
+    },
+    {
+      "at": 74.26829268292683,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Second strike"
+    },
+    {
+      "at": 74.6341463414634,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 75.36585365853658,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 75.54878048780488,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 75.73170731707317,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 76.09756097560975,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 76.28048780487805,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 76.46341463414635,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 76.64634146341463,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 76.82926829268293,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 77.5609756097561,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 77.74390243902438,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Second strike"
+    },
+    {
+      "at": 77.92682926829268,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 78.29268292682927,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 78.47560975609755,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 78.65853658536585,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 79.02439024390243,
+      "beats": 1.0,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 79.39024390243902,
+      "beats": 1.0,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 79.7560975609756,
+      "beats": 1.0,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 80.1219512195122,
+      "beats": 1.0,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 80.48780487804878,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 80.67073170731707,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Second strike"
+    },
+    {
+      "at": 80.85365853658537,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 81.21951219512195,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 81.95121951219512,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 82.1341463414634,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Second strike"
+    },
+    {
+      "at": 82.3170731707317,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 82.5,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 82.6829268292683,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 83.41463414634146,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 83.59756097560975,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Second strike"
+    },
+    {
+      "at": 83.78048780487805,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 84.14634146341463,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Second strike"
+    },
+    {
+      "at": 84.32926829268293,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 84.51219512195122,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 84.8780487804878,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 85.24390243902438,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Second strike"
+    },
+    {
+      "at": 85.60975609756098,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Second strike"
+    },
+    {
+      "at": 85.97560975609755,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Second strike"
+    },
+    {
+      "at": 86.34146341463415,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Second strike"
+    },
+    {
+      "at": 87.07317073170732,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Second strike"
+    },
+    {
+      "at": 87.2560975609756,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 87.4390243902439,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 111.21951219512195,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 111.49390243902438,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 111.58536585365853,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 111.76829268292683,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 111.95121951219512,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 112.6829268292683,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook returns"
+    },
+    {
+      "at": 112.86585365853658,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook returns"
+    },
+    {
+      "at": 113.04878048780488,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 113.41463414634146,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 113.59756097560975,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 113.78048780487805,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 114.14634146341463,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook returns"
+    },
+    {
+      "at": 114.32926829268293,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook returns"
+    },
+    {
+      "at": 114.51219512195122,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 114.6951219512195,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 114.8780487804878,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 115.60975609756098,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 115.79268292682927,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Hook returns"
+    },
+    {
+      "at": 115.97560975609755,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 116.34146341463415,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.07317073170731,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.34756097560975,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.4390243902439,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.6219512195122,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.80487804878048,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 118.53658536585365,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook returns"
+    },
+    {
+      "at": 118.71951219512195,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook returns"
+    },
+    {
+      "at": 118.90243902439025,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 119.26829268292683,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 119.45121951219512,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 119.6341463414634,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 120.0,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 120.36585365853658,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook returns"
+    },
+    {
+      "at": 120.73170731707317,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Hook returns"
+    },
+    {
+      "at": 121.09756097560975,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook returns"
+    },
+    {
+      "at": 121.46341463414633,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Hook returns"
+    },
+    {
+      "at": 122.1951219512195,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 122.3780487804878,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 122.5609756097561,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 122.92682926829268,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 123.20121951219512,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 123.29268292682927,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 123.47560975609755,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 123.65853658536585,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 124.39024390243902,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook returns"
+    },
+    {
+      "at": 124.57317073170731,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook returns"
+    },
+    {
+      "at": 124.7560975609756,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 125.1219512195122,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 125.30487804878048,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 125.48780487804878,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 125.85365853658536,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook returns"
+    },
+    {
+      "at": 126.03658536585365,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook returns"
+    },
+    {
+      "at": 126.21951219512195,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 126.40243902439025,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 126.58536585365853,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 127.3170731707317,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 127.5,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Hook returns"
+    },
+    {
+      "at": 127.6829268292683,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 128.04878048780486,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 128.78048780487805,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 129.0548780487805,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 129.14634146341464,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 129.3292682926829,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 129.5121951219512,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 130.2439024390244,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook returns"
+    },
+    {
+      "at": 130.4268292682927,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook returns"
+    },
+    {
+      "at": 130.60975609756096,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 130.97560975609755,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 131.15853658536585,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 131.34146341463415,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 131.70731707317074,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 132.0731707317073,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook returns"
+    },
+    {
+      "at": 132.4390243902439,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Hook returns"
+    },
+    {
+      "at": 132.8048780487805,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook returns"
+    },
+    {
+      "at": 133.17073170731706,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Hook returns"
+    },
+    {
+      "at": 133.90243902439025,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 134.08536585365854,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 134.2682926829268,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 134.6341463414634,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 134.90853658536585,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 135.0,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 135.1829268292683,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 135.3658536585366,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 136.09756097560975,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook returns"
+    },
+    {
+      "at": 136.28048780487805,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook returns"
+    },
+    {
+      "at": 136.46341463414635,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 136.8292682926829,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 137.0121951219512,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 137.1951219512195,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 137.5609756097561,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook returns"
+    },
+    {
+      "at": 137.7439024390244,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Hook returns"
+    },
+    {
+      "at": 137.9268292682927,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 138.10975609756096,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 138.29268292682926,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 139.02439024390245,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 139.20731707317074,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Hook returns"
+    },
+    {
+      "at": 139.390243902439,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 139.7560975609756,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 140.4878048780488,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 140.7621951219512,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 140.85365853658536,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 141.03658536585365,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 141.21951219512195,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 141.9512195121951,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Hook returns"
+    },
+    {
+      "at": 142.1341463414634,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Hook returns"
+    },
+    {
+      "at": 142.3170731707317,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 142.6829268292683,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Hook returns"
+    },
+    {
+      "at": 142.8658536585366,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 143.04878048780486,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 143.41463414634146,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 143.78048780487805,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook returns"
+    },
+    {
+      "at": 144.14634146341464,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Hook returns"
+    },
+    {
+      "at": 144.5121951219512,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Hook returns"
+    },
+    {
+      "at": 144.8780487804878,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Hook returns"
+    },
+    {
+      "at": 145.60975609756096,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Hook returns"
+    },
+    {
+      "at": 145.79268292682926,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 145.97560975609755,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 146.34146341463415,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 146.6158536585366,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 146.70731707317074,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 146.890243902439,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 147.0731707317073,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 147.8048780487805,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Final assault"
+    },
+    {
+      "at": 147.98780487804876,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Final assault"
+    },
+    {
+      "at": 148.17073170731706,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 148.53658536585365,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 148.71951219512195,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 148.90243902439025,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Final assault"
+    },
+    {
+      "at": 149.2682926829268,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Final assault"
+    },
+    {
+      "at": 149.4512195121951,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Final assault"
+    },
+    {
+      "at": 149.6341463414634,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 149.8170731707317,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 150.0,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Final assault"
+    },
+    {
+      "at": 150.73170731707316,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Final assault"
+    },
+    {
+      "at": 150.91463414634146,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Final assault"
+    },
+    {
+      "at": 151.09756097560975,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 151.46341463414635,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Final assault"
+    },
+    {
+      "at": 152.1951219512195,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 152.46951219512195,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 152.5609756097561,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 152.7439024390244,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 152.9268292682927,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 153.65853658536585,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Final assault"
+    },
+    {
+      "at": 153.84146341463415,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Final assault"
+    },
+    {
+      "at": 154.02439024390245,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 154.390243902439,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 154.5731707317073,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 154.7560975609756,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Final assault"
+    },
+    {
+      "at": 155.1219512195122,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 155.48780487804876,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Final assault"
+    },
+    {
+      "at": 155.85365853658536,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Final assault"
+    },
+    {
+      "at": 156.21951219512195,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Final assault"
+    },
+    {
+      "at": 156.58536585365854,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Final assault"
+    },
+    {
+      "at": 157.3170731707317,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 157.5,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 157.6829268292683,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Final assault"
+    },
+    {
+      "at": 158.04878048780486,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 158.3231707317073,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 158.41463414634146,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 158.59756097560975,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 158.78048780487805,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 159.5121951219512,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Final assault"
+    },
+    {
+      "at": 159.6951219512195,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Final assault"
+    },
+    {
+      "at": 159.8780487804878,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 160.2439024390244,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 160.4268292682927,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 160.60975609756096,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Final assault"
+    },
+    {
+      "at": 160.97560975609755,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Final assault"
+    },
+    {
+      "at": 161.15853658536585,
+      "beats": 0.5,
+      "pitch": 75,
+      "section": "Final assault"
+    },
+    {
+      "at": 161.34146341463415,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 161.52439024390245,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 161.70731707317074,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Final assault"
+    },
+    {
+      "at": 162.4390243902439,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Final assault"
+    },
+    {
+      "at": 162.6219512195122,
+      "beats": 0.5,
+      "pitch": 78,
+      "section": "Final assault"
+    },
+    {
+      "at": 162.8048780487805,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 163.17073170731706,
+      "beats": 1.0,
+      "pitch": 69,
+      "section": "Final assault"
+    },
+    {
+      "at": 163.90243902439025,
+      "beats": 0.75,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 164.1768292682927,
+      "beats": 0.25,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 164.2682926829268,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 164.4512195121951,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 164.6341463414634,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 165.3658536585366,
+      "beats": 0.5,
+      "pitch": 79,
+      "section": "Final assault"
+    },
+    {
+      "at": 165.54878048780486,
+      "beats": 0.5,
+      "pitch": 77,
+      "section": "Final assault"
+    },
+    {
+      "at": 165.73170731707316,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 166.09756097560975,
+      "beats": 0.5,
+      "pitch": 72,
+      "section": "Final assault"
+    },
+    {
+      "at": 166.28048780487805,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 166.46341463414635,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Final assault"
+    },
+    {
+      "at": 166.8292682926829,
+      "beats": 1.0,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 167.1951219512195,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Final assault"
+    },
+    {
+      "at": 167.5609756097561,
+      "beats": 1.0,
+      "pitch": 81,
+      "section": "Final assault"
+    },
+    {
+      "at": 167.9268292682927,
+      "beats": 1.0,
+      "pitch": 78,
+      "section": "Final assault"
+    },
+    {
+      "at": 168.29268292682926,
+      "beats": 2.0,
+      "pitch": 79,
+      "section": "Final assault"
+    },
+    {
+      "at": 169.02439024390245,
+      "beats": 0.5,
+      "pitch": 74,
+      "section": "Final assault"
+    },
+    {
+      "at": 169.20731707317074,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 169.390243902439,
+      "beats": 0.5,
+      "pitch": 67,
+      "section": "Final assault"
+    }
+  ],
+  "theme_a": [
+    [
+      0.0,
+      0.75,
+      74
+    ],
+    [
+      0.75,
+      0.25,
+      74
+    ],
+    [
+      1.0,
+      0.5,
+      70
+    ],
+    [
+      1.5,
+      0.5,
+      72
+    ],
+    [
+      2.0,
+      1.0,
+      74
+    ],
+    [
+      4.0,
+      0.5,
+      79
+    ],
+    [
+      4.5,
+      0.5,
+      77
+    ],
+    [
+      5.0,
+      1.0,
+      74
+    ],
+    [
+      6.0,
+      0.5,
+      72
+    ],
+    [
+      6.5,
+      0.5,
+      70
+    ],
+    [
+      7.0,
+      1.0,
+      67
+    ],
+    [
+      8.0,
+      0.5,
+      75
+    ],
+    [
+      8.5,
+      0.5,
+      75
+    ],
+    [
+      9.0,
+      0.5,
+      72
+    ],
+    [
+      9.5,
+      0.5,
+      70
+    ],
+    [
+      10.0,
+      1.0,
+      67
+    ],
+    [
+      12.0,
+      0.5,
+      69
+    ],
+    [
+      12.5,
+      0.5,
+      78
+    ],
+    [
+      13.0,
+      1.0,
+      74
+    ],
+    [
+      14.0,
+      1.0,
+      69
+    ],
+    [
+      16.0,
+      0.75,
+      74
+    ],
+    [
+      16.75,
+      0.25,
+      74
+    ],
+    [
+      17.0,
+      0.5,
+      70
+    ],
+    [
+      17.5,
+      0.5,
+      72
+    ],
+    [
+      18.0,
+      1.0,
+      74
+    ],
+    [
+      20.0,
+      0.5,
+      79
+    ],
+    [
+      20.5,
+      0.5,
+      77
+    ],
+    [
+      21.0,
+      1.0,
+      74
+    ],
+    [
+      22.0,
+      0.5,
+      72
+    ],
+    [
+      22.5,
+      0.5,
+      70
+    ],
+    [
+      23.0,
+      1.0,
+      67
+    ],
+    [
+      24.0,
+      1.0,
+      74
+    ],
+    [
+      25.0,
+      1.0,
+      78
+    ],
+    [
+      26.0,
+      1.0,
+      81
+    ],
+    [
+      27.0,
+      1.0,
+      78
+    ],
+    [
+      28.0,
+      2.0,
+      79
+    ],
+    [
+      30.0,
+      0.5,
+      74
+    ],
+    [
+      30.5,
+      0.5,
+      70
+    ],
+    [
+      31.0,
+      0.5,
+      67
+    ]
+  ],
+  "theme_b": [
+    [
+      0.0,
+      0.5,
+      75
+    ],
+    [
+      0.5,
+      0.5,
+      75
+    ],
+    [
+      1.0,
+      0.5,
+      72
+    ],
+    [
+      1.5,
+      0.5,
+      70
+    ],
+    [
+      2.0,
+      1.0,
+      67
+    ],
+    [
+      4.0,
+      0.5,
+      79
+    ],
+    [
+      4.5,
+      0.5,
+      77
+    ],
+    [
+      5.0,
+      1.0,
+      74
+    ],
+    [
+      6.0,
+      0.5,
+      72
+    ],
+    [
+      6.5,
+      0.5,
+      70
+    ],
+    [
+      7.0,
+      1.0,
+      67
+    ],
+    [
+      8.0,
+      1.0,
+      72
+    ],
+    [
+      9.0,
+      1.0,
+      75
+    ],
+    [
+      10.0,
+      1.0,
+      79
+    ],
+    [
+      11.0,
+      1.0,
+      75
+    ],
+    [
+      12.0,
+      0.5,
+      69
+    ],
+    [
+      12.5,
+      0.5,
+      78
+    ],
+    [
+      13.0,
+      1.0,
+      74
+    ],
+    [
+      14.0,
+      1.0,
+      69
+    ],
+    [
+      16.0,
+      0.5,
+      75
+    ],
+    [
+      16.5,
+      0.5,
+      75
+    ],
+    [
+      17.0,
+      0.5,
+      72
+    ],
+    [
+      17.5,
+      0.5,
+      70
+    ],
+    [
+      18.0,
+      1.0,
+      67
+    ],
+    [
+      20.0,
+      0.5,
+      79
+    ],
+    [
+      20.5,
+      0.5,
+      77
+    ],
+    [
+      21.0,
+      1.0,
+      74
+    ],
+    [
+      22.0,
+      0.5,
+      72
+    ],
+    [
+      22.5,
+      0.5,
+      70
+    ],
+    [
+      23.0,
+      1.0,
+      67
+    ],
+    [
+      24.0,
+      1.0,
+      74
+    ],
+    [
+      25.0,
+      1.0,
+      78
+    ],
+    [
+      26.0,
+      1.0,
+      81
+    ],
+    [
+      27.0,
+      1.0,
+      78
+    ],
+    [
+      28.0,
+      2.0,
+      79
+    ],
+    [
+      30.0,
+      0.5,
+      74
+    ],
+    [
+      30.5,
+      0.5,
+      70
+    ],
+    [
+      31.0,
+      0.5,
+      67
+    ]
+  ],
+  "pad_events": [
+    [
+      0.0,
+      10.24390243902439,
+      46,
+      80
+    ],
+    [
+      10.24390243902439,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      11.707317073170731,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      14.634146341463413,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      16.097560975609756,
+      5.853658536585366,
+      46,
+      80
+    ],
+    [
+      21.95121951219512,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      23.414634146341463,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      26.341463414634145,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      27.804878048780488,
+      5.853658536585366,
+      46,
+      80
+    ],
+    [
+      33.65853658536585,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      35.1219512195122,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      38.048780487804876,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      39.512195121951216,
+      5.853658536585366,
+      46,
+      80
+    ],
+    [
+      45.36585365853659,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      46.829268292682926,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      49.75609756097561,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      51.21951219512195,
+      4.390243902439025,
+      46,
+      80
+    ],
+    [
+      55.609756097560975,
+      1.4634146341463414,
+      48,
+      80
+    ],
+    [
+      57.073170731707314,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      58.536585365853654,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      61.46341463414634,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      62.92682926829268,
+      4.390243902439025,
+      46,
+      80
+    ],
+    [
+      67.3170731707317,
+      1.4634146341463414,
+      48,
+      80
+    ],
+    [
+      68.78048780487805,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      70.2439024390244,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      73.17073170731707,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      74.6341463414634,
+      4.390243902439025,
+      46,
+      80
+    ],
+    [
+      79.02439024390243,
+      1.4634146341463414,
+      48,
+      80
+    ],
+    [
+      80.48780487804878,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      81.95121951219512,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      84.8780487804878,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      86.34146341463415,
+      5.853658536585366,
+      46,
+      80
+    ],
+    [
+      92.1951219512195,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      93.65853658536585,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      96.58536585365853,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      98.04878048780488,
+      17.5609756097561,
+      46,
+      80
+    ],
+    [
+      115.60975609756098,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      117.07317073170731,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      120.0,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      121.46341463414633,
+      5.853658536585366,
+      46,
+      80
+    ],
+    [
+      127.3170731707317,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      128.78048780487805,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      131.70731707317074,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      133.17073170731706,
+      5.853658536585366,
+      46,
+      80
+    ],
+    [
+      139.02439024390245,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      140.4878048780488,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      143.41463414634146,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      144.8780487804878,
+      5.853658536585366,
+      46,
+      80
+    ],
+    [
+      150.73170731707316,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      152.1951219512195,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      155.1219512195122,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      156.58536585365854,
+      5.853658536585366,
+      46,
+      80
+    ],
+    [
+      162.4390243902439,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      163.90243902439025,
+      2.926829268292683,
+      46,
+      80
+    ],
+    [
+      166.8292682926829,
+      1.4634146341463414,
+      45,
+      80
+    ],
+    [
+      168.29268292682926,
+      7.317073170731707,
+      46,
+      80
+    ],
+    [
+      0.0,
+      10.24390243902439,
+      55,
+      80
+    ],
+    [
+      10.24390243902439,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      11.707317073170731,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      14.634146341463413,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      16.097560975609756,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      21.95121951219512,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      23.414634146341463,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      26.341463414634145,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      27.804878048780488,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      33.65853658536585,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      35.1219512195122,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      38.048780487804876,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      39.512195121951216,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      45.36585365853659,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      46.829268292682926,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      49.75609756097561,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      51.21951219512195,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      57.073170731707314,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      58.536585365853654,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      61.46341463414634,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      62.92682926829268,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      68.78048780487805,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      70.2439024390244,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      73.17073170731707,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      74.6341463414634,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      80.48780487804878,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      81.95121951219512,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      84.8780487804878,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      86.34146341463415,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      92.1951219512195,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      93.65853658536585,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      96.58536585365853,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      98.04878048780488,
+      17.5609756097561,
+      55,
+      80
+    ],
+    [
+      115.60975609756098,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      117.07317073170731,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      120.0,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      121.46341463414633,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      127.3170731707317,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      128.78048780487805,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      131.70731707317074,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      133.17073170731706,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      139.02439024390245,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      140.4878048780488,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      143.41463414634146,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      144.8780487804878,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      150.73170731707316,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      152.1951219512195,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      155.1219512195122,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      156.58536585365854,
+      5.853658536585366,
+      55,
+      80
+    ],
+    [
+      162.4390243902439,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      163.90243902439025,
+      2.926829268292683,
+      55,
+      80
+    ],
+    [
+      166.8292682926829,
+      1.4634146341463414,
+      54,
+      80
+    ],
+    [
+      168.29268292682926,
+      7.317073170731707,
+      55,
+      80
+    ],
+    [
+      0.0,
+      8.78048780487805,
+      62,
+      80
+    ],
+    [
+      8.78048780487805,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      10.24390243902439,
+      10.24390243902439,
+      62,
+      80
+    ],
+    [
+      20.48780487804878,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      21.95121951219512,
+      10.24390243902439,
+      62,
+      80
+    ],
+    [
+      32.19512195121951,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      33.65853658536585,
+      10.24390243902439,
+      62,
+      80
+    ],
+    [
+      43.90243902439024,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      45.36585365853659,
+      7.317073170731707,
+      62,
+      80
+    ],
+    [
+      52.68292682926829,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      54.146341463414636,
+      1.4634146341463414,
+      62,
+      80
+    ],
+    [
+      55.609756097560975,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      57.073170731707314,
+      1.4634146341463414,
+      62,
+      80
+    ],
+    [
+      58.536585365853654,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      60.0,
+      4.390243902439025,
+      62,
+      80
+    ],
+    [
+      64.39024390243902,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      65.85365853658537,
+      1.4634146341463414,
+      62,
+      80
+    ],
+    [
+      67.3170731707317,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      68.78048780487805,
+      1.4634146341463414,
+      62,
+      80
+    ],
+    [
+      70.2439024390244,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      71.70731707317073,
+      4.390243902439025,
+      62,
+      80
+    ],
+    [
+      76.09756097560975,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      77.5609756097561,
+      1.4634146341463414,
+      62,
+      80
+    ],
+    [
+      79.02439024390243,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      80.48780487804878,
+      1.4634146341463414,
+      62,
+      80
+    ],
+    [
+      81.95121951219512,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      83.41463414634146,
+      7.317073170731707,
+      62,
+      80
+    ],
+    [
+      90.73170731707317,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      92.1951219512195,
+      21.95121951219512,
+      62,
+      80
+    ],
+    [
+      114.14634146341463,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      115.60975609756098,
+      10.24390243902439,
+      62,
+      80
+    ],
+    [
+      125.85365853658536,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      127.3170731707317,
+      10.24390243902439,
+      62,
+      80
+    ],
+    [
+      137.5609756097561,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      139.02439024390245,
+      10.24390243902439,
+      62,
+      80
+    ],
+    [
+      149.2682926829268,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      150.73170731707316,
+      10.24390243902439,
+      62,
+      80
+    ],
+    [
+      160.97560975609755,
+      1.4634146341463414,
+      63,
+      80
+    ],
+    [
+      162.4390243902439,
+      13.170731707317072,
+      62,
+      80
+    ]
+  ],
+  "pad_timeline": [
+    {
+      "bar": 0,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 1,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 2,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 3,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 4,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 5,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 6,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 7,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 8,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 9,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 10,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 11,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 12,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 13,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 14,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 15,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 16,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 17,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 18,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 19,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 20,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 21,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 22,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 23,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 24,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 25,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 26,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 27,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 28,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 29,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 30,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 31,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 32,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 33,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 34,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 35,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 36,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 37,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 38,
+      "chord": "iv",
+      "voices": [
+        48,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 39,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 40,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 41,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 42,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 43,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 44,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 45,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 46,
+      "chord": "iv",
+      "voices": [
+        48,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 47,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 48,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 49,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 50,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 51,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 52,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 53,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 54,
+      "chord": "iv",
+      "voices": [
+        48,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 55,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 56,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 57,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 58,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 59,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 60,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 61,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 62,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 63,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 64,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 65,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 66,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 67,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 68,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 69,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 70,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 71,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 72,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 73,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 74,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 75,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 76,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 77,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 78,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 79,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 80,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 81,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 82,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 83,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 84,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 85,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 86,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 87,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 88,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 89,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 90,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 91,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 92,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 93,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 94,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 95,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 96,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 97,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 98,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 99,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 100,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 101,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 102,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 103,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 104,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 105,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 106,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 107,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 108,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 109,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 110,
+      "chord": "VI",
+      "voices": [
+        46,
+        55,
+        63
+      ]
+    },
+    {
+      "bar": 111,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 112,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 113,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 114,
+      "chord": "V",
+      "voices": [
+        45,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 115,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 116,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 117,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 118,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 119,
+      "chord": "i",
+      "voices": [
+        46,
+        55,
+        62
+      ]
+    }
+  ]
+}

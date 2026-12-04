@@ -1,0 +1,70 @@
+{
+  "index": 8,
+  "title": "Redline Bloom",
+  "phase": "combat",
+  "bpm": 146,
+  "meter": "4/4",
+  "description": "Bright kinetic synth-rock energy with a repeatable guitar hook and an emphatic final answer.",
+  "file": "combat/08_redline_bloom.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 24,
+      "start_bar": 4,
+      "start_seconds": 6.575342465753424
+    },
+    {
+      "name": "Second strike",
+      "bars": 24,
+      "start_bar": 28,
+      "start_seconds": 46.02739726027397
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 52,
+      "start_seconds": 85.47945205479452
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 60,
+      "start_seconds": 98.63013698630137
+    },
+    {
+      "name": "Hook returns",
+      "bars": 16,
+      "start_bar": 68,
+      "start_seconds": 111.78082191780823
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 84,
+      "start_seconds": 138.08219178082192
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 100,
+      "start_seconds": 164.3835616438356
+    }
+  ],
+  "verification": {
+    "seconds": 174.95891156462585,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -3.104400157928467,
+    "rms_dbfs": -16.476659774780273,
+    "end_rms": 4.329494629473629e-07,
+    "sha256": "0e83565d85c4175770f4fac8329bd4de7efc1b37db9d48bb4cf9adaa046d9411"
+  },
+  "pad_study": "pad_studies/combat_08.ogg",
+  "melody_study": "melody_studies/combat_08.ogg"
+}

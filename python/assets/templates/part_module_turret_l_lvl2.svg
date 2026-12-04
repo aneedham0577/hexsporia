@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Turret Donor 1 Left Level 2: Motorized Articulated Ammo Chute with Cyan High-Velocity Feeder Motor -->
+  <polygon points="5,20 18,17 21,43 7,45" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="12" cy="25" r="4.5" fill="#334155" stroke="#475569" stroke-width="1.2"/>
+  <circle cx="12" cy="25" r="1.8" fill="#38bdf8"/>
+  <circle cx="13" cy="37" r="4.5" fill="#334155" stroke="#475569" stroke-width="1.2"/>
+  <circle cx="13" cy="37" r="1.8" fill="#38bdf8"/>
+  <!-- Articulated Ammo Link Belt Track -->
+  <path d="M 17 24 C 21 25, 22 28, 25 29 L 25 35 C 22 34, 20 37, 16 38 Z" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <line x1="18" y1="28" x2="24" y2="29" stroke="#94a3b8" stroke-width="1.6"/>
+  <line x1="17" y1="32" x2="24" y2="33" stroke="#94a3b8" stroke-width="1.6"/>
+  <!-- Support Strut -->
+  <line x1="8" y1="46" x2="22" y2="38" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

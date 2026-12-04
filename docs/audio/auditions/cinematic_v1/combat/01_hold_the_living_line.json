@@ -1,0 +1,69 @@
+{
+  "index": 1,
+  "title": "Hold the Living Line",
+  "phase": "combat",
+  "bpm": 128,
+  "meter": "4/4",
+  "key": "D dorian",
+  "description": "Expansive Dorian frontier theme; answering guitar, warm synth horns, a hopeful final ascent.",
+  "file": "combat/01_hold_the_living_line.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 16,
+      "start_seconds": 15.0
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 24,
+      "bars": 12,
+      "start_seconds": 45.0
+    },
+    {
+      "name": "Development",
+      "start_bar": 36,
+      "bars": 12,
+      "start_seconds": 67.5
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 48,
+      "bars": 12,
+      "start_seconds": 90.0
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 60,
+      "bars": 12,
+      "start_seconds": 112.5
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 72,
+      "bars": 12,
+      "start_seconds": 135.0
+    },
+    {
+      "name": "Coda",
+      "start_bar": 84,
+      "bars": 8,
+      "start_seconds": 157.5
+    }
+  ],
+  "verification": {
+    "seconds": 177.5,
+    "sample_rate": 44100,
+    "peak_dbfs": -3.1335125969357245,
+    "rms_dbfs": -18.037381174759332,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "dcf117629005fe205ca47a9bbc5d66a6f304501d5edb5a70d05ad482a571dd74"
+  }
+}

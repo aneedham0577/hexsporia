@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Pylon Donor 1 Left Level 2: Dual Faceted Resonance Crystals in Articulated Magnetic Calipers -->
+  <!-- Upper Caliper Finger -->
+  <path d="M 18 20 L 11 19 L 8 23" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Lower Caliper Finger -->
+  <path d="M 18 42 L 11 43 L 8 39" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Central Crystal Mount Body -->
+  <rect x="11" y="24" width="7" height="14" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>
+  <!-- Glowing Emerald Resonant Crystal Cluster -->
+  <polygon points="11,23 15,31 11,39 7,31" fill="#047857" stroke="#10b981" stroke-width="1.2"/>
+  <circle cx="11" cy="31" r="2.0" fill="#a7f3d0" stroke="#ffffff" stroke-width="0.8"/>
+  <circle cx="11" cy="31" r="0.8" fill="#ffffff"/>
+  <!-- Conduit to Core Head -->
+  <line x1="16" y1="31" x2="25" y2="31" stroke="#34d399" stroke-width="2.0" stroke-linecap="round"/>
+</svg>

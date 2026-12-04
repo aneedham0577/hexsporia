@@ -1,0 +1,5673 @@
+{
+  "spec": {
+    "title": "Arc Runner",
+    "root": 47,
+    "bpm": 160,
+    "mode": "minor",
+    "voice": "round",
+    "pad": "warm",
+    "alt": "pluck",
+    "a": [
+      [
+        [
+          0.5,
+          0.5,
+          0
+        ],
+        [
+          1.0,
+          0.5,
+          3
+        ],
+        [
+          1.5,
+          0.5,
+          7
+        ],
+        [
+          2.0,
+          0.5,
+          5
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          7
+        ],
+        [
+          0.5,
+          0.5,
+          10
+        ],
+        [
+          1.0,
+          0.5,
+          7
+        ],
+        [
+          1.5,
+          0.5,
+          5
+        ],
+        [
+          2.0,
+          1.0,
+          3
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          3
+        ],
+        [
+          0.5,
+          0.5,
+          5
+        ],
+        [
+          1.0,
+          1.0,
+          8
+        ],
+        [
+          2.0,
+          0.5,
+          5
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          2
+        ],
+        [
+          0.5,
+          0.5,
+          11
+        ],
+        [
+          1.0,
+          1.0,
+          7
+        ],
+        [
+          2.0,
+          1.0,
+          2
+        ]
+      ],
+      [
+        [
+          0.5,
+          0.5,
+          0
+        ],
+        [
+          1.0,
+          0.5,
+          3
+        ],
+        [
+          1.5,
+          0.5,
+          7
+        ],
+        [
+          2.0,
+          0.5,
+          5
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          7
+        ],
+        [
+          0.5,
+          0.5,
+          10
+        ],
+        [
+          1.0,
+          0.5,
+          7
+        ],
+        [
+          1.5,
+          0.5,
+          5
+        ],
+        [
+          2.0,
+          1.0,
+          3
+        ]
+      ],
+      [
+        [
+          0.0,
+          1.0,
+          7
+        ],
+        [
+          1.0,
+          1.0,
+          11
+        ],
+        [
+          2.0,
+          1.0,
+          14
+        ],
+        [
+          3.0,
+          1.0,
+          11
+        ]
+      ],
+      [
+        [
+          0.0,
+          2.0,
+          12
+        ],
+        [
+          2.0,
+          0.5,
+          7
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          0.5,
+          0
+        ]
+      ]
+    ],
+    "b": [
+      [
+        [
+          0.0,
+          0.5,
+          3
+        ],
+        [
+          0.5,
+          0.5,
+          5
+        ],
+        [
+          1.0,
+          1.0,
+          8
+        ],
+        [
+          2.0,
+          0.5,
+          5
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          7
+        ],
+        [
+          0.5,
+          0.5,
+          10
+        ],
+        [
+          1.0,
+          0.5,
+          7
+        ],
+        [
+          1.5,
+          0.5,
+          5
+        ],
+        [
+          2.0,
+          1.0,
+          3
+        ]
+      ],
+      [
+        [
+          0.0,
+          1.0,
+          5
+        ],
+        [
+          1.0,
+          1.0,
+          8
+        ],
+        [
+          2.0,
+          1.0,
+          12
+        ],
+        [
+          3.0,
+          1.0,
+          8
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          2
+        ],
+        [
+          0.5,
+          0.5,
+          11
+        ],
+        [
+          1.0,
+          1.0,
+          7
+        ],
+        [
+          2.0,
+          1.0,
+          2
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          3
+        ],
+        [
+          0.5,
+          0.5,
+          5
+        ],
+        [
+          1.0,
+          1.0,
+          8
+        ],
+        [
+          2.0,
+          0.5,
+          5
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          1.0,
+          0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.5,
+          7
+        ],
+        [
+          0.5,
+          0.5,
+          10
+        ],
+        [
+          1.0,
+          0.5,
+          7
+        ],
+        [
+          1.5,
+          0.5,
+          5
+        ],
+        [
+          2.0,
+          1.0,
+          3
+        ]
+      ],
+      [
+        [
+          0.0,
+          1.0,
+          7
+        ],
+        [
+          1.0,
+          1.0,
+          11
+        ],
+        [
+          2.0,
+          1.0,
+          14
+        ],
+        [
+          3.0,
+          1.0,
+          11
+        ]
+      ],
+      [
+        [
+          0.0,
+          2.0,
+          12
+        ],
+        [
+          2.0,
+          0.5,
+          7
+        ],
+        [
+          2.5,
+          0.5,
+          3
+        ],
+        [
+          3.0,
+          0.5,
+          0
+        ]
+      ]
+    ],
+    "harmony_a": [
+      "i",
+      "i",
+      "VI",
+      "V",
+      "i",
+      "i",
+      "V",
+      "i"
+    ],
+    "harmony_b": [
+      "VI",
+      "i",
+      "iv",
+      "V",
+      "VI",
+      "i",
+      "V",
+      "i"
+    ],
+    "index": 7,
+    "phase": "combat",
+    "description": "Fast electro breakbeat with a pickup hook, elastic bass syncopation and short drum-room tails.",
+    "groove": 1
+  },
+  "lead_events": [
+    {
+      "at": 6.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 6.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 6.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 6.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 6.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 7.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 7.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 7.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 7.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 8.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 8.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 9.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 9.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 9.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 9.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 9.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 10.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 10.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Hook A"
+    },
+    {
+      "at": 10.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 10.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 11.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Hook A"
+    },
+    {
+      "at": 12.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 12.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 12.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 12.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 12.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 13.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 13.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 13.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 13.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 14.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 14.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 15.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 15.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 15.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Hook A"
+    },
+    {
+      "at": 16.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 16.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Hook A"
+    },
+    {
+      "at": 17.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 17.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 17.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 18.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 18.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 18.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 18.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 18.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 19.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 19.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 19.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 19.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 20.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 20.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 21.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 21.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 21.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 21.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 21.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 22.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 22.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Hook A"
+    },
+    {
+      "at": 22.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 22.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 23.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Hook A"
+    },
+    {
+      "at": 24.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 24.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 24.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 24.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 24.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 25.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 25.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 25.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 25.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 26.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 26.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 27.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 27.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 27.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Hook A"
+    },
+    {
+      "at": 28.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 28.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Hook A"
+    },
+    {
+      "at": 29.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 29.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 29.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 30.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 30.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 30.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 30.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 30.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 31.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 31.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 31.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 31.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 32.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 32.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 33.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 33.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 33.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 33.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 33.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 34.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 34.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Hook A"
+    },
+    {
+      "at": 34.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 34.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 35.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Hook A"
+    },
+    {
+      "at": 36.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 36.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 36.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 36.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 36.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 37.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 37.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 37.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 37.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 38.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 38.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 39.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 39.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 39.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Hook A"
+    },
+    {
+      "at": 40.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 40.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Hook A"
+    },
+    {
+      "at": 41.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 41.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 41.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 42.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 42.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 42.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 42.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 42.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 43.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 43.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 43.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 43.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 44.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 44.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 45.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 45.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 45.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook A"
+    },
+    {
+      "at": 45.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 45.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 46.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 46.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Hook A"
+    },
+    {
+      "at": 46.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 46.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 47.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Hook A"
+    },
+    {
+      "at": 48.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 48.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 48.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 48.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 48.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 49.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 49.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 49.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook A"
+    },
+    {
+      "at": 49.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 50.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook A"
+    },
+    {
+      "at": 50.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 51.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 51.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 51.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Hook A"
+    },
+    {
+      "at": 52.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook A"
+    },
+    {
+      "at": 52.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Hook A"
+    },
+    {
+      "at": 53.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook A"
+    },
+    {
+      "at": 53.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook A"
+    },
+    {
+      "at": 53.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook A"
+    },
+    {
+      "at": 54.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 54.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 54.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 54.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 54.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 55.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Second strike"
+    },
+    {
+      "at": 55.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 55.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 55.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 56.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 56.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 57.0,
+      "beats": 1.0,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 57.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 57.75,
+      "beats": 1.0,
+      "pitch": 71,
+      "section": "Second strike"
+    },
+    {
+      "at": 58.125,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 58.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Second strike"
+    },
+    {
+      "at": 58.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 58.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 59.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 60.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 61.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Second strike"
+    },
+    {
+      "at": 61.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 61.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 61.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 62.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 62.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 63.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 63.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 63.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Second strike"
+    },
+    {
+      "at": 64.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 64.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Second strike"
+    },
+    {
+      "at": 65.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 65.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 65.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 66.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 67.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Second strike"
+    },
+    {
+      "at": 67.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 67.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 67.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 68.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 68.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 69.0,
+      "beats": 1.0,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 69.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 69.75,
+      "beats": 1.0,
+      "pitch": 71,
+      "section": "Second strike"
+    },
+    {
+      "at": 70.125,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 70.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Second strike"
+    },
+    {
+      "at": 70.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 70.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 71.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Second strike"
+    },
+    {
+      "at": 72.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 72.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 72.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 72.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 72.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 73.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Second strike"
+    },
+    {
+      "at": 73.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 73.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 73.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 74.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 74.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 75.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 75.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 75.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Second strike"
+    },
+    {
+      "at": 76.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 76.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Second strike"
+    },
+    {
+      "at": 77.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 77.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 77.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Second strike"
+    },
+    {
+      "at": 78.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 78.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 78.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 78.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 78.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 79.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Second strike"
+    },
+    {
+      "at": 79.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 79.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 79.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 80.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 80.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 81.0,
+      "beats": 1.0,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 81.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 81.75,
+      "beats": 1.0,
+      "pitch": 71,
+      "section": "Second strike"
+    },
+    {
+      "at": 82.125,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 82.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Second strike"
+    },
+    {
+      "at": 82.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 82.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 83.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Second strike"
+    },
+    {
+      "at": 84.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 84.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 84.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Second strike"
+    },
+    {
+      "at": 84.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 84.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 85.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Second strike"
+    },
+    {
+      "at": 85.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 85.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Second strike"
+    },
+    {
+      "at": 85.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 86.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Second strike"
+    },
+    {
+      "at": 86.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 87.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 87.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 87.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Second strike"
+    },
+    {
+      "at": 88.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Second strike"
+    },
+    {
+      "at": 88.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Second strike"
+    },
+    {
+      "at": 89.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Second strike"
+    },
+    {
+      "at": 89.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Second strike"
+    },
+    {
+      "at": 89.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Second strike"
+    },
+    {
+      "at": 114.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 114.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 114.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 114.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 114.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 115.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 115.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 115.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 115.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 116.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 116.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 117.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 118.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 118.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Hook returns"
+    },
+    {
+      "at": 118.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 118.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 119.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Hook returns"
+    },
+    {
+      "at": 120.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 120.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 120.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 120.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 120.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 121.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 121.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 121.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 121.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 122.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 122.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 123.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 123.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 123.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Hook returns"
+    },
+    {
+      "at": 124.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 124.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Hook returns"
+    },
+    {
+      "at": 125.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 125.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 125.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 126.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 126.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 126.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 126.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 126.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 127.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 127.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 127.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 127.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 128.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 128.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 129.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 129.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 129.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 129.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 129.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 130.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 130.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Hook returns"
+    },
+    {
+      "at": 130.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 130.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 131.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Hook returns"
+    },
+    {
+      "at": 132.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 132.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 132.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 132.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 132.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 133.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 133.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 133.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 133.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 134.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 134.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 135.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 135.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 135.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Hook returns"
+    },
+    {
+      "at": 136.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 136.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Hook returns"
+    },
+    {
+      "at": 137.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 137.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 137.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 138.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 138.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 138.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 138.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 138.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 139.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 139.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 139.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 139.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 140.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 140.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 141.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 141.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 141.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Hook returns"
+    },
+    {
+      "at": 141.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 141.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 142.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 142.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Hook returns"
+    },
+    {
+      "at": 142.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 142.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 143.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Hook returns"
+    },
+    {
+      "at": 144.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 144.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 144.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 144.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 144.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 145.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 145.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 145.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Hook returns"
+    },
+    {
+      "at": 145.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 146.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Hook returns"
+    },
+    {
+      "at": 146.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 147.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 147.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 147.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Hook returns"
+    },
+    {
+      "at": 148.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Hook returns"
+    },
+    {
+      "at": 148.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Hook returns"
+    },
+    {
+      "at": 149.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Hook returns"
+    },
+    {
+      "at": 149.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Hook returns"
+    },
+    {
+      "at": 149.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Hook returns"
+    },
+    {
+      "at": 150.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 150.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 150.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 150.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 150.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 151.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 151.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 151.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Final assault"
+    },
+    {
+      "at": 151.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 152.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 152.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 153.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 153.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 153.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Final assault"
+    },
+    {
+      "at": 153.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 153.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 154.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 154.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Final assault"
+    },
+    {
+      "at": 154.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 154.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 155.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Final assault"
+    },
+    {
+      "at": 156.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 156.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 156.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 156.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 156.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 157.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 157.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 157.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Final assault"
+    },
+    {
+      "at": 157.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 158.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 158.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 159.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 159.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 159.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Final assault"
+    },
+    {
+      "at": 160.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 160.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Final assault"
+    },
+    {
+      "at": 161.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 161.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 161.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 162.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 162.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 162.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 162.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 162.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 163.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 163.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 163.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Final assault"
+    },
+    {
+      "at": 163.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 164.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 164.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 165.0,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 165.1875,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 165.375,
+      "beats": 1.0,
+      "pitch": 67,
+      "section": "Final assault"
+    },
+    {
+      "at": 165.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 165.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 166.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 166.5,
+      "beats": 0.5,
+      "pitch": 61,
+      "section": "Final assault"
+    },
+    {
+      "at": 166.6875,
+      "beats": 0.5,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 166.875,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 167.25,
+      "beats": 1.0,
+      "pitch": 61,
+      "section": "Final assault"
+    },
+    {
+      "at": 168.1875,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 168.375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 168.5625,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 168.75,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 168.9375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 169.125,
+      "beats": 1.0,
+      "pitch": 59,
+      "section": "Final assault"
+    },
+    {
+      "at": 169.5,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 169.6875,
+      "beats": 0.5,
+      "pitch": 69,
+      "section": "Final assault"
+    },
+    {
+      "at": 169.875,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 170.0625,
+      "beats": 0.5,
+      "pitch": 64,
+      "section": "Final assault"
+    },
+    {
+      "at": 170.25,
+      "beats": 1.0,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 171.0,
+      "beats": 1.0,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 171.375,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 171.75,
+      "beats": 1.0,
+      "pitch": 73,
+      "section": "Final assault"
+    },
+    {
+      "at": 172.125,
+      "beats": 1.0,
+      "pitch": 70,
+      "section": "Final assault"
+    },
+    {
+      "at": 172.5,
+      "beats": 2.0,
+      "pitch": 71,
+      "section": "Final assault"
+    },
+    {
+      "at": 173.25,
+      "beats": 0.5,
+      "pitch": 66,
+      "section": "Final assault"
+    },
+    {
+      "at": 173.4375,
+      "beats": 0.5,
+      "pitch": 62,
+      "section": "Final assault"
+    },
+    {
+      "at": 173.625,
+      "beats": 0.5,
+      "pitch": 59,
+      "section": "Final assault"
+    }
+  ],
+  "theme_a": [
+    [
+      0.5,
+      0.5,
+      59
+    ],
+    [
+      1.0,
+      0.5,
+      62
+    ],
+    [
+      1.5,
+      0.5,
+      66
+    ],
+    [
+      2.0,
+      0.5,
+      64
+    ],
+    [
+      2.5,
+      0.5,
+      62
+    ],
+    [
+      3.0,
+      1.0,
+      59
+    ],
+    [
+      4.0,
+      0.5,
+      66
+    ],
+    [
+      4.5,
+      0.5,
+      69
+    ],
+    [
+      5.0,
+      0.5,
+      66
+    ],
+    [
+      5.5,
+      0.5,
+      64
+    ],
+    [
+      6.0,
+      1.0,
+      62
+    ],
+    [
+      8.0,
+      0.5,
+      62
+    ],
+    [
+      8.5,
+      0.5,
+      64
+    ],
+    [
+      9.0,
+      1.0,
+      67
+    ],
+    [
+      10.0,
+      0.5,
+      64
+    ],
+    [
+      10.5,
+      0.5,
+      62
+    ],
+    [
+      11.0,
+      1.0,
+      59
+    ],
+    [
+      12.0,
+      0.5,
+      61
+    ],
+    [
+      12.5,
+      0.5,
+      70
+    ],
+    [
+      13.0,
+      1.0,
+      66
+    ],
+    [
+      14.0,
+      1.0,
+      61
+    ],
+    [
+      16.5,
+      0.5,
+      59
+    ],
+    [
+      17.0,
+      0.5,
+      62
+    ],
+    [
+      17.5,
+      0.5,
+      66
+    ],
+    [
+      18.0,
+      0.5,
+      64
+    ],
+    [
+      18.5,
+      0.5,
+      62
+    ],
+    [
+      19.0,
+      1.0,
+      59
+    ],
+    [
+      20.0,
+      0.5,
+      66
+    ],
+    [
+      20.5,
+      0.5,
+      69
+    ],
+    [
+      21.0,
+      0.5,
+      66
+    ],
+    [
+      21.5,
+      0.5,
+      64
+    ],
+    [
+      22.0,
+      1.0,
+      62
+    ],
+    [
+      24.0,
+      1.0,
+      66
+    ],
+    [
+      25.0,
+      1.0,
+      70
+    ],
+    [
+      26.0,
+      1.0,
+      73
+    ],
+    [
+      27.0,
+      1.0,
+      70
+    ],
+    [
+      28.0,
+      2.0,
+      71
+    ],
+    [
+      30.0,
+      0.5,
+      66
+    ],
+    [
+      30.5,
+      0.5,
+      62
+    ],
+    [
+      31.0,
+      0.5,
+      59
+    ]
+  ],
+  "theme_b": [
+    [
+      0.0,
+      0.5,
+      62
+    ],
+    [
+      0.5,
+      0.5,
+      64
+    ],
+    [
+      1.0,
+      1.0,
+      67
+    ],
+    [
+      2.0,
+      0.5,
+      64
+    ],
+    [
+      2.5,
+      0.5,
+      62
+    ],
+    [
+      3.0,
+      1.0,
+      59
+    ],
+    [
+      4.0,
+      0.5,
+      66
+    ],
+    [
+      4.5,
+      0.5,
+      69
+    ],
+    [
+      5.0,
+      0.5,
+      66
+    ],
+    [
+      5.5,
+      0.5,
+      64
+    ],
+    [
+      6.0,
+      1.0,
+      62
+    ],
+    [
+      8.0,
+      1.0,
+      64
+    ],
+    [
+      9.0,
+      1.0,
+      67
+    ],
+    [
+      10.0,
+      1.0,
+      71
+    ],
+    [
+      11.0,
+      1.0,
+      67
+    ],
+    [
+      12.0,
+      0.5,
+      61
+    ],
+    [
+      12.5,
+      0.5,
+      70
+    ],
+    [
+      13.0,
+      1.0,
+      66
+    ],
+    [
+      14.0,
+      1.0,
+      61
+    ],
+    [
+      16.0,
+      0.5,
+      62
+    ],
+    [
+      16.5,
+      0.5,
+      64
+    ],
+    [
+      17.0,
+      1.0,
+      67
+    ],
+    [
+      18.0,
+      0.5,
+      64
+    ],
+    [
+      18.5,
+      0.5,
+      62
+    ],
+    [
+      19.0,
+      1.0,
+      59
+    ],
+    [
+      20.0,
+      0.5,
+      66
+    ],
+    [
+      20.5,
+      0.5,
+      69
+    ],
+    [
+      21.0,
+      0.5,
+      66
+    ],
+    [
+      21.5,
+      0.5,
+      64
+    ],
+    [
+      22.0,
+      1.0,
+      62
+    ],
+    [
+      24.0,
+      1.0,
+      66
+    ],
+    [
+      25.0,
+      1.0,
+      70
+    ],
+    [
+      26.0,
+      1.0,
+      73
+    ],
+    [
+      27.0,
+      1.0,
+      70
+    ],
+    [
+      28.0,
+      2.0,
+      71
+    ],
+    [
+      30.0,
+      0.5,
+      66
+    ],
+    [
+      30.5,
+      0.5,
+      62
+    ],
+    [
+      31.0,
+      0.5,
+      59
+    ]
+  ],
+  "pad_events": [
+    [
+      0.0,
+      10.5,
+      47,
+      80
+    ],
+    [
+      10.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      12.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      15.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      16.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      22.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      24.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      27.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      28.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      34.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      36.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      39.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      40.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      46.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      48.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      51.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      52.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      58.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      60.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      63.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      64.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      70.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      72.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      75.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      76.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      82.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      84.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      87.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      88.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      94.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      96.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      99.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      100.5,
+      18.0,
+      47,
+      80
+    ],
+    [
+      118.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      120.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      123.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      124.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      130.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      132.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      135.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      136.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      142.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      144.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      147.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      148.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      154.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      156.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      159.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      160.5,
+      6.0,
+      47,
+      80
+    ],
+    [
+      166.5,
+      1.5,
+      46,
+      80
+    ],
+    [
+      168.0,
+      3.0,
+      47,
+      80
+    ],
+    [
+      171.0,
+      1.5,
+      46,
+      80
+    ],
+    [
+      172.5,
+      7.5,
+      47,
+      80
+    ],
+    [
+      0.0,
+      9.0,
+      54,
+      80
+    ],
+    [
+      9.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      10.5,
+      10.5,
+      54,
+      80
+    ],
+    [
+      21.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      22.5,
+      10.5,
+      54,
+      80
+    ],
+    [
+      33.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      34.5,
+      10.5,
+      54,
+      80
+    ],
+    [
+      45.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      46.5,
+      7.5,
+      54,
+      80
+    ],
+    [
+      54.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      55.5,
+      1.5,
+      54,
+      80
+    ],
+    [
+      57.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      58.5,
+      1.5,
+      54,
+      80
+    ],
+    [
+      60.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      61.5,
+      4.5,
+      54,
+      80
+    ],
+    [
+      66.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      67.5,
+      1.5,
+      54,
+      80
+    ],
+    [
+      69.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      70.5,
+      1.5,
+      54,
+      80
+    ],
+    [
+      72.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      73.5,
+      4.5,
+      54,
+      80
+    ],
+    [
+      78.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      79.5,
+      1.5,
+      54,
+      80
+    ],
+    [
+      81.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      82.5,
+      1.5,
+      54,
+      80
+    ],
+    [
+      84.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      85.5,
+      7.5,
+      54,
+      80
+    ],
+    [
+      93.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      94.5,
+      22.5,
+      54,
+      80
+    ],
+    [
+      117.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      118.5,
+      10.5,
+      54,
+      80
+    ],
+    [
+      129.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      130.5,
+      10.5,
+      54,
+      80
+    ],
+    [
+      141.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      142.5,
+      10.5,
+      54,
+      80
+    ],
+    [
+      153.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      154.5,
+      10.5,
+      54,
+      80
+    ],
+    [
+      165.0,
+      1.5,
+      55,
+      80
+    ],
+    [
+      166.5,
+      13.5,
+      54,
+      80
+    ],
+    [
+      0.0,
+      10.5,
+      62,
+      80
+    ],
+    [
+      10.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      12.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      15.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      16.5,
+      6.0,
+      62,
+      80
+    ],
+    [
+      22.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      24.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      27.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      28.5,
+      6.0,
+      62,
+      80
+    ],
+    [
+      34.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      36.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      39.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      40.5,
+      6.0,
+      62,
+      80
+    ],
+    [
+      46.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      48.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      51.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      52.5,
+      4.5,
+      62,
+      80
+    ],
+    [
+      57.0,
+      1.5,
+      64,
+      80
+    ],
+    [
+      58.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      60.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      63.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      64.5,
+      4.5,
+      62,
+      80
+    ],
+    [
+      69.0,
+      1.5,
+      64,
+      80
+    ],
+    [
+      70.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      72.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      75.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      76.5,
+      4.5,
+      62,
+      80
+    ],
+    [
+      81.0,
+      1.5,
+      64,
+      80
+    ],
+    [
+      82.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      84.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      87.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      88.5,
+      6.0,
+      62,
+      80
+    ],
+    [
+      94.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      96.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      99.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      100.5,
+      18.0,
+      62,
+      80
+    ],
+    [
+      118.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      120.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      123.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      124.5,
+      6.0,
+      62,
+      80
+    ],
+    [
+      130.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      132.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      135.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      136.5,
+      6.0,
+      62,
+      80
+    ],
+    [
+      142.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      144.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      147.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      148.5,
+      6.0,
+      62,
+      80
+    ],
+    [
+      154.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      156.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      159.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      160.5,
+      6.0,
+      62,
+      80
+    ],
+    [
+      166.5,
+      1.5,
+      61,
+      80
+    ],
+    [
+      168.0,
+      3.0,
+      62,
+      80
+    ],
+    [
+      171.0,
+      1.5,
+      61,
+      80
+    ],
+    [
+      172.5,
+      7.5,
+      62,
+      80
+    ]
+  ],
+  "pad_timeline": [
+    {
+      "bar": 0,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 1,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 2,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 3,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 4,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 5,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 6,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 7,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 8,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 9,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 10,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 11,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 12,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 13,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 14,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 15,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 16,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 17,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 18,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 19,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 20,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 21,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 22,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 23,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 24,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 25,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 26,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 27,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 28,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 29,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 30,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 31,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 32,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 33,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 34,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 35,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 36,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 37,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 38,
+      "chord": "iv",
+      "voices": [
+        47,
+        55,
+        64
+      ]
+    },
+    {
+      "bar": 39,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 40,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 41,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 42,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 43,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 44,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 45,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 46,
+      "chord": "iv",
+      "voices": [
+        47,
+        55,
+        64
+      ]
+    },
+    {
+      "bar": 47,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 48,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 49,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 50,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 51,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 52,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 53,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 54,
+      "chord": "iv",
+      "voices": [
+        47,
+        55,
+        64
+      ]
+    },
+    {
+      "bar": 55,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 56,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 57,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 58,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 59,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 60,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 61,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 62,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 63,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 64,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 65,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 66,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 67,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 68,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 69,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 70,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 71,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 72,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 73,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 74,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 75,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 76,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 77,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 78,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 79,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 80,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 81,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 82,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 83,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 84,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 85,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 86,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 87,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 88,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 89,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 90,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 91,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 92,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 93,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 94,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 95,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 96,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 97,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 98,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 99,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 100,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 101,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 102,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 103,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 104,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 105,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 106,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 107,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 108,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 109,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 110,
+      "chord": "VI",
+      "voices": [
+        47,
+        55,
+        62
+      ]
+    },
+    {
+      "bar": 111,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 112,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 113,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 114,
+      "chord": "V",
+      "voices": [
+        46,
+        54,
+        61
+      ]
+    },
+    {
+      "bar": 115,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 116,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 117,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 118,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    },
+    {
+      "bar": 119,
+      "chord": "i",
+      "voices": [
+        47,
+        54,
+        62
+      ]
+    }
+  ]
+}

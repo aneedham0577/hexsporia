@@ -1,0 +1,2 @@
+# Install after python/requirements.txt in the project environment.
+pedalboard==0.9.26

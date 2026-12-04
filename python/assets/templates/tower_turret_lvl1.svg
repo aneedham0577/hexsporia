@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="turretDomeL1" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="65%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </radialGradient>
+    <radialGradient id="turretCoreGrad" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="45%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </radialGradient>
+  </defs>
+
+  <!-- Level 1: Standard Dual High-Cadence Kinetic Barrels -->
+  <rect x="23" y="6" width="5" height="26" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="25.5" cy="7" r="2.0" fill="#38bdf8"/>
+  <rect x="36" y="6" width="5" height="26" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>
+  <circle cx="38.5" cy="7" r="2.0" fill="#38bdf8"/>
+
+  <!-- Swiveling Turret Dome -->
+  <circle cx="32" cy="32" r="14" fill="url(#turretDomeL1)" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="32" cy="32" r="9.5" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  
+
+  
+
+  <g id="core_orb">
+    <circle cx="32.0" cy="32.0" r="5.2" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.2"/>
+    <circle cx="30.5" cy="30.5" r="1.6" fill="#ffffff" opacity="0.95"/>
+  </g>
+</svg>

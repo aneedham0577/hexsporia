@@ -1,0 +1,70 @@
+{
+  "index": 1,
+  "title": "The Living Frontier",
+  "phase": "build",
+  "bpm": 96,
+  "meter": "4/4",
+  "description": "Patient horn theme with a clear rise, answering fall and a final tonic landing.",
+  "file": "build/01_the_living_frontier.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 16,
+      "start_bar": 8,
+      "start_seconds": 20.0
+    },
+    {
+      "name": "Answer B",
+      "bars": 8,
+      "start_bar": 24,
+      "start_seconds": 60.0
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 32,
+      "start_seconds": 80.0
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 100.0
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 120.0
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 140.0
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 64,
+      "start_seconds": 160.0
+    }
+  ],
+  "verification": {
+    "seconds": 184.0,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.079742193222046,
+    "rms_dbfs": -18.323137283325195,
+    "end_rms": 0.0,
+    "sha256": "1929e90129d214adf7551f1c7ee92c4428305b1512863c4f05c3ea99712980f5"
+  },
+  "pad_study": "pad_studies/build_01.ogg",
+  "melody_study": "melody_studies/build_01.ogg"
+}

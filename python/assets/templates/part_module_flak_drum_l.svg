@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Flak Donor 1 (Left Outrigger): Heavy Rotary Canister Drum -->
+  <!-- Drum Body -->
+  <circle cx="12" cy="31" r="8.0" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+  <circle cx="12" cy="31" r="5.0" fill="#334155" stroke="#f59e0b" stroke-width="1.2"/>
+  <circle cx="12" cy="31" r="2.0" fill="#d97706"/>
+  <!-- Heavy Feed Chute -->
+  <path d="M 17 26 C 21 26, 22 28, 25 29 L 25 33 C 22 32, 21 30, 17 30 Z" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+  <line x1="12" y1="39" x2="23" y2="36" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

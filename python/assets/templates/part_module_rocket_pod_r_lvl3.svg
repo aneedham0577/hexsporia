@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Artillery Donor 2 Right Level 3: Phased-Array Tactical Targeting Scanner & Auxiliary Mast -->
+  <!-- Heavy Armored Rotary Turntable Mount -->
+  <circle cx="42" cy="31" r="3.2" fill="#1c1917" stroke="#44403c" stroke-width="1.4"/>
+  <path d="M 37 31 L 42 31" stroke="#57534e" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Primary Phased-Array Radar Panel (Hexagonal Faceted Dish) -->
+  <polygon points="45,17 58,14 60,31 58,48 45,45 47,31" fill="#1c1917" stroke="#57534e" stroke-width="2.0"/>
+  <polygon points="47,20 56,17 58,31 56,45 47,42 49,31" fill="#292524" stroke="#ea580c" stroke-width="1.0"/>
+  <!-- Scanning Array Sensor Nodes (Amber Active Matrix) -->
+  <circle cx="52" cy="24" r="1.4" fill="#f97316"/>
+  <circle cx="54" cy="31" r="1.8" fill="#fef08a" stroke="#ea580c" stroke-width="0.8"/>
+  <circle cx="52" cy="38" r="1.4" fill="#f97316"/>
+  <!-- Optical Uplink Mast & Auxiliary Antenna -->
+  <line x1="58" y1="20" x2="63" y2="15" stroke="#a8a29e" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="63" cy="15" r="1.2" fill="#f97316"/>
+  <line x1="58" y1="42" x2="63" y2="47" stroke="#a8a29e" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="63" cy="47" r="1.2" fill="#f97316"/>
+</svg>

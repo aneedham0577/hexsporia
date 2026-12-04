@@ -1,0 +1,70 @@
+{
+  "index": 10,
+  "title": "Tomorrow Takes Root",
+  "phase": "build",
+  "bpm": 112,
+  "meter": "4/4",
+  "description": "A hopeful major-key anthem with a single high point and an unmistakable home note.",
+  "file": "build/10_tomorrow_takes_root.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 16,
+      "start_bar": 8,
+      "start_seconds": 17.142857142857142
+    },
+    {
+      "name": "Answer B",
+      "bars": 16,
+      "start_bar": 24,
+      "start_seconds": 51.42857142857143
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 85.71428571428571
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 102.85714285714286
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 120.0
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 64,
+      "start_seconds": 137.14285714285714
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 72,
+      "start_seconds": 154.28571428571428
+    }
+  ],
+  "verification": {
+    "seconds": 175.42857142857142,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.814950942993164,
+    "rms_dbfs": -18.30628204345703,
+    "end_rms": 5.752513061452191e-07,
+    "sha256": "818960b55aca7e4b325b05795b5cf13a3ca4cc2b32fed692ebb4f4a734a4b12d"
+  },
+  "pad_study": "pad_studies/build_10.ogg",
+  "melody_study": "melody_studies/build_10.ogg"
+}

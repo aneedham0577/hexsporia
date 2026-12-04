@@ -1,0 +1,70 @@
+{
+  "index": 9,
+  "title": "Containment Zero",
+  "phase": "combat",
+  "bpm": 168,
+  "meter": "4/4",
+  "description": "Dark high-speed breakbeat, rhythmic lead call and bass answers with space around the snare.",
+  "file": "combat/09_containment_zero.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 32,
+      "start_bar": 4,
+      "start_seconds": 5.714285714285714
+    },
+    {
+      "name": "Second strike",
+      "bars": 24,
+      "start_bar": 36,
+      "start_seconds": 51.42857142857143
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 60,
+      "start_seconds": 85.71428571428571
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 68,
+      "start_seconds": 97.14285714285714
+    },
+    {
+      "name": "Hook returns",
+      "bars": 24,
+      "start_bar": 76,
+      "start_seconds": 108.57142857142857
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 100,
+      "start_seconds": 142.85714285714286
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 116,
+      "start_seconds": 165.71428571428572
+    }
+  ],
+  "verification": {
+    "seconds": 175.42857142857142,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.195047616958618,
+    "rms_dbfs": -16.503896713256836,
+    "end_rms": 1.1818103303085081e-05,
+    "sha256": "e04f2d319ca5a1edc299bd183c4e9012c0d01ca149ece976c909e181d9e4d689"
+  },
+  "pad_study": "pad_studies/combat_09.ogg",
+  "melody_study": "melody_studies/combat_09.ogg"
+}

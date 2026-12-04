@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Turret Donor 2 (Right Outrigger): Angled Slate Ballistic Shield & Cyan Optic -->
+  <!-- Faceted Armored Deflector Plate -->
+  <polygon points="42,21 56,18 54,42 41,39" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+  <polygon points="44,23 53,20 52,40 43,37" fill="#334155" stroke="#475569" stroke-width="1.0"/>
+  <!-- Optical Sensor Slit (Turret Theme Cyan) -->
+  <rect x="45.5" y="28.5" width="5.5" height="2.5" rx="1.0" fill="#0284c7" stroke="#38bdf8" stroke-width="0.8"/>
+  <!-- Mounting Struts to Head -->
+  <line x1="41" y1="25" x2="38" y2="28" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="41" y1="35" x2="38" y2="32" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

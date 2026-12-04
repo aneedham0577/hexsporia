@@ -1,0 +1,106 @@
+{
+  "cues": [
+    {
+      "title": "Chain Reaction",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.508356264784708,
+      "melody_over_harmony_db": 9.825636622335288,
+      "logo_hit_seconds": 53.333333333333336,
+      "sha256": "26267ba0002f6380ec4f1418f980ce7df3205a751cbfce2fa110ead5fb40c9c9"
+    },
+    {
+      "title": "A World Worth Defending",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.5955348295004623,
+      "melody_over_harmony_db": 14.298837414858623,
+      "logo_hit_seconds": 53.333333333333336,
+      "sha256": "3f19d589d7a829bac392066c5d5d563ed777b65d55b4546184c29dcfaea70a59"
+    },
+    {
+      "title": "Overgrowth",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.502800134763881,
+      "melody_over_harmony_db": 8.189886873285447,
+      "logo_hit_seconds": 56.0,
+      "sha256": "4e76e7eea94436fa5e8f356ee917ec1c2f2d57025b6c746aba938db9f9e32583"
+    },
+    {
+      "title": "Critical Mass",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.4680258724319948,
+      "melody_over_harmony_db": 7.17933021952523,
+      "logo_hit_seconds": 54.400000000000006,
+      "sha256": "ddd610b4511385399031d4c880f974d816055be8ada20bb94eef18eff2ac0eb9"
+    },
+    {
+      "title": "Against All Odds",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.5616248822648118,
+      "melody_over_harmony_db": 8.38167279429577,
+      "logo_hit_seconds": 54.54545454545455,
+      "sha256": "f738311823e9b3dd81345f5a50f4bad99b203491937e04a6cc833323f08aee7d"
+    },
+    {
+      "title": "Zero Hour",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.5675672788329107,
+      "melody_over_harmony_db": 9.89181539866227,
+      "logo_hit_seconds": 55.38461538461539,
+      "sha256": "114aa81dd31e2a81998b855ed56b34af6c8d6f7c6887b5f6af0aa03a8d8802ac"
+    },
+    {
+      "title": "Neon Uprising",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.5174209242563428,
+      "melody_over_harmony_db": 7.732331519162361,
+      "logo_hit_seconds": 52.5,
+      "sha256": "9e6e86b6cc533aae47a019dc9cdd3058d7fbade32b7aa183d98dc4cb0b0d98a2"
+    },
+    {
+      "title": "Last Stand",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.5163358711404298,
+      "melody_over_harmony_db": 8.118043476686866,
+      "logo_hit_seconds": 55.714285714285715,
+      "sha256": "b4a546343c0a6780513ca374900301ff34fcd0bd4f0495ccad9433a07c25f4e8"
+    },
+    {
+      "title": "Spark to Supernova",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.5149945382872674,
+      "melody_over_harmony_db": 13.66760239118982,
+      "logo_hit_seconds": 52.94117647058823,
+      "sha256": "f0a12e607012daa8d9acc0a230a900fab86dc32a1b1af0ce16defe50821ff85d"
+    },
+    {
+      "title": "Beyond the Breach",
+      "seconds": 60,
+      "sample_rate": 48000,
+      "subtype": "PCM_24",
+      "peak_dbfs": -1.539028118969756,
+      "melody_over_harmony_db": 8.254187215984617,
+      "logo_hit_seconds": 54.857142857142854,
+      "sha256": "fab576504dba78dcd92610772fc61a345c46017f206fbc926d6e50ac846ed081"
+    }
+  ],
+  "gameplay_tracks_verified_unchanged": 20,
+  "mix_measurement": "Melodic versus harmonic bus RMS during written melody, before master processing."
+}

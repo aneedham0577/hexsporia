@@ -1,0 +1,69 @@
+{
+  "index": 4,
+  "title": "No Signal Lost",
+  "phase": "combat",
+  "bpm": 142,
+  "meter": "4/4",
+  "key": "E aeolian",
+  "description": "Delayed guitar calls over wide strings; syncopated forward motion and a broad melodic release.",
+  "file": "combat/04_no_signal_lost.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 20,
+      "start_seconds": 13.52112676056338
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 28,
+      "bars": 16,
+      "start_seconds": 47.32394366197183
+    },
+    {
+      "name": "Development",
+      "start_bar": 44,
+      "bars": 12,
+      "start_seconds": 74.36619718309859
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 56,
+      "bars": 12,
+      "start_seconds": 94.64788732394366
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 68,
+      "bars": 16,
+      "start_seconds": 114.92957746478874
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 84,
+      "bars": 12,
+      "start_seconds": 141.9718309859155
+    },
+    {
+      "name": "Coda",
+      "start_bar": 96,
+      "bars": 8,
+      "start_seconds": 162.25352112676057
+    }
+  ],
+  "verification": {
+    "seconds": 180.7746485260771,
+    "sample_rate": 44100,
+    "peak_dbfs": -3.4052525109311453,
+    "rms_dbfs": -18.000673866737394,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "0d182338f6d88de6ce90d2ab538b923dc37ca012ed2e98d2753ee9a1d59fbe46"
+  }
+}

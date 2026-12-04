@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Flak Donor 2 Right Level 1: Slotted Muzzle Gas Compensator Flap & Dual Piston Struts -->
+  <!-- Top and Bottom Mechanical Mounting Struts -->
+  <line x1="39" y1="26" x2="45" y2="26" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="39" y1="36" x2="45" y2="36" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Compact Curved Compensator Baffle (Not a giant trapezoid wing) -->
+  <path d="M 45 22 L 53 24 L 54 38 L 45 40 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+  <path d="M 46.5 24 L 51.5 25.5 L 52.5 36.5 L 46.5 38 Z" fill="#334155" stroke="#475569" stroke-width="0.8"/>
+  <!-- Amber Gas Exhaust Slits -->
+  <line x1="47" y1="28" x2="51" y2="29" stroke="#f59e0b" stroke-width="1.4"/>
+  <line x1="47" y1="32" x2="51" y2="33" stroke="#fef08a" stroke-width="1.4"/>
+  <line x1="47" y1="35" x2="51" y2="35.5" stroke="#f59e0b" stroke-width="1.4"/>
+</svg>

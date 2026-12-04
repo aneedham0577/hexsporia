@@ -1,0 +1,70 @@
+{
+  "index": 7,
+  "title": "Orbital Rain",
+  "phase": "build",
+  "bpm": 110,
+  "meter": "4/4",
+  "description": "A buoyant rounded hook with a repeated-note identity and a descending release.",
+  "file": "build/07_orbital_rain.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "bars": 8,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "bars": 16,
+      "start_bar": 8,
+      "start_seconds": 17.454545454545453
+    },
+    {
+      "name": "Answer B",
+      "bars": 16,
+      "start_bar": 24,
+      "start_seconds": 52.36363636363637
+    },
+    {
+      "name": "Instrumental passage",
+      "bars": 8,
+      "start_bar": 40,
+      "start_seconds": 87.27272727272727
+    },
+    {
+      "name": "Breathing space",
+      "bars": 8,
+      "start_bar": 48,
+      "start_seconds": 104.72727272727273
+    },
+    {
+      "name": "Theme returns",
+      "bars": 8,
+      "start_bar": 56,
+      "start_seconds": 122.18181818181819
+    },
+    {
+      "name": "Final ascent",
+      "bars": 8,
+      "start_bar": 64,
+      "start_seconds": 139.63636363636363
+    },
+    {
+      "name": "Coda",
+      "bars": 8,
+      "start_bar": 72,
+      "start_seconds": 157.0909090909091
+    }
+  ],
+  "verification": {
+    "seconds": 178.54546485260772,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -3.87777042388916,
+    "rms_dbfs": -18.33834457397461,
+    "end_rms": 2.241974652861245e-05,
+    "sha256": "9c424586e3ac677e47202b5a92637c70193d6b4d01deff7bbd29cefb3384f890"
+  },
+  "pad_study": "pad_studies/build_07.ogg",
+  "melody_study": "melody_studies/build_07.ogg"
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Pylon Donor 2 (Right Outrigger): Dual Emerald Capacitor Cells & Heavy Bracket -->
+  <!-- Top Capacitor Cell -->
+  <rect x="44" y="20" width="13" height="9" rx="2" fill="#0f172a" stroke="#1e293b" stroke-width="1.6"/>
+  <rect x="46" y="22" width="9" height="5" rx="1" fill="#047857" stroke="#10b981" stroke-width="0.8"/>
+  <line x1="50.5" y1="21" x2="50.5" y2="28" stroke="#6ee7b7" stroke-width="1.2"/>
+  <!-- Bottom Capacitor Cell -->
+  <rect x="44" y="33" width="13" height="9" rx="2" fill="#0f172a" stroke="#1e293b" stroke-width="1.6"/>
+  <rect x="46" y="35" width="9" height="5" rx="1" fill="#047857" stroke="#10b981" stroke-width="0.8"/>
+  <line x1="50.5" y1="34" x2="50.5" y2="41" stroke="#6ee7b7" stroke-width="1.2"/>
+  <!-- Center Power Junction & Busbar to Turret -->
+  <circle cx="50.5" cy="31" r="1.8" fill="#10b981" stroke="#a7f3d0" stroke-width="0.8"/>
+  <path d="M 39 31 L 44 31" stroke="#334155" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

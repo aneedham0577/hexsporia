@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="crystalPool" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="35%" stop-color="#38bdf8" />
+      <stop offset="70%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#082f49" />
+    </radialGradient>
+    <linearGradient id="facetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+  </defs>
+  <polygon points="50.19,21.5 50.19,42.5 32,53 13.81,42.5 13.81,21.5 32,11" fill="#082f49" stroke="#0284c7" stroke-width="2"/>
+  <circle id="ring" cx="32" cy="32" r="15" fill="#031d30" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4,2" stroke-dashoffset="0"/>
+  <polygon id="core_crystal" points="32,20 42,26 42,38 32,44 22,38 22,26" fill="url(#crystalPool)" stroke="#7dd3fc" stroke-width="1.6"/>
+  <polygon id="shard1" points="32,16 36,24 28,24" fill="url(#facetGrad)" opacity="0.9"/>
+  <polygon id="shard2" points="46,30 40,35 42,26" fill="url(#facetGrad)" opacity="0.9"/>
+  <polygon id="shard3" points="18,30 22,26 24,35" fill="url(#facetGrad)" opacity="0.9"/>
+  <circle id="glow" cx="32" cy="32" r="3.2" fill="#e0f2fe" opacity="0.8"/>
+</svg>

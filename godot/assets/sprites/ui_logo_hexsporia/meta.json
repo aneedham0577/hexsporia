@@ -1,0 +1,20 @@
+{
+  "name": "ui_logo_hexsporia",
+  "image": "sheet.png",
+  "frame_width": 64,
+  "frame_height": 64,
+  "sheet_width": 3840,
+  "sheet_height": 64,
+  "frames": 60,
+  "hframes": 60,
+  "vframes": 1,
+  "fps": 30.0,
+  "duration": 2.0,
+  "loop": true,
+  "godot_hints": {
+    "hframes": 60,
+    "vframes": 1,
+    "frame": 0,
+    "speed_scale": 30.0
+  }
+}

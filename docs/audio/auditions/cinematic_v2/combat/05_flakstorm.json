@@ -1,0 +1,70 @@
+{
+  "index": 5,
+  "title": "Flakstorm",
+  "phase": "combat",
+  "bpm": 172,
+  "meter": "4/4",
+  "description": "Drum-and-bass pulse: brisk melodic fragments, crisp backbeats and controlled low end.",
+  "file": "combat/05_flakstorm.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 32,
+      "start_bar": 4,
+      "start_seconds": 5.5813953488372094
+    },
+    {
+      "name": "Second strike",
+      "bars": 32,
+      "start_bar": 36,
+      "start_seconds": 50.23255813953488
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 68,
+      "start_seconds": 94.88372093023256
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 76,
+      "start_seconds": 106.04651162790698
+    },
+    {
+      "name": "Hook returns",
+      "bars": 24,
+      "start_bar": 84,
+      "start_seconds": 117.20930232558139
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 108,
+      "start_seconds": 150.69767441860466
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 124,
+      "start_seconds": 173.02325581395348
+    }
+  ],
+  "verification": {
+    "seconds": 182.60464852607709,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.713228464126587,
+    "rms_dbfs": -16.47892189025879,
+    "end_rms": 1.0702324289013632e-05,
+    "sha256": "1236957887d905b94c51c1cd9f23394ef1acb0314b3135b591d2589f9eae695d"
+  },
+  "pad_study": "pad_studies/combat_05.ogg",
+  "melody_study": "melody_studies/combat_05.ogg"
+}

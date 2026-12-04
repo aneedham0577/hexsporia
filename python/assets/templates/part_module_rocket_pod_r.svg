@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Artillery Donor 2 (Right Outrigger): Charcoal Radar Dish & Amber Sensor Beacon -->
+  <!-- Parabolic Dish Structure in warm-charcoal/stone -->
+  <path d="M 45 19 C 54 24, 54 38, 45 43 L 43 41 C 50 37, 50 25, 43 21 Z" fill="#292524" stroke="#44403c" stroke-width="1.6"/>
+  <!-- Central Feed Horn & Amber Tracking Beacon -->
+  <line x1="48" y1="31" x2="56" y2="31" stroke="#78716c" stroke-width="2.0"/>
+  <circle cx="56.5" cy="31" r="2.0" fill="#f97316" stroke="#fef08a" stroke-width="0.8"/>
+  <!-- Pivot Mount Arm into Chassis -->
+  <path d="M 39 31 L 44 31" stroke="#57534e" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="44" cy="31" r="2.0" fill="#1c1917" stroke="#44403c" stroke-width="1.0"/>
+</svg>

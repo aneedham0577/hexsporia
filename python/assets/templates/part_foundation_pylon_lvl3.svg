@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pylonBaseGradL3" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#064e3b" />
+      <stop offset="60%" stop-color="#022c22" />
+      <stop offset="100%" stop-color="#020617" />
+    </radialGradient>
+  </defs>
+  <!-- Pylon Base Level 3: Overcharged Resonance Matrix Platform with Dual Energy Containment Rings -->
+  <polygon points="32,5 56,18 56,46 32,59 8,46 8,18" fill="url(#pylonBaseGradL3)" stroke="#10b981" stroke-width="2.2"/>
+  <polygon points="32,9 51,20 51,44 32,55 13,44 13,20" fill="#021c16" stroke="#34d399" stroke-width="1.4"/>
+  <!-- Concentric Orbital Harmonic Emitter Rings -->
+  <circle cx="32" cy="32" r="21" fill="none" stroke="#059669" stroke-width="1.2" opacity="0.6"/>
+  <circle cx="32" cy="32" r="17.5" fill="none" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4,2"/>
+  <circle cx="32" cy="32" r="14" fill="none" stroke="#a7f3d0" stroke-width="1.0"/>
+  <!-- Corner Heavy Prism Pylons -->
+  <polygon points="32,7 34,11 30,11" fill="#a7f3d0" stroke="#047857" stroke-width="0.8"/>
+  <polygon points="53,20 52,24 49,21" fill="#a7f3d0" stroke="#047857" stroke-width="0.8"/>
+  <polygon points="53,44 49,43 52,40" fill="#a7f3d0" stroke="#047857" stroke-width="0.8"/>
+  <polygon points="32,57 30,53 34,53" fill="#a7f3d0" stroke="#047857" stroke-width="0.8"/>
+  <polygon points="11,44 12,40 15,43" fill="#a7f3d0" stroke="#047857" stroke-width="0.8"/>
+  <polygon points="11,20 15,21 12,24" fill="#a7f3d0" stroke="#047857" stroke-width="0.8"/>
+</svg>

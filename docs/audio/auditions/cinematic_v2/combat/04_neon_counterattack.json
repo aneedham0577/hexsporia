@@ -1,0 +1,70 @@
+{
+  "index": 4,
+  "title": "Neon Counterattack",
+  "phase": "combat",
+  "bpm": 144,
+  "meter": "4/4",
+  "description": "Upbeat four-on-floor electro anthem with a major-key hook and pumping chord stabs.",
+  "file": "combat/04_neon_counterattack.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 24,
+      "start_bar": 4,
+      "start_seconds": 6.666666666666667
+    },
+    {
+      "name": "Second strike",
+      "bars": 24,
+      "start_bar": 28,
+      "start_seconds": 46.666666666666664
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 52,
+      "start_seconds": 86.66666666666667
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 60,
+      "start_seconds": 100.0
+    },
+    {
+      "name": "Hook returns",
+      "bars": 16,
+      "start_bar": 68,
+      "start_seconds": 113.33333333333333
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 84,
+      "start_seconds": 140.0
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 100,
+      "start_seconds": 166.66666666666666
+    }
+  ],
+  "verification": {
+    "seconds": 177.33333333333334,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -2.054992198944092,
+    "rms_dbfs": -16.539827346801758,
+    "end_rms": 0.0,
+    "sha256": "9f15ee47aa9ae3d9b7597530d097517c75580f3a7163cc3ed3dfbd144f2ed701"
+  },
+  "pad_study": "pad_studies/combat_04.ogg",
+  "melody_study": "melody_studies/combat_04.ogg"
+}

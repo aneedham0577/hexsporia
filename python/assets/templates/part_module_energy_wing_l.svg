@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Pylon Donor 1 (Left Outrigger): Emerald Resonator Crystal & Shroud -->
+  <!-- Dark Slate Focusing Pincer Shroud -->
+  <path d="M 6 22 L 11 17 L 17 21 L 13 31 L 17 41 L 11 45 L 6 40 Z" fill="#0f172a" stroke="#1e293b" stroke-width="1.4"/>
+  <!-- Emerald Crystal Core (matching Pylon emerald lens) -->
+  <polygon points="12,21 16,31 12,41 8,31" fill="#047857" stroke="#10b981" stroke-width="1.2"/>
+  <circle cx="12" cy="31" r="1.6" fill="#a7f3d0"/>
+  <!-- Energy Conduit linking to Chassis -->
+  <line x1="16" y1="31" x2="24" y2="31" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

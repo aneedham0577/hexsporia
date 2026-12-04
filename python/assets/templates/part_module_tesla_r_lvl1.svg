@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Tesla Donor 2 Right Level 1: Grounding Spike Pod with Discharge Needle -->
+  <!-- Mechanical Articulated Arm -->
+  <line x1="38" y1="31" x2="45" y2="31" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Compact Grounding Pod Cylinder -->
+  <rect x="45" y="22" width="7" height="18" rx="2.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+  <rect x="46.5" y="24" width="4" height="14" rx="1" fill="#334155" stroke="#475569" stroke-width="0.8"/>
+  <rect x="47.5" y="27" width="2" height="8" fill="#c084fc"/>
+  <!-- Top Pointed Discharge Needle (Violet/White Spark Tip) -->
+  <polygon points="48.5,15 46,22 51,22" fill="#ffffff" stroke="#c084fc" stroke-width="0.8"/>
+  <!-- Bottom Ground Anchor Pin -->
+  <polygon points="48.5,45 46,40 51,40" fill="#64748b" stroke="#0f172a" stroke-width="0.8"/>
+</svg>

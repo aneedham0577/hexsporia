@@ -1,0 +1,69 @@
+{
+  "index": 4,
+  "title": "Signals Across the Mycelium",
+  "phase": "build",
+  "bpm": 106,
+  "meter": "4/4",
+  "key": "E aeolian",
+  "description": "Delayed guitar calls over wide strings; syncopated forward motion and a broad melodic release.",
+  "file": "build/04_signals_across_the_mycelium.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 12,
+      "start_seconds": 18.11320754716981
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 20,
+      "bars": 12,
+      "start_seconds": 45.283018867924525
+    },
+    {
+      "name": "Development",
+      "start_bar": 32,
+      "bars": 8,
+      "start_seconds": 72.45283018867924
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 40,
+      "bars": 8,
+      "start_seconds": 90.56603773584905
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 48,
+      "bars": 16,
+      "start_seconds": 108.67924528301887
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 64,
+      "bars": 8,
+      "start_seconds": 144.9056603773585
+    },
+    {
+      "name": "Coda",
+      "start_bar": 72,
+      "bars": 4,
+      "start_seconds": 163.0188679245283
+    }
+  ],
+  "verification": {
+    "seconds": 177.07546485260772,
+    "sample_rate": 44100,
+    "peak_dbfs": -3.175964405565501,
+    "rms_dbfs": -18.016935312645145,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "d9814586270ac2afdbafca879ae8329000710ee659269b90cd6b8466206ad781"
+  }
+}

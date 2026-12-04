@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Flak Donor 1 Left Level 1: Compact Rotary Shrapnel Drum -->
+  <circle cx="12" cy="31" r="6.2" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+  <circle cx="12" cy="31" r="3.8" fill="#334155" stroke="#f59e0b" stroke-width="1.0"/>
+  <circle cx="12" cy="31" r="1.5" fill="#d97706"/>
+  <path d="M 16 28 C 19 28, 20 29, 24 30 L 24 33 C 20 32, 19 31, 16 31 Z" fill="#334155" stroke="#0f172a" stroke-width="1.0"/>
+  <line x1="12" y1="37" x2="22" y2="35" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

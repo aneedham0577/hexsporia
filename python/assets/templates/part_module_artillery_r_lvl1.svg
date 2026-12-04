@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Artillery Donor 2 Right Level 1: Rotating Parabolic Radar Dish with Amber Beacon -->
+  <!-- Standard Chassis Slate Pivot Mount -->
+  <circle cx="42" cy="31" r="3.2" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>
+  <path d="M 37 31 L 42 31" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Parabolic Radar Dish in Standard Slate -->
+  <path d="M 45 18 C 56 23, 56 39, 45 44 L 43 41 C 52 37, 52 25, 43 21 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+  <path d="M 47 22 C 54 26, 54 36, 47 40" fill="none" stroke="#475569" stroke-width="1.0"/>
+  <!-- Central Feed Horn & Tracking Beacon (Amber Accent) -->
+  <line x1="47" y1="31" x2="58" y2="31" stroke="#64748b" stroke-width="2.0"/>
+  <circle cx="58.5" cy="31" r="2.4" fill="#f97316" stroke="#fef08a" stroke-width="1.0"/>
+  <circle cx="58.5" cy="31" r="1.0" fill="#ffffff"/>
+  <!-- Auxiliary Sensor Antenna -->
+  <line x1="56" y1="21" x2="62" y2="15" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="62" cy="15" r="1.2" fill="#f97316"/>
+</svg>

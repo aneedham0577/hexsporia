@@ -1,0 +1,70 @@
+{
+  "index": 1,
+  "title": "Breach Protocol",
+  "phase": "combat",
+  "bpm": 148,
+  "meter": "4/4",
+  "description": "Electro drive: clipped syncopated hook, dry kick/snare, offbeat bass and a decisive drop.",
+  "file": "combat/01_breach_protocol.ogg",
+  "sections": [
+    {
+      "name": "Ignition",
+      "bars": 4,
+      "start_bar": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Hook A",
+      "bars": 24,
+      "start_bar": 4,
+      "start_seconds": 6.486486486486487
+    },
+    {
+      "name": "Second strike",
+      "bars": 24,
+      "start_bar": 28,
+      "start_seconds": 45.4054054054054
+    },
+    {
+      "name": "Bass engine",
+      "bars": 8,
+      "start_bar": 52,
+      "start_seconds": 84.32432432432432
+    },
+    {
+      "name": "Break and rebuild",
+      "bars": 8,
+      "start_bar": 60,
+      "start_seconds": 97.29729729729729
+    },
+    {
+      "name": "Hook returns",
+      "bars": 24,
+      "start_bar": 68,
+      "start_seconds": 110.27027027027027
+    },
+    {
+      "name": "Final assault",
+      "bars": 16,
+      "start_bar": 92,
+      "start_seconds": 149.1891891891892
+    },
+    {
+      "name": "Resolution",
+      "bars": 4,
+      "start_bar": 108,
+      "start_seconds": 175.13513513513513
+    }
+  ],
+  "verification": {
+    "seconds": 185.62163265306123,
+    "sample_rate": 44100,
+    "finite": true,
+    "peak_dbfs": -3.0348615646362305,
+    "rms_dbfs": -16.47222137451172,
+    "end_rms": 3.897589238022192e-07,
+    "sha256": "7509349e16affec3f6d5990c1f7e83ab7cfcd471fdc424396a17533c26b270a4"
+  },
+  "pad_study": "pad_studies/combat_01.ogg",
+  "melody_study": "melody_studies/combat_01.ogg"
+}

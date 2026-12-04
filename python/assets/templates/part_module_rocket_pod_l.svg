@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Artillery Donor 1 (Left Outrigger): Slate/Charcoal Rocket Pod -->
+  <!-- Box Silo matching chassis base -->
+  <rect x="6" y="21" width="13" height="22" rx="2.5" fill="#1c1917" stroke="#44403c" stroke-width="1.8"/>
+  <rect x="8" y="23" width="9" height="18" rx="1.5" fill="#292524" stroke="#0c0a09" stroke-width="1.0"/>
+  <!-- 4 Rocket Chambers with subtle Amber Warheads -->
+  <circle cx="10.5" cy="27" r="1.8" fill="#141211" stroke="#f97316" stroke-width="0.8"/>
+  <circle cx="14.5" cy="27" r="1.8" fill="#141211" stroke="#f97316" stroke-width="0.8"/>
+  <circle cx="10.5" cy="37" r="1.8" fill="#141211" stroke="#f97316" stroke-width="0.8"/>
+  <circle cx="14.5" cy="37" r="1.8" fill="#141211" stroke="#f97316" stroke-width="0.8"/>
+  <!-- Center Exhaust Slit -->
+  <line x1="8.5" y1="32" x2="16.5" y2="32" stroke="#78716c" stroke-width="1.2"/>
+  <!-- Hydraulic Arm -->
+  <line x1="19" y1="32" x2="25" y2="32" stroke="#57534e" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

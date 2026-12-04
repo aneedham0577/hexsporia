@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="colossusChassis" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#57534e" />
+      <stop offset="50%" stop-color="#292524" />
+      <stop offset="100%" stop-color="#0c0a09" />
+    </radialGradient>
+    <radialGradient id="colossusCore" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="25%" stop-color="#fef08a" />
+      <stop offset="60%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#7c2d12" />
+    </radialGradient>
+  </defs>
+  <g id="recenter_pivot" transform="translate(0, -5.000)">
+
+
+  <!-- Level 3: Colossus Massive Top-Down Siege Cannon -->
+  <g id="cannon_assembly">
+    <!-- Massive Segmented Muzzle Brake -->
+    <rect x="23" y="0" width="18" height="7" rx="1.5" fill="#57534e" stroke="#0c0a09" stroke-width="1.6"/>
+    <rect x="26" y="7" width="12" height="2" fill="#292524"/>
+    <rect x="24" y="9" width="16" height="5" rx="1.2" fill="#44403c" stroke="#1c1917" stroke-width="1.4"/>
+    
+    <!-- Massive Fluted Barrel Tube -->
+    <rect x="26.5" y="14" width="11" height="23" rx="2.5" fill="#1c1917" stroke="#ea580c" stroke-width="1.6"/>
+    <line x1="30" y1="14" x2="30" y2="36" stroke="#f97316" stroke-width="1.2"/>
+    <line x1="34" y1="14" x2="34" y2="36" stroke="#f97316" stroke-width="1.2"/>
+
+    <!-- Heavy Armored Breech Housing -->
+    <rect x="20" y="24" width="24" height="14" rx="3" fill="#292524" stroke="#ea580c" stroke-width="1.8"/>
+    <!-- Quad Side Recoil Dampeners -->
+    <rect x="17" y="27" width="3" height="8" rx="1" fill="#78716c"/>
+    <rect x="44" y="27" width="3" height="8" rx="1" fill="#78716c"/>
+  </g>
+
+  <!-- Heavy Rotating Colossus Base Ring -->
+  <circle cx="32" cy="37" r="17" fill="url(#colossusChassis)" stroke="#0c0a09" stroke-width="2.2"/>
+  <circle cx="32" cy="37" r="11.5" fill="#1c1917" stroke="#ea580c" stroke-width="1.4"/>
+
+  <!-- Incandescent Chamber Core Sensor -->
+
+
+  <g id="core_orb">
+    <polygon points="32.00,30.80 37.37,33.90 37.37,40.10 32.00,43.20 26.63,40.10 26.63,33.90" fill="#fb923c" stroke="#ea580c" stroke-width="1.2"/>
+    <circle cx="30.8" cy="35.8" r="1.3" fill="#ffffff" opacity="0.95"/>
+  </g>
+  </g>
+</svg>

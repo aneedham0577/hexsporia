@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <!-- Dark slate foundation plate gradient -->
+    <radialGradient id="reinforcedPlate" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="70%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </radialGradient>
+  </defs>
+  <!-- Outer Hex Foundation: Dark slate with reinforced carbon-steel rim -->
+  <polygon points="32,6 55,18 55,46 32,58 9,46 9,18" fill="url(#reinforcedPlate)" stroke="#1e293b" stroke-width="2.2"/>
+  <!-- Stepped Inner Foundation Tier -->
+  <polygon points="32,10 50,20 50,44 32,54 14,44 14,20" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+  <!-- Heavy Corner Armor Rivets / Anchor Pylons -->
+  <circle cx="16" cy="22" r="1.8" fill="#475569" stroke="#0f172a" stroke-width="0.8"/>
+  <circle cx="48" cy="22" r="1.8" fill="#475569" stroke="#0f172a" stroke-width="0.8"/>
+  <circle cx="50" cy="32" r="1.8" fill="#475569" stroke="#0f172a" stroke-width="0.8"/>
+  <circle cx="48" cy="42" r="1.8" fill="#475569" stroke="#0f172a" stroke-width="0.8"/>
+  <circle cx="16" cy="42" r="1.8" fill="#475569" stroke="#0f172a" stroke-width="0.8"/>
+  <circle cx="14" cy="32" r="1.8" fill="#475569" stroke="#0f172a" stroke-width="0.8"/>
+  <!-- Sleek Conduit Channel (Subtle Cyan Glow) -->
+  <circle cx="32" cy="32" r="21" fill="none" stroke="#0284c7" stroke-width="1.0" opacity="0.4" stroke-dasharray="3,3"/>
+</svg>

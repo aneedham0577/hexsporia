@@ -1,0 +1,69 @@
+{
+  "index": 9,
+  "title": "Against the Null Tide",
+  "phase": "combat",
+  "bpm": 132,
+  "meter": "4/4",
+  "key": "Eb minor",
+  "description": "A darker harmonic-minor narrative: hollow synth lead, distant glass, tense ascent and a resolved final cadence.",
+  "file": "combat/09_against_the_null_tide.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 16,
+      "start_seconds": 14.545454545454545
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 24,
+      "bars": 16,
+      "start_seconds": 43.63636363636363
+    },
+    {
+      "name": "Development",
+      "start_bar": 40,
+      "bars": 12,
+      "start_seconds": 72.72727272727273
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 52,
+      "bars": 12,
+      "start_seconds": 94.54545454545455
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 64,
+      "bars": 12,
+      "start_seconds": 116.36363636363636
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 76,
+      "bars": 12,
+      "start_seconds": 138.1818181818182
+    },
+    {
+      "name": "Coda",
+      "start_bar": 88,
+      "bars": 8,
+      "start_seconds": 160.0
+    }
+  ],
+  "verification": {
+    "seconds": 179.54546485260772,
+    "sample_rate": 44100,
+    "peak_dbfs": -2.7922798914018285,
+    "rms_dbfs": -18.0655265655331,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "532bbdeb57057e143825b312bb77ff22056cc53a061c5ce1fb10e59f0cc46cce"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "part_foundation_tesla_lvl2",
+  "image": "sheet.png",
+  "frame_width": 64,
+  "frame_height": 64,
+  "sheet_width": 64,
+  "sheet_height": 64,
+  "frames": 1,
+  "hframes": 1,
+  "vframes": 1,
+  "fps": 0,
+  "duration": 0.0,
+  "loop": false,
+  "godot_hints": {
+    "hframes": 1,
+    "vframes": 1,
+    "frame": 0,
+    "speed_scale": 0
+  }
+}

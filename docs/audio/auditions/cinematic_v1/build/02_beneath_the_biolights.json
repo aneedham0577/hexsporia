@@ -1,0 +1,69 @@
+{
+  "index": 2,
+  "title": "Beneath the Biolights",
+  "phase": "build",
+  "bpm": 100,
+  "meter": "4/4",
+  "key": "A aeolian",
+  "description": "Glowing bell melody and submerged pads; a spacious downtempo build and fluid breakbeat combat.",
+  "file": "build/02_beneath_the_biolights.ogg",
+  "sections": [
+    {
+      "name": "Opening",
+      "start_bar": 0,
+      "bars": 8,
+      "start_seconds": 0.0
+    },
+    {
+      "name": "Theme A",
+      "start_bar": 8,
+      "bars": 12,
+      "start_seconds": 19.2
+    },
+    {
+      "name": "Answer B",
+      "start_bar": 20,
+      "bars": 12,
+      "start_seconds": 48.0
+    },
+    {
+      "name": "Development",
+      "start_bar": 32,
+      "bars": 8,
+      "start_seconds": 76.8
+    },
+    {
+      "name": "Stillness",
+      "start_bar": 40,
+      "bars": 8,
+      "start_seconds": 96.0
+    },
+    {
+      "name": "Theme returns",
+      "start_bar": 48,
+      "bars": 12,
+      "start_seconds": 115.2
+    },
+    {
+      "name": "Final ascent",
+      "start_bar": 60,
+      "bars": 8,
+      "start_seconds": 144.0
+    },
+    {
+      "name": "Coda",
+      "start_bar": 68,
+      "bars": 4,
+      "start_seconds": 163.2
+    }
+  ],
+  "verification": {
+    "seconds": 177.8,
+    "sample_rate": 44100,
+    "peak_dbfs": -3.1991840828232023,
+    "rms_dbfs": -18.0634374405772,
+    "finite": true,
+    "end_rms": 0.0,
+    "sha256": "5786e517f9d2e39bd41d2459a50703cb017a45cfd1bcecb24f8fe7c7d1da5eaa"
+  }
+}
