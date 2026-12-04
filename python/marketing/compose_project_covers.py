@@ -43,8 +43,21 @@ def grid(im,cx,cy,radius,extent=5,bright=False):
 def render(direction,w,h):
     im=Image.new('RGBA',(w*S,h*S),'#0b0f19');d=ImageDraw.Draw(im)
     wide=w>h*2
-    grid(im,w*.65,h*.5,48,10)
-    if direction=='signal':
+    cinematic=abs(w/h-16/9)<.001
+    grid(im,w*.65,h*.5,48*h/500 if cinematic else 48,14 if cinematic else 10)
+    if cinematic:
+        # Compose for the new aspect ratio; never stretch the existing cover.
+        if direction=='signal':
+            logo(im,w*.5,h*.39,h*.44)
+            text(im,'HEXSPORIA',w*.5,h*.69,h*.09,CYAN,max_width=w*.76)
+            line(d,[(w*.25,h*.84),(w*.75,h*.84)],'#22d3ee',2)
+        elif direction=='frontline':
+            text(im,'HEXSPORIA',w*.5,h*.16,h*.09,CYAN,max_width=w*.76)
+            logo(im,w*.5,h*.59,h*.50)
+        else:
+            logo(im,w*.235,h*.5,h*.48)
+            text(im,'HEXSPORIA',w*.665,h*.455,h*.085,CYAN,max_width=w*.51)
+    elif direction=='signal':
         if wide:
             logo(im,240,230,215);text(im,'HEXSPORIA',790,190,64,CYAN,max_width=760)
             line(d,[(430,305),(1140,305)],'#22d3ee',2)
@@ -77,12 +90,12 @@ def main():
     OUT.mkdir(parents=True,exist_ok=True)
     cards=[]
     for direction,label in [('signal','Signal / Logo'),('frontline','Title First'),('arsenal','Centered Emblem')]:
-        files=[render(direction,*size) for size in [(630,500),(1260,500)]]
+        files=[render(direction,*size) for size in [(630,500),(1260,500),(1920,1080)]]
         cards.append('<article><h2>'+label+'</h2>'+''.join(f'<a href="{p.name}" download>Download {Image.open(p).width} x {Image.open(p).height}</a><img src="{p.name}" alt="{label}">' for p in files)+'</article>')
-    page='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hexsporia / Project artwork</title><style>@font-face{font-family:Rajdhani;src:url(../../../godot/assets/fonts/Rajdhani/Rajdhani-Medium.ttf)}body{background:#0b0f19;color:#e8f0fe;font:20px Rajdhani,system-ui;max-width:1400px;margin:30px auto;padding:20px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}article{padding:20px;background:#161e2e}img{width:100%;height:auto}a{display:block;color:#4cd9ff;margin:20px 0 8px}</style><h1>HEXSPORIA / PROJECT ARTWORK</h1><p>Original Orbitron font, original hex logo, live UI colors. Only the main icon and title appear over the hex background. Three compositions, each as a 630 x 500 cover and 1260 x 500 banner.</p><main>'+''.join(cards)+'</main></html>'
+    page='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hexsporia / Project artwork</title><style>@font-face{font-family:Rajdhani;src:url(../../godot/assets/fonts/Rajdhani/Rajdhani-Medium.ttf)}body{background:#0b0f19;color:#e8f0fe;font:20px Rajdhani,system-ui;max-width:1400px;margin:30px auto;padding:20px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}article{padding:20px;background:#161e2e}img{width:100%;height:auto}a{display:block;color:#4cd9ff;margin:20px 0 8px}</style><h1>HEXSPORIA / PROJECT ARTWORK</h1><p>Original Orbitron font, original hex logo, live UI colors. Only the main icon and title appear over the hex background. Three compositions, each as a 630 x 500 cover, 1260 x 500 banner and 1920 x 1080 (16:9) image.</p><main>'+''.join(cards)+'</main></html>'
     (OUT/'index.html').write_text(page,encoding='utf-8')
-    (ROOT/'docs/marketing/cover_variations.html').write_text('<!doctype html><meta http-equiv="refresh" content="0;url=project_art/index.html"><a href="project_art/index.html">Open project artwork</a>',encoding='utf-8')
-    (OUT/'README.md').write_text('# Project artwork\n\nThese compositions use only project assets, with no diffusion-generated imagery.\n\nTypography: Orbitron 700 from godot/assets/fonts/Orbitron. Gallery body: Rajdhani. Title cyan #4cd9ff matches the main-menu title Color(0.3, 0.85, 1.0). Background #0b0f19 and tile surface #161e2e follow the project palette. The logo is rendered directly from python/assets/templates/ui_logo_hexsporia.svg. All compositions contain only the main icon and title over a subtle hex background. No core, defense parts or slime sprites are included.\n\nRegenerate: .venv/Scripts/python.exe python/marketing/compose_project_covers.py\n',encoding='utf-8')
-    print('Exported six project-asset compositions to',OUT)
+    (ROOT/'docs/marketing/cover_variations.html').write_text('<!doctype html><meta http-equiv="refresh" content="0;url=index.html"><a href="index.html">Open project artwork</a>',encoding='utf-8')
+    (OUT/'README.md').write_text('# Project artwork\n\nThese compositions use only project assets, with no diffusion-generated imagery.\n\nTypography: Orbitron 700 from godot/assets/fonts/Orbitron. Gallery body: Rajdhani. Title cyan #4cd9ff matches the main-menu title Color(0.3, 0.85, 1.0). Background #0b0f19 and tile surface #161e2e follow the project palette. The logo is rendered directly from python/assets/templates/ui_logo_hexsporia.svg. All compositions contain only the main icon and title over a subtle hex background. No core, defense parts or slime sprites are included.\n\nExports: 630x500 cover, 1260x500 banner, and 1920x1080 (16:9). The 16:9 layouts are composed directly at the new aspect ratio.\n\nRegenerate: .venv/Scripts/python.exe python/marketing/compose_project_covers.py\n',encoding='utf-8')
+    print('Exported nine project-asset compositions to',OUT)
 
 if __name__=='__main__':main()
